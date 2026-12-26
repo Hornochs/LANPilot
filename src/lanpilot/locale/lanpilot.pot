@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: LANPilot VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 13:54+0100\n"
+"POT-Creation-Date: 2026-12-26 14:34+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -459,7 +459,7 @@ msgstr ""
 #: src/lanpilot/core/transports/dewrito.py:175
 #: src/lanpilot/core/transports/quake3.py:223
 #: src/lanpilot/core/transports/source_rcon.py:170
-#: src/lanpilot/games/toxikk/adapter.py:387
+#: src/lanpilot/games/toxikk/adapter.py:389
 msgid "The command is empty, too long or contains a line break."
 msgstr ""
 
@@ -517,7 +517,7 @@ msgstr ""
 #: src/lanpilot/core/transports/source_rcon.py:228
 #: src/lanpilot/core/transports/source_rcon.py:253
 #: src/lanpilot/core/transports/source_rcon.py:270
-#: src/lanpilot/core/transports/ue3net.py:712
+#: src/lanpilot/core/transports/ue3net.py:716
 msgid "The server's answer is too long."
 msgstr ""
 
@@ -573,64 +573,64 @@ msgid "No server on game port {port} answers, but one on {others} does."
 msgstr ""
 
 #: src/lanpilot/core/transports/udk_beacon.py:121
-#: src/lanpilot/core/transports/ue3net.py:495
+#: src/lanpilot/core/transports/ue3net.py:498
 msgid "The game server did not answer."
 msgstr ""
 
-#: src/lanpilot/core/transports/ue3net.py:175
-#: src/lanpilot/core/transports/ue3net.py:208
-#: src/lanpilot/core/transports/ue3net.py:318
+#: src/lanpilot/core/transports/ue3net.py:178
+#: src/lanpilot/core/transports/ue3net.py:211
+#: src/lanpilot/core/transports/ue3net.py:321
 msgid "The server sent an incomplete message."
 msgstr ""
 
-#: src/lanpilot/core/transports/ue3net.py:362
+#: src/lanpilot/core/transports/ue3net.py:365
 #, python-brace-format
 msgid "The server refused the connection: {reason}"
 msgstr ""
 
-#: src/lanpilot/core/transports/ue3net.py:485
+#: src/lanpilot/core/transports/ue3net.py:488
 msgid "The game server's address cannot be used."
 msgstr ""
 
-#: src/lanpilot/core/transports/ue3net.py:504
+#: src/lanpilot/core/transports/ue3net.py:507
 msgid "The command is too long for the game's protocol."
 msgstr ""
 
-#: src/lanpilot/core/transports/ue3net.py:507
+#: src/lanpilot/core/transports/ue3net.py:510
 #: src/lanpilot/games/toxikk/session.py:196
 #: src/lanpilot/games/toxikk/session.py:201
 msgid "The server closed the object LANPilot wanted to use."
 msgstr ""
 
-#: src/lanpilot/core/transports/ue3net.py:542
-#: src/lanpilot/core/transports/ue3net.py:810
+#: src/lanpilot/core/transports/ue3net.py:546
+#: src/lanpilot/core/transports/ue3net.py:814
 msgid "The connection to the game server was closed."
 msgstr ""
 
-#: src/lanpilot/core/transports/ue3net.py:546
+#: src/lanpilot/core/transports/ue3net.py:550
 msgid "Nothing answers on the game port."
 msgstr ""
 
-#: src/lanpilot/core/transports/ue3net.py:560
-#: src/lanpilot/core/transports/ue3net.py:623
+#: src/lanpilot/core/transports/ue3net.py:564
+#: src/lanpilot/core/transports/ue3net.py:627
 msgid "The server sends data LANPilot does not understand."
 msgstr ""
 
-#: src/lanpilot/core/transports/ue3net.py:566
-#: src/lanpilot/core/transports/ue3net.py:572
+#: src/lanpilot/core/transports/ue3net.py:570
+#: src/lanpilot/core/transports/ue3net.py:576
 msgid "The server sent a malformed packet."
 msgstr ""
 
-#: src/lanpilot/core/transports/ue3net.py:645
+#: src/lanpilot/core/transports/ue3net.py:649
 msgid "The server ended the connection."
 msgstr ""
 
-#: src/lanpilot/core/transports/ue3net.py:671
+#: src/lanpilot/core/transports/ue3net.py:675
 msgid "The server runs another version of the game."
 msgstr ""
 
-#: src/lanpilot/core/transports/ue3net.py:737
-#: src/lanpilot/core/transports/ue3net.py:797
+#: src/lanpilot/core/transports/ue3net.py:741
+#: src/lanpilot/core/transports/ue3net.py:801
 #: src/lanpilot/games/toxikk/session.py:182
 msgid "The game server stopped answering."
 msgstr ""
@@ -731,7 +731,7 @@ msgstr ""
 msgid "Server.RconPassword in the server's dewrito_prefs.cfg."
 msgstr ""
 
-#: src/lanpilot/games/eldewrito.py:260 src/lanpilot/games/toxikk/adapter.py:285
+#: src/lanpilot/games/eldewrito.py:260 src/lanpilot/games/toxikk/adapter.py:287
 #: src/lanpilot/games/unreal/ut3.py:351
 #: src/lanpilot/games/unreal/webadmin.py:279
 msgid "This map or game type cannot be sent to the server."
@@ -766,7 +766,7 @@ msgid "The player is no longer on the server."
 msgstr ""
 
 #: src/lanpilot/games/eldewrito.py:376 src/lanpilot/games/eldewrito.py:387
-#: src/lanpilot/games/toxikk/adapter.py:376
+#: src/lanpilot/games/toxikk/adapter.py:378
 #: src/lanpilot/games/unreal/ut3.py:278
 #: src/lanpilot/games/unreal/webadmin.py:176
 msgid "The server did not remove the player."
@@ -782,7 +782,7 @@ msgid "The value of --rcon-password on the server's command line."
 msgstr ""
 
 #: src/lanpilot/games/factorio/adapter.py:99
-#: src/lanpilot/games/toxikk/adapter.py:130
+#: src/lanpilot/games/toxikk/adapter.py:132
 msgid "Game port"
 msgstr ""
 
@@ -902,41 +902,41 @@ msgstr ""
 msgid "The server reported this player more than once, so LANPilot does not act on it."
 msgstr ""
 
-#: src/lanpilot/games/toxikk/adapter.py:132
+#: src/lanpilot/games/toxikk/adapter.py:134
 msgid "The server must run in LAN mode (?bIsLanMatch=true) in the same network as LANPilot."
 msgstr ""
 
-#: src/lanpilot/games/toxikk/adapter.py:138
+#: src/lanpilot/games/toxikk/adapter.py:140
 msgid "Admin password"
 msgstr ""
 
-#: src/lanpilot/games/toxikk/adapter.py:139
+#: src/lanpilot/games/toxikk/adapter.py:141
 msgid "AdminPassword in [Engine.AccessControl] of UDKGame.ini."
 msgstr ""
 
-#: src/lanpilot/games/toxikk/adapter.py:181
+#: src/lanpilot/games/toxikk/adapter.py:183
 msgid "The server is loading a map and does not answer meanwhile."
 msgstr ""
 
-#: src/lanpilot/games/toxikk/adapter.py:232
+#: src/lanpilot/games/toxikk/adapter.py:234
 msgid "The server refused the admin password. Edit the server to enter another one."
 msgstr ""
 
-#: src/lanpilot/games/toxikk/adapter.py:278
+#: src/lanpilot/games/toxikk/adapter.py:280
 #: src/lanpilot/games/toxikk/session.py:272
 #: src/lanpilot/games/toxikk/session.py:279
 msgid "The server did not send its map list."
 msgstr ""
 
-#: src/lanpilot/games/toxikk/adapter.py:297
+#: src/lanpilot/games/toxikk/adapter.py:299
 msgid "The server's map list does not have this map any more. A TOXIKK server crashes when it is told to load a map it does not have, so LANPilot does not try. Refresh the map list."
 msgstr ""
 
-#: src/lanpilot/games/toxikk/adapter.py:308
+#: src/lanpilot/games/toxikk/adapter.py:311
 msgid "The server's map list names a map it does not have. A TOXIKK server crashes because of that."
 msgstr ""
 
-#: src/lanpilot/games/toxikk/adapter.py:316
+#: src/lanpilot/games/toxikk/adapter.py:319
 #: src/lanpilot/games/unreal/ut3.py:221
 #: src/lanpilot/games/unreal/webadmin.py:154
 #: src/lanpilot/games/valve/goldsrc.py:144
@@ -945,54 +945,54 @@ msgstr ""
 msgid "{game} cannot restart only the round"
 msgstr ""
 
-#: src/lanpilot/games/toxikk/adapter.py:347
+#: src/lanpilot/games/toxikk/adapter.py:349
 #, python-brace-format
 msgid "The server loaded {map} instead."
 msgstr ""
 
-#: src/lanpilot/games/toxikk/adapter.py:353
+#: src/lanpilot/games/toxikk/adapter.py:355
 msgid "The server announced the change but did not make it."
 msgstr ""
 
-#: src/lanpilot/games/toxikk/adapter.py:372
+#: src/lanpilot/games/toxikk/adapter.py:374
 msgid "The player has left the server."
 msgstr ""
 
-#: src/lanpilot/games/toxikk/adapter.py:374
+#: src/lanpilot/games/toxikk/adapter.py:376
 msgid "TOXIKK does not kick administrators."
 msgstr ""
 
-#: src/lanpilot/games/toxikk/adapter.py:395
+#: src/lanpilot/games/toxikk/adapter.py:397
 #, python-brace-format
 msgid "LANPilot does not send {command}: it can end the server. Change the map on the server page."
 msgstr ""
 
-#: src/lanpilot/games/toxikk/adapter.py:405
+#: src/lanpilot/games/toxikk/adapter.py:407
 msgid "The command was sent. TOXIKK writes the output only to its own log (UDKGame/Logs/Launch.log)."
 msgstr ""
 
-#: src/lanpilot/games/toxikk/adapter.py:473
+#: src/lanpilot/games/toxikk/adapter.py:475
 msgid "Another player uses this player's number as a name, and the server would remove that one instead."
 msgstr ""
 
-#: src/lanpilot/games/toxikk/adapter.py:482
+#: src/lanpilot/games/toxikk/adapter.py:484
 msgid "Bots"
 msgstr ""
 
-#: src/lanpilot/games/toxikk/adapter.py:483
+#: src/lanpilot/games/toxikk/adapter.py:485
 msgid "Score limit"
 msgstr ""
 
-#: src/lanpilot/games/toxikk/adapter.py:484
+#: src/lanpilot/games/toxikk/adapter.py:486
 msgid "Time limit"
 msgstr ""
 
-#: src/lanpilot/games/toxikk/adapter.py:489
+#: src/lanpilot/games/toxikk/adapter.py:491
 #, python-brace-format
 msgid "{minutes} min"
 msgstr ""
 
-#: src/lanpilot/games/toxikk/adapter.py:493
+#: src/lanpilot/games/toxikk/adapter.py:495
 msgid "Mutators"
 msgstr ""
 

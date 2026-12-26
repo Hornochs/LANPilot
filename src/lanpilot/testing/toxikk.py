@@ -3,7 +3,8 @@
 It behaves as the real server did when it was measured (docs/games/toxikk.md), its
 unfriendly sides included: a wrong password is not answered, console output never comes
 back, a kick looks for a name before it looks for a number, several calls share one bunch,
-and a map the server does not have ends it (``ended``).
+a server nobody visits drops a change of the map and loads its first map (``first``), and
+a map the server does not have ends it (``ended``).
 
     async with ToxikkSimulator(password="secret", answer_port=port) as server:
         monkeypatch.setattr(udk_beacon, "BEACON_PORT", server.beacon_port)
@@ -99,6 +100,7 @@ class ToxikkSimulator(Ue3Simulator):
         self.votes = list(votes)
         #: Maps on the server's disk; the vote may name others.
         self.maps = {name.lower() for name in (maps or [name for name, _ in votes])}
+        self.first = (level, game_class)
         self.countdown = 0.05
         self.loading = 0.05
         self.entry_delay = 0.0  # between the entries of the player list
@@ -383,6 +385,8 @@ class ToxikkSimulator(Ue3Simulator):
                 write_function(calls, self._controller, "ClientTravel", url, 2, False, guid)
                 self.update(visitor, CONTROLLER, calls)
         await asyncio.sleep(self.countdown)
+        if all(player.bot for player in self.players):
+            level, options, exists, restart = self.first[0], f"Game={self.first[1]}", True, False
         self.silent = True
         self.end_visits()
         self._views.clear()

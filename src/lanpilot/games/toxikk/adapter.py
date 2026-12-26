@@ -10,6 +10,8 @@ in and use the game's console, so LANPilot does the same as a spectator
 * The map list is the one of the server's map vote: one entry per map and game type.
   **A map the server does not have ends the server process**, so before every change the
   map is looked up in the server's current list.
+* After it has sent a change of the map, LANPilot stays until the server ends the visit: a
+  server without any visitor drops the change and loads its first map.
 * The server looks a player up by name first and by number second. A player who takes
   another's number as a name would be kicked instead of them; the kick avoids that.
 * Console commands run, but their output stays in the server's log: the game throws it away
@@ -301,7 +303,8 @@ class ToxikkAdapter(GameAdapter):
                 )
             game_class = found.extra[GAME_CLASS_KEY]
             travel = await session.change_map(f"{found.key}?Game={game_class}")
-            await self._leave()
+        # LANPilot stays until the server ends the visit. If nobody was there during the
+        # countdown, the game would load the map the server was started with instead.
         if not travel.map_exists:
             raise CommandRejectedError(
                 M(
@@ -316,8 +319,7 @@ class ToxikkAdapter(GameAdapter):
             raise UnsupportedError(M("{game} cannot restart only the round", game=self.name))
         started = time.monotonic()
         async with self._visit(admin=True) as session:
-            await session.restart()
-            await self._leave()
+            await session.restart()  # and stay, as in change_map()
         await self._await_map(started, None)
 
     async def _await_map(self, started: float, wanted: tuple[str, str] | None) -> None:
@@ -328,14 +330,14 @@ class ToxikkAdapter(GameAdapter):
         self._loading_until = announced + LOADING_SECONDS
         before = self._running
         again = wanted is None or wanted == before
-        was_away = still_there = False
+        was_away = old_map = False
         while time.monotonic() - started < CHANGE_SECONDS:
             try:
                 raw = await self._beacon()
             except ServerUnreachableError:
-                # A busy server can miss a query during the countdown as well.
+                # A single lost answer during the countdown is not the server loading.
                 was_away = was_away or time.monotonic() - announced > COUNTDOWN_SECONDS
-                still_there = False
+                old_map = False
             else:
                 now = _running(raw)
                 if was_away if again else now == wanted:
@@ -346,9 +348,9 @@ class ToxikkAdapter(GameAdapter):
                     raise CommandRejectedError(
                         M("The server loaded {map} instead.", map=str(raw["map"])[:64])
                     )
-                still_there = True
+                old_map = True
             await asyncio.sleep(POLL_SECONDS)
-        if still_there and not again:
+        if old_map and not again:
             self._loading_until = 0.0
             raise CommandRejectedError(M("The server announced the change but did not make it."))
         # Still loading: the next status tells.

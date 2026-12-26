@@ -373,10 +373,9 @@ async def test_another_map_than_the_wanted_one_is_reported(
     await control.close()
 
 
-async def test_a_busy_server_that_misses_a_query_still_changes(
+async def test_a_lost_answer_in_the_countdown_is_not_the_change(
     server: ToxikkSimulator, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Measured: a query in the countdown got no answer, the next one named the old map."""
     monkeypatch.setattr(toxikk, "COUNTDOWN_SECONDS", 0.0)
     server.countdown = 0.6
     answers = [0]
@@ -394,6 +393,17 @@ async def test_a_busy_server_that_misses_a_query_still_changes(
     await control.change_map(DEKK)
     assert (await control.query()).map == MapRef("BL-Dekk")
     assert answers[0] > 5
+    await control.close()
+
+
+async def test_lanpilot_stays_until_the_server_changes(server: ToxikkSimulator) -> None:
+    """A server nobody visits during the countdown loads its first map instead."""
+    server.countdown = 0.5
+    control = adapter(server)
+    await control.change_map(DEKK)
+    assert (await control.query()).map == MapRef("BL-Dekk")
+    await control.restart(RestartMode.HARD)
+    assert (await control.query()).map == MapRef("BL-Dekk")
     await control.close()
 
 

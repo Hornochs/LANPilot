@@ -150,9 +150,13 @@ log.
   the same visitor for five seconds. LANPilot sends a refused password once and then waits for
   another one to be entered.
 - `ServerChangeMap("BL-Dekk?Game=cruzade.CRZTeamGame")`: the server sends `ClientTravel` with
-  the map package's GUID at once, waits four seconds and loads. It ends all connections; the
-  new map was up 8 to 14 seconds after the call. LANPilot waits up to 11 seconds and compares
-  what the beacon reports.
+  the map package's GUID at once, counts down four seconds and loads. It ends all connections;
+  the new map was up 8 to 14 seconds after the call. LANPilot waits up to 11 seconds for the
+  beacon to name the new map and reports it if the old one is still running then.
+- **Whoever changes the map has to stay for the countdown.** If neither a player nor a
+  spectator is there and the map has been running for more than 60 seconds (`RestartWait`), the
+  game restarts within a second and loads the map the server was started with instead. LANPilot
+  therefore stays connected until the server ends the visit.
 - `ServerKickBan(target, ban)`: **the server compares the target with all names first and only
   then with the numbers.** Kicking number 266 removed the player who was called "266" instead.
   LANPilot uses the name if somebody has taken the number as a name, and refuses if that is not

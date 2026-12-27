@@ -97,8 +97,8 @@ The TOXIKK adapter (7.7) was run against a TOXIKK 1.2 server in LAN mode: status
 list, change of map and game type (five game types), restart, a missing map, right, wrong and
 empty passwords, a game password, the player list with bots and teams, kick, taken spectator
 places, the console and a server restart behaved as [games/toxikk.md](games/toxikk.md)
-describes. The other players were LANPilot's own connections; players on real game clients
-could not be tried.
+describes. The other players were LANPilot's own connections; with a player on the real game
+client only the kick has been tried (2026-12-27).
 
 **In progress:** release 1.0.1 (with 7.1, 7.4, 7.5 and ElDewrito of 7.2), prepared on its own branch; releases are
 published by the maintainer.
@@ -317,7 +317,7 @@ Player management should be checked with real players at the next LAN party (see
 - ElDewrito with a player: whether `Game.Start` starts the game set up in the lobby, the
   status while a game runs, and the `Server.ListPlayers` format, kick and ban (taken from the
   0.6 source); see [games/eldewrito.md](games/eldewrito.md#open).
-- TOXIKK with players on real game clients, Arch Rivals, mods and custom maps; see
+- TOXIKK with players on real game clients (all but the kick), Arch Rivals, mods and custom maps; see
   [games/toxikk.md](games/toxikk.md#open).
 - GameTracker and GameBanana: terms of use not confirmed; these image sources are therefore
   low priority and can be disabled individually.

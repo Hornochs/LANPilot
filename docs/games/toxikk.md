@@ -2,11 +2,12 @@
 
 | Game | Adapter | State |
 |---|---|---|
-| TOXIKK 1.2 (Windows server, also under Wine) | `toxikk` | implemented, verified against a real server; not yet tried with players on real game clients (see "Open") |
+| TOXIKK 1.2 (Windows server, also under Wine) | `toxikk` | implemented, verified against a real server; of players on real game clients only the kick has been tried (see "Open") |
 
 Measured on 2026-12-26 against the Windows dedicated server of TOXIKK 1.2 (Unreal Engine 3,
 engine version 12791, built 2015-01-29) under Wine 10 on Debian 13. Other players were played
-by LANPilot's own implementation of the game connection. Everything below was observed on
+by LANPilot's own implementation of the game connection, except for one player on the real game
+client on 2026-12-27. Everything below was observed on
 that server unless marked otherwise.
 
 TOXIKK has no RCON, no WebAdmin and no other remote control. An administrator joins the game,
@@ -163,6 +164,10 @@ log.
   LANPilot uses the name if somebody has taken the number as a name, and refuses if that is not
   unique either. Administrators cannot be kicked. Kicked bots are replaced when the server
   fills up with bots (`numplay`). The entry of a kicked player goes away after about two seconds.
+- A kick of a player on the real game client (measured once, a name with a non-ASCII character):
+  the player ends up in the main menu, does not come back by itself and can join again by hand.
+  The server's log shows a new connection from the same address in the second of the kick, which
+  stayed until the next map change; what it is, and whether it takes a place, is not known.
 - `ServerAdmin(command)` runs any console command, **but its output is never sent**: the engine
   returns an empty text when output also goes to the log, and TOXIKK always asks for the log.
   The output is in `UDKGame/Logs/Launch.log` on the server (written with a delay unless the
@@ -188,7 +193,8 @@ The first five were loaded on the test server through LANPilot, each followed by
 
 ## Open
 
-- Players on real game clients: whether anything LANPilot does disturbs them, their pings and
-  scores in the list, and a kick. So far the other players were LANPilot's own connections.
+- Players on real game clients: whether they come along when LANPilot changes the map, whether
+  anything LANPilot does disturbs them, and their pings, scores and teams in the list. Only the
+  kick has been tried, with one player.
 - Arch Rivals and time trials, servers with mods or mutators, custom maps.
 - A server in internet mode: its refusal is taken from the game's scripts.

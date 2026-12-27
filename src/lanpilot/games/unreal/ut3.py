@@ -14,6 +14,10 @@ page (``current/players``) lists only human players, each with a form that names
 by a key (player id, unique id and join time) and an action. A ban (by IP address) also
 kicks; bots cannot be removed there.
 
+Bots fill the server up to ``DesiredPlayerCount`` players. The WebAdmin's console prints that
+number and the difficulty (``getall``) and changes the number (``AddBots``, ``KillBots``). The
+difficulty belongs to the level, so LANPilot adds it to the options of the next map it loads.
+
 The console (``/console``) answers on the same page, unless ``bConsoleEnabled=false`` in
 ``[WebAdmin.WebAdmin]`` switched it off (then the page does not exist).
 """
@@ -29,6 +33,9 @@ from pydantic import Field, SecretStr
 
 from lanpilot.core.adapters import (
     AuthenticationError,
+    BotMode,
+    BotOptions,
+    BotSettings,
     Capability,
     CommandRejectedError,
     ConnectionSettings,
@@ -50,9 +57,11 @@ from lanpilot.core.transports.uweb import (
     table,
 )
 from lanpilot.games.unreal.common import (
+    BOT_LEVELS,
     GAME_CLASS,
     MAP_NAME,
     MAX_NAME_LENGTH,
+    bot_level,
     parse_count,
     split_options,
     valid_options,
@@ -67,6 +76,9 @@ OPTIONS_KEY = "options"
 LABEL_TITLE = re.compile(r".*\(([^()]{1,100})\)\s*")
 PLAYERS = re.compile(r"(\d{1,4})\s*\((\d{1,4})\)")
 LINK_SETUP = re.compile(r"\?LinkSetup=[^?]*", re.IGNORECASE)
+BOT_URL_OPTIONS = re.compile(r"\?(?:NumPlay|Difficulty)=[^?]*", re.IGNORECASE)
+MOST_PLAYERS = 32  # the game's limit for NumPlay
+BOTS_AT_ONCE = 9  # AddBots brings no more; the next one goes on
 CHANGING = "changing the current game"
 # getPlayerKey(): PlayerID "_" unique id "_" CreationTime, e.g. "257_0x0000000000000000_31.42".
 PLAYER_KEY = re.compile(r"[0-9]{1,9}_[0-9A-Za-z]{1,40}_[0-9.]{1,20}")
@@ -112,9 +124,19 @@ class UT3Adapter(GameAdapter):
             Capability.BAN,
             Capability.CONSOLE,
             Capability.DISCOVER,
+            Capability.BOTS,
         }
     )
     connection_schema = UT3Connection
+    bot_options = BotOptions(
+        modes=(BotMode.FILL,),
+        levels=BOT_LEVELS,
+        max_count=MOST_PLAYERS,
+        hint=M(
+            "The number changes at once. A new difficulty takes effect when LANPilot changes the "
+            "map or reloads the level."
+        ),
+    )
     image_lookup: ClassVar[Mapping[str, str]] = {
         "unreal_archive": "Unreal Tournament 3",
         "liandri": "Unreal Tournament 3",
@@ -132,6 +154,7 @@ class UT3Adapter(GameAdapter):
         # Learnt from the map list: game type class -> name, map key -> title.
         self._game_names: dict[str, str] = {}
         self._titles: dict[str, str] = {}
+        self._bots: BotSettings | None = None  # as LANPilot set them
 
     @classmethod
     async def discover(
@@ -277,6 +300,60 @@ class UT3Adapter(GameAdapter):
         if any(key == player.id for key, _, _, _ in self._humans(page)):
             raise CommandRejectedError(M("The server did not remove the player."))
 
+    # --- bots --------------------------------------------------------------------------
+
+    async def _game_value(self, name: str) -> str:
+        """A variable of the running game: ``0) UTDeathmatch DM-Deck....DesiredPlayerCount = 1``."""
+        answer = await self.console(f"getall UTGame {name}")
+        match = re.search(rf"\.{name} = ([A-Za-z0-9.-]{{1,20}})", answer)
+        if match is None:
+            raise ProtocolError(M("The server did not tell the value of {name}.", name=name))
+        return match[1]
+
+    async def _game_number(self, name: str) -> int:
+        return parse_count(await self._game_value(name)) or 0
+
+    async def read_bots(self) -> BotSettings:
+        desired = await self._game_number("DesiredPlayerCount")
+        difficulty = bot_level(await self._game_value("GameDifficulty"))
+        # A level starts with 1 at least, which brings no bots: the first player is that one.
+        count = desired if desired > 1 else 0
+        if self._bots is None:
+            return BotSettings(count, BotMode.FILL, difficulty)
+        if max(1, self._bots.count) == max(1, desired):
+            count = self._bots.count
+        waits = difficulty != self._bots.level
+        return BotSettings(count, BotMode.FILL, self._bots.level, pending=waits)
+
+    async def set_bots(self, settings: BotSettings) -> None:
+        count = settings.count
+        if settings.level not in BOT_LEVELS or not 0 <= count <= MOST_PLAYERS:
+            raise CommandRejectedError(M("These bot settings cannot be sent to the server."))
+        desired = await self._game_number("DesiredPlayerCount")
+        people = await self._game_number("NumPlayers")
+        playing = await self._game_number("NumBots")
+        if max(1, desired) != max(1, count) or (playing and not count):
+            await self._fill_up(count, people, max(desired, people + playing))
+        self._bots = settings
+
+    async def _fill_up(self, count: int, people: int, reached: int) -> None:
+        """``AddBots`` adds to ``reached``, the number the server fills up to or the players it
+        has, whichever is more."""
+        if count < reached:
+            # Bots that are too many would stay until they are killed. KillBots also makes the
+            # server fill up only to the people who are there now.
+            await self.console("KillBots")
+            reached = people
+        if count or people:
+            await self.console(f"AddBots {count - reached:d}")
+        for _ in range(BOTS_AT_ONCE, count - people, BOTS_AT_ONCE):
+            await self.console("AddBots 0")
+
+    def forget_bots(self) -> None:
+        self._bots = None
+
+    # --- console -----------------------------------------------------------------------
+
     async def console(self, command: str) -> str:
         try:
             _, answer = await self._post(f"{ROOT}/console", {"command": command})
@@ -349,12 +426,16 @@ class UT3Adapter(GameAdapter):
             or not valid_options(options)
         ):
             raise CommandRejectedError(M("This map or game type cannot be sent to the server."))
+        extra = LINK_SETUP.sub("", running)
+        if self._bots is not None:
+            bots = f"?NumPlay={max(1, self._bots.count)}?Difficulty={self._bots.level}"
+            extra = BOT_URL_OPTIONS.sub("", extra) + bots
         fields = {
             "gametype": game_class,
             "map": name + options,
             "action": "change",
             "mutatorGroupCount": form.inputs.get("mutatorGroupCount", "0"),
-            "urlextra": LINK_SETUP.sub("", running),
+            "urlextra": extra,
         }
         for field_name, values in form.checked.items():
             if field_name.startswith("mutgroup") and values:

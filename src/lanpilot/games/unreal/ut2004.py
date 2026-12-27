@@ -14,9 +14,16 @@ from typing import ClassVar
 
 from pydantic import Field, SecretStr
 
-from lanpilot.core.adapters import Capability, DiscoveredServer, ProtocolError
+from lanpilot.core.adapters import (
+    BotMode,
+    BotOptions,
+    Capability,
+    CommandRejectedError,
+    DiscoveredServer,
+    ProtocolError,
+)
 from lanpilot.core.transports.uweb import read_page
-from lanpilot.games.unreal.common import GAME_CLASS, split_options
+from lanpilot.games.unreal.common import BOT_LEVELS, GAME_CLASS, bot_level, split_options
 from lanpilot.games.unreal.discovery import discover_ut2004
 from lanpilot.games.unreal.webadmin import ROOT, WebAdminAdapter, WebAdminConnection
 from lanpilot.i18n import M
@@ -65,6 +72,15 @@ class UT2004Adapter(WebAdminAdapter):
     # XWebAdmin's CheckBox(): value "True". Bots have a kick box but no ban box.
     kick_box = ("Kick", "True")
     ban_box = ("Ban", "True")
+    bot_options = BotOptions(
+        modes=(BotMode.FILL,),
+        levels=BOT_LEVELS,
+        max_count=32,
+        hint=M(
+            "Bots play only while a person plays, and leave when they are killed. A new "
+            "difficulty takes effect with the next map."
+        ),
+    )
 
     @classmethod
     async def discover(
@@ -82,6 +98,31 @@ class UT2004Adapter(WebAdminAdapter):
                 {"GameType": game_class, "MapName": name + options, "Save": "Accept"},
             )
         )
+
+    async def _bot_difficulty(self, game_class: str) -> str | None:
+        page = await read_page(
+            await self._web.get(
+                f"{ROOT}/defaults_rules", {"GameType": game_class, "Filter": "Bots"}
+            )
+        )
+        if any(name.endswith(".bAdjustSkill") for name in page.checked):
+            return None
+        for name, options in page.selects.items():
+            if name.endswith(".GameDifficulty"):
+                return next((bot_level(item.value) for item in options if item.selected), None)
+        raise ProtocolError(M("The WebAdmin did not tell the difficulty of the bots."))
+
+    async def _set_bot_difficulty(self, game_class: str, level: str, running: str | None) -> None:
+        # The running level keeps its difficulty: the game refuses to change that one.
+        if not GAME_CLASS.fullmatch(game_class):
+            raise CommandRejectedError(M("These bot settings cannot be sent to the server."))
+        await self._run(f"set {game_class} bAdjustSkill False")
+        await self._run(f"set Engine.GameInfo GameDifficulty {level}")
+        if self._old_difficulty is None:
+            self._old_difficulty = running or ""
+
+    async def _remove_bots(self) -> None:
+        await self._run("killbots")
 
     async def _reload(self) -> None:
         page = await read_page(await self._web.get(f"{ROOT}/current_restart"))

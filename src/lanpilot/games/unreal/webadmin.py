@@ -14,6 +14,11 @@ stores it in its ini file.
 The console posts a command to ``current_console``; the server writes the answer into the
 WebAdmin's message log (``current_console_log``, lines starting with "> "), which also
 collects chat. The answer is what the log gained while the command ran.
+
+Bots fill the server up to ``MinPlayers`` players, a field of the player page. The difficulty
+is set with the console's ``set``, because the page for it is only read by the next level and
+sends every other bot option along. Bots play only while a person does, and bots that are too
+many leave when they are killed.
 """
 
 from __future__ import annotations
@@ -26,6 +31,9 @@ from typing import ClassVar
 from pydantic import Field, SecretStr
 
 from lanpilot.core.adapters import (
+    AdapterError,
+    BotMode,
+    BotSettings,
     Capability,
     CommandRejectedError,
     ConnectionSettings,
@@ -47,6 +55,7 @@ from lanpilot.core.transports.uweb import (
     table,
 )
 from lanpilot.games.unreal.common import (
+    BOT_LEVELS,
     GAME_CLASS,
     MAP_NAME,
     MAX_NAME_LENGTH,
@@ -84,6 +93,7 @@ class WebAdminAdapter(GameAdapter):
             Capability.KICK,
             Capability.BAN,
             Capability.CONSOLE,
+            Capability.BOTS,
         }
     )
     #: The extension the WebAdmin puts after map names (UT99: ".unr").
@@ -105,9 +115,21 @@ class WebAdminAdapter(GameAdapter):
         )
         # "xdeathmatch" -> "DeathMatch", learnt from the WebAdmin's game type list.
         self._game_names: dict[str, str] = {}
+        self._level: tuple[str, str] | None = None  # the map and game type that run
+        # The difficulty of the running level, once another one was set for the next ("" if
+        # it is not known); None: nothing waits.
+        self._old_difficulty: str | None = None
 
     async def query(self) -> ServerStatus:
-        return await query_status(self._host, self._query_port, self._game_names)
+        try:
+            status = await query_status(self._host, self._query_port, self._game_names)
+        except AdapterError:
+            self._old_difficulty = None  # it loads a level or was restarted
+            raise
+        level = (status.map.key.lower() if status.map else "", status.game_type or "")
+        if level != self._level:
+            self._level, self._old_difficulty = level, None
+        return status
 
     async def list_maps(self) -> Sequence[MapRef]:
         page = await read_page(await self._web.get(f"{ROOT}/current_game"))
@@ -148,11 +170,13 @@ class WebAdminAdapter(GameAdapter):
         options = target.extra.get(OPTIONS_KEY, "")
         self._check(game_class, target.key, options)
         await self._travel(game_class, target.key, options)
+        self._old_difficulty = None
 
     async def restart(self, mode: RestartMode) -> None:
         if mode is RestartMode.SOFT:
             raise UnsupportedError(M("{game} cannot restart only the round", game=self.name))
         await self._reload()
+        self._old_difficulty = None
 
     async def list_players(self) -> Sequence[Player]:
         return self._players(await read_page(await self._web.get(f"{ROOT}/current_players")))
@@ -246,9 +270,47 @@ class WebAdminAdapter(GameAdapter):
                     return match.group(1)
         return None
 
+    # --- bots --------------------------------------------------------------------------
+
+    async def read_bots(self) -> BotSettings:
+        page = await read_page(await self._web.get(f"{ROOT}/current_players"))
+        count = parse_count(page.inputs.get("MinPlayers", ""))
+        if count is None:
+            raise ProtocolError(M("The WebAdmin's player page has an unexpected format."))
+        difficulty = await self._bot_difficulty(await self._current_class())
+        waits = self._old_difficulty is not None and self._old_difficulty != difficulty
+        return BotSettings(count, BotMode.FILL, difficulty, pending=waits)
+
+    async def set_bots(self, settings: BotSettings) -> None:
+        if settings.level not in BOT_LEVELS:
+            raise CommandRejectedError(M("These bot settings cannot be sent to the server."))
+        game_class = await self._current_class()
+        running = await self._bot_difficulty(game_class)
+        if running != settings.level:
+            await self._set_bot_difficulty(game_class, settings.level, running)
+        await self._web.post(
+            f"{ROOT}/current_players",
+            {"MinPlayers": f"{settings.count:d}", "SetMinPlayers": "Set"},
+        )
+        if not settings.count:
+            await self._remove_bots()
+
+    async def _bot_difficulty(self, game_class: str) -> str | None:
+        """The difficulty new bots get; ``None`` if the game adapts it to the players."""
+        raise NotImplementedError
+
+    async def _set_bot_difficulty(self, game_class: str, level: str, running: str | None) -> None:
+        raise NotImplementedError
+
+    async def _remove_bots(self) -> None:
+        """Send the bots away at once, where the game has a command for it."""
+
+    async def _run(self, command: str) -> None:
+        await self._web.post(f"{ROOT}/current_console", {"SendText": command, "Send": "Send"})
+
     async def console(self, command: str) -> str:
         before = await self._console_log()
-        await self._web.post(f"{ROOT}/current_console", {"SendText": command, "Send": "Send"})
+        await self._run(command)
         return "\n".join(new_lines(before, await self._console_log()))
 
     async def _console_log(self) -> list[str]:

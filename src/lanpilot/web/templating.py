@@ -36,9 +36,7 @@ NOTICES = {
     "restarted_soft": M("The match was restarted."),
     "restarted_hard": M("The level was reloaded."),
     "bots_set": M("The bots were set. LANPilot sets them again after a map change or restart."),
-    "bots_set_next_map": M(
-        "The bots were set. The new difficulty takes effect when LANPilot loads the next map."
-    ),
+    "bots_set_next_map": M("The bots were set. The new difficulty takes effect with the next map."),
     "bots_released": M("The server decides about its bots again."),
     "maps_refreshed": M("The map list was read from the server again."),
     "image_saved": M("The map image has been saved."),

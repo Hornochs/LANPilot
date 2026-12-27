@@ -78,6 +78,7 @@ src/lanpilot/
     routes_admin_scan.py ✔     /admin/scan: the on-demand LAN scan
     routes_servers.py ✔        /servers/{id} and its actions
     routes_events.py ✔         /events (server-sent events)
+    serve.py ✔                 runs Uvicorn; ends the event streams when LANPilot stops
     routes_map_images.py ✔     /map-images/<file>, /admin/servers/{id}/maps
     templates/ ✔  pages plus the fragments _card, _grid, _server_live, _status
     static/ ✔     css/app.css, js/app.js, vendor/ (htmx, htmx-ext-sse, tom-select)
@@ -862,6 +863,13 @@ authenticates with short-lived database sessions (the request dependency would p
 connection for the stream's lifetime), allows eight streams per session, 16 per user (who may
 be signed in many times) and 500 in all (`StreamLimit`), re-checks the session every 15 s,
 also while events keep the stream busy, and ends when it is gone. It sends `X-Accel-Buffering: no`.
+
+**Stopping** (`web/serve.py`). Uvicorn waits for open connections before it runs the
+application's shutdown, and an event stream never ends by itself. `serve.Server` therefore calls
+`EventBus.close()` first, which ends every stream; the browsers connect again after five seconds
+or, while a proxy answers with an error, at growing intervals. Requests in progress get
+`SHUTDOWN_TIMEOUT_SECONDS` (15) and are then cancelled. After that the lifespan stops the
+`ServerManager`, so adapters leave their game servers properly.
 
 ## Languages
 

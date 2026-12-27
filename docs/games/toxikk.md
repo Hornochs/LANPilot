@@ -2,7 +2,7 @@
 
 | Game | Adapter | State |
 |---|---|---|
-| TOXIKK 1.2 (Windows server, also under Wine) | `toxikk` | implemented, verified against a real server; of players on real game clients only the kick has been tried (see "Open") |
+| TOXIKK 1.2 (Windows server, also under Wine) | `toxikk` | implemented, verified against a real server; with a player on the real game client the kick and the map change have been tried (see "Open") |
 
 Measured on 2026-12-26 against the Windows dedicated server of TOXIKK 1.2 (Unreal Engine 3,
 engine version 12791, built 2015-01-29) under Wine 10 on Debian 13. Other players were played
@@ -153,7 +153,9 @@ log.
   another one to be entered.
 - `ServerChangeMap("BL-Dekk?Game=cruzade.CRZTeamGame")`: the server sends `ClientTravel` with
   the map package's GUID at once, counts down four seconds and loads. It ends all connections;
-  the new map was up 8 to 14 seconds after the call. LANPilot waits up to 11 seconds for the
+  the new map was up 8 to 14 seconds after the call. A player on the real game client came along
+  without doing anything (measured once, 2026-12-27): connected again in the second the new map
+  was up. LANPilot waits up to 11 seconds for the
   beacon to name the new map and reports it if the old one is still running then.
 - **Whoever changes the map has to stay for the countdown.** If neither a player nor a
   spectator is there and the map has been running for more than 60 seconds (`RestartWait`), the
@@ -193,8 +195,7 @@ The first five were loaded on the test server through LANPilot, each followed by
 
 ## Open
 
-- Players on real game clients: whether they come along when LANPilot changes the map, whether
-  anything LANPilot does disturbs them, and their pings, scores and teams in the list. Only the
-  kick has been tried, with one player.
+- Players on real game clients: whether anything LANPilot does disturbs them, and their pings,
+  scores and teams in the list. Only the kick and the map change have been tried, with one player.
 - Arch Rivals and time trials, servers with mods or mutators, custom maps.
 - A server in internet mode: its refusal is taken from the game's scripts.

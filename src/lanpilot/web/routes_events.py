@@ -16,7 +16,7 @@ from fastapi import APIRouter, Request
 from starlette.responses import PlainTextResponse, Response, StreamingResponse
 
 from lanpilot.auth import sessions
-from lanpilot.core.events import SERVER_CHANGED, Event, EventBus
+from lanpilot.core.events import CLOSED, SERVER_CHANGED, Event, EventBus
 
 router = APIRouter()
 
@@ -81,7 +81,8 @@ async def event_stream(
     keepalive_seconds: float = KEEPALIVE_SECONDS,
     on_close: Callable[[], None] | None = None,
 ) -> AsyncGenerator[str]:
-    """Yield SSE frames until the client's session ends or the client disconnects.
+    """Yield SSE frames until the client's session ends, the client disconnects or the bus is
+    closed because LANPilot stops. The browser then connects again by itself.
 
     The session is checked again every ``keepalive_seconds``, also while events keep the
     stream busy, so a signed-out or removed user stops receiving them.
@@ -96,6 +97,8 @@ async def event_stream(
                         event = await queue.get()
                 except TimeoutError:
                     event = None
+                if event is not None and event.kind == CLOSED:
+                    return
                 if time.monotonic() - checked >= keepalive_seconds:
                     if not await still_signed_in():
                         return

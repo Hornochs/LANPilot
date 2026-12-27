@@ -420,6 +420,29 @@ async def test_slow_subscriber_gets_a_resync_instead_of_a_backlog() -> None:
     assert len(received) <= 3
 
 
+async def test_closing_the_bus_ends_the_streams_even_with_a_backlog() -> None:
+    bus = EventBus(max_queue=3)
+
+    # Three events are waiting; "closed" takes their place instead of queueing behind them.
+    async def still_signed_in() -> bool:
+        return True
+
+    stream = event_stream(bus, still_signed_in=still_signed_in)
+    frames = [await anext(stream)]
+    for index in range(3):
+        bus.publish(Event(SERVER_CHANGED, index))
+    bus.close()
+    bus.publish(Event(SERVERS_CHANGED))  # too late, and harmless
+
+    async with asyncio.timeout(1):
+        frames += [frame async for frame in stream]
+        # A page that connects in the last moment is not kept waiting either.
+        late = [frame async for frame in event_stream(bus, still_signed_in=still_signed_in)]
+
+    assert frames == late == ["retry: 5000\n: connected\n\n"]
+    assert bus.subscriber_count == 0
+
+
 # --- map storage -----------------------------------------------------------------------
 
 

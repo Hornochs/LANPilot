@@ -14,6 +14,7 @@ from dataclasses import dataclass
 SERVER_CHANGED = "server"  # one server's state changed; server_id is set
 SERVERS_CHANGED = "servers"  # a server was added, edited or removed
 RESYNC = "resync"  # the subscriber missed events and should reload everything
+CLOSED = "closed"  # LANPilot is stopping: no more events; subscribers end
 
 
 @dataclass(frozen=True)
@@ -26,6 +27,7 @@ class EventBus:
     def __init__(self, *, max_queue: int = 100) -> None:
         self._max_queue = max_queue
         self._subscribers: set[asyncio.Queue[Event]] = set()
+        self._closed = False
 
     @property
     def subscriber_count(self) -> int:
@@ -35,6 +37,8 @@ class EventBus:
     def subscribe(self) -> Iterator[asyncio.Queue[Event]]:
         queue: asyncio.Queue[Event] = asyncio.Queue(self._max_queue)
         self._subscribers.add(queue)
+        if self._closed:
+            queue.put_nowait(Event(CLOSED))
         try:
             yield queue
         finally:
@@ -42,12 +46,24 @@ class EventBus:
 
     def publish(self, event: Event) -> None:
         """Deliver to every subscriber without waiting; never blocks the publisher."""
+        if self._closed:
+            return
         for queue in self._subscribers:
             try:
                 queue.put_nowait(event)
             except asyncio.QueueFull:
                 # A client that does not keep up gets one "reload everything" instead of an
                 # ever-growing backlog.
-                while not queue.empty():
-                    queue.get_nowait()
-                queue.put_nowait(Event(RESYNC))
+                _replace(queue, Event(RESYNC))
+
+    def close(self) -> None:
+        """Tell every subscriber, also later ones, that it is over."""
+        self._closed = True
+        for queue in self._subscribers:
+            _replace(queue, Event(CLOSED))
+
+
+def _replace(queue: asyncio.Queue[Event], event: Event) -> None:
+    while not queue.empty():
+        queue.get_nowait()
+    queue.put_nowait(event)

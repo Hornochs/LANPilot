@@ -433,8 +433,8 @@ class ToxikkAdapter(GameAdapter):
 
     async def read_bots(self) -> BotSettings:
         """The beacon tells the bots on the server and their difficulty, not up to how many
-        players it fills. For half a minute after a map was loaded it may tell no bots at all,
-        because an empty server lets them join later."""
+        players it fills. After a map was loaded it may tell none or too few, because an empty
+        server brings them in bit by bit."""
         raw = await self._beacon()
         people, playing, level = _bots(raw)
         count = people + playing

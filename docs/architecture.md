@@ -561,9 +561,9 @@ take 15. The kick works around the server's search by name before number (`_kick
 checked against the player list. Console commands return no output (the game discards it);
 commands that end the server, load maps or run other commands are refused in every part of a `|`
 chain. There is no ban: it would block an address LANPilot cannot see. The beacon tells how many
-bots play and their difficulty, but not up to how many players the server fills, and for half a
-minute after a map was loaded no bots at all; the adapter therefore remembers what it set until
-the server loads another level (`_bots_hold`).
+bots play and their difficulty, but not up to how many players the server fills, and an empty
+server brings its bots in only bit by bit after a map was loaded; the adapter therefore remembers
+what it set until the server loads another level (`_bots_hold`).
 
 Research results for the games not yet implemented, including what is unverified, are in
 [research/remote-control-protocols.md](research/remote-control-protocols.md).

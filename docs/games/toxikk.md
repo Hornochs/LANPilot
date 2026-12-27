@@ -200,8 +200,9 @@ Measured on 2026-12-27 without people on the server; the values were read in the
   Ridiculous, Novice, Average, Experienced, Adept, Masterful, Inhuman, Godlike. Unreal
   Tournament 3 and the server lists built on it name them differently.
 - The beacon tells the number of bots and the difficulty (setting 0). After a map was loaded an
-  empty server waits about 30 seconds before the bots join. Until then the beacon says none, or
-  still the `NumPlay` of the options if nobody has visited the server yet.
+  empty server brings no bots by itself: one joined each time a visitor (here LANPilot) left. The
+  beacon counts those, or says the `NumPlay` of the options as long as nobody has visited the
+  server. `AddBots` brings them all at once, also on an empty server.
 
 LANPilot sends `KillBots` and `AddBots` when the number changes, waits until the beacon shows
 it, and adds both options whenever it changes the map or reloads the level. For "no bots" it

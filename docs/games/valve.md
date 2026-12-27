@@ -130,9 +130,11 @@ uniqueid connected ping loss state  adr`, as on CS:Source.
 - **Number and difficulty** (measured 2026-12-27, `koth_viaduct`): `tf_bot_quota` and
   `tf_bot_quota_mode` (`normal`, `fill`, `match`) work like CS:Source's `bot_quota`, and so does
   `tf_bot_difficulty` (0 to 3, default 1, for bots that join afterwards). `tf_bot_kick all` removes the
-  bots and sets the quota to 0, but only if there were any; without `all` it needs a name.
+  bots and sets the quota to 0, but only if there were any; without `all` it does nothing.
   An empty server hibernates (`tf_allow_server_hibernation 1`) and takes no bots in until a person
-  joins. The values stay over a map change.
+  joins. With both switched off for the test, bots came once the map was loaded with a quota or one
+  bot was there; a quota set on a server that had been empty since the map was loaded brought
+  none within 20 seconds. The values stay over a map change.
 
 ## Open
 

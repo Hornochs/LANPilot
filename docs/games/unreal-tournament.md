@@ -229,7 +229,8 @@ Skilled, Adept, Masterful, Inhuman and Godlike.
   and brings at most nine bots at once; `AddBots 0` brings the next. `KillBots` removes all and sets the number
   to the people who are there. `set UTGame DesiredPlayerCount 3` does nothing.
 - A level starts with the number 1 unless the URL has `?NumPlay=`; that brings no bots.
-- The URL options stay for the maps after the one they came with.
+- The URL options stay for the maps after the one they came with. The server also saves the
+  difficulty in its `UTGame.ini`, so it outlasts a restart; the number does not.
 - **Bots travel along to the next map and keep their difficulty**: after a change from 1 to 5 the
   level had 5 and its three bots 1. LANPilot sends `KillBots` before it loads a map with another
   difficulty; new bots then have the new one. On an empty server they wait for the first person.

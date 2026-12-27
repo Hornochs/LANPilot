@@ -429,7 +429,7 @@ class ToxikkSimulator(Ue3Simulator):
                 elif key.lower() == "difficulty":
                     self.difficulty = int(value)
                 elif key.lower() == "numplay":
-                    # They join the empty server after half a minute (here: at once).
+                    # A real server that is empty brings them in bit by bit (here: at once).
                     self.players = [player for player in self.players if not player.bot]
                     self.desired = 0
                     self._add_bots(int(value))

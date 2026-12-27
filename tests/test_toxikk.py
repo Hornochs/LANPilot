@@ -1033,7 +1033,7 @@ async def test_a_new_difficulty_waits_for_the_next_map(server: ToxikkSimulator) 
 
         assert server.travels == ["BL-Dekk?Game=cruzade.CRZBloodLust?NumPlay=4?Difficulty=6"]
         await game.query()
-        # On an empty server the bots join half a minute later; until then it tells none.
+        # An empty server brings the bots in bit by bit; until then it tells fewer or none.
         waiting, server.players = server.players, []
         assert await game.read_bots() == fill(4, "6")
         server.players = waiting

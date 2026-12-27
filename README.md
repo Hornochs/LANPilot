@@ -11,8 +11,8 @@ into each machine.
 > **Counter-Strike 1.6, Source, Global Offensive and 2**, **TrackMania Nations/United
 > Forever** and **TrackMania Original/Sunrise/Nations ESWC**, **Unreal Tournament 99,
 > 2004 and 3**, **Quake III Arena and Call of Duty 1, United Offensive, 2, 4 and World at
-> War**, **ElDewrito** and **Factorio** (player management not yet on CS2). More games
-> come next.
+> War**, **ElDewrito**, **Factorio** and **TOXIKK** (player management not yet on CS2). More
+> games come next.
 > Progress is tracked in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ![The LANPilot dashboard with a card for each server](docs/images/dashboard.png)
@@ -29,7 +29,7 @@ into each machine.
 - **LAN scan** on request: finds the game servers in the configured networks without
   passwords and adds them with a pre-filled form.
 - **Map images** fetched from community sources, cached locally and pre-loadable for LAN
-  parties without internet access.
+  parties without internet access. The pictures of the TOXIKK maps come with LANPilot.
 - **Accounts** with username and password, three roles (admin, operator, viewer) and an audit
   log of every action.
 - **Interface in English and German**, chosen per user or by the browser.
@@ -62,8 +62,19 @@ into each machine.
 | Jedi Knight | Quake 3 RCON (UDP) | planned |
 | ElDewrito (Halo Online) | WebSocket RCON + HTTP status | **supported** ([details](docs/games/eldewrito.md)) |
 | Factorio | Source RCON (TCP) + LAN announcement | **supported**: status, players, kick/ban, console (refuses commands that disable achievements), opt-in restart, LAN scan ([details](docs/games/factorio.md)) |
+| TOXIKK (LAN mode) | the game's own connection (UDP) + LAN beacon | **supported**: status, map and game type change, restart, players, kick, console without output, LAN scan, bundled map pictures ([details](docs/games/toxikk.md)) |
 | Battlefield 2, Halo 1, Serious Sam | game-specific | planned |
-| Toxikk, Renegade X, and games without any remote control | none usable ([why](docs/research/remote-control-protocols.md#other-games)) | not supported |
+| Renegade X, and games without any remote control | none usable ([why](docs/research/remote-control-protocols.md#other-games)) | not supported |
+
+### TOXIKK
+
+TOXIKK has no remote control of its own: its admin commands exist only inside the game.
+LANPilot joins the server as a spectator, without the game and without Steam, and gives the
+commands from there. The server has to run in LAN mode (`?bIsLanMatch=true`).
+
+![A TOXIKK server with its map preview, bots, map change and restart](docs/images/toxikk-server.png)
+
+![The pictures of the TOXIKK maps, supplied with LANPilot](docs/images/toxikk-maps.png)
 
 ## Documentation
 
@@ -101,4 +112,5 @@ python3 -m venv .venv
 
 ## License
 
-[MIT](LICENSE). Third-party material and code provenance are listed in [NOTICE.md](NOTICE.md).
+[MIT](LICENSE), except for the bundled pictures of the TOXIKK maps, which are © REAKKTOR.
+Third-party material and code provenance are listed in [NOTICE.md](NOTICE.md).

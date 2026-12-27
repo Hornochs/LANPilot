@@ -44,6 +44,7 @@
     <p class="muted">{{ map.key }}{% if map.game_type %} · {{ map.game_type }}{% endif %}
       {%- if map.source == manual_source %} · {{ _("added by hand") }}{% endif %}
       {%- if image and providers.get(lower) %} · {{ _("image from %(provider)s", provider=providers[lower]) }}
+      {%- elif image and lower not in providers %} · {{ _("image supplied with LANPilot") }}
       {%- elif not image and misses.get(lower) %} · {{ _("image removed") if misses[lower].reason == "removed" else _("nothing found online") }}
       {%- endif %}</p>
     <form method="post" enctype="multipart/form-data"
@@ -67,7 +68,7 @@
       <button type="submit" class="link">{{ _("Remove from the list") }}</button>
     </form>
     {% endif %}
-    {% if image %}
+    {% if image and lower in providers %}
     <form method="post"
           action="{{ root }}/admin/servers/{{ server.id }}/maps/{{ map.id }}/image/delete">
       <input type="hidden" name="csrf_token" value="{{ auth.session.csrf_token }}">

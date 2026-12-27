@@ -473,6 +473,23 @@ def wanted(key: str, reach: Reach = Reach.AUTOMATIC, adapter_id: str = "cs16") -
     return Wanted(adapter_id, CS16, MapRef(key), reach)
 
 
+async def test_maps_with_a_bundled_picture_are_never_looked_up(lookups: Any) -> None:
+    factory, _, index = lookups
+    source = FixedSource("a", "https://example.org/good.png")
+    lookup = factory({"a": source})
+    fetcher = FakeFetcher({"https://example.org/good.png": png()})
+
+    for reach in Reach:
+        assert not lookup.want("toxikk", MapRef("BL-Dekk"), reach)
+        dekk = wanted("BL-Dekk", reach, "toxikk")
+        assert await lookup.lookup(fetcher, dekk) is Outcome.SKIPPED
+    assert source.asked == []
+    assert index.filename("toxikk", "BL-Dekk") is None
+
+    # A custom map of the same game is.
+    assert lookup.want("toxikk", MapRef("BL-MyMap"))
+
+
 async def test_first_usable_image_wins(lookups: Any) -> None:
     factory, sessionmaker, index = lookups
     sources = {

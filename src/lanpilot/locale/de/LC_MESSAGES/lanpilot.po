@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: LANPilot VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-18 11:38+0100\n"
+"POT-Creation-Date: 2026-12-27 19:34+0100\n"
 "PO-Revision-Date: 2026-10-20 17:12+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -261,20 +261,20 @@ msgstr "Der Wert muss eine gültige ganze Zahl sein"
 msgid "Input should be {expected}"
 msgstr "Der Wert muss {expected} sein"
 
-#: src/lanpilot/core/map_images.py:60
+#: src/lanpilot/core/map_images.py:82
 msgid "Choose an image file."
 msgstr "Eine Bilddatei auswählen."
 
-#: src/lanpilot/core/map_images.py:64
+#: src/lanpilot/core/map_images.py:86
 #, python-brace-format
 msgid "The file is larger than {megabytes} MB."
 msgstr "Die Datei ist größer als {megabytes} MB."
 
-#: src/lanpilot/core/map_images.py:74 src/lanpilot/core/map_images.py:81
+#: src/lanpilot/core/map_images.py:96 src/lanpilot/core/map_images.py:103
 msgid "The image has too many pixels."
 msgstr "Das Bild hat zu viele Pixel."
 
-#: src/lanpilot/core/map_images.py:83
+#: src/lanpilot/core/map_images.py:105
 msgid "This is not a JPEG, PNG or WebP image."
 msgstr "Das ist kein JPEG-, PNG- oder WebP-Bild."
 
@@ -460,6 +460,7 @@ msgstr "Der Server hat eine fehlerhafte RCON-Antwort geschickt."
 #: src/lanpilot/core/transports/dewrito.py:175
 #: src/lanpilot/core/transports/quake3.py:223
 #: src/lanpilot/core/transports/source_rcon.py:170
+#: src/lanpilot/games/toxikk/adapter.py:389
 msgid "The command is empty, too long or contains a line break."
 msgstr "Der Befehl ist leer, zu lang oder enthält einen Zeilenumbruch."
 
@@ -517,6 +518,7 @@ msgstr "Der Server hat das Login oder das Passwort abgelehnt."
 #: src/lanpilot/core/transports/source_rcon.py:228
 #: src/lanpilot/core/transports/source_rcon.py:253
 #: src/lanpilot/core/transports/source_rcon.py:270
+#: src/lanpilot/core/transports/ue3net.py:716
 msgid "The server's answer is too long."
 msgstr "Die Antwort des Servers ist zu lang."
 
@@ -561,6 +563,78 @@ msgstr "Das RCON-Passwort ist leer oder enthält ein Nullzeichen, was das Protok
 #: src/lanpilot/core/transports/source_rcon.py:130
 msgid "The server sent a malformed RCON packet."
 msgstr "Der Server hat ein fehlerhaftes RCON-Paket gesendet."
+
+#: src/lanpilot/core/transports/udk_beacon.py:78
+msgid "The game server's address cannot be used, or UDP port 14001 is taken here."
+msgstr "Die Adresse des Spielservers ist nicht verwendbar, oder der UDP-Port 14001 ist hier belegt."
+
+#: src/lanpilot/core/transports/udk_beacon.py:116
+#, python-brace-format
+msgid "No server on game port {port} answers, but one on {others} does."
+msgstr "Auf dem Spielport {port} antwortet kein Server, auf {others} aber schon."
+
+#: src/lanpilot/core/transports/udk_beacon.py:121
+#: src/lanpilot/core/transports/ue3net.py:498
+msgid "The game server did not answer."
+msgstr "Der Spielserver hat nicht geantwortet."
+
+#: src/lanpilot/core/transports/ue3net.py:178
+#: src/lanpilot/core/transports/ue3net.py:211
+#: src/lanpilot/core/transports/ue3net.py:321
+msgid "The server sent an incomplete message."
+msgstr "Der Server hat eine unvollständige Nachricht gesendet."
+
+#: src/lanpilot/core/transports/ue3net.py:365
+#, python-brace-format
+msgid "The server refused the connection: {reason}"
+msgstr "Der Server hat die Verbindung abgelehnt: {reason}"
+
+#: src/lanpilot/core/transports/ue3net.py:488
+msgid "The game server's address cannot be used."
+msgstr "Die Adresse des Spielservers ist nicht verwendbar."
+
+#: src/lanpilot/core/transports/ue3net.py:507
+msgid "The command is too long for the game's protocol."
+msgstr "Der Befehl ist zu lang für das Protokoll des Spiels."
+
+#: src/lanpilot/core/transports/ue3net.py:510
+#: src/lanpilot/games/toxikk/session.py:196
+#: src/lanpilot/games/toxikk/session.py:201
+msgid "The server closed the object LANPilot wanted to use."
+msgstr "Der Server hat das Objekt geschlossen, das LANPilot verwenden wollte."
+
+#: src/lanpilot/core/transports/ue3net.py:546
+#: src/lanpilot/core/transports/ue3net.py:814
+msgid "The connection to the game server was closed."
+msgstr "Die Verbindung zum Spielserver wurde geschlossen."
+
+#: src/lanpilot/core/transports/ue3net.py:550
+msgid "Nothing answers on the game port."
+msgstr "Auf dem Spielport antwortet nichts."
+
+#: src/lanpilot/core/transports/ue3net.py:564
+#: src/lanpilot/core/transports/ue3net.py:627
+msgid "The server sends data LANPilot does not understand."
+msgstr "Der Server sendet Daten, die LANPilot nicht versteht."
+
+#: src/lanpilot/core/transports/ue3net.py:570
+#: src/lanpilot/core/transports/ue3net.py:576
+msgid "The server sent a malformed packet."
+msgstr "Der Server hat ein fehlerhaftes Paket gesendet."
+
+#: src/lanpilot/core/transports/ue3net.py:649
+msgid "The server ended the connection."
+msgstr "Der Server hat die Verbindung beendet."
+
+#: src/lanpilot/core/transports/ue3net.py:675
+msgid "The server runs another version of the game."
+msgstr "Auf dem Server läuft eine andere Version des Spiels."
+
+#: src/lanpilot/core/transports/ue3net.py:741
+#: src/lanpilot/core/transports/ue3net.py:801
+#: src/lanpilot/games/toxikk/session.py:182
+msgid "The game server stopped answering."
+msgstr "Der Spielserver antwortet nicht mehr."
 
 #: src/lanpilot/core/transports/uweb.py:109
 msgid "The WebAdmin's page is too large to read."
@@ -631,7 +705,7 @@ msgid "That player is not on the server."
 msgstr "Dieser Spieler ist nicht auf dem Server."
 
 #: src/lanpilot/games/eldewrito.py:119
-#: src/lanpilot/games/factorio/adapter.py:93
+#: src/lanpilot/games/factorio/adapter.py:94
 msgid "RCON port"
 msgstr "RCON-Port"
 
@@ -648,7 +722,7 @@ msgid "Server.Port in the server's dewrito_prefs.cfg: its HTTP status server (de
 msgstr "Server.Port in der dewrito_prefs.cfg des Servers: sein HTTP-Status-Server (Standard 11775, TCP)."
 
 #: src/lanpilot/games/eldewrito.py:135
-#: src/lanpilot/games/factorio/adapter.py:95
+#: src/lanpilot/games/factorio/adapter.py:96
 #: src/lanpilot/games/quake3/common.py:82
 #: src/lanpilot/games/valve/goldsrc.py:83 src/lanpilot/games/valve/source.py:79
 msgid "RCON password"
@@ -658,7 +732,8 @@ msgstr "RCON-Passwort"
 msgid "Server.RconPassword in the server's dewrito_prefs.cfg."
 msgstr "Server.RconPassword in der dewrito_prefs.cfg des Servers."
 
-#: src/lanpilot/games/eldewrito.py:260 src/lanpilot/games/unreal/ut3.py:351
+#: src/lanpilot/games/eldewrito.py:260 src/lanpilot/games/toxikk/adapter.py:287
+#: src/lanpilot/games/unreal/ut3.py:351
 #: src/lanpilot/games/unreal/webadmin.py:279
 msgid "This map or game type cannot be sent to the server."
 msgstr "Diese Map oder dieser Spielmodus kann nicht an den Server gesendet werden."
@@ -692,6 +767,7 @@ msgid "The player is no longer on the server."
 msgstr "Der Spieler ist nicht mehr auf dem Server."
 
 #: src/lanpilot/games/eldewrito.py:376 src/lanpilot/games/eldewrito.py:387
+#: src/lanpilot/games/toxikk/adapter.py:378
 #: src/lanpilot/games/unreal/ut3.py:278
 #: src/lanpilot/games/unreal/webadmin.py:176
 msgid "The server did not remove the player."
@@ -702,23 +778,24 @@ msgstr "Der Server hat den Spieler nicht entfernt."
 msgid "The server did not report this player's IP address, so it cannot ban it."
 msgstr "Der Server hat die IP-Adresse dieses Spielers nicht gemeldet, daher kann sie nicht gebannt werden."
 
-#: src/lanpilot/games/factorio/adapter.py:96
+#: src/lanpilot/games/factorio/adapter.py:97
 msgid "The value of --rcon-password on the server's command line."
 msgstr "Der Wert von --rcon-password in der Befehlszeile des Servers."
 
-#: src/lanpilot/games/factorio/adapter.py:98
+#: src/lanpilot/games/factorio/adapter.py:99
+#: src/lanpilot/games/toxikk/adapter.py:132
 msgid "Game port"
 msgstr "Spielport"
 
-#: src/lanpilot/games/factorio/adapter.py:101
+#: src/lanpilot/games/factorio/adapter.py:102
 msgid "The server is started again automatically after /quit"
 msgstr "Der Server wird nach /quit automatisch wieder gestartet"
 
-#: src/lanpilot/games/factorio/adapter.py:103
+#: src/lanpilot/games/factorio/adapter.py:104
 msgid "For example systemd with Restart=always and --start-server-load-latest. Only then may LANPilot restart it."
 msgstr "Zum Beispiel systemd mit Restart=always und --start-server-load-latest. Nur dann darf LANPilot ihn neu starten."
 
-#: src/lanpilot/games/factorio/adapter.py:140
+#: src/lanpilot/games/factorio/adapter.py:141
 #, python-brace-format
 msgid ""
 "{items}\n"
@@ -727,75 +804,75 @@ msgstr ""
 "{items}\n"
 "… und {count} weitere"
 
-#: src/lanpilot/games/factorio/adapter.py:151
+#: src/lanpilot/games/factorio/adapter.py:152
 msgid "Factorio commands start with /. Other lines would be sent to the chat."
 msgstr "Factorio-Befehle beginnen mit /. Andere Zeilen würden in den Chat geschickt."
 
-#: src/lanpilot/games/factorio/adapter.py:156
+#: src/lanpilot/games/factorio/adapter.py:157
 msgid "LANPilot does not stop Factorio servers from the console. Use Restart, which is offered only for servers that are started again automatically."
 msgstr "LANPilot stoppt Factorio-Server nicht über die Konsole. Nutze Neustarten; das gibt es nur für Server, die automatisch wieder gestartet werden."
 
-#: src/lanpilot/games/factorio/adapter.py:163
+#: src/lanpilot/games/factorio/adapter.py:164
 msgid "LANPilot does not send this command: it would turn off achievements or damage the game."
 msgstr "LANPilot sendet diesen Befehl nicht: Er würde die Errungenschaften abschalten oder das Spiel beschädigen."
 
-#: src/lanpilot/games/factorio/adapter.py:222
+#: src/lanpilot/games/factorio/adapter.py:223
 msgid "The server's answer has an unexpected format."
 msgstr "Die Antwort des Servers hat ein unerwartetes Format."
 
-#: src/lanpilot/games/factorio/adapter.py:260
+#: src/lanpilot/games/factorio/adapter.py:261
 msgid "Version"
 msgstr "Version"
 
-#: src/lanpilot/games/factorio/adapter.py:261
+#: src/lanpilot/games/factorio/adapter.py:262
 msgid "Planets"
 msgstr "Planeten"
 
-#: src/lanpilot/games/factorio/adapter.py:263
+#: src/lanpilot/games/factorio/adapter.py:264
 msgid "Mods"
 msgstr "Mods"
 
-#: src/lanpilot/games/factorio/adapter.py:269
+#: src/lanpilot/games/factorio/adapter.py:270
 msgid "Map age"
 msgstr "Alter der Map"
 
-#: src/lanpilot/games/factorio/adapter.py:269
+#: src/lanpilot/games/factorio/adapter.py:270
 #, python-brace-format
 msgid "{hours} h {minutes} min"
 msgstr "{hours} h {minutes} min"
 
-#: src/lanpilot/games/factorio/adapter.py:272
+#: src/lanpilot/games/factorio/adapter.py:273
 msgid "Players ever joined"
 msgstr "Spieler insgesamt"
 
-#: src/lanpilot/games/factorio/adapter.py:275
+#: src/lanpilot/games/factorio/adapter.py:276
 msgid "Autosave"
 msgstr "Automatisches Speichern"
 
-#: src/lanpilot/games/factorio/adapter.py:275
+#: src/lanpilot/games/factorio/adapter.py:276
 #, python-brace-format
 msgid "every {minutes} min"
 msgstr "alle {minutes} min"
 
-#: src/lanpilot/games/factorio/adapter.py:300
+#: src/lanpilot/games/factorio/adapter.py:301
 msgid "This player name cannot be sent to the server."
 msgstr "Dieser Spielername kann nicht an den Server geschickt werden."
 
-#: src/lanpilot/games/factorio/adapter.py:303
+#: src/lanpilot/games/factorio/adapter.py:304
 #, python-brace-format
 msgid "No player named {name} is online."
 msgstr "Es ist kein Spieler namens {name} online."
 
-#: src/lanpilot/games/factorio/adapter.py:311
+#: src/lanpilot/games/factorio/adapter.py:312
 msgid "Restarting is switched off for this server. Enable it in the server's settings if the server is started again automatically after /quit."
 msgstr "Neustarten ist für diesen Server ausgeschaltet. Schalte es in den Einstellungen des Servers ein, wenn der Server nach /quit automatisch wieder gestartet wird."
 
-#: src/lanpilot/games/factorio/adapter.py:324
+#: src/lanpilot/games/factorio/adapter.py:325
 #, python-brace-format
 msgid "Saving the map took longer than {seconds} seconds, so the server was not stopped."
 msgstr "Das Speichern der Map hat länger als {seconds} Sekunden gedauert, darum wurde der Server nicht gestoppt."
 
-#: src/lanpilot/games/factorio/adapter.py:334
+#: src/lanpilot/games/factorio/adapter.py:335
 #, python-brace-format
 msgid "The server could not save the map, so it was not stopped: {answer}"
 msgstr "Der Server konnte die Map nicht speichern, darum wurde er nicht gestoppt: {answer}"
@@ -827,6 +904,143 @@ msgstr "Der Server hat nicht gemeldet, welche Map läuft."
 #: src/lanpilot/games/quake3/common.py:361
 msgid "The server reported this player more than once, so LANPilot does not act on it."
 msgstr "Der Server hat diesen Spieler mehrfach gemeldet, daher unternimmt LANPilot nichts."
+
+#: src/lanpilot/games/toxikk/adapter.py:134
+msgid "The server must run in LAN mode (?bIsLanMatch=true) in the same network as LANPilot."
+msgstr "Der Server muss im LAN-Modus laufen (?bIsLanMatch=true) und im selben Netz wie LANPilot stehen."
+
+#: src/lanpilot/games/toxikk/adapter.py:140
+msgid "Admin password"
+msgstr "Admin-Passwort"
+
+#: src/lanpilot/games/toxikk/adapter.py:141
+msgid "AdminPassword in [Engine.AccessControl] of UDKGame.ini."
+msgstr "AdminPassword in [Engine.AccessControl] der UDKGame.ini."
+
+#: src/lanpilot/games/toxikk/adapter.py:183
+msgid "The server is loading a map and does not answer meanwhile."
+msgstr "Der Server lädt gerade eine Map und antwortet so lange nicht."
+
+#: src/lanpilot/games/toxikk/adapter.py:234
+msgid "The server refused the admin password. Edit the server to enter another one."
+msgstr "Der Server hat das Admin-Passwort abgelehnt. Den Server bearbeiten, um ein anderes einzugeben."
+
+#: src/lanpilot/games/toxikk/adapter.py:280
+#: src/lanpilot/games/toxikk/session.py:272
+#: src/lanpilot/games/toxikk/session.py:279
+msgid "The server did not send its map list."
+msgstr "Der Server hat seine Map-Liste nicht gesendet."
+
+#: src/lanpilot/games/toxikk/adapter.py:299
+msgid "The server's map list does not have this map any more. A TOXIKK server crashes when it is told to load a map it does not have, so LANPilot does not try. Refresh the map list."
+msgstr "Diese Map steht nicht mehr in der Map-Liste des Servers. Ein TOXIKK-Server stürzt ab, wenn er eine Map laden soll, die er nicht hat, deshalb versucht LANPilot es nicht. Bitte die Map-Liste aktualisieren."
+
+#: src/lanpilot/games/toxikk/adapter.py:311
+msgid "The server's map list names a map it does not have. A TOXIKK server crashes because of that."
+msgstr "Die Map-Liste des Servers nennt eine Map, die er nicht hat. Ein TOXIKK-Server stürzt dadurch ab."
+
+#: src/lanpilot/games/toxikk/adapter.py:319
+#: src/lanpilot/games/unreal/ut3.py:221
+#: src/lanpilot/games/unreal/webadmin.py:154
+#: src/lanpilot/games/valve/goldsrc.py:144
+#: src/lanpilot/games/valve/source.py:170
+#, python-brace-format
+msgid "{game} cannot restart only the round"
+msgstr "{game} kann die Runde nicht allein neu starten"
+
+#: src/lanpilot/games/toxikk/adapter.py:349
+#, python-brace-format
+msgid "The server loaded {map} instead."
+msgstr "Der Server hat stattdessen {map} geladen."
+
+#: src/lanpilot/games/toxikk/adapter.py:355
+msgid "The server announced the change but did not make it."
+msgstr "Der Server hat den Wechsel angekündigt, aber nicht ausgeführt."
+
+#: src/lanpilot/games/toxikk/adapter.py:374
+msgid "The player has left the server."
+msgstr "Der Spieler hat den Server verlassen."
+
+#: src/lanpilot/games/toxikk/adapter.py:376
+msgid "TOXIKK does not kick administrators."
+msgstr "TOXIKK wirft keine Administratoren vom Server."
+
+#: src/lanpilot/games/toxikk/adapter.py:397
+#, python-brace-format
+msgid "LANPilot does not send {command}: it can end the server. Change the map on the server page."
+msgstr "LANPilot sendet {command} nicht: Der Befehl kann den Server beenden. Die Map lässt sich auf der Serverseite wechseln."
+
+#: src/lanpilot/games/toxikk/adapter.py:407
+msgid "The command was sent. TOXIKK writes the output only to its own log (UDKGame/Logs/Launch.log)."
+msgstr "Der Befehl wurde gesendet. TOXIKK schreibt die Ausgabe nur in sein eigenes Log (UDKGame/Logs/Launch.log)."
+
+#: src/lanpilot/games/toxikk/adapter.py:475
+msgid "Another player uses this player's number as a name, and the server would remove that one instead."
+msgstr "Ein anderer Spieler verwendet die Nummer dieses Spielers als Namen, und der Server würde stattdessen ihn entfernen."
+
+#: src/lanpilot/games/toxikk/adapter.py:484
+msgid "Bots"
+msgstr "Bots"
+
+#: src/lanpilot/games/toxikk/adapter.py:485
+msgid "Score limit"
+msgstr "Punktelimit"
+
+#: src/lanpilot/games/toxikk/adapter.py:486
+msgid "Time limit"
+msgstr "Zeitlimit"
+
+#: src/lanpilot/games/toxikk/adapter.py:491
+#, python-brace-format
+msgid "{minutes} min"
+msgstr "{minutes} min"
+
+#: src/lanpilot/games/toxikk/adapter.py:495
+msgid "Mutators"
+msgstr "Mutatoren"
+
+#: src/lanpilot/games/toxikk/session.py:141
+msgid "The game server answers too slowly."
+msgstr "Der Spielserver antwortet zu langsam."
+
+#: src/lanpilot/games/toxikk/session.py:144
+msgid "LANPilot does not know its way around this server: the game type may come from a mod, or the game's version is another one."
+msgstr "LANPilot kennt sich auf diesem Server nicht aus: Der Spielmodus stammt vielleicht aus einer Mod, oder das Spiel hat eine andere Version."
+
+#: src/lanpilot/games/toxikk/session.py:159
+msgid "The server runs a version of TOXIKK LANPilot does not know."
+msgstr "Auf dem Server läuft eine Version von TOXIKK, die LANPilot nicht kennt."
+
+#: src/lanpilot/games/toxikk/session.py:177
+msgid "The admin password is empty."
+msgstr "Das Admin-Passwort ist leer."
+
+#: src/lanpilot/games/toxikk/session.py:184
+#: src/lanpilot/games/toxikk/session.py:453
+#: src/lanpilot/games/toxikk/session.py:485
+msgid "The server refused the admin password."
+msgstr "Der Server hat das Admin-Passwort abgelehnt."
+
+#: src/lanpilot/games/toxikk/session.py:219
+msgid "The server did not start the change. It may be changing the map already."
+msgstr "Der Server hat den Wechsel nicht begonnen. Vielleicht wechselt er die Map gerade schon."
+
+#: src/lanpilot/games/toxikk/session.py:457
+#, python-brace-format
+msgid "The server has a game password. LANPilot can only join it if the admin password has no spaces and none of these characters: {characters}"
+msgstr "Der Server hat ein Spielpasswort. LANPilot kann nur beitreten, wenn das Admin-Passwort keine Leerzeichen und keines dieser Zeichen enthält: {characters}"
+
+#: src/lanpilot/games/toxikk/session.py:480
+msgid "All spectator places of the server are taken. LANPilot needs one (MaxSpectators in UDKGame.ini)."
+msgstr "Alle Zuschauerplätze des Servers sind belegt. LANPilot braucht einen (MaxSpectators in der UDKGame.ini)."
+
+#: src/lanpilot/games/toxikk/session.py:487
+msgid "The server has banned the address of LANPilot."
+msgstr "Der Server hat die Adresse von LANPilot gesperrt."
+
+#: src/lanpilot/games/toxikk/session.py:491
+msgid "The server runs in internet mode and wants a Steam login, which LANPilot cannot give. Start it with ?bIsLanMatch=true."
+msgstr "Der Server läuft im Internet-Modus und verlangt eine Steam-Anmeldung, die LANPilot nicht leisten kann. Bitte mit ?bIsLanMatch=true starten."
 
 #: src/lanpilot/games/trackmania/common.py:61
 msgid "XML-RPC port"
@@ -961,14 +1175,6 @@ msgstr "Die Statusseite des WebAdmin hat ein unerwartetes Format."
 #: src/lanpilot/games/unreal/webadmin.py:120
 msgid "The WebAdmin did not list any game types."
 msgstr "Das WebAdmin hat keine Spielmodi aufgelistet."
-
-#: src/lanpilot/games/unreal/ut3.py:221
-#: src/lanpilot/games/unreal/webadmin.py:154
-#: src/lanpilot/games/valve/goldsrc.py:144
-#: src/lanpilot/games/valve/source.py:170
-#, python-brace-format
-msgid "{game} cannot restart only the round"
-msgstr "{game} kann die Runde nicht allein neu starten"
 
 #: src/lanpilot/games/unreal/ut3.py:270
 #: src/lanpilot/games/unreal/webadmin.py:168
@@ -1519,35 +1725,39 @@ msgid "image from %(provider)s"
 msgstr "Bild von %(provider)s"
 
 #: src/lanpilot/web/templates/admin/server_maps.html:47
+msgid "image supplied with LANPilot"
+msgstr "Bild von LANPilot mitgeliefert"
+
+#: src/lanpilot/web/templates/admin/server_maps.html:48
 msgid "image removed"
 msgstr "Bild entfernt"
 
-#: src/lanpilot/web/templates/admin/server_maps.html:47
+#: src/lanpilot/web/templates/admin/server_maps.html:48
 msgid "nothing found online"
 msgstr "online nichts gefunden"
 
-#: src/lanpilot/web/templates/admin/server_maps.html:53
+#: src/lanpilot/web/templates/admin/server_maps.html:54
 #, python-format
 msgid "Image for %(name)s"
 msgstr "Bild für %(name)s"
 
-#: src/lanpilot/web/templates/admin/server_maps.html:54
+#: src/lanpilot/web/templates/admin/server_maps.html:55
 msgid "Replace image"
 msgstr "Bild ersetzen"
 
-#: src/lanpilot/web/templates/admin/server_maps.html:54
+#: src/lanpilot/web/templates/admin/server_maps.html:55
 msgid "Upload image"
 msgstr "Bild hochladen"
 
-#: src/lanpilot/web/templates/admin/server_maps.html:60
+#: src/lanpilot/web/templates/admin/server_maps.html:61
 msgid "Look online"
 msgstr "Online suchen"
 
-#: src/lanpilot/web/templates/admin/server_maps.html:67
+#: src/lanpilot/web/templates/admin/server_maps.html:68
 msgid "Remove from the list"
 msgstr "Aus der Liste entfernen"
 
-#: src/lanpilot/web/templates/admin/server_maps.html:74
+#: src/lanpilot/web/templates/admin/server_maps.html:75
 msgid "Remove image"
 msgstr "Bild entfernen"
 
@@ -1726,7 +1936,7 @@ msgstr "(keine Ausgabe)"
 msgid "The console is switched off. An administrator of the LANPilot installation can switch it on with %(setting)s in the configuration."
 msgstr "Die Konsole ist ausgeschaltet. Ein Administrator der LANPilot-Installation kann sie mit %(setting)s in der Konfiguration einschalten."
 
-#: src/lanpilot/web/templates/admin/server_maps.html:85
+#: src/lanpilot/web/templates/admin/server_maps.html:86
 #: src/lanpilot/web/templates/console.html:28
 #, python-format
 msgid "Back to %(name)s"
@@ -1751,7 +1961,7 @@ msgstr "Map wechseln"
 msgid "Type to search…"
 msgstr "Zum Suchen tippen …"
 
-#: src/lanpilot/web/templates/admin/server_maps.html:82
+#: src/lanpilot/web/templates/admin/server_maps.html:83
 #: src/lanpilot/web/templates/server.html:35
 msgid "No maps are known for this server yet."
 msgstr "Für diesen Server sind noch keine Maps bekannt."
@@ -1800,87 +2010,96 @@ msgstr "Server bearbeiten"
 msgid "Console"
 msgstr "Konsole"
 
-#: src/lanpilot/web/templating.py:24
+#: src/lanpilot/web/templating.py:25
 msgid "You have been signed out."
 msgstr "Du wurdest abgemeldet."
 
-#: src/lanpilot/web/templating.py:25
+#: src/lanpilot/web/templating.py:26
 msgid "Your password has been changed. Other sessions were signed out."
 msgstr "Dein Passwort wurde geändert. Andere Sitzungen wurden abgemeldet."
 
-#: src/lanpilot/web/templating.py:26
+#: src/lanpilot/web/templating.py:27
 msgid "The language has been changed."
 msgstr "Die Sprache wurde geändert."
 
-#: src/lanpilot/web/templating.py:27
+#: src/lanpilot/web/templating.py:28
 msgid "The user has been created."
 msgstr "Der Benutzer wurde angelegt."
 
-#: src/lanpilot/web/templating.py:28
+#: src/lanpilot/web/templating.py:29
 msgid "The user has been updated."
 msgstr "Der Benutzer wurde aktualisiert."
 
-#: src/lanpilot/web/templating.py:29
+#: src/lanpilot/web/templating.py:30
 msgid "The user has been deleted."
 msgstr "Der Benutzer wurde gelöscht."
 
-#: src/lanpilot/web/templating.py:30
+#: src/lanpilot/web/templating.py:31
 msgid "The password has been set. The user's sessions were signed out."
 msgstr "Das Passwort wurde festgelegt. Die Sitzungen des Benutzers wurden abgemeldet."
 
-#: src/lanpilot/web/templating.py:31
+#: src/lanpilot/web/templating.py:32
 msgid "The server has been added."
 msgstr "Der Server wurde hinzugefügt."
 
-#: src/lanpilot/web/templating.py:32
+#: src/lanpilot/web/templating.py:33
 msgid "The server has been saved."
 msgstr "Der Server wurde gespeichert."
 
-#: src/lanpilot/web/templating.py:33
+#: src/lanpilot/web/templating.py:34
 msgid "The server has been deleted."
 msgstr "Der Server wurde gelöscht."
 
-#: src/lanpilot/web/templating.py:34
+#: src/lanpilot/web/templating.py:35
 msgid "The map change was sent to the server."
 msgstr "Der Map-Wechsel wurde an den Server gesendet."
 
-#: src/lanpilot/web/templating.py:35
+#: src/lanpilot/web/templating.py:36
 msgid "The match was restarted."
 msgstr "Das Match wurde neu gestartet."
 
-#: src/lanpilot/web/templating.py:36
+#: src/lanpilot/web/templating.py:37
 msgid "The level was reloaded."
 msgstr "Das Level wurde neu geladen."
 
-#: src/lanpilot/web/templating.py:37
+#: src/lanpilot/web/templating.py:38
 msgid "The map list was read from the server again."
 msgstr "Die Map-Liste wurde erneut vom Server gelesen."
 
-#: src/lanpilot/web/templating.py:38
+#: src/lanpilot/web/templating.py:39
 msgid "The map image has been saved."
 msgstr "Das Map-Bild wurde gespeichert."
 
-#: src/lanpilot/web/templating.py:39
+#: src/lanpilot/web/templating.py:40
 msgid "The map image has been removed."
 msgstr "Das Map-Bild wurde entfernt."
 
-#: src/lanpilot/web/templating.py:40
+#: src/lanpilot/web/templating.py:41
 msgid "The player was kicked."
 msgstr "Der Spieler wurde gekickt."
 
-#: src/lanpilot/web/templating.py:41
+#: src/lanpilot/web/templating.py:42
 msgid "The player was banned."
 msgstr "Der Spieler wurde gebannt."
 
-#: src/lanpilot/web/templating.py:42
+#: src/lanpilot/web/templating.py:43
 msgid "The map was added to the list."
 msgstr "Die Map wurde zur Liste hinzugefügt."
 
-#: src/lanpilot/web/templating.py:43
+#: src/lanpilot/web/templating.py:44
 msgid "The map was removed from the list. The server's own list is unchanged."
 msgstr "Die Map wurde aus der Liste entfernt. Die eigene Liste des Servers bleibt unverändert."
 
-#: src/lanpilot/web/templating.py:45
+#: src/lanpilot/web/templating.py:46
 msgid "LANPilot is looking for images online. They appear as they are found; reload this page in a moment."
 msgstr "LANPilot sucht online nach Bildern. Sie erscheinen, sobald sie gefunden werden; diese Seite gleich neu laden."
+
+#~ msgid "The server's map list does not have this map any more, and TOXIKK ends when it is told to load a map it does not have. Refresh the map list."
+#~ msgstr ""
+
+#~ msgid "The map list names a map the server does not have. TOXIKK ends because of that."
+#~ msgstr ""
+
+#~ msgid "The server announced the change but did not make it."
+#~ msgstr "Der Server hat den Wechsel angekündigt, aber nicht ausgeführt."
 

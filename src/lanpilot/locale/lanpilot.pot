@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: LANPilot VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-27 21:42+0100\n"
+"POT-Creation-Date: 2026-12-27 22:04+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -322,7 +322,7 @@ msgstr ""
 msgid "LANPilot could not set the bots: {reason}"
 msgstr ""
 
-#: src/lanpilot/core/runtime.py:439 src/lanpilot/core/servers.py:295
+#: src/lanpilot/core/runtime.py:442 src/lanpilot/core/servers.py:295
 #, python-brace-format
 msgid "No answer within {seconds} seconds."
 msgstr ""
@@ -492,7 +492,7 @@ msgstr ""
 #: src/lanpilot/core/transports/dewrito.py:175
 #: src/lanpilot/core/transports/quake3.py:223
 #: src/lanpilot/core/transports/source_rcon.py:170
-#: src/lanpilot/games/toxikk/adapter.py:498
+#: src/lanpilot/games/toxikk/adapter.py:501
 msgid "The command is empty, too long or contains a line break."
 msgstr ""
 
@@ -784,7 +784,7 @@ msgstr ""
 msgid "Server.RconPassword in the server's dewrito_prefs.cfg."
 msgstr ""
 
-#: src/lanpilot/games/eldewrito.py:260 src/lanpilot/games/toxikk/adapter.py:322
+#: src/lanpilot/games/eldewrito.py:260 src/lanpilot/games/toxikk/adapter.py:325
 #: src/lanpilot/games/unreal/ut3.py:430
 #: src/lanpilot/games/unreal/webadmin.py:341
 msgid "This map or game type cannot be sent to the server."
@@ -810,7 +810,7 @@ msgid "The server could not start the game."
 msgstr ""
 
 #: src/lanpilot/games/eldewrito.py:365 src/lanpilot/games/quake3/common.py:355
-#: src/lanpilot/games/valve/common.py:302
+#: src/lanpilot/games/valve/common.py:303
 msgid "This player cannot be named in a command."
 msgstr ""
 
@@ -819,7 +819,7 @@ msgid "The player is no longer on the server."
 msgstr ""
 
 #: src/lanpilot/games/eldewrito.py:376 src/lanpilot/games/eldewrito.py:387
-#: src/lanpilot/games/toxikk/adapter.py:430
+#: src/lanpilot/games/toxikk/adapter.py:433
 #: src/lanpilot/games/unreal/ut3.py:303
 #: src/lanpilot/games/unreal/webadmin.py:200
 msgid "The server did not remove the player."
@@ -966,7 +966,7 @@ msgid "The server did not tell the value of {name}."
 msgstr ""
 
 #: src/lanpilot/games/quake3/quake3.py:99
-#: src/lanpilot/games/toxikk/adapter.py:459
+#: src/lanpilot/games/toxikk/adapter.py:462
 #: src/lanpilot/games/unreal/ut2004.py:118 src/lanpilot/games/unreal/ut3.py:333
 #: src/lanpilot/games/unreal/webadmin.py:286
 #: src/lanpilot/games/valve/common.py:289
@@ -997,25 +997,25 @@ msgstr ""
 msgid "The server is loading a map and does not answer meanwhile."
 msgstr ""
 
-#: src/lanpilot/games/toxikk/adapter.py:269
+#: src/lanpilot/games/toxikk/adapter.py:272
 msgid "The server refused the admin password. Edit the server to enter another one."
 msgstr ""
 
-#: src/lanpilot/games/toxikk/adapter.py:315
+#: src/lanpilot/games/toxikk/adapter.py:318
 #: src/lanpilot/games/toxikk/session.py:272
 #: src/lanpilot/games/toxikk/session.py:279
 msgid "The server did not send its map list."
 msgstr ""
 
-#: src/lanpilot/games/toxikk/adapter.py:330
+#: src/lanpilot/games/toxikk/adapter.py:333
 msgid "The server's map list does not have this map any more. A TOXIKK server crashes when it is told to load a map it does not have, so LANPilot does not try. Refresh the map list."
 msgstr ""
 
-#: src/lanpilot/games/toxikk/adapter.py:342
+#: src/lanpilot/games/toxikk/adapter.py:345
 msgid "The server's map list names a map it does not have. A TOXIKK server crashes because of that."
 msgstr ""
 
-#: src/lanpilot/games/toxikk/adapter.py:359
+#: src/lanpilot/games/toxikk/adapter.py:362
 #: src/lanpilot/games/unreal/ut3.py:246
 #: src/lanpilot/games/unreal/webadmin.py:177
 #: src/lanpilot/games/valve/goldsrc.py:145
@@ -1024,59 +1024,59 @@ msgstr ""
 msgid "{game} cannot restart only the round"
 msgstr ""
 
-#: src/lanpilot/games/toxikk/adapter.py:401
+#: src/lanpilot/games/toxikk/adapter.py:404
 #, python-brace-format
 msgid "The server loaded {map} instead."
 msgstr ""
 
-#: src/lanpilot/games/toxikk/adapter.py:407
+#: src/lanpilot/games/toxikk/adapter.py:410
 msgid "The server announced the change but did not make it."
 msgstr ""
 
-#: src/lanpilot/games/toxikk/adapter.py:426
+#: src/lanpilot/games/toxikk/adapter.py:429
 msgid "The player has left the server."
 msgstr ""
 
-#: src/lanpilot/games/toxikk/adapter.py:428
+#: src/lanpilot/games/toxikk/adapter.py:431
 msgid "TOXIKK does not kick administrators."
 msgstr ""
 
-#: src/lanpilot/games/toxikk/adapter.py:482
+#: src/lanpilot/games/toxikk/adapter.py:485
 msgid "The server did not add or remove the bots."
 msgstr ""
 
-#: src/lanpilot/games/toxikk/adapter.py:506
+#: src/lanpilot/games/toxikk/adapter.py:509
 #, python-brace-format
 msgid "LANPilot does not send {command}: it can end the server. Change the map on the server page."
 msgstr ""
 
-#: src/lanpilot/games/toxikk/adapter.py:516
+#: src/lanpilot/games/toxikk/adapter.py:519
 msgid "The command was sent. TOXIKK writes the output only to its own log (UDKGame/Logs/Launch.log)."
 msgstr ""
 
-#: src/lanpilot/games/toxikk/adapter.py:610
+#: src/lanpilot/games/toxikk/adapter.py:613
 msgid "Another player uses this player's number as a name, and the server would remove that one instead."
 msgstr ""
 
-#: src/lanpilot/games/toxikk/adapter.py:619
+#: src/lanpilot/games/toxikk/adapter.py:622
 #: src/lanpilot/web/templates/server.html:50
 msgid "Bots"
 msgstr ""
 
-#: src/lanpilot/games/toxikk/adapter.py:620
+#: src/lanpilot/games/toxikk/adapter.py:623
 msgid "Score limit"
 msgstr ""
 
-#: src/lanpilot/games/toxikk/adapter.py:621
+#: src/lanpilot/games/toxikk/adapter.py:624
 msgid "Time limit"
 msgstr ""
 
-#: src/lanpilot/games/toxikk/adapter.py:626
+#: src/lanpilot/games/toxikk/adapter.py:629
 #, python-brace-format
 msgid "{minutes} min"
 msgstr ""
 
-#: src/lanpilot/games/toxikk/adapter.py:630
+#: src/lanpilot/games/toxikk/adapter.py:633
 msgid "Mutators"
 msgstr ""
 

@@ -287,7 +287,8 @@ class RconBots(RconCommands):
     async def set_bots(self, settings: BotSettings) -> None:
         if settings.mode is None or settings.level not in BOT_LEVELS:
             raise CommandRejectedError(M("These bot settings cannot be sent to the server."))
-        if await self._bot_variable("difficulty") != settings.level:
+        # Unknown while the game adapts it: then the bots that play may have any difficulty.
+        if (await self.read_bots()).level != settings.level:
             await self._execute(f"{self.bot_prefix}difficulty {settings.level}")
             await self._execute(self.bot_kick_command)
         if self.bots_adapt:

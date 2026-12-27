@@ -389,7 +389,10 @@ class ServerManager:
             runtime.state = replace(runtime.state, bots_error=error if wanted else None)
         self._publish_if_changed(before, runtime.state)
         if wanted is not None and (set_again or error is not None):
-            await self._record_bots(runtime, wanted, error)
+            try:
+                await self._record_bots(runtime, wanted, error)
+            except Exception:  # e.g. a locked database; it must not end the polling
+                logger.exception("the audit entry for server %s was not written", before.server_id)
 
     async def _record_bots(
         self, runtime: ServerRuntime, wanted: BotSettings, error: str | None

@@ -323,6 +323,19 @@ async def test_a_bug_in_an_adapter_is_contained(
     assert rounds.state.bots_error is not None and "Internal error" in rounds.state.bots_error
 
 
+async def test_a_database_problem_does_not_end_the_polling(
+    rounds: Rounds, caplog: pytest.LogCaptureFixture, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def fail(*_: object) -> None:
+        raise RuntimeError("database is locked")
+
+    monkeypatch.setattr(rounds.manager, "_record_bots", fail)
+
+    assert await rounds(3) == ["read", "set", "read"]
+    assert BotGame.bots == WANTED
+    assert "database is locked" in caplog.text
+
+
 async def test_without_settings_of_its_own_lanpilot_only_looks(rounds: Rounds) -> None:
     rounds.manager.bots_released(rounds.server_id)
 

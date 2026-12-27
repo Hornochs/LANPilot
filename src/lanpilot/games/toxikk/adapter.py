@@ -217,9 +217,7 @@ class ToxikkAdapter(GameAdapter):
                 ) from exc
             raise
         self._loading_until = 0.0
-        if _running(raw) != self._running:
-            self._bots_hold = False
-            self._running = _running(raw)
+        self._saw(raw)
         level = str(raw["map"])
         return ServerStatus(
             name=_server_name(raw) or "",
@@ -234,6 +232,11 @@ class ToxikkAdapter(GameAdapter):
             password_protected=bool(raw["password_protected"]),
             details=_details(raw["raw"]),
         )
+
+    def _saw(self, raw: Mapping[str, Any]) -> None:
+        if _running(raw) != self._running:
+            self._running = _running(raw)
+            self._bots_hold = False
 
     async def _beacon(self) -> dict[str, Any]:
         beacon = ToxikkBeacon(self._settings.host)
@@ -410,7 +413,7 @@ class ToxikkAdapter(GameAdapter):
     async def _look(self) -> None:
         """Learn what runs before a change, to recognise the change afterwards."""
         with contextlib.suppress(ServerUnreachableError):
-            self._running = _running(await self._beacon())
+            self._saw(await self._beacon())
 
     # --- players -----------------------------------------------------------------------
 

@@ -130,9 +130,13 @@ async def test_the_game_no_longer_adapts_the_bots(game: str) -> None:
         # While it does, the difficulty is only where the bots start from.
         assert (await adapter.read_bots()).level is None
 
+        bots.run("bot_quota", "4")
+        first = [bot.userid for bot in bots.bots]
         await adapter.set_bots(BotSettings(3, BotMode.FILL, "1"))
 
         assert bots.adapt is False
+        # Replaced, although the number for new bots was the same already.
+        assert set(first).isdisjoint(bot.userid for bot in bots.bots)
         assert await adapter.read_bots() == BotSettings(3, BotMode.FILL, "1")
 
 

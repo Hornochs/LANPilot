@@ -292,7 +292,7 @@ class UnrealSimulator:
         )
 
     async def _defaults_rules(self, request: web.Request) -> web.Response:
-        short = request.query.get("GameType", "").rpartition(".")[2]
+        short = html.escape(request.query.get("GameType", "").rpartition(".")[2])
         if request.query.get("Filter") != "Bots":
             return self._page("")
         options = "".join(

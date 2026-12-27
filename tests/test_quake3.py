@@ -16,6 +16,8 @@ from lanpilot.auth.roles import Role
 from lanpilot.core import catalog
 from lanpilot.core.adapters import (
     AuthenticationError,
+    BotMode,
+    BotSettings,
     Capability,
     CommandRejectedError,
     MapRef,
@@ -332,6 +334,76 @@ async def test_silent_or_closed_server_is_unreachable(q3: Quake3Simulator) -> No
 async def test_adapters_fulfil_the_contract(game: tuple[str, Quake3Simulator]) -> None:
     adapter_id, server = game
     await check_adapter(adapter(adapter_id, server))
+
+
+# --- bots ----------------------------------------------------------------------------------
+
+
+def bot_names(server: Quake3Simulator) -> list[str]:
+    return [strip_colors(client.name) for client in server.clients if client.bot]
+
+
+async def test_quake3_fills_up_with_bots(q3: Quake3Simulator) -> None:
+    game = adapter("q3a", q3)  # two people and one bot
+    await game.set_bots(BotSettings(6, BotMode.FILL, "2"))
+    assert (len(q3.clients), len(bot_names(q3))) == (6, 4)
+
+    await game.set_bots(BotSettings(3, BotMode.FILL, "2"))
+    assert (len(q3.clients), len(bot_names(q3))) == (3, 1)
+    assert "kick allbots" not in q3.commands
+
+    # The server itself would leave the last bots alone.
+    await game.set_bots(BotSettings(0, BotMode.FILL, "2"))
+    assert (len(q3.clients), len(bot_names(q3))) == (2, 0)
+
+
+async def test_quake3_replaces_the_bots_for_a_new_difficulty(q3: Quake3Simulator) -> None:
+    game = adapter("q3a", q3)
+    await game.set_bots(BotSettings(4, BotMode.FILL, "5"))
+
+    assert bot_names(q3) == ["Bot1 skill 5", "Bot3 skill 5"]
+    assert await game.read_bots() == BotSettings(4, BotMode.FILL, "5")
+
+
+@pytest.mark.parametrize(("count", "each"), [(6, "3"), (5, "3"), (1, "1"), (0, "0")])
+async def test_quake3_counts_each_team(q3: Quake3Simulator, count: int, each: str) -> None:
+    q3.game_type = "4"
+    q3.clients.clear()
+    game = adapter("q3a", q3)
+
+    await game.set_bots(BotSettings(count, BotMode.FILL, "2"))
+
+    assert q3.cvars["bot_minplayers"] == each
+    assert len(q3.clients) == 2 * int(each)
+    # What was set, not the rounded number ...
+    assert await game.read_bots() == BotSettings(count, BotMode.FILL, "2")
+    # ... unless somebody else set it.
+    assert (await adapter("q3a", q3).read_bots()).count == 2 * int(each)
+
+
+async def test_quake3_bots_no_longer_fit_after_a_change_to_a_team_mode(
+    q3: Quake3Simulator,
+) -> None:
+    game = adapter("q3a", q3)
+    settings = BotSettings(6, BotMode.FILL, "2")
+    await game.set_bots(settings)
+
+    await game.change_map(MapRef("q3ctf1", extra={GAME_TYPE_KEY: "4"}))
+
+    assert (await game.read_bots()).count == 12  # so LANPilot sets them again
+    await game.set_bots(settings)
+    assert q3.cvars["bot_minplayers"] == "3"
+
+
+async def test_quake3_without_bots_or_with_odd_values(q3: Quake3Simulator) -> None:
+    game = adapter("q3a", q3)
+    q3.cvars["bot_enable"] = "0"
+    with pytest.raises(CommandRejectedError, match="bot_enable"):
+        await game.set_bots(BotSettings(4, BotMode.FILL, "2"))
+    with pytest.raises(CommandRejectedError):
+        await game.set_bots(BotSettings(4, BotMode.FILL, "2; quit"))
+    q3.cvars.update(bot_minplayers="lots", g_spSkill="9")
+    assert await game.read_bots() == BotSettings(0, BotMode.FILL, None)
 
 
 def test_adapters_are_registered_and_describe_their_form() -> None:

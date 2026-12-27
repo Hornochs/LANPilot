@@ -36,6 +36,7 @@ from lanpilot.games.valve.common import (
     MAX_NAME_LENGTH,
     STATS_INTERVAL_SECONDS,
     DiscoverValve,
+    RconCommands,
     RconPlayerControl,
     ip_of,
     parse_stats,
@@ -85,7 +86,7 @@ class GoldSrcConnection(ConnectionSettings):
     )
 
 
-class GoldSrcAdapter(DiscoverValve, RconPlayerControl, GameAdapter):
+class GoldSrcAdapter(DiscoverValve, RconPlayerControl, RconCommands, GameAdapter):
     """A GoldSrc game. Not registered itself; a game sets ``id``, ``name``, ``family``,
     ``image_lookup`` and, if it can restart a round, ``soft_restart_command`` together
     with ``Capability.RESTART_SOFT``."""

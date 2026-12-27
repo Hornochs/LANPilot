@@ -10,7 +10,10 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import ClassVar
 
+from lanpilot.core.adapters import BotOptions, Capability
+from lanpilot.games.valve.common import RconBots, quota_options
 from lanpilot.games.valve.source import Source1PlayerControl
+from lanpilot.i18n import M
 
 __all__ = [
     "DayOfDefeatSourceAdapter",
@@ -33,8 +36,20 @@ class HalfLife2DeathmatchAdapter(Source1PlayerControl):
     image_lookup: ClassVar[Mapping[str, str]] = {"gametracker": "hl2dm", "gamebanana": "5"}
 
 
-class TeamFortress2Adapter(Source1PlayerControl):
+class TeamFortress2Adapter(RconBots, Source1PlayerControl):
+    """Its bots come by themselves only when a person joins, and only on maps with a
+    navigation mesh."""
+
     id = "tf2"
     name = "Team Fortress 2"
     family = "valve"
+    capabilities = Source1PlayerControl.capabilities | {Capability.BOTS}
     image_lookup: ClassVar[Mapping[str, str]] = {"gametracker": "tf2", "gamebanana": "297"}
+    bot_options: ClassVar[BotOptions | None] = quota_options(
+        M(
+            "The game's bots wait until a person joins (tf_bot_join_after_player), and play only "
+            "on maps with a navigation mesh."
+        )
+    )
+    bot_prefix = "tf_bot_"
+    bot_kick_command = "tf_bot_kick all"  # needs the word; the plain command does nothing

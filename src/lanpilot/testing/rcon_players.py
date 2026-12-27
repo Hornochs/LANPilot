@@ -15,6 +15,7 @@ class SimulatedPlayer:
     frags: int = 0
     ping: int = 25
     address: str = "10.0.0.5:27005"
+    skill: int | None = None  # of a bot: the difficulty it joined with
 
     @property
     def bot(self) -> bool:

@@ -189,6 +189,11 @@ class Quake3Simulator(asyncio.DatagramProtocol):
     #: (map, game type) pairs the map is not made for: the server falls back to the first
     #: game type, as United Offensive did with mp_sicily and Base Assault.
     unsupported: set[tuple[str, str]] = field(default_factory=set)
+    #: Quake 3's bots: the server counts to bot_minplayers, in team modes per team, and
+    #: leaves the bots alone at 0. A real one takes ten seconds per bot.
+    cvars: dict[str, str] = field(
+        default_factory=lambda: {"bot_minplayers": "0", "g_spSkill": "2", "bot_enable": "1"}
+    )
 
     def __post_init__(self) -> None:
         self.maps = list(self.flavour.maps)
@@ -313,6 +318,10 @@ class Quake3Simulator(asyncio.DatagramProtocol):
         if name == "fast_restart" and self.flavour.fast_restart:
             self.restarts.append("soft")
             return "==== ShutdownGame (0) ====\n"
+        if self.flavour is QUAKE3:
+            answer = self._bots(command.partition(" ")[0], argument)
+            if answer is not None:
+                return answer
         if name == "clientkick":
             return self._kick(argument)
         if name == "addip" and self.flavour is QUAKE3:
@@ -360,6 +369,8 @@ class Quake3Simulator(asyncio.DatagramProtocol):
         if self.pending_game_type is not None:
             self.game_type = self.pending_game_type
             self.pending_game_type = None
+        if self.flavour is QUAKE3:
+            self._fill_up()
 
     def _map(self, argument: str) -> str:
         if argument not in self.maps:
@@ -381,6 +392,33 @@ class Quake3Simulator(asyncio.DatagramProtocol):
         if (argument, self.game_type) in self.unsupported:
             self.game_type = self.flavour.game_types[0]
         return "==== ShutdownGame ====\n------ Server Initialization ------\n" + "x" * 2500 + "\n"
+
+    def _bots(self, name: str, argument: str) -> str | None:
+        if (name, argument) == ("kick", "allbots"):
+            self.clients = [client for client in self.clients if not client.bot]
+            self._fill_up()
+            return "Player allbots is not on the server\n"  # printed when it worked, too
+        cvar = next((known for known in self.cvars if known.lower() == name.lower()), None)
+        if cvar is None:
+            return None
+        if not argument:
+            return self.flavour.cvar_format.format(name=cvar, value=self.cvars[cvar], default="0")
+        self.cvars[cvar] = argument
+        self._fill_up()
+        return ""
+
+    def _fill_up(self) -> None:
+        wanted = int(self.cvars["bot_minplayers"]) * (2 if self.game_type in ("3", "4") else 1)
+        if wanted <= 0 or self.cvars["bot_enable"] == "0":
+            return
+        bots = [client for client in self.clients if client.bot]
+        while bots and len(self.clients) > wanted:
+            self.clients.remove(bots.pop())
+        while len(self.clients) < min(wanted, self.max_clients - 1):
+            used = {client.slot for client in self.clients}
+            slot = next(number for number in range(self.max_clients) if number not in used)
+            name = f"Bot{slot} skill {self.cvars['g_spSkill']}^7"
+            self.clients.append(SimulatedClient(slot, name, ping=0, address="bot"))
 
     def _kick(self, argument: str) -> str:
         slot, _, reason = argument.partition(" ")

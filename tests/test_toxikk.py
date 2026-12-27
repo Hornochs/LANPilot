@@ -19,6 +19,8 @@ from lanpilot.core import catalog
 from lanpilot.core.adapters import (
     AdapterError,
     AuthenticationError,
+    BotMode,
+    BotSettings,
     Capability,
     CommandRejectedError,
     DiscoveredServer,
@@ -952,3 +954,171 @@ def test_a_toxikk_server_in_the_web_interface(
     assert not background_server.ended
     for path in (f"/servers/{server_id}", "/admin/servers", "/admin/audit"):
         assert PASSWORD not in client.get(path).text
+
+
+# --- bots --------------------------------------------------------------------------------
+
+
+def fill(count: int, level: str = "2") -> BotSettings:
+    return BotSettings(count, BotMode.FILL, level)
+
+
+def bots(server: ToxikkSimulator) -> int:
+    return sum(player.bot for player in server.players)
+
+
+async def test_bots_fill_the_server_up(server: ToxikkSimulator) -> None:
+    server.add(SimulatedPlayer("ADA"))
+    server.add(SimulatedPlayer("OLD BOT", bot=True))
+    game = adapter(server)
+    try:
+        assert await game.read_bots() == fill(2)  # one person, one bot
+        await game.set_bots(fill(5))
+        assert (server.desired, bots(server)) == (5, 4)
+        assert server.commands == ["KillBots", "AddBots 4"]
+
+        await game.set_bots(fill(5))  # already so: the bots go on playing
+        assert len(server.commands) == 2
+
+        await game.set_bots(fill(3))
+        assert (server.desired, bots(server)) == (3, 2)
+        await game.set_bots(fill(1))
+        assert (server.desired, bots(server)) == (1, 0)
+        assert await game.read_bots() == fill(1)
+        await game.set_bots(fill(0))
+        assert bots(server) == 0
+        assert await game.read_bots() == fill(0)
+    finally:
+        await game.close()
+
+
+async def test_more_bots_than_the_game_adds_at_once(server: ToxikkSimulator) -> None:
+    server.max_players = 32
+    game = adapter(server)
+    try:
+        await game.set_bots(fill(20))
+        assert (server.desired, bots(server)) == (20, 20)
+        assert server.commands == ["KillBots", "AddBots 20", "AddBots 0", "AddBots 0"]
+    finally:
+        await game.close()
+
+
+async def test_a_number_below_the_people_is_kept_for_later(server: ToxikkSimulator) -> None:
+    for name in ("ADA", "BO", "CY"):
+        server.add(SimulatedPlayer(name))
+    server.add(SimulatedPlayer("BOT", bot=True))
+    server.add(SimulatedPlayer("BOT2", bot=True))
+    game = adapter(server)
+    try:
+        await game.set_bots(fill(2))
+        assert server.commands == ["KillBots", "AddBots -1"]
+        assert (server.desired, bots(server)) == (2, 0)
+        assert await game.read_bots() == fill(2)
+    finally:
+        await game.close()
+
+
+async def test_a_new_difficulty_waits_for_the_next_map(server: ToxikkSimulator) -> None:
+    game = adapter(server)
+    try:
+        await game.set_bots(fill(4, "2"))
+        await game.set_bots(fill(4, "6"))
+
+        settings = await game.read_bots()
+        assert settings == fill(4, "6")
+        assert settings.pending
+        assert server.commands == ["KillBots", "AddBots 4"]  # nothing sent for it
+
+        await game.change_map(DEKK)
+
+        assert server.travels == ["BL-Dekk?Game=cruzade.CRZBloodLust?NumPlay=4?Difficulty=6"]
+        await game.query()
+        # On an empty server the bots join half a minute later; until then it tells none.
+        waiting, server.players = server.players, []
+        assert await game.read_bots() == fill(4, "6")
+        server.players = waiting
+        settings = await game.read_bots()
+        assert (settings, settings.pending) == (fill(4, "6"), False)
+        assert (server.difficulty, bots(server)) == (6, 4)
+    finally:
+        await game.close()
+
+
+async def test_reloading_the_level_sets_the_difficulty_too(server: ToxikkSimulator) -> None:
+    game = adapter(server)
+    try:
+        await game.set_bots(fill(3, "5"))
+        await game.restart(RestartMode.HARD)
+        assert server.travels == ["BL-Foundation?Game=cruzade.CRZBloodLust?NumPlay=3?Difficulty=5"]
+        assert not (await game.read_bots()).pending
+
+        server.votes = server.votes[1:]  # the running map is not in the vote any more
+        await game.restart(RestartMode.HARD)
+        assert server.travels[1:] == ["?restart"]
+    finally:
+        await game.close()
+
+
+async def test_no_bots_have_to_be_sent_away_on_every_map(server: ToxikkSimulator) -> None:
+    game = adapter(server)
+    try:
+        await game.set_bots(fill(0))
+        await game.change_map(DEKK)
+
+        assert server.travels[0].endswith("?NumPlay=1?Difficulty=2")  # the game knows no 0
+        assert await game.read_bots() == fill(1)  # so LANPilot sets it again
+        await game.set_bots(fill(0))
+        assert bots(server) == 0
+        assert await game.read_bots() == fill(0)
+    finally:
+        await game.close()
+
+
+async def test_a_map_the_players_voted_for_brings_the_old_number_back(
+    server: ToxikkSimulator,
+) -> None:
+    game = adapter(server)
+    try:
+        await game.query()
+        await game.set_bots(fill(6))
+        await game.query()
+        assert (await game.read_bots()).count == 6
+        server.level = "BL-Dekk"  # with the options the server was started with
+        for player in [player for player in server.players if player.bot][2:]:
+            server.remove(player)
+
+        await game.query()
+
+        assert (await game.read_bots()).count == 2
+    finally:
+        await game.close()
+
+
+async def test_released_bots_are_not_part_of_the_next_change(server: ToxikkSimulator) -> None:
+    game = adapter(server)
+    try:
+        await game.set_bots(fill(4, "6"))
+        game.forget_bots()
+        await game.change_map(DEKK)
+
+        assert server.travels == ["BL-Dekk?Game=cruzade.CRZBloodLust"]
+        assert await game.read_bots() == fill(4, "2")
+    finally:
+        await game.close()
+
+
+async def test_a_server_that_adds_no_bots_is_reported(
+    server: ToxikkSimulator, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(toxikk, "BOTS_SECONDS", 0.1)
+    server.adds_bots = False
+    game = adapter(server)
+    try:
+        with pytest.raises(CommandRejectedError, match="did not add"):
+            await game.set_bots(fill(4))
+        with pytest.raises(CommandRejectedError):
+            await game.set_bots(BotSettings(4, BotMode.FILL, "2?Game=x"))
+        await game.change_map(DEKK)
+        assert server.travels == ["BL-Dekk?Game=cruzade.CRZBloodLust"]
+    finally:
+        await game.close()

@@ -111,6 +111,11 @@ class ToxikkSimulator(Ue3Simulator):
         self.commands: list[str] = []
         self.wrong_passwords = 0
         self.options = "?bIsLanMatch=true?numplay=4"
+        #: Bots: up to how many players the server fills, and the difficulty of the level.
+        self.desired = 0
+        self.difficulty = 2
+        self.adds_bots = True
+        self.travels: list[str] = []
         self._numbers = count(256)
         self.players: list[SimulatedPlayer] = []
         for player in players:
@@ -160,7 +165,8 @@ class ToxikkSimulator(Ue3Simulator):
         body += struct.pack("!4I", self.max_players - humans, 4, self.max_players, 8)
         body += bytes([1, 1, 1, 1, 1, 1, 1, 0, 0]) + bytes(8)
         body += string(b"")  # empty after a map change; the name is in the properties too
-        body += struct.pack("!I", 1) + struct.pack("!iiB", 7, bool(self.game_password), 1)
+        body += struct.pack("!I", 2) + struct.pack("!iiB", 0, self.difficulty, 1)
+        body += struct.pack("!iiB", 7, bool(self.game_password), 1)
         texts = {
             0x40000001: self.level.encode(),
             0x40000002: self.game_class.encode(),
@@ -342,6 +348,24 @@ class ToxikkSimulator(Ue3Simulator):
                 self._end()
             elif name == "say":
                 self.say(rest)
+            elif name == "killbots":
+                for player in [player for player in self.players if player.bot]:
+                    self.remove(player)
+                self.desired = self._people()
+            elif name == "addbots":
+                self._add_bots(int(rest))
+
+    def _people(self) -> int:
+        return sum(not p.bot and not p.spectator and not p.inactive for p in self.players)
+
+    def _add_bots(self, more: int) -> None:
+        """At most nine at once. Bots that are too many leave only when they die."""
+        playing = self._people() + sum(player.bot for player in self.players)
+        self.desired = min(32, max(1, max(self.desired, playing) + more))
+        for _ in range(min(9, self.desired - playing) if self.adds_bots else 0):
+            bot = self.add(SimulatedPlayer(f"BOT{next(self._numbers)}", bot=True))
+            for address in list(self._views):
+                self._show(self.visitors[address], bot)
 
     async def _kick(self, target: str) -> None:
         found = [p for p in self.players if p.name.lower() == target.lower()]
@@ -373,6 +397,7 @@ class ToxikkSimulator(Ue3Simulator):
     # --- map change --------------------------------------------------------------------
 
     async def _travel(self, url: str) -> None:
+        self.travels.append(url)
         level, _, options = url.partition("?")
         restart = options.lower() == "restart"
         exists = restart or level.lower() in self.maps
@@ -401,6 +426,13 @@ class ToxikkSimulator(Ue3Simulator):
                 key, _, value = option.partition("=")
                 if key.lower() == "game":
                     self.game_class = value
+                elif key.lower() == "difficulty":
+                    self.difficulty = int(value)
+                elif key.lower() == "numplay":
+                    # They join the empty server after half a minute (here: at once).
+                    self.players = [player for player in self.players if not player.bot]
+                    self.desired = 0
+                    self._add_bots(int(value))
         self.silent = False
 
     def _end(self) -> None:

@@ -272,8 +272,9 @@ class Actions:
         """Stop keeping the bot settings in place. Nothing is sent: the server goes on with
         them until its own configuration sets others."""
 
-        async def operation(_adapter: GameAdapter, db: AsyncSession) -> str:
+        async def operation(adapter: GameAdapter, db: AsyncSession) -> str:
             await self._store_bots(db, server_id, None)
+            adapter.forget_bots()
             self._manager.bots_released(server_id)
             return "The server decides about its bots."
 

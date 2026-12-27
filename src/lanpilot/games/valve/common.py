@@ -12,10 +12,14 @@ from typing import ClassVar
 
 from lanpilot.core import discovery
 from lanpilot.core.adapters import (
+    BotMode,
+    BotOptions,
+    BotSettings,
     CommandRejectedError,
     DiscoveredServer,
     MapRef,
     Player,
+    ProtocolError,
     ServerStatus,
 )
 from lanpilot.core.transports.a2s import ServerInfo, query_info
@@ -158,7 +162,14 @@ def ip_of(address: str | None) -> str | None:
         return None
 
 
-class RconPlayerControl:
+class RconCommands:
+    """What the mixins below need from the engine's adapter."""
+
+    async def _execute(self, command: str) -> str:
+        raise NotImplementedError
+
+
+class RconPlayerControl(RconCommands):
     """Players from ``status``, kick by user id, ban by IP address (``addip``, then the kick,
     then ``writeip`` so the ban survives a restart; server.cfg usually runs listip.cfg).
 
@@ -171,9 +182,6 @@ class RconPlayerControl:
         raise NotImplementedError
 
     def _kick_command(self, user_id: str, message: str) -> str:
-        raise NotImplementedError
-
-    async def _execute(self, command: str) -> str:
         raise NotImplementedError
 
     async def list_players(self) -> Sequence[Player]:
@@ -200,6 +208,93 @@ class RconPlayerControl:
         await self._execute(f"addip 0 {address}")
         await self._execute(self._kick_command(user_id, safe_message(reason)))
         await self._execute("writeip")
+
+
+# Difficulty of the bots in Counter-Strike and Team Fortress 2, by the variable's value.
+BOT_LEVELS = {"0": M("Easy"), "1": M("Normal"), "2": M("Hard"), "3": M("Expert")}
+BOT_HINT = M("The game's bots wait until a person joins (bot_join_after_player).")
+ADAPTING_BOTS_HINT = M(
+    "The game's bots wait until a person joins (bot_join_after_player). With a difficulty set "
+    "here, the game no longer adapts them to the players after every round "
+    "(sv_auto_adjust_bot_difficulty)."
+)
+ADAPT = "sv_auto_adjust_bot_difficulty"
+QUOTA_MODES = {BotMode.FILL: "fill", BotMode.FIXED: "normal"}
+
+
+def quota_options(
+    hint: str, modes: tuple[BotMode, ...] = (BotMode.FILL, BotMode.FIXED)
+) -> BotOptions:
+    return BotOptions(modes=modes, levels=BOT_LEVELS, max_count=64, hint=hint)
+
+
+def variable_value(answer: str, name: str) -> str | None:
+    """The value of a console variable from the console's answer to its name:
+    ``"name" = "value" ( def. "0" )`` (Source), ``name = value`` (CS2) or
+    ``"name" is "value"`` (GoldSrc)."""
+    match = re.search(
+        rf'^\s*"?{re.escape(name)}"?\s+(?:=|is)\s+(?:"([^"\r\n]*)"|([^\s"]+))', answer, re.MULTILINE
+    )
+    if match is None:
+        return None
+    return match[1] if match[1] is not None else match[2]
+
+
+class RconBots(RconCommands):
+    """Bots of the Counter-Strike games and Team Fortress 2, over RCON.
+
+    ``bot_quota`` is their number, ``bot_quota_mode`` how it is meant, ``bot_difficulty`` the
+    skill of bots that join from now on. For a new difficulty LANPilot therefore removes the
+    bots that play; the quota, which that sets to 0, brings new ones. The game keeps other
+    modes than the two LANPilot offers (``match``, CS:GO's ``competitive``) until an operator
+    sets another one.
+    """
+
+    bot_options: ClassVar[BotOptions | None] = quota_options(BOT_HINT)
+    bot_prefix: ClassVar[str] = "bot_"
+    #: Removes every bot.
+    bot_kick_command: ClassVar[str] = "bot_kick"
+    #: Whether the game has ``bot_quota_mode``; without it the quota is a number of bots.
+    bot_quota_modes: ClassVar[bool] = True
+    #: Whether the game changes the difficulty of single bots after every round, depending on
+    #: how the people do. A chosen difficulty then only holds with that switched off.
+    bots_adapt: ClassVar[bool] = False
+
+    async def _variable(self, name: str) -> str:
+        value = variable_value(await self._execute(name), name)
+        if value is None:
+            raise ProtocolError(M("The server did not tell the value of {name}.", name=name))
+        return value
+
+    async def _bot_variable(self, name: str) -> str:
+        return await self._variable(self.bot_prefix + name)
+
+    async def read_bots(self) -> BotSettings:
+        quota = await self._bot_variable("quota")
+        mode: BotMode | None = BotMode.FIXED
+        if self.bot_quota_modes:
+            running = (await self._bot_variable("quota_mode")).lower()
+            mode = next((mode for mode, value in QUOTA_MODES.items() if value == running), None)
+        level: str | None = await self._bot_variable("difficulty")
+        if self.bots_adapt and (await self._variable(ADAPT)).lower() not in ("0", "false"):
+            level = None  # only where the bots start from
+        return BotSettings(
+            count=int(quota) if re.fullmatch(r"[0-9]{1,3}", quota) else 0,
+            mode=mode,
+            level=level if level in BOT_LEVELS else None,
+        )
+
+    async def set_bots(self, settings: BotSettings) -> None:
+        if settings.mode is None or settings.level not in BOT_LEVELS:
+            raise CommandRejectedError(M("These bot settings cannot be sent to the server."))
+        if await self._bot_variable("difficulty") != settings.level:
+            await self._execute(f"{self.bot_prefix}difficulty {settings.level}")
+            await self._execute(self.bot_kick_command)
+        if self.bots_adapt:
+            await self._execute(f"{ADAPT} 0")
+        if self.bot_quota_modes:
+            await self._execute(f"{self.bot_prefix}quota_mode {QUOTA_MODES[settings.mode]}")
+        await self._execute(f"{self.bot_prefix}quota {settings.count:d}")
 
 
 def _user_id(player: Player) -> str:

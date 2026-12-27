@@ -253,6 +253,10 @@ class GameAdapter(ABC):
     async def close(self) -> None:  # noqa: B027 - optional hook, not abstract
         """Release connections. Called when the server is removed or LANPilot shuts down."""
 
+    def forget_bots(self) -> None:  # noqa: B027 - optional hook, not abstract
+        """An operator leaves the bots to the server again: drop settings that were kept for
+        the next map. Nothing is sent."""
+
     @abstractmethod
     async def query(self) -> ServerStatus:
         """Return the current status. Called frequently; keep it cheap."""

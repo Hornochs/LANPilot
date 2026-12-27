@@ -16,7 +16,9 @@ from typing import ClassVar
 
 from pydantic import Field, SecretStr
 
-from lanpilot.core.adapters import Capability, DiscoveredServer
+from lanpilot.core.adapters import BotMode, BotOptions, Capability, DiscoveredServer
+from lanpilot.core.transports.uweb import read_page
+from lanpilot.games.unreal.common import BOT_LEVELS, bot_level
 from lanpilot.games.unreal.discovery import discover_ut99
 from lanpilot.games.unreal.webadmin import ROOT, WebAdminAdapter, WebAdminConnection
 from lanpilot.i18n import M
@@ -66,6 +68,15 @@ class UT99Adapter(WebAdminAdapter):
     # Bots have neither box: UT99's WebAdmin cannot remove them. A ban is by IP address.
     kick_box = ("KickPlayer", "kick")
     ban_box = ("BanPlayer", "ban")
+    bot_options = BotOptions(
+        modes=(BotMode.FILL,),
+        levels=BOT_LEVELS,
+        max_count=16,  # the WebAdmin takes no more
+        hint=M(
+            "Bots play only while a person plays, and leave when they are killed. A new "
+            "difficulty applies to bots that join from then on."
+        ),
+    )
 
     @classmethod
     async def discover(
@@ -84,6 +95,21 @@ class UT99Adapter(WebAdminAdapter):
                 },
             )
         )
+
+    async def _bot_difficulty(self, game_class: str) -> str | None:
+        page = await read_page(
+            await self._web.get(f"{ROOT}/defaults_bots", {"GameType": game_class})
+        )
+        if "AutoAdjustSkill" in page.checked:
+            return None
+        chosen = [option.value for option in page.options("BotDifficulty") if option.selected]
+        return bot_level(chosen[0]) if chosen else None
+
+    async def _set_bot_difficulty(self, game_class: str, level: str, running: str | None) -> None:
+        # "set" changes the running level and what the server starts the next one with. All
+        # game types share this class.
+        await self._run("set Botpack.ChallengeBotInfo bAdjustSkill False")
+        await self._run(f"set Botpack.ChallengeBotInfo Difficulty {level}")
 
     async def _reload(self) -> None:
         # Requesting this page restarts the current map; it is a link, not a form.

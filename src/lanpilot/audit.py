@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from lanpilot.db.models import AuditEntry, User
 
 CLI_ACTOR = "(command line)"
+AUTOMATIC_ACTOR = "(LANPilot)"  # what LANPilot does by itself, e.g. setting the bots again
 # Failed logins are kept up to this number; older ones are deleted, so anonymous clients
 # cannot fill the disk or push the other entries out of sight.
 MAX_FAILED_LOGINS = 5000

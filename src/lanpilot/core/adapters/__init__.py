@@ -3,6 +3,9 @@
 from lanpilot.core.adapters.base import (
     AdapterError,
     AuthenticationError,
+    BotMode,
+    BotOptions,
+    BotSettings,
     Capability,
     CommandRejectedError,
     ConnectionSettings,
@@ -22,6 +25,9 @@ from lanpilot.core.adapters.base import (
 __all__ = [
     "AdapterError",
     "AuthenticationError",
+    "BotMode",
+    "BotOptions",
+    "BotSettings",
     "Capability",
     "CommandRejectedError",
     "ConnectionSettings",

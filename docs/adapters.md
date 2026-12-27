@@ -159,6 +159,17 @@ What to take from it:
   the interface then shows no button for them. LANPilot lists the players again right before
   a kick or ban and passes the fresh entry. The `reason` is free text from an operator:
   leave it out or reduce it to harmless characters before it goes into a command.
+- **Bots** (`Capability.BOTS`): for games with bots of their own. Declare `bot_options =
+  BotOptions(modes, levels, max_count, hint)`: whether the number means "fill up to this many
+  players" (`BotMode.FILL`), "always this many bots" (`BotMode.FIXED`) or either, the
+  difficulties as key → name, the largest number, and what operators should know (that bots wait
+  for the first person, for example). `set_bots(settings)` gets checked values only; replace
+  the bots that play if the game gives a new difficulty only to new ones, but never load the
+  level for it. `read_bots()` returns what the server has **now**. LANPilot compares it with what
+  an operator set, after a map change or restart, and calls `set_bots()` again if it differs, so
+  the two must agree: return the number that was set where the server stores it rounded, and set
+  `pending=True` when a part waits for the next map. Use `None` for a mode or level you do not
+  offer. If you keep settings for the next map, drop them in `forget_bots()`.
 - **Console** (`Capability.CONSOLE`): `console(command)` sends one line as it is and returns
   the server's answer. Only administrators can use it, and only when the console is switched
   on in the configuration.

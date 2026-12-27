@@ -12,6 +12,8 @@ from pydantic import SecretStr
 from lanpilot.auth.roles import Role
 from lanpilot.core.adapters import (
     AuthenticationError,
+    BotMode,
+    BotSettings,
     CommandRejectedError,
     MapRef,
     ProtocolError,
@@ -23,12 +25,12 @@ from lanpilot.core.adapters.registry import load_registry
 from lanpilot.core.adapters.schema import describe_fields
 from lanpilot.core.transports import uweb
 from lanpilot.core.transports.uweb import UWebAdmin, parse
-from lanpilot.games.unreal.common import split_options, valid_options
+from lanpilot.games.unreal.common import bot_level, split_options, valid_options
 from lanpilot.games.unreal.ut3 import UT3Adapter, UT3Connection
 from lanpilot.games.unreal.ut99 import UT99Adapter, UT99Connection
 from lanpilot.games.unreal.ut2004 import UT2004Adapter, UT2004Connection
 from lanpilot.testing.contract import check_adapter
-from lanpilot.testing.uweb import SimulatedPlayer, UnrealSimulator, UT3Simulator
+from lanpilot.testing.uweb import UT3_URL, SimulatedPlayer, UnrealSimulator, UT3Simulator
 from tests.conftest import ClientFactory, Query, UserFactory, csrf_token, sign_in
 
 PASSWORD = "ut-s3cret"
@@ -661,3 +663,151 @@ def test_webadmin_pages_that_explode_are_refused_quickly() -> None:
         assert time.monotonic() - started < 2
     with pytest.raises(ProtocolError, match="too large"):
         uweb.text_lines("<p>" * (uweb.MAX_TAGS + 1))
+
+
+# --- bots ----------------------------------------------------------------------------------
+
+
+def fill(count: int, level: str = "2") -> BotSettings:
+    return BotSettings(count, BotMode.FILL, level)
+
+
+@pytest.mark.parametrize(
+    ("value", "level"),
+    [("5.000000", "5"), ("0", "0"), ("7.0", "7"), ("1.500000", None), ("8", None), ("", None)],
+)
+def test_difficulties_are_read(value: str, level: str | None) -> None:
+    assert bot_level(value) == level
+
+
+async def test_ut99_changes_the_bots_of_the_running_level(ut99: UnrealSimulator) -> None:
+    game = ut99_adapter(ut99)
+    assert await game.read_bots() == fill(0)
+
+    await game.set_bots(fill(6, "5"))
+
+    assert (ut99.min_players, ut99.running_difficulty) == (6, 5)
+    settings = await game.read_bots()
+    assert (settings, settings.pending) == (fill(6, "5"), False)
+    commands = list(ut99.commands)
+    await game.set_bots(fill(4, "5"))  # the same difficulty: only the number is sent
+    assert (ut99.min_players, ut99.commands) == (4, commands)
+
+
+async def test_ut2004_changes_the_difficulty_with_the_next_map(server: UnrealSimulator) -> None:
+    game = adapter(server)
+    await game.query()
+    await game.set_bots(fill(6, "5"))
+
+    assert (server.min_players, server.difficulty, server.running_difficulty) == (6, 5, 2)
+    settings = await game.read_bots()
+    assert (settings, settings.pending) == (fill(6, "5"), True)
+
+    await game.set_bots(fill(6, "2"))  # what the level runs with
+    assert not (await game.read_bots()).pending
+    await game.set_bots(fill(6, "7"))
+    await game.query()
+    assert (await game.read_bots()).pending
+    await game.restart(RestartMode.HARD)
+
+    settings = await game.read_bots()
+    assert (settings, settings.pending) == (fill(6, "7"), False)
+    assert server.running_difficulty == 7
+
+
+async def test_ut2004_notices_a_map_change_of_others(server: UnrealSimulator) -> None:
+    game = adapter(server)
+    await game.query()
+    await game.set_bots(fill(6, "5"))
+    server.current_map = "DM-Antalus"
+    await game.query()
+    assert not (await game.read_bots()).pending
+
+
+async def test_ut2004_sends_the_bots_away_at_once(server: UnrealSimulator) -> None:
+    game = adapter(server)
+    await game.set_bots(fill(4))
+    assert any(player.bot for player in server.roster)
+    await game.set_bots(fill(0))
+    assert [player.name for player in server.roster] == ["Ada"]
+
+
+async def test_a_difficulty_the_game_adapts_is_none(
+    server: UnrealSimulator, ut99: UnrealSimulator
+) -> None:
+    for simulator, game in ((server, adapter(server)), (ut99, ut99_adapter(ut99))):
+        simulator.adjusts_skill = True
+        assert await game.read_bots() == BotSettings(0, BotMode.FILL, None)
+        await game.set_bots(fill(3, "2"))
+        assert not simulator.adjusts_skill
+        assert await game.read_bots() == fill(3, "2")
+
+
+async def test_ut_sends_only_checked_bot_values(
+    server: UnrealSimulator, ut99: UnrealSimulator, ut3: UT3Simulator
+) -> None:
+    for game in (adapter(server), ut99_adapter(ut99), ut3_adapter(ut3)):
+        with pytest.raises(CommandRejectedError):
+            await game.set_bots(fill(3, "2 | quit"))
+        await game.close()
+    assert server.commands == ut99.commands == ut3.commands == []
+
+
+async def test_ut3_adds_and_removes_bots(ut3: UT3Simulator) -> None:
+    game = ut3_adapter(ut3)  # three people and one bot
+    assert await game.read_bots() == fill(0, "1")
+
+    await game.set_bots(fill(6, "1"))
+    assert (ut3.desired, len(ut3.roster)) == (6, 6)
+    assert "KillBots" not in ut3.commands  # the bot that plays may stay
+    await game.set_bots(fill(5, "1"))
+    assert (ut3.desired, len(ut3.roster)) == (5, 5)
+    await game.set_bots(fill(2, "1"))
+    assert (ut3.desired, len(ut3.roster)) == (2, 3)
+    assert await game.read_bots() == fill(2, "1")
+    await game.set_bots(fill(0, "1"))
+    assert (ut3.desired, len(ut3.roster)) == (1, 3)
+    assert await game.read_bots() == fill(0, "1")
+    await game.set_bots(fill(30, "1"))
+    assert (ut3.desired, len(ut3.roster)) == (30, 30)
+    await game.close()
+
+
+async def test_ut3_loads_the_next_map_with_the_bots(ut3: UT3Simulator) -> None:
+    game = ut3_adapter(ut3)
+    maps = {item.key: item for item in await game.list_maps()}
+    await game.set_bots(fill(6, "5"))
+    settings = await game.read_bots()
+    assert (settings, settings.pending) == (fill(6, "5"), True)
+
+    await game.change_map(maps["DM-Arsenal"])
+
+    assert ut3.changes[-1][2] == f"{UT3_URL}?NumPlay=6?Difficulty=5"
+    # Bots that travelled along would have kept the difficulty they had.
+    assert [player.skill for player in ut3.roster if player.bot] == [5, 5, 5]
+    settings = await game.read_bots()
+    assert (settings, settings.pending) == (fill(6, "5"), False)
+
+    game.forget_bots()
+    await game.restart(RestartMode.HARD)
+    assert ut3.changes[-1][2] == UT3_URL
+    await game.close()
+
+
+async def test_ut3_replaces_the_options_of_the_running_level(
+    ut3: UT3Simulator, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("lanpilot.testing.uweb.UT3_URL", "?TimeLimit=15?numplay=4?Difficulty=2?x=1")
+    game = ut3_adapter(ut3)
+    await game.set_bots(fill(0, "3"))
+    await game.restart(RestartMode.HARD)
+    assert ut3.changes[-1][2] == "?TimeLimit=15?x=1?NumPlay=1?Difficulty=3"
+    await game.close()
+
+
+async def test_ut3_without_the_console_has_no_bots(ut3: UT3Simulator) -> None:
+    ut3.console_enabled = False
+    game = ut3_adapter(ut3)
+    with pytest.raises(UnsupportedError, match="console is switched off"):
+        await game.read_bots()
+    await game.close()

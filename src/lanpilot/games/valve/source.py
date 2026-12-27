@@ -38,6 +38,7 @@ from lanpilot.games.valve.common import (
     MAX_NAME_LENGTH,
     STATS_INTERVAL_SECONDS,
     DiscoverValve,
+    RconCommands,
     RconPlayerControl,
     ip_of,
     parse_stats,
@@ -81,7 +82,7 @@ class SourceConnection(ConnectionSettings):
     )
 
 
-class SourceAdapter(DiscoverValve, GameAdapter):
+class SourceAdapter(DiscoverValve, RconCommands, GameAdapter):
     """A Source or Source 2 game. Not registered itself; a game sets ``id``, ``name``,
     ``family``, ``image_lookup`` and, where it differs, ``soft_restart_command``."""
 
@@ -182,6 +183,9 @@ class SourceAdapter(DiscoverValve, GameAdapter):
     async def console(self, command: str) -> str:
         return await self._rcon().execute(command)
 
+    async def _execute(self, command: str) -> str:
+        return await self._rcon().execute(command)
+
 
 class Source1PlayerControl(RconPlayerControl, SourceAdapter):
     """Players over RCON for the Source 1 games. Not registered itself."""
@@ -192,9 +196,6 @@ class Source1PlayerControl(RconPlayerControl, SourceAdapter):
         Capability.KICK,
         Capability.BAN,
     }
-
-    async def _execute(self, command: str) -> str:
-        return await self._rcon().execute(command)
 
     def _parse_status(self, answer: str) -> list[tuple[Player, str | None]]:
         return parse_status(answer)

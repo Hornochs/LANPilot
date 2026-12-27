@@ -8,6 +8,13 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Bots: operators set how many bots play and how strong they are, on CS:Source, CS:GO, CS2, Team
+  Fortress 2, Condition Zero, Quake III Arena, UT99, UT2004, UT3 and TOXIKK. On CS:Source, CS:GO, CS2 and
+  Team Fortress 2 the number either fills the server up or is fixed. LANPilot keeps the setting and
+  sets it again after a map change or a restart of the server, until "Let the server decide" ends
+  that. The database gets a new column (migration 0009).
+- For adapters: `Capability.BOTS` with `read_bots()`, `set_bots()` and `bot_options`; see
+  [docs/adapters.md](docs/adapters.md).
 - TOXIKK (adapter `toxikk`): status and LAN scan over the LAN beacon; map and game type change,
   restart, player list, kick and console over the game's own network connection, which LANPilot
   joins as a spectator. TOXIKK has no other remote control. The server must run in LAN mode

@@ -25,6 +25,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from lanpilot.i18n import M
 
 ADAPTER_ID_PATTERN = re.compile(r"[a-z][a-z0-9_]{1,31}")
+BOT_LEVEL_KEY = re.compile(r"[a-z0-9_]{1,32}")
 HOST_PATTERN = re.compile(r"[A-Za-z0-9._:-]+")
 
 
@@ -41,11 +42,17 @@ class Capability(StrEnum):
     MANUAL_MAPS = "manual_maps"  # look_up_map(): maps the server has but does not list
     LOAD_STATS = "load_stats"  # query() fills ServerStatus.load
     DISCOVER = "discover"  # discover()
+    BOTS = "bots"  # read_bots() and set_bots(); needs bot_options
 
 
 class RestartMode(StrEnum):
     SOFT = "soft"  # restart the round or match; players stay connected
     HARD = "hard"  # reload the level completely
+
+
+class BotMode(StrEnum):
+    FILL = "fill"  # bots fill the server up to a number of players and leave as people join
+    FIXED = "fixed"  # a fixed number of bots, however many people play
 
 
 class AdapterError(Exception):
@@ -102,6 +109,35 @@ class Player:
     # False where the protocol offers no way for this entry (e.g. bots on UT99's WebAdmin).
     can_kick: bool = True
     can_ban: bool = True
+
+
+@dataclass(frozen=True)
+class BotOptions:
+    """What a game lets LANPilot set about its bots."""
+
+    #: How the number can be meant, in the order shown.
+    modes: tuple[BotMode, ...]
+    #: Difficulty: key (what BotSettings carries) -> name shown to users, easiest first.
+    levels: Mapping[str, str]
+    #: The largest number the game takes; the server's player limit applies on top.
+    max_count: int
+    #: What operators should know, e.g. that bots wait for the first player.
+    hint: str = ""
+
+
+@dataclass(frozen=True)
+class BotSettings:
+    """Number and difficulty of the bots.
+
+    ``mode`` and ``level`` are ``None`` only in what ``read_bots()`` returns, for a value the
+    server has but LANPilot does not offer. ``set_bots()`` never gets such settings.
+    """
+
+    count: int  # FILL: players including bots; FIXED: bots
+    mode: BotMode | None
+    level: str | None  # a key of BotOptions.levels
+    #: In an answer of ``read_bots()``: part of it takes effect only with the next map.
+    pending: bool = field(default=False, compare=False)
 
 
 @dataclass(frozen=True)
@@ -166,21 +202,23 @@ class ConnectionSettings(BaseModel):
         return host
 
 
-# Capability -> method that must be implemented when the capability is declared.
+# Capability -> methods that must be implemented when the capability is declared.
 # LOAD_STATS has no method of its own: it promises that query() fills ServerStatus.load.
-_CAPABILITY_METHODS: dict[Capability, str] = {
-    Capability.STATUS: "query",
-    Capability.MAP_LIST: "list_maps",
-    Capability.MAP_CHANGE: "change_map",
-    Capability.RESTART_SOFT: "restart",
-    Capability.RESTART_HARD: "restart",
-    Capability.PLAYERS: "list_players",
-    Capability.KICK: "kick",
-    Capability.BAN: "ban",
-    Capability.CONSOLE: "console",
-    Capability.MANUAL_MAPS: "look_up_map",
-    Capability.DISCOVER: "discover",
+_CAPABILITY_METHODS: dict[Capability, tuple[str, ...]] = {
+    Capability.STATUS: ("query",),
+    Capability.MAP_LIST: ("list_maps",),
+    Capability.MAP_CHANGE: ("change_map",),
+    Capability.RESTART_SOFT: ("restart",),
+    Capability.RESTART_HARD: ("restart",),
+    Capability.PLAYERS: ("list_players",),
+    Capability.KICK: ("kick",),
+    Capability.BAN: ("ban",),
+    Capability.CONSOLE: ("console",),
+    Capability.MANUAL_MAPS: ("look_up_map",),
+    Capability.DISCOVER: ("discover",),
+    Capability.BOTS: ("read_bots", "set_bots"),
 }
+MAX_BOTS = 256
 
 
 class GameAdapter(ABC):
@@ -198,6 +236,8 @@ class GameAdapter(ABC):
     #: Identifiers online image sources need for this game, by source: e.g.
     #: ``{"gametracker": "css", "gamebanana": "2", "steam_app": "730"}``. Optional.
     image_lookup: ClassVar[Mapping[str, str]] = {}
+    #: What can be set about bots; required with ``Capability.BOTS``.
+    bot_options: ClassVar[BotOptions | None] = None
 
     def __init__(self, connection: ConnectionSettings) -> None:
         if not isinstance(connection, self.connection_schema):
@@ -212,6 +252,10 @@ class GameAdapter(ABC):
 
     async def close(self) -> None:  # noqa: B027 - optional hook, not abstract
         """Release connections. Called when the server is removed or LANPilot shuts down."""
+
+    def forget_bots(self) -> None:  # noqa: B027 - optional hook, not abstract
+        """An operator leaves the bots to the server again: drop settings that were kept for
+        the next map. Nothing is sent."""
 
     @abstractmethod
     async def query(self) -> ServerStatus:
@@ -246,6 +290,25 @@ class GameAdapter(ABC):
     async def console(self, command: str) -> str:
         """Run a raw console command and return the server's answer. Administrators only."""
         raise UnsupportedError(M("{game} has no console", game=self.name))
+
+    async def read_bots(self) -> BotSettings:
+        """Return the bot settings the server has now.
+
+        LANPilot compares the answer with what an operator set, so after ``set_bots()`` it
+        must equal those settings for as long as they hold, also where the server stores
+        them rounded or a part of them waits for the next map (``pending``). LANPilot asks
+        after a map change, a restart and the first contact, not with every status.
+        """
+        raise UnsupportedError(M("{game} has no bots LANPilot can control", game=self.name))
+
+    async def set_bots(self, settings: BotSettings) -> None:
+        """Set number and difficulty of the bots.
+
+        LANPilot has checked ``settings`` against ``bot_options`` and reads them back
+        afterwards. Bots that are already playing should be replaced if the game gives a new
+        difficulty only to new ones. Never load the level again for it.
+        """
+        raise UnsupportedError(M("{game} has no bots LANPilot can control", game=self.name))
 
     @classmethod
     async def discover(
@@ -287,12 +350,12 @@ def validate_adapter_class(cls: type[GameAdapter]) -> None:
     describe_fields(cls.connection_schema)  # raises on unsupported field types
 
     overriding = [base for base in cls.__mro__ if base not in (GameAdapter, ABC, object)]
-    for method in sorted(set(_CAPABILITY_METHODS.values())):
+    for method in sorted({name for names in _CAPABILITY_METHODS.values() for name in names}):
         implemented = any(method in vars(base) for base in overriding)
         declared = any(
             capability in cls.capabilities
-            for capability, name in _CAPABILITY_METHODS.items()
-            if name == method
+            for capability, names in _CAPABILITY_METHODS.items()
+            if method in names
         )
         if declared and not implemented:
             raise TypeError(
@@ -300,6 +363,21 @@ def validate_adapter_class(cls: type[GameAdapter]) -> None:
             )
         if implemented and not declared:
             raise TypeError(f"{where}: implements {method}() but declares no capability for it")
+    _validate_bot_options(cls, where)
+
+
+def _validate_bot_options(cls: type[GameAdapter], where: str) -> None:
+    options = cls.bot_options
+    if (Capability.BOTS in cls.capabilities) != (options is not None):
+        raise TypeError(f"{where}: Capability.BOTS and bot_options belong together")
+    if options is None:
+        return
+    if not options.modes or len(set(options.modes)) != len(options.modes):
+        raise TypeError(f"{where}: bot_options needs at least one mode, and none twice")
+    if not options.levels or not all(BOT_LEVEL_KEY.fullmatch(key) for key in options.levels):
+        raise TypeError(f"{where}: bot_options.levels need keys matching {BOT_LEVEL_KEY.pattern}")
+    if not 1 <= options.max_count <= MAX_BOTS:
+        raise TypeError(f"{where}: bot_options.max_count must be between 1 and {MAX_BOTS}")
 
 
 LINE_BREAK = re.compile(r"\r?\n")

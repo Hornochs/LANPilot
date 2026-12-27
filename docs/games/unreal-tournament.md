@@ -53,7 +53,8 @@ LinuxGSM. Everything below was observed on that server unless marked otherwise.
 | `current_restart` | hidden `GameType` and `MapName` of the running game; on this server a "Restart Conflicts" form (see below) |
 | `server_restart` (POST) | target of the restart form |
 | `current_console` | frames `current_console_log` and `current_console_send` (field `SendText`, "say " prefilled); also takes console commands |
-| `current_players`, `current_bots`, `current_mutators`, `defaults_*` | not used yet |
+| `defaults_rules` (`Filter=Bots`), `defaults_bots` (UT99) | difficulty of the bots, see [Bots](#bots) |
+| `current_bots`, `current_mutators` | not used |
 
 Map lists per game type, read for all 15 types in 1.6 s: 1040 entries, 249 distinct names.
 The spelling differs between lists (`DM-RANKIN` in a saved rotation, `DM-Rankin` on disk);
@@ -101,7 +102,7 @@ once). Through the web interface: added, map changed by game type.
 ### Players and console
 
 Bots join this server only once a human player is connected (`MinPlayers` and
-`bWaitForNetPlayers` did not change that), and the test server had no human players. The
+`bWaitForNetPlayers` did not change that; see [Bots](#bots)), and the test server had no human players. The
 player page was therefore taken from the WebAdmin's own code (`QueryCurrentPlayers` in
 `System/XWebAdmin.u`, templates in `Web/ServerAdmin/`) and only its empty form was seen:
 
@@ -186,6 +187,56 @@ player page comes from the WebAdmin code (`QueryCurrentPlayers` in
 The adapter takes the player id only from checkboxes in the cells **before** the name, so a
 name with HTML in it cannot bring another player's box; a name that adds cells takes its row
 out of the list. Bots are listed without buttons.
+
+## Bots
+
+Measured on 2026-12-27 on UT99 v469, UT2004 3369 and UT3, without people on the servers. UT99 and
+UT2004 only bring bots once a person plays; for the test their matches were started without one
+(UT99: `set Botpack.DeathMatchPlus bNetReady False` and `bRequireReady False` until the next map;
+UT2004: the URL option `?QuickStart=1`, which stays in the server's URL until it is cleared).
+All three fill the server up with bots; the difficulties 0 to 7 are Novice, Average, Experienced,
+Skilled, Adept, Masterful, Inhuman and Godlike.
+
+| | UT99 | UT2004 | UT3 |
+|---|---|---|---|
+| Number | POST `current_players` `MinPlayers=<n>&SetMinPlayers=Set`, 0 to 16 | the same, 0 to 32 | console `AddBots <n>`, `KillBots`, up to 32 |
+| read from | the field `MinPlayers` of `current_players` | the same | console `getall UTGame DesiredPlayerCount` |
+| Difficulty | console `set Botpack.ChallengeBotInfo Difficulty <n>` | console `set Engine.GameInfo GameDifficulty <n>` | `?Difficulty=<n>` in `urlextra` of the change form |
+| read from | `defaults_bots`, `BotDifficulty` | `defaults_rules?Filter=Bots`, `<class>.GameDifficulty` | console `getall UTGame GameDifficulty` |
+| counts | for bots that join from then on | with the next map | with the map that is loaded |
+
+**UT99 and UT2004**
+
+- The number counts at once and is saved, so it stays over map changes, game types and restarts.
+- New bots join within seconds. Bots that are too many leave when they are killed (2 to 10 seconds
+  in a running match). UT2004's console command `killbots` removes them at once and sets the
+  number to 0; UT99 has no such command.
+- UT99's `defaults_bots` page is only read by the next level, and posting it sends every other bot
+  option along. The console's `set` changes the running level too (the GameSpy rule `botskill` shows
+  it) and is saved. That page names the difficulties 2 to 4 differently from the game itself
+  (Adept, Experienced, Skilled); LANPilot uses the game's names, which `botskill` has too.
+- UT2004 takes the difficulty of a level when it is loaded (`AdjustedDifficulty`, from the scripts),
+  and its console refuses to change that variable: "using the console to modify the value of
+  DeathMatch.AdjustedDifficulty is not allowed!".
+- Both can adapt the difficulty to the players (`bAdjustSkill`, off by default). LANPilot switches
+  that off when it sets a difficulty and shows no difficulty while it is on.
+- The player rows of bots look as described above (UT99 `Alys (Bot)`, UT2004 `Domina (Bot)` with a
+  kick box).
+
+**UT3**
+
+- `AddBots <n>` adds to the number the server fills up to, or to the players it has if they are more,
+  and brings at most nine bots at once; `AddBots 0` brings the next. `KillBots` removes all and sets the number
+  to the people who are there. `set UTGame DesiredPlayerCount 3` does nothing.
+- A level starts with the number 1 unless the URL has `?NumPlay=`; that brings no bots.
+- The URL options stay for the maps after the one they came with. The server also saves the
+  difficulty in its `UTGame.ini`, so it outlasts a restart; the number does not.
+- **Bots travel along to the next map and keep their difficulty**: after a change from 1 to 5 the
+  level had 5 and its three bots 1. LANPilot sends `KillBots` before it loads a map with another
+  difficulty; new bots then have the new one. On an empty server they wait for the first person.
+- It needs the WebAdmin's console (`bConsoleEnabled`); without it LANPilot reads and sets no bots.
+
+Not verified: bots joining with a person on UT99 and UT2004, and how bots make room for people.
 
 ## Unreal Tournament 3
 

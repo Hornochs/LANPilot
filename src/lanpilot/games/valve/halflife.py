@@ -10,7 +10,8 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import ClassVar
 
-from lanpilot.core.adapters import Capability
+from lanpilot.core.adapters import BotMode, BotOptions, Capability
+from lanpilot.games.valve.common import BOT_HINT, RconBots, quota_options
 from lanpilot.games.valve.goldsrc import GOLDSRC_CAPABILITIES, GoldSrcAdapter
 
 __all__ = [
@@ -62,12 +63,15 @@ class OpposingForceAdapter(GoldSrcAdapter):
     image_lookup: ClassVar[Mapping[str, str]] = {"gamebanana": "262"}
 
 
-class ConditionZeroAdapter(GoldSrcAdapter):
-    """Condition Zero restarts a round like Counter-Strike 1.6."""
+class ConditionZeroAdapter(RconBots, GoldSrcAdapter):
+    """Condition Zero restarts a round like Counter-Strike 1.6. Of the two, only Condition Zero
+    has bots, always a fixed number of them."""
 
     id = "czero"
     name = "Counter-Strike: Condition Zero"
     family = "counterstrike"
-    capabilities = GOLDSRC_CAPABILITIES | {Capability.RESTART_SOFT}
+    capabilities = GOLDSRC_CAPABILITIES | {Capability.RESTART_SOFT, Capability.BOTS}
+    bot_options: ClassVar[BotOptions | None] = quota_options(BOT_HINT, (BotMode.FIXED,))
+    bot_quota_modes = False
     image_lookup: ClassVar[Mapping[str, str]] = {"gametracker": "czero", "gamebanana": "7"}
     soft_restart_command = "sv_restart 1"

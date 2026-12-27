@@ -16,6 +16,8 @@ in and use the game's console, so LANPilot does the same as a spectator
   another's number as a name would be kicked instead of them; the kick avoids that.
 * Console commands run, but their output stays in the server's log: the game throws it away
   before it could be sent. Commands that end the server are refused.
+* Bots fill the server up. The number changes at once (``KillBots``, ``AddBots``), the
+  difficulty only with options for the next map, which LANPilot adds when it changes the map.
 * There is no ban: it would block an IP address LANPilot cannot see, possibly its own.
 """
 
@@ -35,6 +37,9 @@ from pydantic import Field, SecretStr
 from lanpilot.core import discovery
 from lanpilot.core.adapters import (
     AuthenticationError,
+    BotMode,
+    BotOptions,
+    BotSettings,
     Capability,
     CommandRejectedError,
     ConnectionSettings,
@@ -65,6 +70,21 @@ GAME_TYPES = {
 }
 _NAMES = {game_class.lower(): name for game_class, name in GAME_TYPES.items()}
 _CLASSES = {name.lower(): game_class for game_class, name in GAME_TYPES.items()}
+# The difficulty (?Difficulty=, setting 0 of the beacon) and the names in the game's menu.
+BOT_LEVELS = {
+    "0": "Ridiculous",
+    "1": "Novice",
+    "2": "Average",
+    "3": "Experienced",
+    "4": "Adept",
+    "5": "Masterful",
+    "6": "Inhuman",
+    "7": "Godlike",
+}
+BOT_SKILL_SETTING = 0
+MOST_PLAYERS = 32  # the game's limit for NumPlay
+BOTS_AT_ONCE = 9  # AddBots brings no more; the next one goes on
+BOTS_SECONDS = 3.0
 TEAMS = {0: "Red", 1: "Blue"}
 SERVER_NAME_PROPERTY = 0x40000003  # of the beacon
 IDLE_SECONDS = 20.0  # longer than the polling interval, so an open server page is one visit
@@ -156,9 +176,19 @@ class ToxikkAdapter(GameAdapter):
             Capability.KICK,
             Capability.CONSOLE,
             Capability.DISCOVER,
+            Capability.BOTS,
         }
     )
     connection_schema = ToxikkConnection
+    bot_options = BotOptions(
+        modes=(BotMode.FILL,),
+        levels=BOT_LEVELS,
+        max_count=MOST_PLAYERS,
+        hint=M(
+            "The number changes at once. A new difficulty takes effect when LANPilot changes the "
+            "map or reloads the level."
+        ),
+    )
 
     def __init__(self, connection: ConnectionSettings) -> None:
         super().__init__(connection)
@@ -171,6 +201,8 @@ class ToxikkAdapter(GameAdapter):
         self._spelling: dict[str, str] = {}  # map in lower case -> as the server lists it
         self._loading_until = 0.0
         self._running: tuple[str, str] | None = None  # map and game type, in lower case
+        self._bots: BotSettings | None = None  # as LANPilot set them
+        self._bots_hold = False  # since then the server has not loaded another level
 
     # --- status ------------------------------------------------------------------------
 
@@ -178,13 +210,14 @@ class ToxikkAdapter(GameAdapter):
         try:
             raw = await self._beacon()
         except ServerUnreachableError as exc:
+            self._bots_hold = False
             if time.monotonic() < self._loading_until:
                 raise ServerUnreachableError(
                     M("The server is loading a map and does not answer meanwhile.")
                 ) from exc
             raise
         self._loading_until = 0.0
-        self._running = _running(raw)
+        self._saw(raw)
         level = str(raw["map"])
         return ServerStatus(
             name=_server_name(raw) or "",
@@ -199,6 +232,11 @@ class ToxikkAdapter(GameAdapter):
             password_protected=bool(raw["password_protected"]),
             details=_details(raw["raw"]),
         )
+
+    def _saw(self, raw: Mapping[str, Any]) -> None:
+        if _running(raw) != self._running:
+            self._running = _running(raw)
+            self._bots_hold = False
 
     async def _beacon(self) -> dict[str, Any]:
         beacon = ToxikkBeacon(self._settings.host)
@@ -288,11 +326,7 @@ class ToxikkAdapter(GameAdapter):
         started = time.monotonic()
         await self._look()
         async with self._visit(admin=True) as session:
-            offered = {
-                (item.key.lower(), item.extra[GAME_CLASS_KEY].lower()): item
-                for item in _maps(await session.map_list())
-            }
-            found = offered.get((target.key.lower(), wanted.lower()))
+            found = (await _offered(session)).get((target.key.lower(), wanted.lower()))
             if found is None:
                 raise CommandRejectedError(
                     M(
@@ -302,7 +336,7 @@ class ToxikkAdapter(GameAdapter):
                     )
                 )
             game_class = found.extra[GAME_CLASS_KEY]
-            travel = await session.change_map(f"{found.key}?Game={game_class}")
+            travel = await session.change_map(self._url(found))
         # LANPilot stays until the server ends the visit. If nobody was there during the
         # countdown, the game would load the map the server was started with instead.
         if not travel.map_exists:
@@ -313,14 +347,34 @@ class ToxikkAdapter(GameAdapter):
                 )
             )
         await self._await_map(started, (found.key.lower(), game_class.lower()))
+        self._bots_hold = bool(self._bots and self._bots.count)  # the options carry them
+
+    def _url(self, target: MapRef) -> str:
+        """What to load, with the bots LANPilot was told to set. The server keeps options it
+        is not given, so these stay for the maps after this one."""
+        url = f"{target.key}?Game={target.extra[GAME_CLASS_KEY]}"
+        if self._bots is not None:
+            url += f"?NumPlay={max(1, self._bots.count)}?Difficulty={self._bots.level}"
+        return url
 
     async def restart(self, mode: RestartMode) -> None:
         if mode is RestartMode.SOFT:
             raise UnsupportedError(M("{game} cannot restart only the round", game=self.name))
         started = time.monotonic()
+        if self._bots is not None:
+            await self._look()
         async with self._visit(admin=True) as session:
-            await session.restart()  # and stay, as in change_map()
+            found = None
+            if self._bots is not None and self._running is not None:
+                found = (await _offered(session)).get(self._running)
+            # A plain restart keeps the difficulty; only a change to the same map sets it. In
+            # both cases LANPilot stays, as in change_map().
+            if found is not None:
+                await session.change_map(self._url(found))
+            else:
+                await session.restart()
         await self._await_map(started, None)
+        self._bots_hold = found is not None and bool(self._bots and self._bots.count)
 
     async def _await_map(self, started: float, wanted: tuple[str, str] | None) -> None:
         """Wait until the server is back with the ``wanted`` map and game type (``None``: the
@@ -342,6 +396,7 @@ class ToxikkAdapter(GameAdapter):
                 now = _running(raw)
                 if was_away if again else now == wanted:
                     self._loading_until = 0.0
+                    self._running = now
                     return
                 if wanted is not None and before is not None and now not in (before, wanted):
                     self._loading_until = 0.0
@@ -358,7 +413,7 @@ class ToxikkAdapter(GameAdapter):
     async def _look(self) -> None:
         """Learn what runs before a change, to recognise the change afterwards."""
         with contextlib.suppress(ServerUnreachableError):
-            self._running = _running(await self._beacon())
+            self._saw(await self._beacon())
 
     # --- players -----------------------------------------------------------------------
 
@@ -376,6 +431,63 @@ class ToxikkAdapter(GameAdapter):
                 raise CommandRejectedError(M("TOXIKK does not kick administrators."))
             if not await session.kick(_kick_target(entry, entries), entry):
                 raise CommandRejectedError(M("The server did not remove the player."))
+
+    # --- bots --------------------------------------------------------------------------
+
+    async def read_bots(self) -> BotSettings:
+        """The beacon tells the bots on the server and their difficulty, not up to how many
+        players it fills. After a map was loaded it may tell none or too few, because an empty
+        server brings them in bit by bit."""
+        raw = await self._beacon()
+        people, playing, level = _bots(raw)
+        count = people + playing
+        if self._bots is None:
+            return BotSettings(count, BotMode.FILL, level)
+        if self._in_place(self._bots.count, people, playing):
+            count = self._bots.count
+        elif not self._bots.count:
+            count = max(1, count)  # every map starts with one at least
+        return BotSettings(count, BotMode.FILL, self._bots.level, pending=level != self._bots.level)
+
+    def _in_place(self, count: int, people: int, playing: int) -> bool:
+        if self._bots_hold and self._bots is not None and self._bots.count == count:
+            return True
+        if people >= count > 0:
+            return playing <= 1  # one can even out the teams
+        return people + playing == count > 0
+
+    async def set_bots(self, settings: BotSettings) -> None:
+        count = settings.count
+        if settings.level not in BOT_LEVELS or not 0 <= count <= MOST_PLAYERS:
+            raise CommandRejectedError(M("These bot settings cannot be sent to the server."))
+        people, playing, _ = _bots(await self._beacon())
+        if not self._in_place(count, people, playing):
+            async with self._visit(admin=True) as session:
+                # KillBots also makes the server fill up only to the people who are there now;
+                # AddBots raises that number, or lowers it, and brings the bots.
+                await session.command("KillBots")
+                if count != people:
+                    await session.command(f"AddBots {count - people:d}")
+                for _ in range(BOTS_AT_ONCE, count - people, BOTS_AT_ONCE):
+                    await session.command("AddBots 0")
+                await self._await_bots(count)
+        self._bots = settings
+        self._bots_hold = True
+
+    async def _await_bots(self, count: int) -> None:
+        """Wait until the beacon tells that the bots have come or gone."""
+        deadline = time.monotonic() + BOTS_SECONDS
+        while True:
+            people, playing, _ = _bots(await self._beacon())
+            if people + playing >= count if count > people else playing <= 1:
+                return
+            if time.monotonic() > deadline:
+                raise CommandRejectedError(M("The server did not add or remove the bots."))
+            await asyncio.sleep(POLL_SECONDS)
+
+    def forget_bots(self) -> None:
+        self._bots = None
+        self._bots_hold = False
 
     # --- console -----------------------------------------------------------------------
 
@@ -424,6 +536,32 @@ def _running(raw: Mapping[str, Any]) -> tuple[str, str]:
 def _game_name(game_class: str) -> str | None:
     known = _NAMES.get(game_class.lower())
     return known or discovery.clean_text(game_class.rpartition(".")[2], MAX_NAME_LENGTH)
+
+
+def _bots(raw: Mapping[str, Any]) -> tuple[int, int, str | None]:
+    """People and bots on the server, and the bots' difficulty."""
+    playing = raw["raw"].get("numbots")
+    level = next(
+        (
+            str(item["value_index"])
+            for item in raw["raw"]["localized_settings"]
+            if item["id"] == BOT_SKILL_SETTING
+        ),
+        None,
+    )
+    return (
+        max(0, int(raw["num_players"])),
+        playing if isinstance(playing, int) and 0 < playing < 1000 else 0,
+        level if level in BOT_LEVELS else None,
+    )
+
+
+async def _offered(session: Session) -> dict[tuple[str, str], MapRef]:
+    """What the server can load now, by map and game type in lower case."""
+    return {
+        (item.key.lower(), item.extra[GAME_CLASS_KEY].lower()): item
+        for item in _maps(await session.map_list())
+    }
 
 
 def _maps(votes: Sequence[tuple[str, str]]) -> list[MapRef]:

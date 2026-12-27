@@ -84,6 +84,18 @@ anonymous gameserver Steam ID`.
   (`rcon <challenge> "<password>" <command>`). Whoever can read the server's console or log
   can read the password.
 
+### Condition Zero: bots
+
+Measured on 2026-12-27 (build 10211), without people, with `bot_join_after_player 0` for the test:
+
+- `bot_quota <n>` is the number of bots and counts at once, up and down. There is no
+  `bot_quota_mode`; `bot_quota_match` is a variable of its own (0) that LANPilot does not touch.
+- With `bot_quota 16` on a server with 16 places 15 bots join: `bot_auto_vacate` keeps one free.
+- `bot_difficulty` 0 (the default) to 3 is for bots that join afterwards; `bot_kick` removes all bots
+  and sets `bot_quota` to 0. LANPilot does that for a new difficulty and sets the quota again.
+- The values stay over a map change (`"bot_quota" is "3"` is how the console prints them).
+- `status` lists the bots as on CS 1.6: `"Waldo" 7 BOT …`.
+
 ## Source games
 
 DoD:S and HL2:DM answer RCON exactly like CS:Source (the same engine build 11003710 for
@@ -115,8 +127,18 @@ uniqueid connected ping loss state  adr`, as on CS:Source.
   (`kickid`; with `tf_bot_quota` set, the server adds a new bot at once) and refuses to ban
   them (no IP address).
 
+- **Number and difficulty** (measured 2026-12-27, `koth_viaduct`): `tf_bot_quota` and
+  `tf_bot_quota_mode` (`normal`, `fill`, `match`) work like CS:Source's `bot_quota`, and so does
+  `tf_bot_difficulty` (0 to 3, default 1, for bots that join afterwards). `tf_bot_kick all` removes the
+  bots and sets the quota to 0, but only if there were any; without `all` it does nothing.
+  An empty server hibernates (`tf_allow_server_hibernation 1`) and takes no bots in until a person
+  joins. With both switched off for the test, bots came once the map was loaded with a quota or one
+  bot was there; a quota set on a server that had been empty since the map was loaded brought
+  none within 20 seconds. The values stay over a map change.
+
 ## Open
 
+- Bots with people on the server: that they make room, and their skill in a game.
 - Players: the player list, kick and ban follow the engine formats measured with CS 1.6
   and CS:Source; none of these servers had a player.
 - The round restarts of Day of Defeat, DoD:S and HL2:DM with players.

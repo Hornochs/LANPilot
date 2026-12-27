@@ -22,6 +22,17 @@ GAME_CLASS = re.compile(r"[A-Za-z0-9_]{1,64}\.[A-Za-z0-9_]{1,64}")
 # Strict, so a crafted list entry cannot add options such as ?Game= or ?AdminPassword=.
 OPTIONS = re.compile(r"(?:\?[A-Za-z0-9_]{1,32}=[A-Za-z0-9_\-.]{1,64}){1,4}")
 ALLOWED_OPTIONS = frozenset({"linksetup"})
+# The bots' difficulty and the games' names for it (the same in UT99, UT2004 and UT3).
+BOT_LEVELS = {
+    "0": "Novice",
+    "1": "Average",
+    "2": "Experienced",
+    "3": "Skilled",
+    "4": "Adept",
+    "5": "Masterful",
+    "6": "Inhuman",
+    "7": "Godlike",
+}
 
 
 def split_options(entry: str) -> tuple[str, str]:
@@ -80,6 +91,12 @@ def parse_count(text: str, *, signed: bool = False) -> int | None:
     """A number from a WebAdmin table cell, or ``None``."""
     pattern = r"-?\d{1,9}" if signed else r"\d{1,9}"
     return int(text) if re.fullmatch(pattern, text.strip()) else None
+
+
+def bot_level(value: str) -> str | None:
+    """The key of a difficulty the game prints as a number ("5.000000"), or ``None``."""
+    number = re.fullmatch(r"([0-9])(?:\.0{1,6})?", value.strip())
+    return number[1] if number and number[1] in BOT_LEVELS else None
 
 
 def _count(value: str | None) -> int:

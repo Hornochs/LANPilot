@@ -15,6 +15,8 @@ from collections.abc import Awaitable, Callable
 from ipaddress import IPv4Network
 
 from lanpilot.core.adapters import (
+    BotMode,
+    BotSettings,
     Capability,
     GameAdapter,
     MapRef,
@@ -28,25 +30,49 @@ from lanpilot.core.adapters import (
 
 async def _refuses(adapter: GameAdapter, capability: Capability) -> None:
     nobody = Player(id="1", name="nobody")
-    calls: dict[Capability, Callable[[], Awaitable[object]]] = {
-        Capability.MAP_LIST: adapter.list_maps,
-        Capability.MAP_CHANGE: lambda: adapter.change_map(MapRef("no_such_map")),
-        Capability.PLAYERS: adapter.list_players,
-        Capability.KICK: lambda: adapter.kick(nobody),
-        Capability.BAN: lambda: adapter.ban(nobody),
-        Capability.CONSOLE: lambda: adapter.console("status"),
-        Capability.MANUAL_MAPS: lambda: adapter.look_up_map("no_such_map"),
-        Capability.DISCOVER: lambda: type(adapter).discover([IPv4Network("127.0.0.1/32")], 0.1),
+    calls: dict[Capability, tuple[Callable[[], Awaitable[object]], ...]] = {
+        Capability.MAP_LIST: (adapter.list_maps,),
+        Capability.MAP_CHANGE: (lambda: adapter.change_map(MapRef("no_such_map")),),
+        Capability.PLAYERS: (adapter.list_players,),
+        Capability.KICK: (lambda: adapter.kick(nobody),),
+        Capability.BAN: (lambda: adapter.ban(nobody),),
+        Capability.CONSOLE: (lambda: adapter.console("status"),),
+        Capability.MANUAL_MAPS: (lambda: adapter.look_up_map("no_such_map"),),
+        Capability.DISCOVER: (lambda: type(adapter).discover([IPv4Network("127.0.0.1/32")], 0.1),),
+        Capability.BOTS: (
+            adapter.read_bots,
+            lambda: adapter.set_bots(BotSettings(0, BotMode.FILL, "easy")),
+        ),
     }
-    if capability not in calls:
-        return
-    try:
-        await calls[capability]()
-    except UnsupportedError:
-        return
-    raise AssertionError(
-        f"{capability} is not declared, but the call did not raise UnsupportedError"
-    )
+    for call in calls.get(capability, ()):
+        try:
+            await call()
+        except UnsupportedError:
+            continue
+        raise AssertionError(
+            f"{capability} is not declared, but the call did not raise UnsupportedError"
+        )
+
+
+async def _check_bots(adapter: GameAdapter, places: int) -> None:
+    options = adapter.bot_options
+    assert options is not None  # validate_adapter_class() has checked it
+    before = await adapter.read_bots()
+    assert isinstance(before, BotSettings), "read_bots() must return BotSettings"
+    assert before.mode is None or before.mode in options.modes, "read_bots(): unknown mode"
+    assert before.level is None or before.level in options.levels, "read_bots(): unknown level"
+
+    most = min(options.max_count, places) if places else options.max_count
+    levels = list(options.levels)
+    first, last = levels[0], levels[-1]
+    wanted = [BotSettings(count, options.modes[0], first) for count in (1, most, 0)]
+    wanted += [BotSettings(min(3, most), mode, first) for mode in options.modes]
+    wanted += [BotSettings(min(3, most), options.modes[0], level) for level in levels]
+    wanted.append(BotSettings(min(2, most), options.modes[-1], last))
+    for settings in wanted:
+        await adapter.set_bots(settings)
+        now = await adapter.read_bots()
+        assert now == settings, f"after set_bots({settings}) read_bots() returned {now}"
 
 
 async def check_adapter(adapter: GameAdapter) -> None:
@@ -102,6 +128,9 @@ async def check_adapter(adapter: GameAdapter) -> None:
         assert all(isinstance(item, Player) and item.id for item in players), "players need an id"
         ids = [item.id for item in players]
         assert len(ids) == len(set(ids)), "player ids must be unique"
+
+    if adapter.supports(Capability.BOTS):
+        await _check_bots(adapter, status.max_players)
 
     for capability in Capability:
         if not adapter.supports(capability):

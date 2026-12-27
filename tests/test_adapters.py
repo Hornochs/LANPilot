@@ -7,6 +7,9 @@ from pydantic import Field, SecretStr, ValidationError
 
 from lanpilot.core.adapters import (
     AuthenticationError,
+    BotMode,
+    BotOptions,
+    BotSettings,
     Capability,
     CommandRejectedError,
     ConnectionSettings,
@@ -177,6 +180,33 @@ async def _list_maps(self: GameAdapter) -> list[MapRef]:
     return []
 
 
+async def _read_bots(self: GameAdapter) -> BotSettings:
+    return BotSettings(0, BotMode.FILL, "easy")
+
+
+async def _set_bots(self: GameAdapter, settings: BotSettings) -> None:
+    return None
+
+
+BOTS = {
+    "capabilities": frozenset({Capability.STATUS, Capability.BOTS}),
+    "read_bots": _read_bots,
+    "set_bots": _set_bots,
+}
+
+
+def options(
+    modes: tuple[BotMode, ...] = (BotMode.FILL,),
+    levels: dict[str, str] | None = None,
+    max_count: int = 8,
+) -> BotOptions:
+    return BotOptions(modes, {"easy": "Easy"} if levels is None else levels, max_count)
+
+
+def test_an_adapter_with_bots_passes_validation() -> None:
+    validate_adapter_class(adapter_class(**BOTS, bot_options=options()))
+
+
 @pytest.mark.parametrize(
     ("attributes", "message"),
     [
@@ -190,6 +220,15 @@ async def _list_maps(self: GameAdapter) -> list[MapRef]:
             r"list_maps\(\) but does not implement it",
         ),
         ({"list_maps": _list_maps}, r"implements list_maps\(\) but declares no capability"),
+        ({**BOTS, "set_bots": None, "bot_options": options()}, r"set_bots\(\) but does not"),
+        ({"read_bots": _read_bots}, r"implements read_bots\(\) but declares no capability"),
+        (BOTS, "belong together"),
+        ({"bot_options": options()}, "belong together"),
+        ({**BOTS, "bot_options": options(modes=())}, "at least one mode"),
+        ({**BOTS, "bot_options": options(modes=(BotMode.FILL,) * 2)}, "none twice"),
+        ({**BOTS, "bot_options": options(levels={})}, "levels"),
+        ({**BOTS, "bot_options": options(levels={"Hard!": "Hard"})}, "levels"),
+        ({**BOTS, "bot_options": options(max_count=0)}, "max_count"),
     ],
 )
 def test_inconsistent_adapter_classes_are_rejected(

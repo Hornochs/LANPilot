@@ -32,6 +32,7 @@ from types import TracebackType
 from typing import Literal, cast
 
 from lanpilot.testing.rcon_players import PlayerCommands, default_roster
+from lanpilot.testing.valve_bots import GAME_MODE, BotCommands
 
 HEADER = b"\xff\xff\xff\xff"
 AUTH = 3
@@ -97,6 +98,8 @@ class SourceSimulator:
         self.hostname = hostname
         #: Players, kicks and bans (``status``, ``kickid``, ``addip``, ``writeip``).
         self.player_commands = PlayerCommands(default_roster(players))
+        #: Number and difficulty of the bots (``bot_quota`` and so on), if the game has bots.
+        self.bot_commands = self._bots()
         self.max_players = max_players
         #: Commands that passed the password check, in order (end markers excluded).
         self.commands: list[str] = []
@@ -117,6 +120,21 @@ class SourceSimulator:
         self._udp: asyncio.DatagramTransport | None = None
         self._tcp: asyncio.Server | None = None
         self._writers: set[asyncio.StreamWriter] = set()
+
+    def _bots(self) -> BotCommands | None:
+        roster = self.player_commands.roster
+        if self.identity is not None:
+            if self.identity[0] != "tf":
+                return None  # DoD:S and HL2:DM have no bots
+            return BotCommands(roster, prefix="tf_bot_", kick_needs_all=True)
+        if self.game == "css":
+            return BotCommands(roster)
+        if self.game == "csgo":
+            printed = '"{name}" = "{value}" ( def. "10" ) game replicated      - What it does.\n'
+            return BotCommands(roster, variable=printed, map_defaults=GAME_MODE, adapt=True)
+        return BotCommands(
+            roster, variable="{name} = {value}\n", map_defaults=GAME_MODE, adapt=True
+        )
 
     @property
     def players(self) -> int:
@@ -273,6 +291,10 @@ class SourceSimulator:
         self.commands.append(command)
         name, _, argument = command.partition(" ")
         argument = argument.strip()
+        if self.bot_commands is not None:
+            answer = self.bot_commands.run(name, argument)
+            if answer is not None:
+                return answer
         if name == "maps":
             if self.cs2:
                 # Downloaded workshop maps are listed here as well.
@@ -370,6 +392,8 @@ class SourceSimulator:
             self.restarts.append("hard")
         self.current_map = name
         self.map_changes.append(name)
+        if self.bot_commands is not None:
+            self.bot_commands.map_loaded()
         if not self.cs2:
             return ""  # CS:Source prints nothing for a successful change
         return (

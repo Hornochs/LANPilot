@@ -87,6 +87,11 @@ A wrong RCON password therefore never makes a server look offline.
   and `.,!?()_-`, at most 64 characters, so it cannot end the command.
 - Console: the command goes to RCON as it is (measured: `echo hi` → `hi `).
 
+- **Counter-Strike 1.6 has no bots** (measured 2026-12-27, build 10211): the names of the bot
+  commands are in `cs.so`, the library it shares with Condition Zero, but the server registers
+  none of them (`cvarlist bot` and `cmdlist bot` list nothing, `bot_quota` and `bot_add` do
+  nothing). LANPilot therefore offers no bots for it.
+
 ### Not verified yet
 
 - Player list, kick and ban with players connected: the test server had none and has no bot
@@ -356,6 +361,37 @@ adapter accepts both forms; kick and ban work as on CS:Source.
 
 - Player list, kick and ban, against a server; behaviour with players connected.
 - Workshop maps (`workshop/<id>/<name>`): not supported yet, such names are filtered out.
+
+## Bots on Source and Source 2
+
+Measured on 2026-12-27 with CS:Source, CS:GO 1.38.8.1 and CS2 1.42.0.2, without people on the servers;
+for the test `bot_join_after_player` was set to 0 and the hibernation of CS:GO and CS2 was switched off.
+
+| Variable | Meaning | Default |
+|---|---|---|
+| `bot_quota` | the number | 0; CS:GO and CS2 10 (casual) |
+| `bot_quota_mode` | `normal`: that many bots; `fill`: bots until that many play; `match`: a ratio; CS:GO has `competitive` too | `normal`; `fill` on CS:GO and CS2 (casual) |
+| `bot_difficulty` | 0 easy, 1 normal, 2 hard, 3 expert, "the skill of bots joining the game" | 1 |
+| `bot_join_after_player` | bots wait until a person joins | 1 |
+| `sv_auto_adjust_bot_difficulty` | CS:GO, CS2: "Adjust the difficulty of bots each round based on contribution score" | 1 |
+
+- `bot_quota` counts at once, up and down, within a few seconds.
+- `bot_kick` removes every bot **and sets `bot_quota` to 0**, so the quota has to be set again.
+- Printed values: CS:Source `"bot_quota" = "5" ( def. "0" )` with the flags on the next line, CS:GO the same
+  with everything on one line, CS2 `bot_quota = 5` and `true`/`false` for switches.
+- **CS:GO and CS2 load quota, mode and difficulty with every map** from the configuration of the
+  game mode (`gamemode_casual.cfg`: 10, `fill`, 1), also when the same map is loaded again. The values
+  are back before RCON answers again. CS2 also switches `sv_auto_adjust_bot_difficulty` on again.
+  CS:Source keeps its values over a map change and forgets them with a restart of the server.
+- CS2's `status` lists bots in its player table (`0  BOT  0  0  active  0 'Kadeem'`: id, time, ping, loss,
+  state, rate, name); rows of players who left stay as `65535 [NoChan] … challenging`.
+
+What the adapters do: `bot_quota_mode` and `bot_quota` are set together. For another difficulty the
+bots that play are removed first, because they would keep theirs. On CS:GO and CS2 LANPilot also sets
+`sv_auto_adjust_bot_difficulty 0`; otherwise the game would change the difficulty after every
+round, and what an operator picked would only be where the bots start.
+
+Not verified: how the bots make room for people, and their skill in a game.
 
 ## Source RCON simulator
 

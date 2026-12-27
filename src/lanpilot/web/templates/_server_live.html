@@ -9,6 +9,9 @@
   {% if state.control_error %}
   <p class="banner warning">{{ _("Status works, but remote control does not: %(error)s", error=state.control_error | tr) }}</p>
   {% endif %}
+  {% if state.bots_error %}
+  <p class="banner warning">{{ state.bots_error | tr }}</p>
+  {% endif %}
   <section class="card server-facts">
     {% set current = state.status.map if state.status else none %}
     {% set image = map_image_url(state.adapter_id, current.key) if current else none %}
@@ -23,6 +26,11 @@
       <dt>{{ _("Server name") }}</dt><dd>{{ state.status.name }}</dd>
       <dt>{{ _("Map") }}</dt><dd>{{ current.label if current else _("unknown") }}{% if state.status.game_type %} <span class="muted">({{ state.status.game_type }})</span>{% endif %}</dd>
       <dt>{{ _("Players") }}</dt><dd>{{ state.status.players }}{% if state.status.max_players %}/{{ state.status.max_players }}{% endif %}</dd>
+      {% if state.bots %}
+      {% set level = state.bot_options.levels.get(state.bots.level) %}
+      <dt>{{ _("Bot setting") }}</dt>
+      <dd>{% if state.bots.count == 0 %}{{ _("no bots") }}{% elif state.bots.mode is none %}{{ _("set by the server") }}{% elif state.bots.mode.value == "fill" %}{{ _("fill up to %(count)s in total", count=state.bots.count) }}{% else %}{{ _("fixed number: %(count)s", count=state.bots.count) }}{% endif %}{% if level %}, {{ level | tr }}{% endif %}{% if state.bots.pending %} <span class="muted">({{ _("difficulty from the next map on") }})</span>{% endif %}{% if state.bots_wanted %} <span class="muted">({{ _("kept by LANPilot") }})</span>{% endif %}</dd>
+      {% endif %}
       {% for name, value in state.status.load.items() %}
       <dt>{{ name }}</dt><dd>{{ "%.1f"|format(value) }}</dd>
       {% endfor %}

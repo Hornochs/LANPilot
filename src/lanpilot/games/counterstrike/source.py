@@ -10,8 +10,8 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from typing import ClassVar
 
-from lanpilot.core.adapters import MapRef
-from lanpilot.games.valve.common import MAP_NAME
+from lanpilot.core.adapters import BotOptions, Capability, MapRef
+from lanpilot.games.valve.common import ADAPTING_BOTS_HINT, MAP_NAME, RconBots, quota_options
 from lanpilot.games.valve.source import (
     WORKSHOP,
     Source1PlayerControl,
@@ -32,14 +32,20 @@ __all__ = [
 ]
 
 
-class CounterStrikeSourceAdapter(Source1PlayerControl):
+class CounterStrikeSourceAdapter(RconBots, Source1PlayerControl):
+    capabilities = Source1PlayerControl.capabilities | {Capability.BOTS}
     id = "css"
     family = "counterstrike"
     name = "Counter-Strike: Source"
     image_lookup: ClassVar[Mapping[str, str]] = {"gametracker": "css", "gamebanana": "2"}
 
 
-class CounterStrikeGlobalOffensiveAdapter(Source1PlayerControl):
+class CounterStrikeGlobalOffensiveAdapter(RconBots, Source1PlayerControl):
+    """The configuration of the game mode (``gamemode_*.cfg``) sets the bots with every map."""
+
+    bot_options: ClassVar[BotOptions | None] = quota_options(ADAPTING_BOTS_HINT)
+    bots_adapt = True
+    capabilities = Source1PlayerControl.capabilities | {Capability.BOTS}
     id = "csgo"
     family = "counterstrike"
     name = "Counter-Strike: Global Offensive"
@@ -50,8 +56,12 @@ class CounterStrikeGlobalOffensiveAdapter(Source1PlayerControl):
     }
 
 
-class CounterStrike2Adapter(SourceAdapter):
+class CounterStrike2Adapter(RconBots, SourceAdapter):
     """CS2 prints nothing for ``stats``, so it has no load values."""
+
+    capabilities = SourceAdapter.capabilities | {Capability.BOTS}
+    bot_options: ClassVar[BotOptions | None] = quota_options(ADAPTING_BOTS_HINT)
+    bots_adapt = True
 
     id = "cs2"
     family = "counterstrike"

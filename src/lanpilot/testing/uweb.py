@@ -14,7 +14,11 @@ running game type, ``SwitchGameTypeAndMap`` takes the chosen one; requesting
 
 The console (``current_console``, answers in ``current_console_log``) answers as measured.
 Players (``current_players``) are built after the games' WebAdmin code (XWebAdmin.u,
-UTServerAdmin.u), not measured: bots join these servers only with a human player.
+UTServerAdmin.u); only the rows of bots were measured.
+
+Bots: ``MinPlayers`` on the player page counts at once. The console's ``set`` changes the
+difficulty, on UT99 for the running level, on UT2004 for the next one. The bots of the
+simulated players do not follow ``MinPlayers``; a real server without people has none.
 """
 
 from __future__ import annotations
@@ -76,6 +80,7 @@ class SimulatedPlayer:
     team: int | None = None  # 0 red, 1 blue
     bot: bool = False
     ip: str = "10.0.0.5"
+    skill: int | None = None  # of a bot on UT3: the difficulty it joined with
 
 
 def default_roster() -> list[SimulatedPlayer]:
@@ -146,6 +151,12 @@ class UnrealSimulator:
         self.commands: list[str] = []
         self.console_log = ["Ada joined the game.", "Ada: gl hf"]
         self.join_password = ""
+        #: Bots: the player page's MinPlayers, the difficulty (new bots, running level) and
+        #: whether the game adapts it.
+        self.min_players = 0
+        self.difficulty = 2
+        self.running_difficulty = 2
+        self.adjusts_skill = False
         self.game_class = self.game_types[0][0]
         self.current_map = self.map_lists[self.game_class][0][0].removesuffix(".unr")
         #: Travels the server made, as "Map?Game=Class" URLs (without .unr).
@@ -163,6 +174,8 @@ class UnrealSimulator:
         app.router.add_get("/ServerAdmin/current_game", self._current_game)
         app.router.add_post("/ServerAdmin/current_game", self._current_game)
         app.router.add_get("/ServerAdmin/defaults_maps", self._defaults_maps)
+        app.router.add_get("/ServerAdmin/defaults_bots", self._defaults_bots)
+        app.router.add_get("/ServerAdmin/defaults_rules", self._defaults_rules)
         app.router.add_get("/ServerAdmin/current_restart", self._current_restart)
         app.router.add_post("/ServerAdmin/server_restart", self._server_restart)
         app.router.add_get("/ServerAdmin/current_players", self._current_players)
@@ -234,6 +247,7 @@ class UnrealSimulator:
         )
         if known:  # like the real servers, an unknown map is "switched to" without effect
             self.current_map, self.game_class = name, game_class
+            self.running_difficulty = self.difficulty
         return self._page(f"{PLEASE_WAIT}The server is now switching to map '{html.escape(url)}'.")
 
     async def _current_game(self, request: web.Request) -> web.Response:
@@ -261,6 +275,39 @@ class UnrealSimulator:
             f"{_select('ExcludeMapsSelect', excluded, ' size=9 multiple')}"
             f"{_select('IncludeMapsSelect', included, ' size=9 multiple')}"
             "</form>"
+        )
+
+    async def _defaults_bots(self, request: web.Request) -> web.Response:
+        # UT99's own page calls 2 "Adept", 3 "Experienced" and 4 "Skilled".
+        options = "".join(
+            f'<option value="{n}"{" selected" if n == self.difficulty else ""}>{n}</option>'
+            for n in range(8)
+        )
+        checked = " checked" if self.adjusts_skill else ""
+        return self._page(
+            '<form method="post" action="defaults_bots"><select name="BotDifficulty">'
+            f'{options}</select><input type="text" name="MinPlayers" value="{self.min_players}">'
+            f'<input type="checkbox" name="AutoAdjustSkill" value="true"{checked}>'
+            '<input type="checkbox" name="RandomOrder" value="true" checked></form>'
+        )
+
+    async def _defaults_rules(self, request: web.Request) -> web.Response:
+        short = html.escape(request.query.get("GameType", "").rpartition(".")[2])
+        if request.query.get("Filter") != "Bots":
+            return self._page("")
+        options = "".join(
+            f"<option value='{n}.000000'{' selected' if n == self.difficulty else ''}>{n}</option>"
+            for n in range(8)
+        )
+        checked = " checked" if self.adjusts_skill else ""
+        return self._page(
+            '<form method="post" action="defaults_rules">'
+            f"<input class='textbox' type='text' name=\"{short}.MinPlayers\" "
+            f"value=\"{self.min_players}\"><select class='mini' name='{short}.BotMode'>"
+            "<option value='0'>Specify&nbsp;Number</option></select>"
+            f"<input class=\"checkbox\" type='checkbox' name='{short}.bAdjustSkill' "
+            f"value='True'{checked}>"
+            f"<select class='mini' name='{short}.GameDifficulty'>{options}</select></form>"
         )
 
     async def _current_restart(self, request: web.Request) -> web.Response:
@@ -293,9 +340,15 @@ class UnrealSimulator:
                 self.roster.remove(player)
             elif form.get(f"{kick}{player.id}"):
                 self.roster.remove(player)
+        if form.get("SetMinPlayers"):
+            value = str(form.get("MinPlayers", "0"))
+            self.min_players = min(16 if ut99 else 32, int(value) if value.isdecimal() else 0)
         rows = self._ut99_players() if ut99 else self._ut2004_players()
         # Both pages put the list inside the page's layout table.
         return self._page(
+            '<form method="post" action="current_players">Minimum players: <input type="text" '
+            f'name="MinPlayers" size="2" maxlength="2" value="{self.min_players}">'
+            '<input type="submit" name="SetMinPlayers" value="Set"></form>'
             f'<table><tr><td><form method="post" action="current_players">{rows}'
             '<input type="submit" name="Kick" value="Kick / Ban"></form></td></tr></table>'
         )
@@ -400,8 +453,23 @@ class UnrealSimulator:
                 self.console_log.append("16" if ut99 else "WebAdmin: 32")
             elif command.lower().startswith("echo "):  # stands for any answer
                 self.console_log.append(command[5:])
+            elif command.lower().startswith("set "):
+                self._set(*command.split()[1:])
+            elif command.lower() == "killbots" and not ut99:  # UT99 has no such command
+                self.min_players = 0
+                self.roster = [player for player in self.roster if not player.bot]
             del self.console_log[:-CONSOLE_LOG_LINES]
         return self._page('<frameset rows="*,40"></frameset>')
+
+    def _set(self, class_name: str, name: str, value: str) -> None:
+        ut99 = self.game == "ut99"
+        shared = "Botpack.ChallengeBotInfo" if ut99 else "Engine.GameInfo"
+        if name == "bAdjustSkill" and class_name == (shared if ut99 else self.game_class):
+            self.adjusts_skill = value == "True"
+        elif (class_name, name) == (shared, "Difficulty" if ut99 else "GameDifficulty"):
+            self.difficulty = int(value)
+            if ut99:
+                self.running_difficulty = self.difficulty
 
     async def _current_console_log(self, request: web.Request) -> web.Response:
         lines = "".join(f"&gt; {html.escape(line)}<br>" for line in self.console_log)
@@ -453,6 +521,9 @@ class UT3Simulator:
             SimulatedPlayer(259, "Kragoth", 4, 0, 0, bot=True),
         ]
         self.banned: list[str] = []
+        #: Bots: up to how many players the server fills, and the difficulty of the level.
+        self.desired = 1
+        self.difficulty = 1
         self.console_enabled = True
         self.commands: list[str] = []
         #: Changes as (map with options, game type, urlextra, mutator) tuples.
@@ -599,12 +670,22 @@ class UT3Simulator:
             return web.Response(status=404, text="Not found")
         command = str((await request.post()).get("command", ""))
         self.commands.append(command)
-        result = (
-            "0) UTDeathmatch DM-Deck.TheWorld:PersistentLevel.UTDeathmatch_2.GoalScore = 0\n"
-            "1) <none>"
-            if command.lower().startswith("getall ")
-            else ""
-        )
+        result = ""
+        if command.lower().startswith("getall "):
+            name = command.split()[-1]
+            values = {
+                "DesiredPlayerCount": str(self.desired),
+                "NumPlayers": str(self._humans()),
+                "NumBots": str(len(self.roster) - self._humans()),
+                "GameDifficulty": f"{self.difficulty}.000000",
+            }
+            game = "0) UTDeathmatch DM-Deck.TheWorld:PersistentLevel.UTDeathmatch_2"
+            result = f"{game}.{name} = {values.get(name, '0')}\n1) <none>"
+        elif command == "KillBots":
+            self.roster = [player for player in self.roster if not player.bot]
+            self.desired = self._humans()
+        elif command.startswith("AddBots "):
+            self._add_bots(int(command.split()[1]))
         return self._page(
             '<div id="content"><form action="/ServerAdmin/console" method="post">'
             '<input type="text" name="command" value="" size="80" /></form>'
@@ -612,6 +693,13 @@ class UT3Simulator:
             f"{html.escape(command)}</span><br />\r\n{html.escape(result)}</div>\r\n</div>"
             '<div id="menu"><h2>Navigation</h2></div>'
         )
+
+    def _add_bots(self, more: int) -> None:
+        self.desired = min(32, max(1, max(self.desired, len(self.roster)) + more))
+        for _ in range(min(9, self.desired - len(self.roster))):  # no more at once
+            number = 300 + len(self.roster)
+            bot = SimulatedPlayer(number, f"Bot{number}", 0, 0, 0, bot=True, skill=self.difficulty)
+            self.roster.append(bot)
 
     def _map_select(self, game_class: str) -> str:
         options = "".join(
@@ -652,6 +740,13 @@ class UT3Simulator:
             name, _, layout = url.partition("?")
             self.current_map, self.game_class = name, game_class
             self.layout = f"?{layout}" if layout else ""
+            options = dict(item.partition("=")[::2] for item in urlextra.split("?")[1:])
+            self.difficulty = int(options.get("Difficulty", self.difficulty))
+            # Everybody travels along, bots with the difficulty they had.
+            self.desired = 0
+            wanted = max(1, int(options.get("NumPlay", "1")))
+            self._add_bots(wanted - len(self.roster))
+            self.desired = wanted
         else:  # the real server falls back to some other map
             self.current_map = UT3_MAPS[self.game_class][0][0]
         self.mutator = mutator

@@ -181,6 +181,29 @@ num score ping name            lastmsg address               qport rate
   reason to letters, digits, spaces and `.,!?()_-`, at most 64 characters. Quake 3 and
   CoD 1 take no reason.
 
+## Bots (Quake 3)
+
+Measured on 2026-12-27 with Quake III Arena 1.32c, without people on the server.
+
+- `bot_minplayers <n>`: the server fills up with bots until `n` players are there, and removes
+  bots when there are more. It adds or removes **one every ten seconds**.
+- **In the team modes the number counts per team**: `bot_minplayers 2` brought four bots in Capture
+  the Flag. LANPilot takes the number as all players together and sends half of it, rounded up; 5
+  players therefore become 6.
+- At `bot_minplayers 0` the server stops looking after the bots, and those that play stay. LANPilot
+  removes them with `kick allbots` (which also prints "Player allbots is not on the server").
+- `g_spSkill` 1 to 5 ("I Can Win", "Bring It On", "Hurt Me Plenty", "Hardcore", "Nightmare!" in the
+  game's menu) is the skill of bots that join from then on; the server's log shows it with each bot
+  (`skill\ 5.00`). For a new one LANPilot removes the bots, and the server brings others.
+- Both values stay over a map change; a change between a team mode and another one changes what
+  the number means, so LANPilot sets it again.
+- **An empty server whose time limit is over stays at the scoreboard** and brings no bots, until
+  the match is restarted (`map_restart`) or a map is loaded.
+- `bot_enable 0` (only read at the start) switches bots off; LANPilot then refuses to set any.
+- The server keeps one place free (`sv_maxclients` − 1 bots at most, from the engine source).
+
+The Call of Duty games have no bots of their own.
+
 ## Call of Duty: United Offensive and Call of Duty 2
 
 Measured on 2026-10-21 against LinuxGSM's United Offensive 1.51 (`coduo_lnxded`, protocol

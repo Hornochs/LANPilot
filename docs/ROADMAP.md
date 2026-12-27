@@ -20,7 +20,7 @@ _Last updated: 2026-12-27_
 | 7 – More games | in progress |
 | 8 – Hardening and 1.0 | done |
 
-**Done:** 0.1–0.5, 1.1–1.9, 2.1–2.4, 4.1–4.5, 5.1–5.2, 6.1–6.2, 7.1, 7.4–7.7 and 8.1–8.5, which completes
+**Done:** 0.1–0.5, 1.1–1.9, 2.1–2.4, 4.1–4.5, 5.1–5.2, 6.1–6.2, 7.1, 7.4–7.8 and 8.1–8.5, which completes
 phases 0, 1, 2, 4, 5, 6 and 8; 3.1, 3.2, 3.4 and 3.5; of 7.2 ElDewrito. Version 1.0.0 is released.
 
 **Verified:** lint, type check and tests pass locally and in CI. The package workflow built
@@ -99,6 +99,11 @@ empty passwords, a game password, the player list with bots and teams, kick, tak
 places, the console and a server restart behaved as [games/toxikk.md](games/toxikk.md)
 describes. The other players were LANPilot's own connections; with a player on the real game
 client only the kick and the map change have been tried (2026-12-27).
+
+Number and difficulty of bots (7.8) were set, read back and kept over map changes on real
+servers: CS:Source, CS:GO 1.38.8.1, CS2 1.42.0.2, TF2, Condition Zero, Quake III Arena 1.32c, UT99
+v469, UT2004 3369, UT3 and TOXIKK 1.2, without people on them (2026-12-27/28). CS 1.6 turned out to
+have no bots. What each game does is in its document under "Bots".
 
 **In progress:** release 1.0.1 (with 7.1, 7.4, 7.5 and ElDewrito of 7.2), prepared on its own branch; releases are
 published by the maintainer.
@@ -280,6 +285,11 @@ Player management should be checked with real players at the next LAN party (see
   output; no ban, no soft restart ([games/toxikk.md](games/toxikk.md)). Pictures of the 12 stock
   maps are bundled, because their only online source may disappear.
 
+- **7.8** ✔ Bots: number and difficulty for the games that bring bots (`Capability.BOTS`): CS:Source,
+  CS:GO, CS2, TF2, Condition Zero, Quake 3, UT99, UT2004, UT3 and TOXIKK, plus the demo server.
+  LANPilot stores the setting (migration 0009) and sets it again after a map change or a restart of
+  the server, until an operator lets the server decide.
+
 ### Phase 8 – Hardening and 1.0
 
 - **8.1** ✔ Security review (web and authentication, protocols, packaging and operation),
@@ -319,5 +329,8 @@ Player management should be checked with real players at the next LAN party (see
   0.6 source); see [games/eldewrito.md](games/eldewrito.md#open).
 - TOXIKK with players on real game clients (all but kick and map change), Arch Rivals, mods and custom maps; see
   [games/toxikk.md](games/toxikk.md#open).
+- Bots with people on the server: that they make room when the server fills up, and on UT99 and
+  UT2004 that they join with the first person at the difficulty that was set. The servers were
+  measured without people, some with the waiting switched off for the test.
 - GameTracker and GameBanana: terms of use not confirmed; these image sources are therefore
   low priority and can be disabled individually.

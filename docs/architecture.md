@@ -4,7 +4,7 @@ This document describes how LANPilot is built. It is the reference to read befor
 the code, and it is updated in every change that alters structure, interfaces or the data
 model.
 
-> **Implementation state:** phases 0–2 and 4–6 are complete, of phase 7 steps 7.1, 7.4 to 7.7 and ElDewrito, phase 3 (Trackmania) except
+> **Implementation state:** phases 0–2 and 4–6 are complete, of phase 7 steps 7.1, 7.4 to 7.8 and ElDewrito, phase 3 (Trackmania) except
 > TM2/TM2020, and of phase 8 the security review, the upgrade tests and the German
 > interface (see [ROADMAP.md](ROADMAP.md)). Each section carries a state marker; what is
 > still planned (more games, phase 7) is marked as such.
@@ -89,6 +89,7 @@ src/lanpilot/
     servers.py ✔            create/update/delete servers, credential storage, probe()
     runtime.py ✔            ServerManager: adapter instances, polling, serialised calls
     actions.py ✔            Actions: the only path that changes a game server; audit
+    bots.py ✔               bot settings: checking what was entered, storing them as JSON
     maps.py ✔               stored map lists (names filled in from the catalogue)
     catalog.py ✔            stock map catalogue: display names per game
     map_images.py ✔         image processing, cache directory, MapImageIndex
@@ -117,6 +118,7 @@ src/lanpilot/
   testing/uweb.py ✔         simulators of the UT99/UT2004 WebAdmin + GameSpy query, and UT3
   testing/lan.py ✔          simulators of the LAN discovery answers of Trackmania and Unreal
   testing/rcon_players.py ✔ players, kicks and bans for the RCON simulators
+  testing/valve_bots.py ✔   bots of the RCON simulators (bot_quota and so on)
   testing/quake3.py ✔       simulator of Quake 3 and the Call of Duty servers
   testing/eldewrito.py ✔    simulator of an ElDewrito server (status server and RCON WebSocket)
   testing/ue3net.py ✔       server side of the Unreal Engine 3 game connection, with a bad network
@@ -134,7 +136,8 @@ src/lanpilot/
     migrate.py ✔   upgrade(), current_revision(), head_revision(), pre-migration backup
     migrations/ ✔  Alembic environment and versions/ (shipped inside the package)
   games/valve/common.py ✔           GoldSrc and Source: status query, LAN scan (classify()),
-                                    map name pattern, stats parser, RconPlayerControl
+                                    map name pattern, stats parser, RconPlayerControl,
+                                    RconBots
   games/valve/goldsrc.py ✔          GoldSrcAdapter: what every GoldSrc game shares
   games/valve/source.py ✔           SourceAdapter, Source1PlayerControl: what Source games share
   games/valve/halflife.py ✔         Half-Life DM, TFC, Day of Defeat, Opposing Force, CS: CZ
@@ -184,6 +187,7 @@ releases it.
 | `family` | group of related games, e.g. `counterstrike`; names the catalogue file (images are per game, not per family) |
 | `capabilities` | `frozenset[Capability]`; the user interface shows controls only for these |
 | `connection_schema` | subclass of `ConnectionSettings` describing how to reach the server |
+| `bot_options` | `BotOptions`: what can be set about bots; required with `BOTS`, else `None` |
 
 | Capability | Method |
 |---|---|
@@ -196,6 +200,7 @@ releases it.
 | `CONSOLE` | `console(command) -> str` |
 | `MANUAL_MAPS` | `look_up_map(key) -> MapRef`: confirm a map the server has but does not list |
 | `LOAD_STATS` | no method: promises that `query()` fills `ServerStatus.load` |
+| `BOTS` | `read_bots() -> BotSettings` and `set_bots(settings)`; optional hook `forget_bots()` |
 | `DISCOVER` | classmethod `discover(networks, wait) -> Sequence[DiscoveredServer]` |
 
 Methods of undeclared capabilities raise `UnsupportedError` (the base class does this).
@@ -213,6 +218,11 @@ where `load` holds numbers (shown with one decimal) and `details` text facts suc
 version (line breaks kept, one list item per line), both shown on the server page;
 `max_players` 0 means no limit: card and server page then show only the players, without a
 bar;
+`BotSettings(count, mode, level, pending)` where `mode` is `BotMode.FILL` (bots fill the server
+up to `count` players and make room for people) or `FIXED` (`count` bots) and `level` a key of
+`BotOptions.levels`; what `read_bots()` returns may have `None` for a mode or level LANPilot does
+not offer, and `pending` when part of it waits for the next map (left out of comparisons);
+`BotOptions(modes, levels, max_count, hint)`;
 `DiscoveredServer(adapter_id, host, port, name, game_type, values)` where `port` is `None`
 when the scan cannot learn the remote-control port and `values` pre-fills further public
 connection fields (a query port).
@@ -241,7 +251,8 @@ adapter's tests call it.
 
 **Demo adapter** (`games/demo.py`, id `demo`): a simulated server with every capability
 except ban and discover, and switchable behaviour (`normal`, `slow`, `offline`; wrong
-password → `AuthenticationError`). It is offered in the user interface only when
+password → `AuthenticationError`). Its bots are forgotten with every map, which shows how LANPilot
+sets them again. It is offered in the user interface only when
 `enable_demo_adapter` is set.
 
 Games without remote control get no adapter (decision of 2026-10-22): LANPilot is for
@@ -256,6 +267,49 @@ controlling servers, not for a status display alone.
 
 Terminating the server process ("quit") is deliberately not offered: LANPilot cannot start
 processes, and a stopped server helps nobody.
+
+### Bots
+
+_State: implemented (step 7.8) in `core/bots.py`, `core/runtime.py`, `core/actions.py` and the
+adapters. Only games that bring bots of their own have them; bot plugins are not supported._
+
+Number and difficulty are set together. What an operator chose is stored with the server
+(`servers.bots`) and **kept in place**: many servers load their own values with every map
+(CS:GO's `gamemode_*.cfg`) or forget them when they restart. "Let the server decide" ends that;
+nothing is sent then, and the running values stay until the server's configuration changes them.
+
+LANPilot does not watch the settings all the time, because game servers log remote commands and
+looking means joining on TOXIKK. `ServerRuntime.look_at_bots()` marks an **occasion**: the first
+status, a server that is back, another map or game type, and a map change or reload LANPilot
+sent itself. After an occasion the poll loop calls `_check_bots()` with that status and the next
+one (three with its own changes, whose first comes too early):
+
+- `read_bots()` equals the stored settings: nothing to do.
+- It does not: `set_bots()`, audited as `server.restore_bots` by "(LANPilot)", and another look
+  with the next status. After two attempts LANPilot stops until the next occasion and says so on
+  the server page (`ServerState.bots_error`).
+- An error: tried again with the next status, three times at most; a refused password ends it at
+  once.
+- Without stored settings it only reads, so the page can show what the server has.
+
+`_check_bots()` runs after the status was published, under the server's lock and with a limit
+of its own (15 s), so it delays neither the status nor a waiting page.
+
+| Game | Number | Difficulty | A new difficulty takes effect |
+|---|---|---|---|
+| CS:Source, CS:GO, CS2 | fill or fixed: `bot_quota`, `bot_quota_mode` | `bot_difficulty` 0–3 | at once, the bots are replaced |
+| Team Fortress 2 | fill or fixed: `tf_bot_quota`, `tf_bot_quota_mode` | `tf_bot_difficulty` 0–3 | at once, the bots are replaced |
+| Condition Zero | fixed: `bot_quota` | `bot_difficulty` 0–3 | at once, the bots are replaced |
+| Quake III Arena | fill: `bot_minplayers` (half of it in team modes) | `g_spSkill` 1–5 | at once, the bots are replaced |
+| UT99 | fill: `MinPlayers` (0–16) | `ChallengeBotInfo.Difficulty` 0–7 | for bots that join from then on |
+| UT2004 | fill: `MinPlayers` (0–32) | `GameDifficulty` 0–7 | with the next map |
+| UT3 | fill: `AddBots`, `KillBots` | `?Difficulty=` 0–7 | with the next map LANPilot loads |
+| TOXIKK | fill: `AddBots`, `KillBots` | `?Difficulty=` 0–7 | with the next map LANPilot loads |
+
+UT3 and TOXIKK know the difficulty only as an option of the level, so their adapters remember
+the settings and add `?NumPlay=…?Difficulty=…` when LANPilot changes the map or reloads the
+level; `forget_bots()` drops them when an operator lets the server decide. The level is never
+loaded just for the bots.
 
 ### Map lists
 
@@ -423,6 +477,12 @@ becomes part of the command; user ids must be ASCII digits. `css` and `csgo` mix
 (`Source1PlayerControl`), as do `dods`, `hl2dm` and `tf2`; `cs2` does not, its `status`
 format is unmeasured. All of them have the console: the command goes to RCON as it is.
 
+Bots: `RconBots` (`games/valve/common.py`) is mixed into `css`, `csgo`, `cs2`, `tf2` and `czero`,
+which differ in the prefix of the variables, the command that removes the bots and whether there
+is a quota mode. CS 1.6 has no bots: its server registers none of the variables. On CS:GO and CS2
+the game changes the difficulty of single bots after every round (`sv_auto_adjust_bot_difficulty`);
+setting a difficulty switches that off, and while it is on `read_bots()` returns no level.
+
 **Quake 3 engine family** (`core/transports/quake3.py`, `games/quake3/`). The transport
 sends `getstatus` (one datagram, info string and player lines, parsed by its own bounded
 parser) and RCON as `rcon "<password>" <command>` on the game port; output is the `print`
@@ -500,7 +560,10 @@ name; afterwards it waits for the beacon to name the new map, at most 11 s becau
 take 15. The kick works around the server's search by name before number (`_kick_target()`) and is
 checked against the player list. Console commands return no output (the game discards it);
 commands that end the server, load maps or run other commands are refused in every part of a `|`
-chain. There is no ban: it would block an address LANPilot cannot see.
+chain. There is no ban: it would block an address LANPilot cannot see. The beacon tells how many
+bots play and their difficulty, but not up to how many players the server fills, and for half a
+minute after a map was loaded no bots at all; the adapter therefore remembers what it set until
+the server loads another level (`_bots_hold`).
 
 Research results for the games not yet implemented, including what is unverified, are in
 [research/remote-control-protocols.md](research/remote-control-protocols.md).
@@ -640,13 +703,13 @@ Derived behaviour (implemented in `web/middleware.py` and `auth/sessions.py`):
 
 ## Data model
 
-_State: all tables below are implemented (migrations 0001–0008)._
+_State: all tables below are implemented (migrations 0001–0009)._
 
 | Table | Content |
 |---|---|
 | `users` | username (lower-case, unique), Argon2id hash, role, active flag, last login, chosen language (NULL: the browser's) |
 | `sessions` | SHA-256 of the session token, user, CSRF token, created/last seen/expires, client IP and user agent |
-| `servers` | name (unique), adapter id, host, port, `settings` (JSON of the other non-secret connection values), `credentials` (encrypted secrets or NULL), `enabled` |
+| `servers` | name (unique), adapter id, host, port, `settings` (JSON of the other non-secret connection values), `credentials` (encrypted secrets or NULL), `enabled`, `bots` (JSON: the count, mode and level of bots LANPilot keeps in place; NULL: the server decides) |
 | `server_maps` | server (cascade delete), `key`, `name`, `game_type` ("" if none), `source`, `extra` (JSON: track UId, workshop id); unique per server, key and game type |
 | `map_images` | `game` (adapter id), `map_key` (lower-case; unique together), `filename` (random, unique), `provider` (`upload` or a source id), `source_url`, `width`, `height` |
 | `map_image_misses` | `game`, `map_key` (unique together), `reason` (`not_found`, `removed`), `checked_at` |
@@ -832,6 +895,12 @@ console command. Actions use their own database session; a failure can be rolled
 without invalidating the objects the web request holds. `Actor` carries plain values for the
 same reason.
 
+Bots: `set_bots()` (operator, `BOTS`) checks the values against the adapter's `bot_options` and the
+server's player limit, sets them, reads them back, and stores them only if the server has taken
+them. `release_bots()` (operator) clears what is stored; it sends nothing, so it says nothing about
+the password either. Both change the runtime state inside the operation, under the server's lock,
+so the poll loop cannot bring old settings back in between.
+
 Players: `list_players()` reads the list under the server's lock (not audited, as it changes
 nothing). The answer is shared for 3 s, and concurrent requests for the same server share one
 query (single flight), so many open server pages cannot queue up in front of actions; a kick
@@ -845,7 +914,9 @@ printable line of at most 500 characters, audits the command (first 200 characte
 returns at most 64 KB of the answer.
 
 **Routes** (`web/routes_servers.py`): `GET /servers/{id}` (any signed-in user),
-`POST /servers/{id}/map`, `/restart`, `/maps/refresh` (operator, CSRF-protected). On
+`POST /servers/{id}/map`, `/restart`, `/bots`, `/bots/release`, `/maps/refresh` (operator,
+CSRF-protected). The bot form is prefilled with the stored or last read settings; opening the
+page asks the server nothing. On
 success they redirect back with a notice; on failure they re-render the page with the
 message and the fitting status code. `GET /servers/{id}/players` is the player list fragment
 (`_players.html`, refetched on `sse:server-<id>`, at most every 3 s); `POST /servers/{id}/players/kick`

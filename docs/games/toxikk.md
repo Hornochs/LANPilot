@@ -50,6 +50,7 @@ Steam. This works for servers in **LAN mode** only.
 | Players | the replicated player list: score, ping, team, bots and spectators marked |
 | Kick | `ServerKickBan` with the player's number, then checked |
 | Console | `ServerAdmin`, without its output (see below) |
+| Bots | `KillBots` and `AddBots` for the number, `?Difficulty=` with the next map (see below) |
 | Map pictures | the 12 stock maps' pictures come with LANPilot (origin: [NOTICE.md](../../NOTICE.md)); custom maps need an uploaded one |
 
 Not offered:
@@ -179,6 +180,33 @@ log.
   also behind a `|`, in upper or lower case. The console refuses them, commands that load a
   map or leave the game (`open`, `servertravel`, `demoplay`, …) and commands that run others
   (`admin`, `exec`).
+
+## Bots
+
+Measured on 2026-12-27 without people on the server; the values were read in the server's log with
+`getall CRZBloodLust DesiredPlayerCount` and the like.
+
+- The server fills up to `DesiredPlayerCount` players with bots, in every game type tried (Bloodlust,
+  Squad Assault, Squad Survival, Cell Capture). It comes from the start option `?NumPlay=` (1 to 32).
+- `AddBots <n>` raises that number by `n`, counted from the players and bots that are there if they
+  are more, and brings at most **nine** bots at once; `AddBots 0` brings the next nine. A
+  negative number lowers it (to 1 at least), but bots that are too many stay until they are killed.
+- `KillBots` removes all bots and sets the number to the people who are there: 0 on an empty server.
+- `set CRZBloodLust DesiredPlayerCount 6` does nothing.
+- **The difficulty can only be changed with a map.** `ServerChangeMap("BL-Dekk?Game=…?NumPlay=6?Difficulty=5")`
+  replaces both options, and the server keeps them for the maps after that one, also when
+  the change names none. Loading the running map again that way works too.
+- The names of the difficulties 0 to 7 are those of the game's own menu (`Cruzade.int`):
+  Ridiculous, Novice, Average, Experienced, Adept, Masterful, Inhuman, Godlike. Unreal
+  Tournament 3 and the server lists built on it name them differently.
+- The beacon tells the number of bots and the difficulty (setting 0). After a map was loaded an
+  empty server waits about 30 seconds before the bots join. Until then the beacon says none, or
+  still the `NumPlay` of the options if nobody has visited the server yet.
+
+LANPilot sends `KillBots` and `AddBots` when the number changes, waits until the beacon shows
+it, and adds both options whenever it changes the map or reloads the level. For "no bots" it
+sends `KillBots` on every map, because the options start at 1. Not verified: how the bots make
+room for people who join.
 
 ## Game types
 

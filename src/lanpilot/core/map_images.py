@@ -4,6 +4,9 @@ Images come from outside (an administrator's upload now, online sources later) a
 shown to every user, so nothing is stored as received. Every image is decoded, scaled down
 and encoded again, which removes metadata and anything else hidden in the file. Files get
 random names chosen by LANPilot; no path is ever built from external text.
+
+For a few games LANPilot brings pictures of the stock maps along (``bundled_image``). They are
+shown for maps that have no stored image.
 """
 
 from __future__ import annotations
@@ -37,6 +40,10 @@ OUTPUT_MEDIA_TYPE = "image/webp"
 FILENAME_PATTERN = re.compile(r"[A-Za-z0-9_-]{20,40}\.webp")
 PROVIDER_UPLOAD = "upload"
 DIRECTORY_NAME = "map-images"
+# Pictures that are part of LANPilot: <adapter id>/<lower-case map key>.webp. Their origin is
+# listed in NOTICE.md. They are served with the other static files.
+BUNDLED_DIRECTORY = Path(__file__).parent.parent / "web" / "static" / "maps"
+BUNDLED_URL = "/static/maps"
 
 
 class ImageError(Exception):
@@ -52,6 +59,21 @@ class ProcessedImage:
 
 def normalise_key(map_key: str) -> str:
     return map_key.strip().lower()
+
+
+@functools.cache
+def _bundled() -> dict[tuple[str, str], str]:
+    """(game, map key) -> URL path of every bundled picture. Read once per process."""
+    return {
+        (path.parent.name, path.stem): f"{BUNDLED_URL}/{path.parent.name}/{path.name}"
+        for path in BUNDLED_DIRECTORY.glob("*/*.webp")
+    }
+
+
+def bundled_image(game: str, map_key: str) -> str | None:
+    """URL path (without the root path) of the picture LANPilot brings along for a map. Only
+    looked up among the files that exist, so a map key never becomes part of a path."""
+    return _bundled().get((game, normalise_key(map_key)))
 
 
 def process(data: bytes, *, formats: frozenset[str] = ALLOWED_FORMATS) -> ProcessedImage:

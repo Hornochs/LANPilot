@@ -74,7 +74,8 @@ async def _page(
         "server": server,
         "game": adapter.id,
         "maps": await maps.list_maps(db, server.id),
-        # Where each image came from, by lower-case map key, as a name to show.
+        # Where each stored image came from, by lower-case map key, as a name to show. A map
+        # with an image that is not in here shows the one LANPilot brings along.
         "providers": {
             row.map_key: SOURCES[row.provider].title if row.provider in SOURCES else None
             for row in images

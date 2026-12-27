@@ -12,6 +12,9 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   restart, player list, kick and console over the game's own network connection, which LANPilot
   joins as a spectator. TOXIKK has no other remote control. The server must run in LAN mode
   (`?bIsLanMatch=true`); see [docs/games/toxikk.md](docs/games/toxikk.md).
+- Pictures of the 12 TOXIKK stock maps come with LANPilot and need no internet access. They are
+  © REAKKTOR and not covered by the MIT license; see [NOTICE.md](NOTICE.md). An uploaded image
+  takes precedence.
 - `core/transports/ue3net.py` and `core/transports/udk_beacon.py`: the game connection and the
   LAN beacon of Unreal Engine 3 servers, without knowledge of a game.
 

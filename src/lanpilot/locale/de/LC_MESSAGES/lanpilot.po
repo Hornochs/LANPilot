@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: LANPilot VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 14:34+0100\n"
+"POT-Creation-Date: 2026-12-27 19:34+0100\n"
 "PO-Revision-Date: 2026-10-20 17:12+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -261,20 +261,20 @@ msgstr "Der Wert muss eine gültige ganze Zahl sein"
 msgid "Input should be {expected}"
 msgstr "Der Wert muss {expected} sein"
 
-#: src/lanpilot/core/map_images.py:60
+#: src/lanpilot/core/map_images.py:82
 msgid "Choose an image file."
 msgstr "Eine Bilddatei auswählen."
 
-#: src/lanpilot/core/map_images.py:64
+#: src/lanpilot/core/map_images.py:86
 #, python-brace-format
 msgid "The file is larger than {megabytes} MB."
 msgstr "Die Datei ist größer als {megabytes} MB."
 
-#: src/lanpilot/core/map_images.py:74 src/lanpilot/core/map_images.py:81
+#: src/lanpilot/core/map_images.py:96 src/lanpilot/core/map_images.py:103
 msgid "The image has too many pixels."
 msgstr "Das Bild hat zu viele Pixel."
 
-#: src/lanpilot/core/map_images.py:83
+#: src/lanpilot/core/map_images.py:105
 msgid "This is not a JPEG, PNG or WebP image."
 msgstr "Das ist kein JPEG-, PNG- oder WebP-Bild."
 
@@ -1725,35 +1725,39 @@ msgid "image from %(provider)s"
 msgstr "Bild von %(provider)s"
 
 #: src/lanpilot/web/templates/admin/server_maps.html:47
+msgid "image supplied with LANPilot"
+msgstr "Bild von LANPilot mitgeliefert"
+
+#: src/lanpilot/web/templates/admin/server_maps.html:48
 msgid "image removed"
 msgstr "Bild entfernt"
 
-#: src/lanpilot/web/templates/admin/server_maps.html:47
+#: src/lanpilot/web/templates/admin/server_maps.html:48
 msgid "nothing found online"
 msgstr "online nichts gefunden"
 
-#: src/lanpilot/web/templates/admin/server_maps.html:53
+#: src/lanpilot/web/templates/admin/server_maps.html:54
 #, python-format
 msgid "Image for %(name)s"
 msgstr "Bild für %(name)s"
 
-#: src/lanpilot/web/templates/admin/server_maps.html:54
+#: src/lanpilot/web/templates/admin/server_maps.html:55
 msgid "Replace image"
 msgstr "Bild ersetzen"
 
-#: src/lanpilot/web/templates/admin/server_maps.html:54
+#: src/lanpilot/web/templates/admin/server_maps.html:55
 msgid "Upload image"
 msgstr "Bild hochladen"
 
-#: src/lanpilot/web/templates/admin/server_maps.html:60
+#: src/lanpilot/web/templates/admin/server_maps.html:61
 msgid "Look online"
 msgstr "Online suchen"
 
-#: src/lanpilot/web/templates/admin/server_maps.html:67
+#: src/lanpilot/web/templates/admin/server_maps.html:68
 msgid "Remove from the list"
 msgstr "Aus der Liste entfernen"
 
-#: src/lanpilot/web/templates/admin/server_maps.html:74
+#: src/lanpilot/web/templates/admin/server_maps.html:75
 msgid "Remove image"
 msgstr "Bild entfernen"
 
@@ -1932,7 +1936,7 @@ msgstr "(keine Ausgabe)"
 msgid "The console is switched off. An administrator of the LANPilot installation can switch it on with %(setting)s in the configuration."
 msgstr "Die Konsole ist ausgeschaltet. Ein Administrator der LANPilot-Installation kann sie mit %(setting)s in der Konfiguration einschalten."
 
-#: src/lanpilot/web/templates/admin/server_maps.html:85
+#: src/lanpilot/web/templates/admin/server_maps.html:86
 #: src/lanpilot/web/templates/console.html:28
 #, python-format
 msgid "Back to %(name)s"
@@ -1957,7 +1961,7 @@ msgstr "Map wechseln"
 msgid "Type to search…"
 msgstr "Zum Suchen tippen …"
 
-#: src/lanpilot/web/templates/admin/server_maps.html:82
+#: src/lanpilot/web/templates/admin/server_maps.html:83
 #: src/lanpilot/web/templates/server.html:35
 msgid "No maps are known for this server yet."
 msgstr "Für diesen Server sind noch keine Maps bekannt."
@@ -2006,87 +2010,87 @@ msgstr "Server bearbeiten"
 msgid "Console"
 msgstr "Konsole"
 
-#: src/lanpilot/web/templating.py:24
+#: src/lanpilot/web/templating.py:25
 msgid "You have been signed out."
 msgstr "Du wurdest abgemeldet."
 
-#: src/lanpilot/web/templating.py:25
+#: src/lanpilot/web/templating.py:26
 msgid "Your password has been changed. Other sessions were signed out."
 msgstr "Dein Passwort wurde geändert. Andere Sitzungen wurden abgemeldet."
 
-#: src/lanpilot/web/templating.py:26
+#: src/lanpilot/web/templating.py:27
 msgid "The language has been changed."
 msgstr "Die Sprache wurde geändert."
 
-#: src/lanpilot/web/templating.py:27
+#: src/lanpilot/web/templating.py:28
 msgid "The user has been created."
 msgstr "Der Benutzer wurde angelegt."
 
-#: src/lanpilot/web/templating.py:28
+#: src/lanpilot/web/templating.py:29
 msgid "The user has been updated."
 msgstr "Der Benutzer wurde aktualisiert."
 
-#: src/lanpilot/web/templating.py:29
+#: src/lanpilot/web/templating.py:30
 msgid "The user has been deleted."
 msgstr "Der Benutzer wurde gelöscht."
 
-#: src/lanpilot/web/templating.py:30
+#: src/lanpilot/web/templating.py:31
 msgid "The password has been set. The user's sessions were signed out."
 msgstr "Das Passwort wurde festgelegt. Die Sitzungen des Benutzers wurden abgemeldet."
 
-#: src/lanpilot/web/templating.py:31
+#: src/lanpilot/web/templating.py:32
 msgid "The server has been added."
 msgstr "Der Server wurde hinzugefügt."
 
-#: src/lanpilot/web/templating.py:32
+#: src/lanpilot/web/templating.py:33
 msgid "The server has been saved."
 msgstr "Der Server wurde gespeichert."
 
-#: src/lanpilot/web/templating.py:33
+#: src/lanpilot/web/templating.py:34
 msgid "The server has been deleted."
 msgstr "Der Server wurde gelöscht."
 
-#: src/lanpilot/web/templating.py:34
+#: src/lanpilot/web/templating.py:35
 msgid "The map change was sent to the server."
 msgstr "Der Map-Wechsel wurde an den Server gesendet."
 
-#: src/lanpilot/web/templating.py:35
+#: src/lanpilot/web/templating.py:36
 msgid "The match was restarted."
 msgstr "Das Match wurde neu gestartet."
 
-#: src/lanpilot/web/templating.py:36
+#: src/lanpilot/web/templating.py:37
 msgid "The level was reloaded."
 msgstr "Das Level wurde neu geladen."
 
-#: src/lanpilot/web/templating.py:37
+#: src/lanpilot/web/templating.py:38
 msgid "The map list was read from the server again."
 msgstr "Die Map-Liste wurde erneut vom Server gelesen."
 
-#: src/lanpilot/web/templating.py:38
+#: src/lanpilot/web/templating.py:39
 msgid "The map image has been saved."
 msgstr "Das Map-Bild wurde gespeichert."
 
-#: src/lanpilot/web/templating.py:39
+#: src/lanpilot/web/templating.py:40
 msgid "The map image has been removed."
 msgstr "Das Map-Bild wurde entfernt."
 
-#: src/lanpilot/web/templating.py:40
+#: src/lanpilot/web/templating.py:41
 msgid "The player was kicked."
 msgstr "Der Spieler wurde gekickt."
 
-#: src/lanpilot/web/templating.py:41
+#: src/lanpilot/web/templating.py:42
 msgid "The player was banned."
 msgstr "Der Spieler wurde gebannt."
 
-#: src/lanpilot/web/templating.py:42
+#: src/lanpilot/web/templating.py:43
 msgid "The map was added to the list."
 msgstr "Die Map wurde zur Liste hinzugefügt."
 
-#: src/lanpilot/web/templating.py:43
+#: src/lanpilot/web/templating.py:44
 msgid "The map was removed from the list. The server's own list is unchanged."
 msgstr "Die Map wurde aus der Liste entfernt. Die eigene Liste des Servers bleibt unverändert."
 
-#: src/lanpilot/web/templating.py:45
+#: src/lanpilot/web/templating.py:46
 msgid "LANPilot is looking for images online. They appear as they are found; reload this page in a moment."
 msgstr "LANPilot sucht online nach Bildern. Sie erscheinen, sobald sie gefunden werden; diese Seite gleich neu laden."
 

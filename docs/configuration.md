@@ -79,7 +79,8 @@ Servers that do not answer are asked less often, up to six times the interval.
 | `sources` | which sources to ask, in this order | `["steam_workshop", "gamebanana", "gametracker", "tmx", "unreal_archive", "liandri", "steam_store"]` |
 | `retry_days` | after no source had an image, wait this long before asking again | `7` |
 
-With `online` on, LANPilot looks for an image of the current map of every server by
+The stock maps of TOXIKK have pictures that come with LANPilot; they are shown whatever is set
+here. With `online` on, LANPilot looks for an image of the current map of every server by
 itself. Administrators can ask for all missing images of a server on its map image page,
 and `lanpilot images prefetch` does the same for every server from the command line, for
 example before a LAN party without internet. Found images are stored in the data

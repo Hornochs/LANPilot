@@ -5,8 +5,9 @@ marked **[verified]** answered as described on that day; everything else is
 **[unverified]** and must be checked before it is relied upon._
 
 LANPilot shows a preview image of the current map. It knows the game, the map file name and,
-for Trackmania, the track UId. Images are fetched on demand and cached; they are never
-bundled, because screenshots are copyrighted by the publisher or the map author.
+for Trackmania, the track UId. Images are fetched on demand and cached; they are not
+bundled, because screenshots are copyrighted by the publisher or the map author. TOXIKK is a
+deliberate exception, see below.
 
 ## Trackmania – TMX / ManiaExchange
 
@@ -114,6 +115,20 @@ Ranked, best first:
 
 Not usable: 17buddies (blocks automated requests) [verified]; HLstatsX:CE image packs (license
 of the images unclear).
+
+## TOXIKK
+
+Checked on 2026-12-27:
+
+- <https://toxikk.com/maps/> has a gallery of eight or nine 1280×720 screenshots for 11 of the
+  12 stock maps, `/wp-content/gallery/map_<name>/<ABC>_<nn>.jpg`; `TT-Caliber` is missing. The
+  footer reads "© by REAKKTOR. All rights reserved". [verified]
+- The game holds a preview of every stock map: `LevelPrevs.*` in
+  `UDKGame/Content/Toxikk/GFx/CRZGFx.upk`, 840×280, DXT1, LZO-compressed; `UDKGame.ini` assigns
+  them to the maps (`PreviewImageMarkup`). [verified]
+- GameTracker answered 404 for the slug `toxikk` (one map tried), the Fandom wiki 410. [verified]
+- The game is no longer maintained and its website may go away, so the maintainer decided to
+  bundle one picture per map instead of fetching them; see `NOTICE.md`.
 
 ## Other games
 

@@ -6,7 +6,7 @@ as done, and [architecture.md](architecture.md) describes any structural change 
 
 ## Current status
 
-_Last updated: 2026-12-26_
+_Last updated: 2026-12-27_
 
 | Phase | State |
 |---|---|
@@ -277,7 +277,8 @@ Player management should be checked with real players at the next LAN party (see
 - **7.7** ✔ TOXIKK: dropped on 2026-10-22 because its administration needs the game client, taken
   up again on 2026-12-26 with LANPilot speaking the game connection itself (`ue3net`): status and
   LAN scan over the LAN beacon, map and game type change, restart, players, kick, console without
-  output; no ban, no soft restart ([games/toxikk.md](games/toxikk.md)).
+  output; no ban, no soft restart ([games/toxikk.md](games/toxikk.md)). Pictures of the 12 stock
+  maps are bundled, because their only online source may disappear.
 
 ### Phase 8 – Hardening and 1.0
 

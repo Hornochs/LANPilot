@@ -49,6 +49,7 @@ Steam. This works for servers in **LAN mode** only.
 | Players | the replicated player list: score, ping, team, bots and spectators marked |
 | Kick | `ServerKickBan` with the player's number, then checked |
 | Console | `ServerAdmin`, without its output (see below) |
+| Map pictures | the 12 stock maps' pictures come with LANPilot (origin: [NOTICE.md](../../NOTICE.md)); custom maps need an uploaded one |
 
 Not offered:
 

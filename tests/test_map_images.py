@@ -7,9 +7,11 @@ import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
+from lanpilot.auth.roles import Role
 from lanpilot.config import Settings
-from lanpilot.core import map_images
-from tests.conftest import Query, csrf_token
+from lanpilot.core import catalog, map_images
+from lanpilot.core.adapters.registry import load_registry
+from tests.conftest import ClientFactory, Query, UserFactory, csrf_token, sign_in
 from tests.test_live import add_server, map_id, post, site, switch_user
 
 __all__ = ["site"]  # fixture re-used from the live tests
@@ -274,3 +276,100 @@ def test_process_keeps_small_images_and_normalises_keys() -> None:
 
     assert (result.width, result.height) == (10, 20)
     assert map_images.normalise_key("  DM-Deck16][ ") == "dm-deck16]["
+
+
+# --- pictures LANPilot brings along ---------------------------------------------------------
+
+
+def bundled_files() -> list[Path]:
+    return sorted(map_images.BUNDLED_DIRECTORY.glob("*/*"))
+
+
+def test_every_toxikk_stock_map_has_a_bundled_picture() -> None:
+    keys = catalog.load().keys("toxikk")
+
+    assert len(keys) == 12
+    assert [path.name for path in bundled_files() if path.parent.name == "toxikk"] == [
+        f"{key}.webp" for key in keys
+    ]
+    # The server spells map names its own way; the picture is found regardless.
+    assert map_images.bundled_image("toxikk", "CC-Twin_Peaks") == (
+        "/static/maps/toxikk/cc-twin_peaks.webp"
+    )
+    assert map_images.bundled_image("toxikk", "BL-MyMap") is None
+    assert map_images.bundled_image("ut3", "BL-Dekk") is None
+    assert map_images.bundled_image("toxikk", "../toxikk/bl-dekk") is None
+
+
+@pytest.mark.parametrize("path", bundled_files(), ids=lambda path: path.stem)
+def test_bundled_pictures_are_small_and_carry_no_metadata(path: Path) -> None:
+    assert path.parent.name in load_registry()
+    assert path.stem == map_images.normalise_key(path.stem)
+    assert path.stat().st_size < 250_000
+    with Image.open(path) as image:
+        image.load()
+        assert image.format == "WEBP"
+        assert image.width <= 1280 and image.height <= 720
+        assert not image.getexif() and "icc_profile" not in image.info
+
+
+@pytest.fixture
+def bundled_foundry(monkeypatch: pytest.MonkeyPatch) -> str:
+    """A bundled picture for the demo game's current map."""
+    url = "/static/maps/toxikk/bl-dekk.webp"
+    monkeypatch.setattr(map_images, "_bundled", lambda: {("demo", "dm_foundry"): url})
+    return url
+
+
+def test_bundled_picture_is_shown_without_a_stored_image(
+    site: TestClient, query: Query, bundled_foundry: str
+) -> None:
+    server_id = add_server(site, query)
+
+    for path in ("/", f"/servers/{server_id}", f"/servers/{server_id}/card"):
+        assert f'<img src="{bundled_foundry}"' in site.get(path).text
+
+    response = site.get(bundled_foundry)
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "image/webp"
+
+    page = site.get(f"/admin/servers/{server_id}/maps").text
+    assert page.count("<img") == 1
+    assert page.count("image supplied with LANPilot") == 1
+    assert page.count("Replace image") == 1
+    # It is part of LANPilot, so there is nothing to remove.
+    assert "Remove image" not in page
+    assert query("SELECT count(*) FROM map_images") == [(0,)]
+
+
+def test_an_upload_replaces_the_bundled_picture_until_it_is_removed(
+    site: TestClient, query: Query, bundled_foundry: str
+) -> None:
+    server_id = add_server(site, query)
+    row_id = map_id(query, server_id, "dm_foundry")
+
+    upload(site, server_id, row_id, picture())
+
+    card = site.get(f"/servers/{server_id}/card").text
+    assert image_url(card) and bundled_foundry not in card
+    page = site.get(f"/admin/servers/{server_id}/maps").text
+    assert "supplied with LANPilot" not in page
+    assert page.count("Remove image") == 1
+
+    assert post(site, f"/admin/servers/{server_id}/maps/{row_id}/image/delete")[0] == 303
+
+    assert f'<img src="{bundled_foundry}"' in site.get(f"/servers/{server_id}/card").text
+
+
+def test_bundled_picture_respects_the_root_path(
+    make_client: ClientFactory, make_user: UserFactory, query: Query, bundled_foundry: str
+) -> None:
+    make_user("root", Role.ADMIN)
+    client = make_client(
+        LANPILOT_ENABLE_DEMO_ADAPTER="true",
+        LANPILOT_SERVER__PUBLIC_URL="https://lanpilot.test/pilot",
+    )
+    sign_in(client, "root")
+    server_id = add_server(client, query)
+
+    assert f'<img src="/pilot{bundled_foundry}"' in client.get(f"/servers/{server_id}").text

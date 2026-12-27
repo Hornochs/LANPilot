@@ -67,7 +67,8 @@ queries with a broadcast to UDP 14001, which a firewall on the LANPilot host has
 **Map images** come from the internet. If the event has no internet access, load them
 beforehand: add the servers at home or the day before, let LANPilot read their map lists,
 then run `lanpilot images prefetch` (or "Look for all missing images online" per server).
-The images are stored locally and shown without internet. Maps without an online image get
+The images are stored locally and shown without internet. The stock maps of TOXIKK need none of
+this: their pictures come with LANPilot. Maps without an online image get
 an uploaded one on the server's "Map images" page.
 
 **Try everything once:** "Test connection" for every server, one map change, one restart.

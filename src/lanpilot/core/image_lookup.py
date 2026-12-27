@@ -4,7 +4,8 @@ The sources configured in ``images.sources`` are asked in order; the first image
 be fetched and processed is stored like an upload (``MapImageIndex.store``) with the
 source's id as provider. Maps no source had an image for are remembered in
 ``map_image_misses`` so they are not asked about with every poll, and so is an image an
-administrator removed, so it does not come straight back.
+administrator removed, so it does not come straight back. Maps LANPilot brings a picture
+along for are never looked up.
 
 How hard to try depends on who asks (``Reach``): the poll asks for the current map of
 every server and respects every remembered miss; "fetch missing images" asks again for maps
@@ -31,7 +32,13 @@ from lanpilot.core import catalog, image_sources
 from lanpilot.core.adapters import MapRef
 from lanpilot.core.adapters.registry import AdapterRegistry
 from lanpilot.core.image_sources import Fetcher, FetchError, ImageSource
-from lanpilot.core.map_images import ImageError, MapImageIndex, images_directory, normalise_key
+from lanpilot.core.map_images import (
+    ImageError,
+    MapImageIndex,
+    bundled_image,
+    images_directory,
+    normalise_key,
+)
 from lanpilot.db.base import utcnow
 from lanpilot.db.models import MapImageMiss
 
@@ -140,7 +147,7 @@ class ImageLookup:
         if not self.enabled or adapter is None:
             return False
         wanted = Wanted(adapter_id, adapter.image_lookup, ref, reach)
-        if wanted.key in self._queued or self._index.filename(*wanted.key):
+        if wanted.key in self._queued or self._has_image(wanted):
             return False
         now = time.monotonic()
         if reach is Reach.AUTOMATIC and self._not_before.get(wanted.key, 0) > now:
@@ -193,7 +200,7 @@ class ImageLookup:
     async def lookup(self, fetcher: Fetcher, wanted: Wanted) -> Outcome:
         """Ask the sources for one map and store the first usable image."""
         game, key = wanted.key
-        if self._index.filename(game, key) or await self._remembered_miss(wanted):
+        if self._has_image(wanted) or await self._remembered_miss(wanted):
             return Outcome.SKIPPED
 
         stock = catalog.load().name(wanted.adapter_id, wanted.ref.key) is not None
@@ -234,6 +241,9 @@ class ImageLookup:
             await remember_miss(db, game, key, REASON_NOT_FOUND)
             await db.commit()
         return Outcome.NOT_FOUND
+
+    def _has_image(self, wanted: Wanted) -> bool:
+        return bool(self._index.filename(*wanted.key) or bundled_image(*wanted.key))
 
     async def _remembered_miss(self, wanted: Wanted) -> bool:
         if wanted.reach is Reach.ONE:

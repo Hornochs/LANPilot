@@ -17,6 +17,8 @@ kicks; bots cannot be removed there.
 Bots fill the server up to ``DesiredPlayerCount`` players. The WebAdmin's console prints that
 number and the difficulty (``getall``) and changes the number (``AddBots``, ``KillBots``). The
 difficulty belongs to the level, so LANPilot adds it to the options of the next map it loads.
+Bots travel along to that map with the difficulty they had, so for another one LANPilot sends
+them away first; the new level brings others.
 
 The console (``/console``) answers on the same page, unless ``bConsoleEnabled=false`` in
 ``[WebAdmin.WebAdmin]`` switched it off (then the page does not exist).
@@ -134,7 +136,7 @@ class UT3Adapter(GameAdapter):
         max_count=MOST_PLAYERS,
         hint=M(
             "The number changes at once. A new difficulty takes effect when LANPilot changes the "
-            "map or reloads the level."
+            "map or reloads the level; on an empty server the bots then wait for the first person."
         ),
     )
     image_lookup: ClassVar[Mapping[str, str]] = {
@@ -440,6 +442,11 @@ class UT3Adapter(GameAdapter):
         for field_name, values in form.checked.items():
             if field_name.startswith("mutgroup") and values:
                 fields[field_name] = values[0]
+        if (
+            self._bots is not None
+            and bot_level(await self._game_value("GameDifficulty")) != self._bots.level
+        ):
+            await self.console("KillBots")
         _, answer = await self._post(f"{ROOT}/current/change", fields)
         if CHANGING not in answer.lower():
             raise CommandRejectedError(M("The WebAdmin did not accept the change."))

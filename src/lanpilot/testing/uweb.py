@@ -80,6 +80,7 @@ class SimulatedPlayer:
     team: int | None = None  # 0 red, 1 blue
     bot: bool = False
     ip: str = "10.0.0.5"
+    skill: int | None = None  # of a bot on UT3: the difficulty it joined with
 
 
 def default_roster() -> list[SimulatedPlayer]:
@@ -697,7 +698,8 @@ class UT3Simulator:
         self.desired = min(32, max(1, max(self.desired, len(self.roster)) + more))
         for _ in range(min(9, self.desired - len(self.roster))):  # no more at once
             number = 300 + len(self.roster)
-            self.roster.append(SimulatedPlayer(number, f"Bot{number}", 0, 0, 0, bot=True))
+            bot = SimulatedPlayer(number, f"Bot{number}", 0, 0, 0, bot=True, skill=self.difficulty)
+            self.roster.append(bot)
 
     def _map_select(self, game_class: str) -> str:
         options = "".join(
@@ -739,8 +741,12 @@ class UT3Simulator:
             self.current_map, self.game_class = name, game_class
             self.layout = f"?{layout}" if layout else ""
             options = dict(item.partition("=")[::2] for item in urlextra.split("?")[1:])
-            self.desired = max(1, int(options.get("NumPlay", "1")))
             self.difficulty = int(options.get("Difficulty", self.difficulty))
+            # Everybody travels along, bots with the difficulty they had.
+            self.desired = 0
+            wanted = max(1, int(options.get("NumPlay", "1")))
+            self._add_bots(wanted - len(self.roster))
+            self.desired = wanted
         else:  # the real server falls back to some other map
             self.current_map = UT3_MAPS[self.game_class][0][0]
         self.mutator = mutator

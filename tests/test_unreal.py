@@ -783,6 +783,8 @@ async def test_ut3_loads_the_next_map_with_the_bots(ut3: UT3Simulator) -> None:
     await game.change_map(maps["DM-Arsenal"])
 
     assert ut3.changes[-1][2] == f"{UT3_URL}?NumPlay=6?Difficulty=5"
+    # Bots that travelled along would have kept the difficulty they had.
+    assert [player.skill for player in ut3.roster if player.bot] == [5, 5, 5]
     settings = await game.read_bots()
     assert (settings, settings.pending) == (fill(6, "5"), False)
 

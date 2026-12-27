@@ -448,7 +448,7 @@ def test_operator_sets_the_bots(site: TestClient, query: Query) -> None:
     ]
     page = site.get(location).text
     assert "The bots were set." in page
-    assert "fill up to 4 players, Hard" in page
+    assert "fill up to 4 in total, Hard" in page
     assert "kept by LANPilot" in page
     assert '<option value="hard" selected>' in page
     assert '<option value="fill" selected>' in page
@@ -486,7 +486,7 @@ def test_operator_leaves_the_bots_to_the_server(site: TestClient, query: Query) 
     assert audited(query, "server.release_bots") == [("root", 1, {"server": "Arena"})]
     page = site.get(location).text
     assert "The server decides about its bots again." in page
-    assert "fill up to 4 players, Hard" in page  # the running values stay
+    assert "fill up to 4 in total, Hard" in page  # the running values stay
     assert "kept by LANPilot" not in page
     assert "Let the server decide" not in page
 

@@ -29,7 +29,7 @@
       {% if state.bots %}
       {% set level = state.bot_options.levels.get(state.bots.level) %}
       <dt>{{ _("Bot setting") }}</dt>
-      <dd>{% if state.bots.count == 0 %}{{ _("no bots") }}{% elif state.bots.mode is none %}{{ _("set by the server") }}{% elif state.bots.mode.value == "fill" %}{{ _("fill up to %(count)s players", count=state.bots.count) }}{% else %}{{ _("%(count)s bots", count=state.bots.count) }}{% endif %}{% if level %}, {{ level | tr }}{% endif %}{% if state.bots.pending %} <span class="muted">({{ _("difficulty from the next map on") }})</span>{% endif %}{% if state.bots_wanted %} <span class="muted">({{ _("kept by LANPilot") }})</span>{% endif %}</dd>
+      <dd>{% if state.bots.count == 0 %}{{ _("no bots") }}{% elif state.bots.mode is none %}{{ _("set by the server") }}{% elif state.bots.mode.value == "fill" %}{{ _("fill up to %(count)s in total", count=state.bots.count) }}{% else %}{{ _("fixed number: %(count)s", count=state.bots.count) }}{% endif %}{% if level %}, {{ level | tr }}{% endif %}{% if state.bots.pending %} <span class="muted">({{ _("difficulty from the next map on") }})</span>{% endif %}{% if state.bots_wanted %} <span class="muted">({{ _("kept by LANPilot") }})</span>{% endif %}</dd>
       {% endif %}
       {% for name, value in state.status.load.items() %}
       <dt>{{ name }}</dt><dd>{{ "%.1f"|format(value) }}</dd>

@@ -45,8 +45,9 @@ of their respective owners.
 license.** They show TOXIKK by REAKKTOR Studios; © REAKKTOR, all rights reserved. LANPilot has
 no license for them. They are included because the game is no longer maintained and its
 website, the only source of these pictures, may disappear. LANPilot works without them:
-deleting the directory brings back the coloured placeholders. Rights holders who want them
-removed can open an issue.
+deleting the directory brings back the coloured placeholders. The screenshots
+`docs/images/toxikk-server.png` and `docs/images/toxikk-maps.png` show some of them. Rights
+holders who want them removed can open an issue.
 
 Taken on 2026-12-27, scaled down to 960×540 and encoded as WebP. Eleven are from the galleries
 on [toxikk.com/maps](https://toxikk.com/maps/), below `https://toxikk.com/wp-content/gallery/`:

@@ -18,6 +18,13 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `core/transports/ue3net.py` and `core/transports/udk_beacon.py`: the game connection and the
   LAN beacon of Unreal Engine 3 servers, without knowledge of a game.
 
+### Fixed
+
+- Stopping or restarting LANPilot no longer hangs while a page is open in a browser. The live
+  updates of open pages kept the process waiting until systemd killed it after 90 seconds, so
+  it did not leave the game servers properly either. Open pages connect again by themselves.
+  Other requests in progress get 15 seconds.
+
 ## [1.2.0]
 
 ### Added

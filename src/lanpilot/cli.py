@@ -45,10 +45,9 @@ def _migrate(settings: Settings) -> None:
 
 
 def _cmd_serve(args: argparse.Namespace) -> int:
-    import uvicorn
-
     from lanpilot.app import create_app
     from lanpilot.db import migrate
+    from lanpilot.web import serve
 
     settings = _settings(args)
     _configure_logging(settings)
@@ -69,17 +68,7 @@ def _cmd_serve(args: argparse.Namespace) -> int:
             "and passwords travel unencrypted"
         )
 
-    proxies = settings.server.trusted_proxies
-    uvicorn.run(
-        app,
-        host=settings.server.bind,
-        port=settings.server.port,
-        proxy_headers=bool(proxies),
-        forwarded_allow_ips=proxies,
-        server_header=False,
-        log_level=settings.log_level,
-        log_config=None,  # keep the handler configured above, so Uvicorn's lines are redacted too
-    )
+    serve.run(app, settings)
     return 0
 
 

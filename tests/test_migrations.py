@@ -122,6 +122,10 @@ def _0008(db: sqlite3.Connection) -> None:
     db.execute("UPDATE users SET language = 'de' WHERE username = 'viewer1'")
 
 
+def _0009(db: sqlite3.Connection) -> None:
+    db.execute('UPDATE servers SET bots = \'{"count": 8, "mode": "fill", "level": "2"}\'')
+
+
 # Revision -> what an installation at that revision could have stored.
 DATA: dict[str, Callable[[sqlite3.Connection], None]] = {
     "0001": _0001,
@@ -132,6 +136,7 @@ DATA: dict[str, Callable[[sqlite3.Connection], None]] = {
     "0006": _0006,
     "0007": _0007,
     "0008": _0008,
+    "0009": _0009,
 }
 
 
@@ -172,6 +177,7 @@ def test_upgrading_keeps_the_data(tmp_path: Path) -> None:
         assert rows("SELECT name, adapter_id, host, port FROM servers") == [
             ("CS Arena", "cs16", "127.0.0.1", 27015)
         ]
+        assert rows("SELECT bots FROM servers") == [('{"count": 8, "mode": "fill", "level": "2"}',)]
         assert rows("SELECT key FROM server_maps ORDER BY key") == [("de_dust2",), ("de_inferno",)]
         # 0007 kept the image whose game is known from its URL and dropped the upload.
         assert rows("SELECT game, map_key FROM map_images ORDER BY map_key") == [

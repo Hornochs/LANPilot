@@ -22,9 +22,11 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from lanpilot import audit, i18n
 from lanpilot.auth.roles import Role
-from lanpilot.core import maps
+from lanpilot.core import bots, maps, servers
 from lanpilot.core.adapters import (
     AdapterError,
+    BotMode,
+    BotSettings,
     Capability,
     CommandRejectedError,
     GameAdapter,
@@ -112,8 +114,13 @@ class Actions:
         detail: Mapping[str, object],
         operation: Operation,
         db: AsyncSession,
+        talks_to_server: bool = True,
     ) -> str:
-        """Run ``operation`` and return its success message; raise ``ActionError`` otherwise."""
+        """Run ``operation`` and return its success message; raise ``ActionError`` otherwise.
+
+        ``talks_to_server`` is false for an operation that only changes what LANPilot has
+        stored: its success says nothing about the server.
+        """
 
         async def record(extra: Mapping[str, object], *, success: bool) -> None:
             audit.record(
@@ -169,8 +176,9 @@ class Actions:
             raise await refused(INTERNAL_ERROR, 500) from None
 
         await record({"server": state.name}, success=True)
-        manager.set_control_error(server_id, None)  # the password evidently works
-        manager.poll_soon(server_id)
+        if talks_to_server:
+            manager.set_control_error(server_id, None)  # the password evidently works
+            manager.poll_soon(server_id)
         return message
 
     async def change_map(self, actor: Actor, server_id: int, map_id: int) -> str:
@@ -185,6 +193,7 @@ class Actions:
 
             async def operation(adapter: GameAdapter, _db: AsyncSession) -> str:
                 await adapter.change_map(target)
+                self._manager.map_loads(server_id)
                 return f"Map changed to {label}."
 
             return await self._perform(
@@ -203,6 +212,7 @@ class Actions:
             await adapter.restart(mode)
             if mode is RestartMode.SOFT:
                 return "The match was restarted."
+            self._manager.map_loads(server_id)
             return "The level was reloaded."
 
         soft = mode is RestartMode.SOFT
@@ -217,6 +227,76 @@ class Actions:
                 operation=operation,
                 db=db,
             )
+
+    async def set_bots(
+        self, actor: Actor, server_id: int, count: int, mode: BotMode, level: str
+    ) -> str:
+        """Set number and difficulty of the bots and keep them in place: LANPilot sets them
+        again when the server has others after a map change or restart. They are stored once
+        the server has taken them."""
+        wanted = BotSettings(count, mode, level)
+        state = self._manager.state(server_id)
+        if state is None:
+            raise ActionError(M("This server does not exist."), status=404)
+        if state.bot_options is not None:  # else _perform() refuses
+            try:
+                bots.check(
+                    state.bot_options, wanted, state.status.max_players if state.status else 0
+                )
+            except bots.BotSettingsError as exc:
+                # Nothing was sent anywhere, so there is nothing to audit.
+                raise ActionError(i18n.message_of(exc), status=400) from None
+
+        async def operation(adapter: GameAdapter, db: AsyncSession) -> str:
+            await adapter.set_bots(wanted)
+            current = await adapter.read_bots()
+            if current != wanted:
+                raise CommandRejectedError(M("The server did not take the bot settings over."))
+            await self._store_bots(db, server_id, wanted)
+            self._manager.bots_set(server_id, wanted, current)
+            return "The bots were set."
+
+        async with self._sessionmaker() as db:
+            return await self._perform(
+                actor,
+                server_id,
+                action="server.set_bots",
+                required_role=Role.OPERATOR,
+                capability=Capability.BOTS,
+                detail=bots.describe(wanted),
+                operation=operation,
+                db=db,
+            )
+
+    async def release_bots(self, actor: Actor, server_id: int) -> str:
+        """Stop keeping the bot settings in place. Nothing is sent: the server goes on with
+        them until its own configuration sets others."""
+
+        async def operation(_adapter: GameAdapter, db: AsyncSession) -> str:
+            await self._store_bots(db, server_id, None)
+            self._manager.bots_released(server_id)
+            return "The server decides about its bots."
+
+        async with self._sessionmaker() as db:
+            return await self._perform(
+                actor,
+                server_id,
+                action="server.release_bots",
+                required_role=Role.OPERATOR,
+                capability=Capability.BOTS,
+                detail={},
+                operation=operation,
+                db=db,
+                talks_to_server=False,
+            )
+
+    @staticmethod
+    async def _store_bots(db: AsyncSession, server_id: int, wanted: BotSettings | None) -> None:
+        server = await servers.get_server(db, server_id)
+        if server is None:
+            raise LookupError(server_id)
+        server.bots = bots.dump(wanted) if wanted is not None else None
+        await db.flush()
 
     async def add_map(self, actor: Actor, server_id: int, key: str) -> str:
         """Add a map the server has but does not list, after the server confirmed it."""

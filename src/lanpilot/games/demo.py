@@ -17,6 +17,9 @@ from pydantic import Field, SecretStr
 
 from lanpilot.core.adapters import (
     AuthenticationError,
+    BotMode,
+    BotOptions,
+    BotSettings,
     Capability,
     CommandRejectedError,
     ConnectionSettings,
@@ -40,6 +43,8 @@ MAPS = (
 )
 PLAYER_NAMES = ("Ada", "Grace", "Linus", "Margaret", "Dennis", "Barbara")
 BOT_INDEX = 3
+# What the simulated server starts every map with, like games whose configuration does.
+DEFAULT_BOTS = BotSettings(1, BotMode.FIXED, "normal")
 
 
 class DemoConnection(ConnectionSettings):
@@ -80,9 +85,16 @@ class DemoAdapter(GameAdapter):
             Capability.KICK,
             Capability.CONSOLE,
             Capability.LOAD_STATS,
+            Capability.BOTS,
         }
     )
     connection_schema = DemoConnection
+    bot_options = BotOptions(
+        modes=(BotMode.FILL, BotMode.FIXED),
+        levels={"easy": M("Easy"), "normal": M("Normal"), "hard": M("Hard"), "expert": M("Expert")},
+        max_count=16,
+        hint=M("The simulated server forgets its bots with every map."),
+    )
 
     def __init__(self, connection: ConnectionSettings) -> None:
         super().__init__(connection)
@@ -102,6 +114,7 @@ class DemoAdapter(GameAdapter):
             for index, name in enumerate(PLAYER_NAMES[: connection.players])
         ]
         self.restarts: list[RestartMode] = []
+        self.bots = DEFAULT_BOTS
 
     async def _connect(self, *, authenticated: bool = True) -> None:
         if self._settings.behaviour == "offline":
@@ -136,10 +149,13 @@ class DemoAdapter(GameAdapter):
                 M("The server has no map named {key}.", key=repr(target.key))
             )
         self._map = match
+        self.bots = DEFAULT_BOTS
 
     async def restart(self, mode: RestartMode) -> None:
         await self._connect()
         self.restarts.append(mode)
+        if mode is RestartMode.HARD:
+            self.bots = DEFAULT_BOTS
         self._players = [dataclasses.replace(player, score=0) for player in self._players]
 
     async def list_players(self) -> Sequence[Player]:
@@ -151,6 +167,14 @@ class DemoAdapter(GameAdapter):
         if not any(item.id == player.id for item in self._players):
             raise CommandRejectedError(M("That player is not on the server."))
         self._players = [item for item in self._players if item.id != player.id]
+
+    async def read_bots(self) -> BotSettings:
+        await self._connect()
+        return self.bots
+
+    async def set_bots(self, settings: BotSettings) -> None:
+        await self._connect()
+        self.bots = settings
 
     async def console(self, command: str) -> str:
         await self._connect()

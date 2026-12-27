@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Awaitable
+from collections.abc import Awaitable, Callable
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
@@ -11,9 +11,9 @@ from starlette.responses import RedirectResponse, Response
 
 from lanpilot import i18n
 from lanpilot.auth.roles import Role
-from lanpilot.core import maps
+from lanpilot.core import bots, maps
 from lanpilot.core.actions import ActionError, Actions, Actor
-from lanpilot.core.adapters import Capability, Player, RestartMode
+from lanpilot.core.adapters import BotMode, Capability, Player, RestartMode
 from lanpilot.core.runtime import ServerManager, ServerState
 from lanpilot.web.deps import Auth, CsrfProtected, DbSession, RequireAuth, client_ip, require_role
 from lanpilot.web.templating import render
@@ -58,8 +58,15 @@ async def _page(
         "error": error,
         **await _players(request, state),
         "console_enabled": _actions(request).console_enabled,
+        "most_bots": _most_bots(state),
     }
     return render(request, "server.html", context, status_code=status_code)
+
+
+def _most_bots(state: ServerState) -> int:
+    if state.bot_options is None:
+        return 0
+    return bots.limit(state.bot_options, state.status.max_players if state.status else 0)
 
 
 def _actions(request: Request) -> Actions:
@@ -81,7 +88,11 @@ async def _players(request: Request, state: ServerState) -> dict[str, object]:
 
 
 async def _run(
-    request: Request, db: AsyncSession, server_id: int, action: Awaitable[str], notice: str
+    request: Request,
+    db: AsyncSession,
+    server_id: int,
+    action: Awaitable[str],
+    notice: str | Callable[[], str],
 ) -> Response:
     try:
         await action
@@ -92,6 +103,8 @@ async def _run(
             request, db, server_id, error=i18n.message_of(exc), status_code=exc.status
         )
     await _manager(request).poll_now(server_id)
+    if callable(notice):  # depends on what the action found out
+        notice = notice()
     root = request.app.state.settings.server.root_path
     return RedirectResponse(f"{root}/servers/{server_id}?notice={notice}", status_code=303)
 
@@ -139,6 +152,32 @@ async def restart(
     actions: Actions = request.app.state.actions
     action = actions.restart(_actor(request, auth), server_id, mode)
     return await _run(request, db, server_id, action, f"restarted_{mode.value}")
+
+
+@router.post("/{server_id}/bots", dependencies=[CsrfProtected])
+async def set_bots(
+    request: Request,
+    db: DbSession,
+    auth: RequireOperator,
+    server_id: int,
+    count: Annotated[int, Form()],
+    mode: Annotated[BotMode, Form()],
+    level: Annotated[str, Form(max_length=32)] = "",
+) -> Response:
+    def notice() -> str:
+        state = _state(request, server_id)
+        return "bots_set_next_map" if state.bots is not None and state.bots.pending else "bots_set"
+
+    action = _actions(request).set_bots(_actor(request, auth), server_id, count, mode, level)
+    return await _run(request, db, server_id, action, notice)
+
+
+@router.post("/{server_id}/bots/release", dependencies=[CsrfProtected])
+async def release_bots(
+    request: Request, db: DbSession, auth: RequireOperator, server_id: int
+) -> Response:
+    action = _actions(request).release_bots(_actor(request, auth), server_id)
+    return await _run(request, db, server_id, action, "bots_released")
 
 
 @router.post("/{server_id}/maps/refresh", dependencies=[CsrfProtected])

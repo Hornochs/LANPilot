@@ -88,6 +88,9 @@ class Server(Base):
     # adapter_id, host and port. None if the adapter needs no secrets.
     credentials: Mapped[str | None] = mapped_column(Text, default=None)
     enabled: Mapped[bool] = mapped_column(default=True)
+    # The bots an operator asked for, as a JSON object (lanpilot.core.bots). NULL: LANPilot
+    # leaves them to the server.
+    bots: Mapped[str | None] = mapped_column(Text, default=None)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, onupdate=utcnow)
 

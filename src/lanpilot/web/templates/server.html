@@ -43,6 +43,56 @@
 </section>
 {% endif %}
 
+{% if can_operate and state.can("bots") %}
+{% set options = state.bot_options %}
+{% set chosen = state.bots_wanted or state.bots %}
+<section class="card narrow">
+  <h2>{{ _("Bots") }}</h2>
+  <form method="post" action="{{ root }}/servers/{{ state.server_id }}/bots">
+    <input type="hidden" name="csrf_token" value="{{ auth.session.csrf_token }}">
+    {% if options.modes|length > 1 %}
+    <label for="bots_mode">{{ _("The number means") }}</label>
+    <select id="bots_mode" name="mode">
+      {% for mode in options.modes %}
+      <option value="{{ mode.value }}"{% if chosen and chosen.mode == mode %} selected{% endif %}>{{ _("Fill up to this many players") if mode.value == "fill" else _("Always this many bots") }}</option>
+      {% endfor %}
+    </select>
+    <label for="bots_count">{{ _("Number") }}</label>
+    {% else %}
+    <input type="hidden" name="mode" value="{{ options.modes[0].value }}">
+    <label for="bots_count">{{ _("Fill up to this many players") if options.modes[0].value == "fill" else _("Number of bots") }}</label>
+    {% endif %}
+    <input id="bots_count" name="count" type="number" min="0" max="{{ most_bots }}" value="{{ [chosen.count, most_bots]|min if chosen else 0 }}" required>
+    {% if options.modes[0].value == "fill" %}
+    <p class="help">{{ _("When filling up, bots count as players and make room for people who join. 0 means no bots.") }}</p>
+    {% else %}
+    <p class="help">{{ _("0 means no bots.") }}</p>
+    {% endif %}
+    <label for="bots_level">{{ _("Difficulty") }}</label>
+    <select id="bots_level" name="level" required>
+      {% if not chosen or not chosen.level %}
+      <option value="">{{ _("Please choose") }}</option>
+      {% endif %}
+      {% for key, name in options.levels.items() %}
+      <option value="{{ key }}"{% if chosen and chosen.level == key %} selected{% endif %}>{{ name | tr }}</option>
+      {% endfor %}
+    </select>
+    {% if options.hint %}
+    <p class="help">{{ options.hint | tr }}</p>
+    {% endif %}
+    <button type="submit">{{ _("Set the bots") }}</button>
+    <p class="help">{{ _("LANPilot keeps the setting and sets it again after a map change or a restart of the server.") }}</p>
+  </form>
+  {% if state.bots_wanted %}
+  <form method="post" action="{{ root }}/servers/{{ state.server_id }}/bots/release">
+    <input type="hidden" name="csrf_token" value="{{ auth.session.csrf_token }}">
+    <button type="submit" class="link">{{ _("Let the server decide") }}</button>
+    <p class="help">{{ _("LANPilot then no longer sets the bots. They stay as they are until the server's own configuration changes them.") }}</p>
+  </form>
+  {% endif %}
+</section>
+{% endif %}
+
 {% if can_operate and (state.can("restart_soft") or state.can("restart_hard")) %}
 <section class="card narrow">
   <h2>{{ _("Restart") }}</h2>

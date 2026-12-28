@@ -273,7 +273,7 @@ class GameAdapter(ABC):
     #: What can be set about bots; required with ``Capability.BOTS``.
     bot_options: ClassVar[BotOptions | None] = None
     #: Names of the game types that every listed map without a ``game_type`` can be loaded with,
-    #: in the order shown. Empty: the maps name their game types themselves, or there are none.
+    #: in the order shown. Further game types are the ones that listed maps name themselves.
     common_game_types: ClassVar[tuple[str, ...]] = ()
     #: Maps the server lists although nobody plays them there, such as single-player chapters:
     #: matched against the whole key. LANPilot does not offer them for a map change.

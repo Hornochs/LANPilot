@@ -20,7 +20,7 @@
   }
 
   // <select data-filter-by="id">: only the options in the group (<optgroup data-group>) that
-  // the other select names, and those in the group "" that go with every value.
+  // the other select names, and those in the group "" for its options with data-common.
   function filterSelects(root) {
     root.querySelectorAll("select[data-filter-by]").forEach(function (select) {
       var by = document.getElementById(select.dataset.filterBy);
@@ -32,12 +32,22 @@
         return { name: group.dataset.group, options: Array.prototype.slice.call(group.children) };
       });
 
+      var commons = Array.prototype.filter
+        .call(by.options, function (option) {
+          return option.hasAttribute("data-common");
+        })
+        .map(function (option) {
+          return option.value;
+        });
+
       function apply() {
         var before = select.value || chosen;
         var label = before && labels[before];
         var shown = [];
+        var value = by.value;
+        var common = commons.indexOf(value) !== -1;
         groups.forEach(function (group) {
-          if (group.name === by.value || group.name === "") {
+          if (group.name === value || (group.name === "" && common)) {
             shown = shown.concat(group.options);
           }
         });

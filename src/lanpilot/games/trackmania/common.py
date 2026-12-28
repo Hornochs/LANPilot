@@ -77,6 +77,9 @@ LOGIN_UNKNOWN = "Login unknown."  # Kick, Ban: nobody with this login is on the 
 MAX_PLAYERS = 255
 TEAMS = {0: "Blue", 1: "Red"}
 PAGE_SIZE = 500
+LAPS = "Laps"
+LAP_CHECKS_AT_ONCE = 50
+MAX_LAP_CHECKS = 1000
 MAX_TRACKS = 5000
 MAX_NAME_LENGTH = 100
 MAX_FILENAME_LENGTH = 255
@@ -138,8 +141,9 @@ class ChallengeAdapter(GameAdapter):
         }
     )
     connection_schema = ChallengeConnection
-    # Stunts is left out: it needs tracks made for it, and the server refuses it without one.
-    common_game_types: ClassVar[tuple[str, ...]] = ("Time Attack", "Rounds", "Team", "Laps")
+    # Laps needs a track with laps, so those are listed for it on their own. Stunts is left out:
+    # it needs tracks made for it, and the server refuses it without one.
+    common_game_types: ClassVar[tuple[str, ...]] = ("Time Attack", "Rounds", "Team")
     #: Whether the server answers status methods only after a login (TMF does, Sunrise not).
     status_needs_login: ClassVar[bool] = True
     #: The method that restarts the round on the same track.
@@ -222,7 +226,23 @@ class ChallengeAdapter(GameAdapter):
             start += len(page)
             if len(page) < PAGE_SIZE:
                 break
-        return tracks
+        return [*tracks, *await self._tracks_with_laps(tracks)]
+
+    async def _tracks_with_laps(self, tracks: Sequence[MapRef]) -> list[MapRef]:
+        """The tracks to choose from for the Laps mode, which skips all others. The server tells
+        it only track by track, so a very long playlist is not asked to the end."""
+        found: list[MapRef] = []
+        for start in range(0, min(len(tracks), MAX_LAP_CHECKS), LAP_CHECKS_AT_ONCE):
+            part = tracks[start : start + LAP_CHECKS_AT_ONCE]
+            answers = await self._client.multicall(
+                [("GetChallengeInfo", [track.key]) for track in part]
+            )
+            found += [
+                replace(track, game_type=LAPS)
+                for track, info in zip(part, answers, strict=False)
+                if isinstance(info, Mapping) and info.get("LapRace") is True
+            ]
+        return found
 
     async def look_up_map(self, key: str) -> MapRef:
         """A track file the server has, whether in the playlist or not."""
@@ -253,7 +273,7 @@ class ChallengeAdapter(GameAdapter):
         if target.game_type is None:
             await self._load(target.key)
             return
-        if target.game_type not in self.common_game_types:
+        if target.game_type not in (*self.common_game_types, LAPS):
             raise CommandRejectedError(M("This map or game type cannot be sent to the server."))
         coming = await self._next_mode()
         await self._call("SetGameMode", MODE_NUMBERS[target.game_type])
@@ -294,7 +314,9 @@ class ChallengeAdapter(GameAdapter):
         return Limits(game_type, tuple(item.field for item in limits), values, pending=waits)
 
     def _limits_of(self, game_type: str) -> tuple[ModeLimit, ...]:
-        return MODE_LIMITS.get(game_type, ()) if game_type in self.common_game_types else ()
+        return (
+            MODE_LIMITS.get(game_type, ()) if game_type in (*self.common_game_types, LAPS) else ()
+        )
 
     async def set_limits(self, values: Mapping[str, int]) -> None:
         limits = {item.field.key: item for item in self._limits_of(await self._mode())}

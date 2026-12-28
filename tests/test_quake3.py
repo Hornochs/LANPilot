@@ -450,6 +450,7 @@ async def test_maps_are_listed_once_per_game_type(game: tuple[str, Quake3Simulat
 
 async def test_map_change_sets_the_game_type(game: tuple[str, Quake3Simulator]) -> None:
     adapter_id, server = game
+    server.clients = [client for client in server.clients if not client.bot]
     code = server.flavour.game_types[-1]
     game_adapter = adapter(adapter_id, server)
     target = MapRef(server.maps[1], None, None, {GAME_TYPE_KEY: code})
@@ -459,15 +460,17 @@ async def test_map_change_sets_the_game_type(game: tuple[str, Quake3Simulator]) 
     status = await game_adapter.query()
     assert status.map == MapRef(server.maps[1])
     assert status.game_type == ADAPTERS[adapter_id].game_types[code]
-    assert server.commands == [f"g_gametype {code}", f"map {server.maps[1]}"]
+    commands = [command for command in server.commands if command != "status"]
+    assert commands == [f"g_gametype {code}", f"map {server.maps[1]}"]
 
 
 async def test_failed_change_does_not_leave_the_game_type_pending(q3: Quake3Simulator) -> None:
+    q3.clients = []
     game_adapter = adapter("q3a", q3)
     with pytest.raises(CommandRejectedError, match="does not have the map q3dm99"):
         await game_adapter.change_map(MapRef("q3dm99", None, None, {GAME_TYPE_KEY: "4"}))
     assert q3.pending_game_type is None
-    assert q3.commands == ["g_gametype 4", "map q3dm99", "g_gametype 0"]
+    assert q3.commands == ["g_gametype 4", "status", "map q3dm99", "g_gametype 0"]
 
 
 async def test_a_map_not_made_for_the_game_type_is_reported() -> None:
@@ -520,7 +523,7 @@ async def test_unsafe_targets_never_reach_the_server(q3: Quake3Simulator, target
 @pytest.mark.parametrize(
     ("adapter_id", "soft", "hard"),
     [
-        ("q3a", ["map_restart"], ["map q3dm1"]),
+        ("q3a", ["map_restart"], ["status", "map q3dm1"]),
         ("cod", ["map_restart"], ["map mp_carentan"]),
         ("coduo", ["map_restart"], ["map mp_cassino"]),
         ("cod2", ["fast_restart"], ["map_restart"]),
@@ -530,6 +533,7 @@ async def test_unsafe_targets_never_reach_the_server(q3: Quake3Simulator, target
 )
 async def test_restarts(adapter_id: str, soft: list[str], hard: list[str]) -> None:
     server = await simulator(FLAVOURS[adapter_id])
+    server.clients = []
     game_adapter = adapter(adapter_id, server)
     await game_adapter.restart(RestartMode.SOFT)
     await game_adapter.restart(RestartMode.HARD)
@@ -625,6 +629,33 @@ async def test_wrong_password_keeps_status_working(game: tuple[str, Quake3Simula
         with pytest.raises(AuthenticationError):
             await game_adapter.list_maps()
     assert server.bad_passwords == 1
+
+
+async def test_quake3_bots_leave_before_another_map_is_loaded(q3: Quake3Simulator) -> None:
+    """A real server with bots can hang for good while it loads another map."""
+    game = adapter("q3a", q3)
+    await game.set_bots(BotSettings(6, BotMode.FILL, "2"))
+    q3.commands.clear()
+
+    await game.change_map(MapRef("q3ctf1", None, None, {GAME_TYPE_KEY: "4"}))
+
+    commands = [command for command in q3.commands if command != "bot_minplayers"]
+    assert commands == [
+        "g_gametype 4",
+        "status",
+        "bot_minplayers 0",
+        "kick allbots",
+        "map q3ctf1",
+        "bot_minplayers 6",
+    ]
+    with pytest.raises(CommandRejectedError):
+        await game.change_map(MapRef("q3lost", None, None, {GAME_TYPE_KEY: "4"}))
+    assert q3.cvars["bot_minplayers"] == "6"
+
+    await game.set_bots(BotSettings(0, BotMode.FILL, "2"))
+    q3.commands.clear()
+    await game.restart(RestartMode.HARD)
+    assert q3.commands == ["status", f"map {q3.current_map}"]  # no bots, no detour
 
 
 # --- limits and chat -------------------------------------------------------------------

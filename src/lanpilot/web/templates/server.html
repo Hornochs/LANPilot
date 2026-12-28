@@ -54,7 +54,7 @@
         <label for="game_type">{{ _("Game type") }}</label>
         <select id="game_type" name="game_type" data-searchable required>
           {% for name in maps.game_types %}
-          <option value="{{ name }}"{% if name == maps.current %} selected{% endif %}>{{ name }}</option>
+          <option value="{{ name }}"{% if name in maps.common %} data-common{% endif %}{% if name == maps.current %} selected{% endif %}>{{ name }}</option>
           {% endfor %}
         </select>
         <label for="game_type_map_id">{{ _("Map") }}</label>
@@ -62,7 +62,7 @@
           {% for name, rows in maps.by_game_type.items() %}
           <optgroup label="{{ name or _("Every game type") }}" data-group="{{ name }}">
             {% for row in rows %}
-            {{ option(row, current and current.key|lower == row.key|lower and row.game_type in ("", maps.current)) }}
+            {{ option(row, current and current.key|lower == row.key|lower and (row.game_type == maps.current or (not row.game_type and maps.current in maps.common))) }}
             {% endfor %}
           </optgroup>
           {% endfor %}

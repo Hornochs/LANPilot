@@ -39,8 +39,9 @@ class Choice:
     current: str | None = None
     #: What can be loaded without changing the game type, every map once.
     here: list[ServerMap] = field(default_factory=list)
-    #: Game type -> its own maps; "": the maps that go with each of ``common_game_types``.
+    #: Game type -> its own maps; "": the maps that go with each of ``common``.
     by_game_type: dict[str, list[ServerMap]] = field(default_factory=dict)
+    common: frozenset[str] = frozenset()
 
     @property
     def any(self) -> bool:
@@ -54,7 +55,7 @@ def choose(
     playable: Callable[[str], bool] = lambda key: True,
 ) -> Choice:
     """Sort the maps by game type. Maps nobody plays are left out."""
-    choice = Choice()
+    choice = Choice(common=frozenset(common_game_types))
     for row in rows:
         if playable(row.key):
             choice.by_game_type.setdefault(row.game_type, []).append(row)
@@ -64,10 +65,9 @@ def choose(
     if running in choice.game_types:
         choice.current = running
     if choice.current is not None or not choice.game_types:
-        here = [
-            *choice.by_game_type.get(choice.current or "", []),
-            *choice.by_game_type.get("", []),
-        ]
+        here = list(choice.by_game_type.get(choice.current or "", []))
+        if choice.current in choice.common:
+            here += choice.by_game_type.get("", [])
         choice.here = list({row.key: row for row in reversed(here)}.values())
         choice.here.sort(key=lambda row: row.label.lower())
     return choice

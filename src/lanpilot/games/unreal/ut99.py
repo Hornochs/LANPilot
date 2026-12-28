@@ -90,6 +90,7 @@ class UT99Adapter(WebAdminAdapter):
         "Domination": (_TIME, UrlLimit(SCORE_LIMIT, "GoalTeamScore")),
         # Assault takes its time from the map.
     }
+    limit_option_names = ("TimeLimit",)
     kick_box = ("KickPlayer", "kick")
     ban_box = ("BanPlayer", "ban")
     bot_options = BotOptions(

@@ -8,6 +8,10 @@ Bots fill the server up to ``bot_minplayers`` players, one every ten seconds. In
 modes the game counts each team by itself, so LANPilot sends half of the number (rounded up).
 ``g_spSkill`` is the skill of bots that join from now on; for a new one LANPilot removes the
 bots that play, and the server brings others.
+
+A Quake 3 server with bots can hang for good while it loads another map (measured several times
+with 1.32c). LANPilot therefore sends the bots away before it changes the map and lets the
+server bring new ones afterwards.
 """
 
 from __future__ import annotations
@@ -113,6 +117,19 @@ class Quake3ArenaAdapter(IpBanAdapter):
         if new_level or not settings.count:  # with 0 the server leaves the bots alone
             await self._execute(REMOVE_ALL_BOTS)
         self._bots_count = settings.count
+
+    async def _load(self, name: str) -> None:
+        if not any(entry.address.lower() == "bot" for entry in await self._entries()):
+            await super()._load(name)
+            return
+        fill = await self._cvar("bot_minplayers")
+        await self._execute("bot_minplayers 0")
+        await self._execute(REMOVE_ALL_BOTS)
+        try:
+            await super()._load(name)
+        finally:
+            if fill.isascii() and fill.isdecimal() and len(fill) < 4 and int(fill):
+                await self._execute(f"bot_minplayers {int(fill):d}")
 
     # One timelimit for all game types: LANPilot remembers what the server had.
     limits_shared = True

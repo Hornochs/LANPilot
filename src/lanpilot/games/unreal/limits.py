@@ -33,6 +33,8 @@ class UrlLimits:
 
     _kept_limits: Mapping[str, Mapping[str, int]] = {}
     _limits_sent = False
+    #: What to empty for a game type without limits: the options of the others are still there.
+    limit_option_names: tuple[str, ...] = ("TimeLimit", "GoalScore")
 
     async def _url_limits(self) -> tuple[str, Sequence[UrlLimit], Mapping[str, int | None]]:
         """The game type that runs, its limits, and the values the running level uses."""
@@ -67,6 +69,8 @@ class UrlLimits:
             return {}
         kept = self._kept_limits.get(game_type, {})
         self._limits_sent = bool(kept)
+        if not limits:
+            return dict.fromkeys(self.limit_option_names, "")
         return {
             item.option: f"{kept[item.field.key]:d}" if item.field.key in kept else ""
             for item in limits

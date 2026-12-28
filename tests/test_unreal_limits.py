@@ -137,6 +137,20 @@ async def test_game_types_that_ignore_the_options_offer_none(
         await game.close()
 
 
+async def test_limits_do_not_stay_for_a_game_type_without(server: UnrealSimulator) -> None:  # noqa: F811
+    server.game_types += (("SkaarjPack.Invasion", "Invasion"),)  # type: ignore[assignment]
+    server.map_lists = {**server.map_lists, "SkaarjPack.Invasion": (["DM-Antalus"], [])}
+    game = adapter(server)
+    await game.list_maps()
+    await game.set_limits({"time": 5})
+    await game.restart(RestartMode.HARD)
+    assert server.limit_options == {"TimeLimit": "5"}
+
+    await load(game, "DM-Antalus", "Invasion")
+    assert server.limit_options == {}
+    await game.close()
+
+
 def test_the_running_value_is_picked_from_the_answer() -> None:
     answer = (
         "WebAdmin: 0) Class UT2k4Assault.ASGameInfo.TimeLimit = 201) ASGameInfo "

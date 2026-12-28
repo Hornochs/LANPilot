@@ -161,6 +161,15 @@ def test_maps_for_every_game_type_join_those_of_the_running_one() -> None:
     assert [item.key for item in choice.here] == ["custom", "de_a"]
 
 
+def test_a_game_type_with_maps_of_its_own_gets_no_others() -> None:
+    rows = [row("a"), row("b"), row("b", "Laps")]
+
+    choice = maps.choose(rows, "Laps", ("Rounds", "Team"))
+    assert choice.game_types == ["Rounds", "Team", "Laps"]
+    assert [item.game_type for item in choice.here] == ["Laps"]
+    assert [item.key for item in maps.choose(rows, "Team", ("Rounds", "Team")).here] == ["a", "b"]
+
+
 def test_the_management_page_lists_every_map_once() -> None:
     merged = maps.merged([*ROWS, row("DM_A", "FFA")])
 

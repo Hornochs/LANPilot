@@ -793,3 +793,21 @@ async def test_a_message_has_no_formatting_codes(
     game, simulator = either
     await game.say("Entry 5 $ $f00red äöü")
     assert simulator.messages == ["Entry 5 $$ $$f00red äöü"]
+
+
+async def test_laps_offers_only_tracks_with_laps(
+    either: tuple[common.ChallengeAdapter, GbxRemoteSimulator],
+) -> None:
+    game, simulator = either
+    simulator.tracks[3]["LapRace"] = True
+    simulator.tracks[4]["LapRace"] = False
+
+    found = await game.list_maps()
+
+    assert len(found) == 6
+    [laps] = [item for item in found if item.game_type == "Laps"]
+    assert laps.key == simulator.tracks[3]["FileName"]
+    assert "Laps" not in game.common_game_types
+    await game.change_map(laps)
+    assert (await game.query()).game_type == "Laps"
+    assert (await game.read_limits()).values == {"laps": 5, "time": 0}

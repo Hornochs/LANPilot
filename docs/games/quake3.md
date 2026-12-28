@@ -217,7 +217,9 @@ Measured on 2026-12-28 without people on the servers.
 
 - **Quake 3:** `timelimit`, `fraglimit` and `capturelimit` count at once (server log: "Timelimit hit.",
   "Fraglimit hit.", "Capturelimit hit.") and are part of the `getstatus` answer. All game types share
-  them, and they stay over a map change. LANPilot remembers what the server had before it changed them
+  them, and they stay over a map change. The engine saves the three by itself in `q3config.cfg`, its
+  list of saved variables, as it does whoever changes them; what `q3server.cfg` sets wins at the next
+  start. LANPilot remembers what the server had before it changed them
   and sets that in the game types an operator has not set limits for.
 - **Call of Duty:** every game type has its own variables, `scr_<type>_timelimit` (minutes),
   `scr_<type>_scorelimit` and in some `scr_<type>_roundlimit`. The running match takes them over within

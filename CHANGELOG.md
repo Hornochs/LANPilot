@@ -53,7 +53,8 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - Player lists: the team on CS:Source, CS:GO, Team Fortress 2, Day of Defeat: Source, HL2: Deathmatch, CS 1.6
   and Condition Zero (people only on the last two) and of the bots on UT3; the score on the Source 1 games
-  except CS:GO; a player list with kick on CS2.
+  except CS:GO; a player list with kick on CS2. The ping on the Source 1 games is the one the scoreboard of
+  the game shows.
 
 ### Changed
 

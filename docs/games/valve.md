@@ -117,6 +117,7 @@ uniqueid connected ping loss state  adr`, as on CS:Source.
   TF2: 2 Red, 3 Blue; DoD:S: 2 Allies, 3 Axis; HL2:DM: 0 without `mp_teamplay`, else 2 Combine, 3 Rebels
   (these two not seen). The score is `m_iFrags`; on TF2 and DoD:S this is not the number of the
   game's own scoreboard, which also counts captures.
+  The ping is calculated as on CS:Source; the scripts answer here too, but no person was connected.
 
 ### Team Fortress 2
 

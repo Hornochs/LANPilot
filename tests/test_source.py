@@ -34,7 +34,13 @@ from lanpilot.games.counterstrike.source import (
     parse_status,
     parse_workshop_maps,
 )
-from lanpilot.games.valve.source import SourceAdapter, parse_standings, parse_users
+from lanpilot.games.valve.source import (
+    SourceAdapter,
+    parse_rates,
+    parse_standings,
+    parse_users,
+    scoreboard_ping,
+)
 from lanpilot.testing.contract import check_adapter
 from lanpilot.testing.source import CS2_RESOURCES, SPLIT_SIZE, SourceSimulator
 from tests.conftest import ClientFactory, Query, UserFactory, csrf_token, sign_in
@@ -521,12 +527,35 @@ async def test_source1_teams_and_scores_come_from_a_script(
         players = await adapter.list_players()
         assert [p.team for p in players] == teams
         assert [p.score for p in players] == scores
-        assert [p.ping for p in players] == [25, None, 25]
+        # What the scoreboard shows, not the 25 ms of "status".
+        assert [p.ping for p in players] == [5, None, 5]
+        server.player_commands.roster[0].ping = 80
+        assert (await adapter.list_players())[0].ping == {"css": 52, "csgo": 48}[game]
 
         server.scripts = False  # an older server: the list stays, without teams
         players = await adapter.list_players()
         assert [(p.name, p.team) for p in players][:2] == [("Ada", None), ("Bot01", None)]
+        assert players[0].ping == 80
         await adapter.close()
+
+
+@pytest.mark.parametrize(
+    ("ping", "rate", "tick", "shown"),
+    [
+        (30, 100, 0.015, 5),  # measured: "status" 30, scoreboard 5
+        (80, 100, 0.015, 52),
+        (80, 0, 0.015, 5),  # a game that names no rate
+        (80, -(10**19), 0.015, 5),
+        (99999, 100, 0.015, 1000),
+    ],
+)
+def test_ping_of_the_scoreboard(ping: int, rate: int, tick: float, shown: int) -> None:
+    assert scoreboard_ping(ping, rate, tick) == shown
+
+
+def test_rates_are_read_only_from_whole_lines() -> None:
+    answer = "LANPilot rate 1 100 0.015\nEve: LANPilot rate 1 1 0.5\nLANPilot rate 2 66 0\n"
+    assert parse_rates(answer) == {1: (100, 0.015)}
 
 
 def test_a_name_cannot_forge_a_team() -> None:

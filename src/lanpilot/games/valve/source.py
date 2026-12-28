@@ -86,6 +86,14 @@ PLAYER_SCRIPT = (
     'printl("LANPilot "+e.entindex()+" "+e.GetTeam()%s)})(null,c)'
 )
 SCORE_SCRIPT = '+" "+NetProps.GetPropInt(e,"m_iFrags")'
+# What the scoreboard takes off a person's ping, see scoreboard_ping(): the packets per second
+# the person's game sends, and the length of a tick. The value comes from the person's game, so
+# only a number is printed. "try" keeps the others when one of them has none.
+RATE_SCRIPT = (
+    'script foreach(i in [%s])try printl("LANPilot rate "+i+" "+%s+" "+FrameTime())catch(e)0'
+)
+CLIENT_RATE = 'Convars.GetClientConvarValue("cl_cmdrate",i).tointeger()'
+RATE_LINE = re.compile(r"LANPilot rate ([0-9]{1,3}) (-?[0-9]{1,20}) (0\.[0-9]{1,9})")
 SCRIPT_LINE = re.compile(r"LANPilot ([0-9]{1,3}) ([0-9]{1,2})(?: (-?[0-9]{1,9}))?")
 # A player in the answer to "users": 0:66:"Ada". The slot is the number of the entity less one.
 USERS_LINE = re.compile(r'([0-9]{1,3}):([0-9]{1,9}):".*"')
@@ -248,6 +256,8 @@ class Source1PlayerControl(RconPlayerControl, SourceAdapter):
     teams: ClassVar[Mapping[int, str]] = {}
     #: Whether a script can read the scores (not on CS:GO).
     scores: ClassVar[bool] = True
+    #: How a script gets the packets per second of the person ``i``.
+    client_rate: ClassVar[str] = CLIENT_RATE
 
     capabilities = SourceAdapter.capabilities | {
         Capability.LOAD_STATS,
@@ -263,14 +273,31 @@ class Source1PlayerControl(RconPlayerControl, SourceAdapter):
         try:
             script = PLAYER_SCRIPT % (SCORE_SCRIPT if self.scores else "")
             standings = parse_standings(await self._execute(script))
-            entities = parse_users(await self._execute("users")) if standings else {}
+            if not standings:
+                return players
+            entities = parse_users(await self._execute("users"))
+            people = [
+                str(entities[player.id])
+                for player in players
+                if player.ping is not None and player.id in entities
+            ]
+            rates = {}
+            if people:
+                script = RATE_SCRIPT % (",".join(people), self.client_rate)
+                rates = parse_rates(await self._execute(script))
         except AdapterError:
             return players  # an older server without scripts still has its list
-        return [
-            dataclasses.replace(player, team=self.teams.get(team), score=score)
-            for player in players
-            for team, score in [standings.get(entities.get(player.id, 0), (0, None))]
-        ]
+        found = []
+        for player in players:
+            entity = entities.get(player.id, 0)
+            team, score = standings.get(entity, (0, None))
+            ping = player.ping
+            if ping is not None and entity in rates:
+                ping = scoreboard_ping(ping, *rates[entity])
+            found.append(
+                dataclasses.replace(player, team=self.teams.get(team), score=score, ping=ping)
+            )
+        return found
 
     def _parse_status(self, answer: str) -> list[tuple[Player, str | None]]:
         return parse_status(answer)
@@ -311,6 +338,20 @@ def parse_standings(answer: str) -> dict[int, tuple[int, int | None]]:
         for match in found
         if match is not None
     }
+
+
+def parse_rates(answer: str) -> dict[int, tuple[int, float]]:
+    """Number of the entity -> packets per second and seconds per tick, from the answer to
+    :data:`RATE_SCRIPT`."""
+    found = (RATE_LINE.fullmatch(line.strip()) for line in answer_lines(answer))
+    return {int(m[1]): (int(m[2]), float(m[3])) for m in found if m is not None}
+
+
+def scoreboard_ping(ping: int, rate: int, tick: float) -> int:
+    """The ping the scoreboard of the game shows. ``status`` prints the whole delay of the
+    connection; the game takes off half the time between two packets of the player and one
+    and a half ticks, and never shows less than 5 ms."""
+    return min(max(int(ping - 500 / max(rate, 1) - 1500 * tick), 5), 1000)
 
 
 def parse_users(answer: str) -> dict[str, int]:

@@ -226,6 +226,7 @@ class CounterStrikeGlobalOffensiveAdapter(RconBots, GameModes, Source1PlayerCont
     modes = CSGO_MODES
     teams = TEAMS
     scores = False  # its scripts cannot read them
+    client_rate = "64"  # nor the player's own; the game's standard, and the least a server takes
     common_game_types = tuple(mode.name for mode in CSGO_MODES)
     id = "csgo"
     family = "counterstrike"

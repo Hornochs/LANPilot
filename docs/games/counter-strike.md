@@ -312,6 +312,16 @@ LANPilot asks every player for `entindex()`, `GetTeam()` (1 spectator, 2 T, 3 CT
 A `;` ends the command also inside a script, so the line must do without. On a server without `script`
 the list has no teams.
 
+**Ping** (measured with a person on 2026-12-28): `status` printed 29 to 30 ms while the scoreboard showed 5.
+`status` prints the whole delay of the connection, including the wait for the server's next tick. The
+scoreboard takes off half the time between two packets of the player (`0.5 / cl_cmdrate`) and one and a half
+ticks, and shows at least 5 and at most 1000 ms (read from `UTIL_GetPlayerConnectionInfo` in the server
+library): 30 - 5 - 22.5 = 2.5, shown as 5. Scripts cannot read the scoreboard's value itself
+(`m_iPing` is empty except on TF2), so LANPilot asks for `cl_cmdrate` (`Convars.GetClientConvarValue`) and
+the tick (`FrameTime()`) and calculates the same. CS:GO calculates alike, but its scripts have no `Convars`;
+LANPilot takes 64 packets per second there, which makes the ping up to 4 ms too low for a player who sends
+128 (not tried with a person). Without `script` the ping is the one of `status`.
+
 ### Not verified yet
 
 - Player list, kick and ban, against a server; behaviour with players connected.

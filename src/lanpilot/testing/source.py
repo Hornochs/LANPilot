@@ -390,6 +390,13 @@ class SourceSimulator:
 
     def _script(self, code: str) -> str:
         """The scripts LANPilot sends, and nothing else."""
+        if match := re.match(r"foreach\(i in \[([0-9,]+)\]\)try printl", code):
+            if "Convars" in code and self.game == "csgo":
+                return ""
+            # A scoreboard line needs the rate of the person's game (cl_cmdrate) and the tick.
+            rate = 100 if "Convars" in code else 64
+            tick = 0.015625 if self.game == "csgo" else 0.015
+            return "".join(f"LANPilot rate {i} {rate} {tick}\n" for i in match[1].split(","))
         if "FindByClassname" in code:
             bots = "cs_bot" if self.game == "csgo" and self.identity is None else "player"
             if "NetProps" in code and bots == "cs_bot":

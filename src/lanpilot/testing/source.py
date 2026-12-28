@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import re
 import socket
 import struct
 from types import TracebackType
@@ -115,6 +116,11 @@ class SourceSimulator:
         #: Close every RCON connection right after the login, like a server that drops idle ones.
         self.drop_after_login = False
         self.restarts: list[str] = []
+        #: What scripts have written into the folder ``scriptdata`` (not on CS:GO and CS2).
+        self.script_files: dict[str, str] = {}
+        #: An older server without the console command ``script``.
+        self.scripts = not self.cs2
+        self._script_text = ""
         #: Every map that was loaded, in order (reloads of the current map included).
         self.map_changes: list[str] = []
         #: Refuse map changes like CS2 does while it is still loading a map.
@@ -146,7 +152,7 @@ class SourceSimulator:
         if self.game == "csgo" and self.identity is None:
             printed = '"{name}" = "{value}" ( def. "5" ) game notify replicated - What it does.\n'
             return MatchCommands(printed, modes=True, steered=True)
-        return MatchCommands(steered=True)
+        return MatchCommands(steered=True, scripted=True)
 
     @property
     def players(self) -> int:
@@ -360,9 +366,15 @@ class SourceSimulator:
             return self._change(self.current_map)
         if name == "echo":
             return f"{argument}\n" if self.cs2 else f"{argument} \n"
-        if name == "status" and not self.cs2:
-            return self._status()
-        if name == "kickid" and not self.cs2:
+        if name == "status":
+            return self._cs2_status() if self.cs2 else self._status()
+        if name == "users" and not self.cs2:
+            roster = self.player_commands.roster
+            lines = [f'{slot}:{p.userid}:"{p.name}"' for slot, p in enumerate(roster)]
+            return "\n".join(['<slot:userid:"name">', *lines, f"{len(roster)} users"]) + "\n"
+        if name == "script" and self.scripts:
+            return self._script(argument)
+        if name == "kickid":
             if self.player_commands.kick(argument):
                 return ""
             return f'userid "{argument.split()[0] if argument else ""}" not found\n'
@@ -375,6 +387,49 @@ class SourceSimulator:
         if self.cs2:
             return f"Unknown command '{name}'!\n"
         return f'Unknown command "{name}"\n'
+
+    def _script(self, code: str) -> str:
+        """The scripts LANPilot sends, and nothing else."""
+        if "FindByClassname" in code:
+            bots = "cs_bot" if self.game == "csgo" and self.identity is None else "player"
+            if "NetProps" in code and bots == "cs_bot":
+                return "\nAN ERROR HAS OCCURED [the index 'NetProps' does not exist]\n"
+            lines = [
+                f"LANPilot {entity} {player.team}"
+                + (f" {player.frags}" if "m_iFrags" in code else "")
+                for entity, player in enumerate(self.player_commands.roster, 1)
+                if f'"{bots if player.bot else "player"}"' in code
+            ]
+            return "".join(f"{line}\n" for line in lines)
+        if match := re.fullmatch(r'::lanpilot_maps(<-|\+=)"([^"]*)"', code):
+            text = match[2].replace(r"\n", "\n")
+            self._script_text = text if match[1] == "<-" else self._script_text + text
+            return ""
+        if match := re.fullmatch(r'StringToFile\("([a-z_.]+)",::lanpilot_maps\)', code):
+            self.script_files[match[1]] = self._script_text
+            return ""
+        if match := re.fullmatch(r'printl\(FileToString\("([a-z_.]+)"\)\)', code):
+            return self.script_files.get(match[1], "(null : 0x(nil))") + "\n"
+        return "\nAN ERROR HAS OCCURRED\n"
+
+    def _cs2_status(self) -> str:
+        """CS2's answer: free places stand between the players."""
+        free = "65535 [NoChan]    0    0 challenging      0unknown ''"
+        rows = [
+            f"{p.userid:4d}      BOT    0    0     active      0 '{p.name}'"
+            if p.bot
+            else f"{p.userid:4d}    01:23 {p.ping:4d}    0     active 786432 {p.address} '{p.name}'"
+            for p in self.player_commands.roster
+        ]
+        head = [
+            "----- Status -----",
+            f"hostname : {self.hostname}",
+            "---------spawngroups----",
+            f"loaded spawngroup(  1)  : SV:  [1: {self.current_map} | main lump | mapload]",
+            "---------players--------",
+            "  id     time ping loss      state   rate adr name",
+        ]
+        return "\n".join([*head, free, *rows, "#end"]) + "\n"
 
     def _status(self) -> str:
         """The Source 1 answer to ``status``; CS:GO adds the slot and the rate."""
@@ -405,10 +460,24 @@ class SourceSimulator:
     def end_match(self) -> None:
         """The time limit is over: ``nextlevel`` wins, unless the players vote (CS:GO, CS2)."""
         chosen = self.match.values["nextlevel"]
+        if not chosen and (cycle := self._written_cycle()):
+            at = cycle.index(self.current_map) if self.current_map in cycle else -1
+            self._change(cycle[(at + 1) % len(cycle)])
+            return
         if not chosen or self.match.values.get("mp_endmatch_votenextmap", "0") != "0":
             position = self.maps.index(self.current_map) if self.current_map in self.maps else -1
             chosen = self.maps[(position + 1) % len(self.maps)]
         self._change(chosen)
+
+    def end_round(self) -> None:
+        """One round of many is over. Where the map cycle is a file, ``nextlevel`` ends the match
+        with it; on CS:GO and CS2 it does not."""
+        if self.match.scripted and self.match.values["nextlevel"]:
+            self._change(self.match.values["nextlevel"])
+
+    def _written_cycle(self) -> list[str]:
+        folder, _, name = self.match.values.get("mapcyclefile", "").rpartition("/")
+        return self.script_files.get(name, "").split() if folder == "scriptdata" else []
 
     def _change(self, name: str) -> str:
         if name == self.current_map:

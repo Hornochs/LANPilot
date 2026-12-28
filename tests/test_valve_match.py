@@ -19,11 +19,11 @@ TIME, FRAGS = "mp_timelimit", "mp_fraglimit"
 ROUNDS, WINS = "mp_maxrounds", "mp_winlimit"
 
 
-def adapter_for(game: str, server: Any) -> GameAdapter:
+def adapter_for(game: str, server: Any, password: str = PASSWORD) -> GameAdapter:
     cls = load_registry().get(game)
     assert cls is not None
     connection = cls.connection_schema(  # type: ignore[call-arg]
-        host="127.0.0.1", port=server.port, rcon_password=SecretStr(PASSWORD)
+        host="127.0.0.1", port=server.port, rcon_password=SecretStr(password)
     )
     return cls(connection)
 

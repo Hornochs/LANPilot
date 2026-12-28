@@ -145,6 +145,7 @@ src/lanpilot/
   games/valve/goldsrc.py ✔          GoldSrcAdapter: what every GoldSrc game shares
   games/valve/source.py ✔           SourceAdapter, Source1PlayerControl: what Source games share
   games/valve/halflife.py ✔         Half-Life DM, TFC, Day of Defeat, Opposing Force, CS: CZ
+  games/valve/scripted.py ✔         ScriptedRotation: the map cycle file of the Source 1 games
   games/valve/sourcegames.py ✔      Day of Defeat: Source, HL2: Deathmatch, Team Fortress 2
   games/counterstrike/goldsrc.py ✔  Counter-Strike 1.6
   games/counterstrike/source.py ✔   CS:Source, CS:GO, CS2 (game modes, CS2's workshop maps)
@@ -397,7 +398,8 @@ How the list gets to the server (`RotationStorage`):
 | `FILE` | UT99, UT2004 | map lists of the WebAdmin, per game type; the game writes its ini file | stays |
 | `MEMORY` | Call of Duty (all) | `sv_mapRotation`, `sv_mapRotationCurrent` | until the server restarts |
 | `MEMORY` | TrackMania Forever and Sunrise | `RemoveChallengeList`, `AddChallengeList` | until the server restarts |
-| `STEERED` | CS:Source, CS:GO, CS2, HL2:DM, DoD:S, TF2 | `nextlevel`, named again after every map change | the server follows its own list |
+| `STEERED` | CS:Source, HL2:DM, DoD:S, TF2 | a map cycle file written by the console command `script`, named in `mapcyclefile` again after every map change; `nextlevel` would end the match with the first round | the server follows its own list, or goes on in LANPilot's order if its configuration leaves `mapcyclefile` alone |
+| `STEERED` | CS:GO, CS2 | `nextlevel`, named again after every map change | the server follows its own list |
 | `STEERED` | Quake III Arena | `nextmap`, named again after every map change | the server follows its own list |
 | `BY_HAND` | UT3 | LANPilot reads the list and gives out the file | – |
 

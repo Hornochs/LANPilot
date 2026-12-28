@@ -110,7 +110,13 @@ uniqueid connected ping loss state  adr`, as on CS:Source.
 - `mp_restartgame <seconds>` exists on both ("game will restart in the specified number of
   seconds"); `mp_restartround` exists on HL2:DM, `mp_clan_restartround` on DoD:S. A server
   without players hibernates, and the value then stays set until the server wakes up.
-- DoD:S and HL2:DM have no bots (`bot_add` is an unknown command on DoD:S).
+- DoD:S and HL2:DM have no bots to play against: DoD:S has the cheat `bot`, HL2:DM `hl2mp_bot_add`, whose
+  bots stand around. They were used for the player lists.
+- **Teams and scores** come from a line of script, as on CS:Source
+  ([counter-strike.md](counter-strike.md#counter-strike-source)), measured with bots on 2026-12-28.
+  TF2: 2 Red, 3 Blue; DoD:S: 2 Allies, 3 Axis; HL2:DM: 0 without `mp_teamplay`, else 2 Combine, 3 Rebels
+  (these two not seen). The score is `m_iFrags`; on TF2 and DoD:S this is not the number of the
+  game's own scoreboard, which also counts captures.
 
 ### Team Fortress 2
 
@@ -160,9 +166,9 @@ Chat: `say <text>`, on GoldSrc as on CS 1.6, on Source as on CS:Source
 ## Map rotation
 
 As on Counter-Strike ([counter-strike.md](counter-strike.md#map-rotation)): the GoldSrc games get their
-`mapcycle.txt` over `motd_write`, the Source games `nextlevel` after every map change. Tried on
-2026-12-28 on every game here with two map changes; on TF2, HL2:DM and DoD:S with the console's
-`changelevel_next`, because their matches do not end on an empty server.
+`mapcycle.txt` over `motd_write`, the Source games a map cycle file written by a script. With `nextlevel`
+set, TF2 changed the map after the first round that was won; without it the round ended and the match
+went on. All three took the next map from the file when the time was over (2026-12-28, with bots).
 
 ## Open
 

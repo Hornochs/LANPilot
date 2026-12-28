@@ -51,6 +51,10 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `core/transports/ue3net.py` and `core/transports/udk_beacon.py`: the game connection and the
   LAN beacon of Unreal Engine 3 servers, without knowledge of a game.
 
+- Player lists: the team on CS:Source, CS:GO, Team Fortress 2, Day of Defeat: Source, HL2: Deathmatch, CS 1.6
+  and Condition Zero (people only on the last two) and of the bots on UT3; the score on the Source 1 games
+  except CS:GO; a player list with kick on CS2.
+
 ### Changed
 
 - A server's page shows its controls in two columns.

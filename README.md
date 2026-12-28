@@ -123,8 +123,8 @@ Map rotation:
 - **file only**: LANPilot shows the list and provides the file; you put it on the server.
 - **–**: the players vote on the next map (TOXIKK, ElDewrito), or there are no matches (Factorio).
 
-Every game can restart the match or the level and has a player list with kick (not yet
-Counter-Strike 2); all but Factorio change maps.
+Every game can restart the match or the level and has a player list with kick;
+all but Factorio change maps.
 
 ### TOXIKK
 

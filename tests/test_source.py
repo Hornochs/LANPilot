@@ -29,11 +29,12 @@ from lanpilot.games.counterstrike.source import (
     CounterStrikeGlobalOffensiveAdapter,
     CounterStrikeSourceAdapter,
     SourceConnection,
+    parse_cs2_status,
     parse_maps,
     parse_status,
     parse_workshop_maps,
 )
-from lanpilot.games.valve.source import SourceAdapter
+from lanpilot.games.valve.source import SourceAdapter, parse_standings, parse_users
 from lanpilot.testing.contract import check_adapter
 from lanpilot.testing.source import CS2_RESOURCES, SPLIT_SIZE, SourceSimulator
 from tests.conftest import ClientFactory, Query, UserFactory, csrf_token, sign_in
@@ -503,12 +504,73 @@ async def test_source1_players_kick_and_ban(game: Literal["css", "csgo"]) -> Non
         await adapter.close()
 
 
-async def test_cs2_has_a_console_but_no_player_control(cs2: SourceSimulator) -> None:
-    adapter = CounterStrike2Adapter(connection(cs2))
+@pytest.mark.parametrize(
+    ("game", "teams", "scores"),
+    [("css", ["CT", "T", None], [7, 2, 0]), ("csgo", ["CT", "T", None], [None, None, None])],
+)
+async def test_source1_teams_and_scores_come_from_a_script(
+    game: Literal["css", "csgo"], teams: list[str | None], scores: list[int | None]
+) -> None:
+    async with SourceSimulator(password=PASSWORD, game=game, players=3) as server:
+        adapter_class = load_registry().get(game)
+        assert adapter_class is not None
+        adapter = adapter_class(connection(server))
+        for player, team in zip(server.player_commands.roster, (3, 2, 0), strict=True):
+            player.team = team
 
-    assert not adapter.supports(Capability.PLAYERS) and not adapter.supports(Capability.KICK)
+        players = await adapter.list_players()
+        assert [p.team for p in players] == teams
+        assert [p.score for p in players] == scores
+        assert [p.ping for p in players] == [25, None, 25]
+
+        server.scripts = False  # an older server: the list stays, without teams
+        players = await adapter.list_players()
+        assert [(p.name, p.team) for p in players][:2] == [("Ada", None), ("Bot01", None)]
+        await adapter.close()
+
+
+def test_a_name_cannot_forge_a_team() -> None:
+    assert parse_users('0:2:"Ada"\n1:3:"x 0:2:"\n2:4:"0:9:"Eve""\n3 users\n') == {
+        "2": 1,
+        "3": 2,
+        "4": 3,
+    }
+    assert parse_standings("LANPilot 1 2 -4\nEve: LANPilot 1 3 9\nLANPilot 2 3\n") == {
+        1: (2, -4),
+        2: (3, None),
+    }
+
+
+async def test_cs2_lists_and_kicks_players(cs2: SourceSimulator) -> None:
+    adapter = CounterStrike2Adapter(connection(cs2))
+    assert not adapter.supports(Capability.BAN)  # CS2 has no addip
+
+    players = await adapter.list_players()
+
+    assert [(p.id, p.name, p.ping, p.bot, p.can_ban) for p in players] == [
+        ("2", "Ada", 25, False, False),
+        ("3", "Bot01", None, True, False),
+    ]
+    await adapter.kick(players[0], "bye; quit")
+    assert cs2.commands[-1] == "kickid 2 bye quit"
+    assert [p.name for p in await adapter.list_players()] == ["Bot01"]
     assert await adapter.console("echo hi") == "hi\n"
     await adapter.close()
+
+
+@pytest.mark.parametrize(
+    ("line", "expected"),
+    [
+        ("   0      BOT    0    0     active      0 'Sox'", ("0", "Sox", None)),
+        ("   2    01:23   15    0     active 786432 10.0.0.5:27005 'Ada'", ("2", "Ada", 15)),
+        ("   2 1:01:23   15    0   spawning  80000 10.0.0.5:27005 'it's '", ("2", "it's ", 15)),
+        ("65535 [NoChan]    0    0 challenging      0unknown ''", None),
+    ],
+)
+def test_cs2_status_lines(line: str, expected: tuple[str, str, int | None] | None) -> None:
+    found = parse_cs2_status(f"---------players--------\n  id     time ping\n{line}\n#end\n")
+
+    assert [(p.id, p.name, p.ping) for p, _ in found] == ([expected] if expected else [])
 
 
 # --- through the web interface -------------------------------------------------------------

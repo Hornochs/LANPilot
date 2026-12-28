@@ -13,7 +13,7 @@ import contextlib
 import dataclasses
 import re
 import time
-from collections.abc import AsyncIterator, Sequence
+from collections.abc import AsyncIterator, Mapping, Sequence
 from typing import ClassVar
 
 from pydantic import Field, SecretStr
@@ -41,6 +41,7 @@ from lanpilot.games.valve.common import (
     MAX_NAME_LENGTH,
     STATS_INTERVAL_SECONDS,
     UNPLAYABLE,
+    USER_ID,
     DiscoverValve,
     RconChat,
     RconCommands,
@@ -92,6 +93,14 @@ GOLDSRC_CAPABILITIES = frozenset(
 )
 
 
+# In the answer to "user 5", one setting per line: "model               urban".
+MODEL_LINE = re.compile(r"^model +([A-Za-z0-9_-]{1,32})[ \r]*$", re.MULTILINE)
+# The models of Counter-Strike 1.6 and Condition Zero.
+COUNTER_STRIKE_MODELS: Mapping[str, str] = {
+    **dict.fromkeys(("terror", "leet", "arctic", "guerilla", "militia"), "T"),
+    **dict.fromkeys(("urban", "gsg9", "sas", "gign", "spetsnaz", "vip"), "CT"),
+}
+
 MAPCYCLE = "mapcycle.txt"
 MOTD = "motd.txt"
 MOTD_PREFIX = "motd:"  # before the text in the answer to "motd"
@@ -122,6 +131,8 @@ class GoldSrcAdapter(
     rotation_storage = RotationStorage.FILE
     #: The command that restarts the round or match; ``None`` when the game has none.
     soft_restart_command: ClassVar[str | None] = None
+    #: Player model -> name of the team, where the game's models tell it.
+    team_models: ClassVar[Mapping[str, str]] = {}
 
     def __init__(self, connection: ConnectionSettings) -> None:
         super().__init__(connection)
@@ -268,6 +279,21 @@ class GoldSrcAdapter(
 
     async def _execute(self, command: str) -> str:
         return await self._rcon().execute(command)
+
+    async def list_players(self) -> Sequence[Player]:
+        """``status`` names no teams. The Counter-Strike games give every player a model of the
+        team, which the engine shows with ``user <user id>``. It does so for people only."""
+        players = await super().list_players()
+        if not self.team_models:
+            return players
+        listed = []
+        for player in players:
+            if not player.bot and USER_ID.fullmatch(player.id):
+                model = MODEL_LINE.search(await self._execute(f"user {player.id}"))
+                team = self.team_models.get(model[1].lower()) if model else None
+                player = dataclasses.replace(player, team=team)
+            listed.append(player)
+        return listed
 
     def _parse_status(self, answer: str) -> list[tuple[Player, str | None]]:
         return parse_status(answer)

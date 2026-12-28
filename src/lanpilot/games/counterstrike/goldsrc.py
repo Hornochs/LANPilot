@@ -12,6 +12,7 @@ from typing import ClassVar
 from lanpilot.core.adapters import Capability
 from lanpilot.games.valve.common import ROUND_LIMIT, TIME_LIMIT, WIN_LIMIT
 from lanpilot.games.valve.goldsrc import (
+    COUNTER_STRIKE_MODELS,
     GOLDSRC_CAPABILITIES,
     GoldSrcAdapter,
     GoldSrcConnection,
@@ -40,3 +41,4 @@ class CounterStrike16Adapter(GoldSrcAdapter):
     # Restarts the round after one second and resets the scores.
     soft_restart_command = "sv_restart 1"
     limit_fields = (TIME_LIMIT, ROUND_LIMIT, WIN_LIMIT)
+    team_models = COUNTER_STRIKE_MODELS

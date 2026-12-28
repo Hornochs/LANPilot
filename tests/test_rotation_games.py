@@ -141,25 +141,100 @@ async def test_a_long_call_of_duty_list_names_each_game_type_once() -> None:
 # --- Source --------------------------------------------------------------------------------
 
 
-async def test_source_takes_the_next_map_once() -> None:
-    async with SourceSimulator(password=PASSWORD, game="css") as server:
-        adapter = adapter_for("css", server)
-        maps = [MapRef("cs_office"), MapRef("de_nuke")]
-        assert (await adapter.read_rotation()).next is None
+SCRIPTED = {
+    "css": None,
+    "tf2": ("tf", "Team Fortress", 440, "11138802"),
+    "dods": ("dod", "Day of Defeat Source", 300, "11345311"),
+    "hl2dm": ("hl2mp", "Half-Life 2 Deathmatch", 320, "11345306"),
+}
 
-        await adapter.set_rotation(maps, 1)
-        assert (await adapter.read_rotation()).next == MapRef("de_nuke")
-        server.end_match()
-        assert server.current_map == "de_nuke"
-        assert (await adapter.read_rotation()).next is None
 
-        await adapter.set_rotation(maps, 0)
-        await adapter.set_rotation([])  # the server decides again
-        assert (await adapter.read_rotation()).next is None
-        with pytest.raises(CommandRejectedError):
-            await adapter.set_rotation([MapRef("de_nuke; quit")])
-        assert server.match.values["nextlevel"] == ""
+@pytest.fixture(params=sorted(SCRIPTED))
+async def scripted(request: pytest.FixtureRequest) -> AsyncIterator[tuple[GameAdapter, Any]]:
+    maps = ("de_dust2", "cs_office", "de_nuke", "de_train")
+    async with SourceSimulator(
+        password=PASSWORD, game="css", identity=SCRIPTED[request.param], maps=maps
+    ) as server:
+        adapter = adapter_for(request.param, server)
+        yield adapter, server
         await adapter.close()
+
+
+async def test_source_plays_the_list_when_the_match_is_over(
+    scripted: tuple[GameAdapter, Any],
+) -> None:
+    adapter, server = scripted
+    maps = [MapRef("cs_office"), MapRef("de_nuke"), MapRef("de_dust2")]
+    before = await adapter.read_rotation()
+    assert (before.next, before.source) == (None, "mapcycle.txt")
+
+    await adapter.set_rotation(maps, 1)
+    assert (await adapter.read_rotation()).next == MapRef("de_nuke")
+    server.end_round()
+    assert server.current_map == "de_dust2"  # nextlevel would have changed the map here
+    server.end_match()
+    assert server.current_map == "de_nuke"
+    # server.cfg has named the server's own file again.
+    assert (await adapter.read_rotation()).next is None
+
+    await adapter.set_rotation(maps, 0)
+    await adapter.set_rotation([], 0, before.source)  # the server decides again
+    assert server.match.values["mapcyclefile"] == "mapcycle.txt"
+    assert {c for c in server.commands if c.startswith("nextlevel ")} == {'nextlevel ""'}
+
+
+async def test_source_goes_on_in_order_without_lanpilot(scripted: tuple[GameAdapter, Any]) -> None:
+    adapter, server = scripted
+    await adapter.set_rotation([MapRef("de_dust2"), MapRef("de_nuke"), MapRef("cs_office")], 1)
+
+    assert server.script_files["lanpilot_mapcycle.txt"].split() == [
+        "de_dust2",
+        "de_nuke",
+        "cs_office",
+    ]
+    # The same map once more.
+    await adapter.set_rotation([MapRef("de_dust2")])
+    assert (await adapter.read_rotation()).next == MapRef("de_dust2")
+
+
+async def test_a_nextlevel_from_before_is_taken_away(scripted: tuple[GameAdapter, Any]) -> None:
+    adapter, server = scripted
+    await adapter.set_rotation([MapRef("de_nuke")])
+    server.match.values["nextlevel"] = "de_nuke"
+    assert (await adapter.read_rotation()).next is None  # so LANPilot sets it right
+
+    await adapter.set_rotation([MapRef("de_nuke")])
+    server.end_round()
+    assert server.current_map == "de_dust2"
+
+
+async def test_source_checks_what_goes_into_the_console(scripted: tuple[GameAdapter, Any]) -> None:
+    adapter, server = scripted
+    with pytest.raises(CommandRejectedError):
+        await adapter.set_rotation([MapRef('de_nuke"; quit')])
+    for source in ("a; quit", "../../secret", 'x"', ""):
+        await adapter.set_rotation([], 0, source)
+        assert server.match.values["mapcyclefile"] == "mapcycle.txt"
+    assert not any("quit" in command for command in server.commands)
+
+    many = [MapRef(f"de_a_rather_long_name_{number:03}") for number in range(300)]
+    await adapter.set_rotation(many)
+    assert server.script_files["lanpilot_mapcycle.txt"].split() == ["de_dust2", *names(many)]
+    assert max(map(len, server.commands)) < 500
+
+    server.scripts = False
+    with pytest.raises(CommandRejectedError, match="too old"):
+        await adapter.set_rotation([MapRef("de_nuke")])
+
+
+async def test_a_round_does_not_end_the_match_on_the_newer_games(
+    modern: tuple[GameAdapter, Any],  # noqa: F811
+) -> None:
+    adapter, server = modern
+    await adapter.set_rotation([MapRef("de_nuke")])
+    assert (await adapter.read_rotation()).next == MapRef("de_nuke")
+    server.end_round()
+    assert server.current_map == "de_dust2"
 
 
 async def test_players_do_not_vote_while_lanpilot_sets_the_order(

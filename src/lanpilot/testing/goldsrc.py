@@ -201,6 +201,13 @@ class GoldSrcSimulator(asyncio.DatagramProtocol):
                 )
                 + f"{self.players} users\n"
             )
+        if name == "user":  # the engine leaves bots out
+            people = [p for p in self.player_commands.roster if not p.bot]
+            found = next((p for p in people if str(p.userid) == argument), None)
+            if found is None:
+                return "User not in server.\n"
+            settings = {"rate": "20000", "model": found.model, "name": found.name}
+            return "".join(f"{key:<20}{value}\n" for key, value in settings.items())
         if self.bot_commands is not None:
             answer = self.bot_commands.run(name, argument)
             if answer is not None:

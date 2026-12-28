@@ -58,8 +58,12 @@ CS 1.6, UT99, UT2004 and UT3; UT3's scoreboard with bots (listed, not kickable);
 lists of all three UT WebAdmins, TMNF and Sunrise when empty, and the answers of TMNF and
 Sunrise to kicking or banning a login that is not there. The player rows, kick and ban
 requests of the UT WebAdmins follow the games' own WebAdmin code and templates, those of
-CS:Source and CS:GO the known `status` formats; the details are in the game documents. CS2
-has the console but no player management: its `status` format has not been measured.
+CS:Source and CS:GO the known `status` formats; the details are in the game documents.
+
+Teams, scores and pings in the player lists were checked with bots on 2026-12-28: CS:Source, CS:GO,
+TF2, DoD:S, HL2:DM, UT99 and UT3 show teams, CS2 has a player list with kick (its console tells no
+teams). On CS:Source also a person's line of `status` was seen. The teams on CS 1.6 and Condition
+Zero come from the player's model, which the engine shows for people only: to check with a player.
 
 The LAN scan (phase 6) was run on the development instance over a /23 network: it found
 CS2 on another host and, started one group after another on the LANPilot host, CS 1.6,
@@ -104,6 +108,10 @@ Number and difficulty of bots (7.8) were set, read back and kept over map change
 servers: CS:Source, CS:GO 1.38.8.1, CS2 1.42.0.2, TF2, Condition Zero, Quake III Arena 1.32c, UT99
 v469, UT2004 3369, UT3 and TOXIKK 1.2, without people on them (2026-12-27/28). CS 1.6 turned out to
 have no bots. What each game does is in its document under "Bots".
+
+On CS:Source, TF2, DoD:S and HL2:DM the order was changed from `nextlevel` to a map cycle file written
+by a script (2026-12-28): `nextlevel` ended the match with the first round. On CS:Source two rounds
+and people joining (bots) no longer change the map, the time limit does.
 
 The map rotation (7.10) was tried on real servers of all 23 games that have one: three maps set
 through the page and, except on UT99, UT2004 and UT3, two map changes in that order; a restart of

@@ -4,8 +4,9 @@ Status comes from the server query, which needs no password; everything else goe
 RCON over TCP. Protocol facts and how they were measured: docs/games/counter-strike.md (the
 engine, measured with CS:Source, CS:GO and CS2) and docs/games/valve.md (the other games).
 
-Player control on Source 1 reads ``status`` and kicks with ``kickid``. CS2 prints its
-players in another format, which has not been measured, so it offers only the console.
+Player control reads ``status`` and kicks with ``kickid``. The Source 1 games name neither
+teams nor scores there; a line of script tells them. CS2 prints its players in another format
+and has no such script (games/counterstrike/source.py).
 """
 
 from __future__ import annotations
@@ -13,7 +14,7 @@ from __future__ import annotations
 import dataclasses
 import re
 import time
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from typing import ClassVar
 
 from pydantic import Field, SecretStr
@@ -76,6 +77,18 @@ STATUS_PLAYER = re.compile(
     r"(?P<rest>(?:\s+\S+)*)\s*"
 )
 CONNECTED = re.compile(r"[0-9]{1,4}(?::[0-9]{2}){1,2}")
+# One line per player: number of the entity, team and, where the game's scripts can read it,
+# the score. CS:GO has a class of its own for bots. The console ends a command at ";" also in
+# a script, so there is none in it.
+PLAYER_SCRIPT = (
+    'script foreach(c in ["player","cs_bot"])(function(e,c)'
+    "{while(e=Entities.FindByClassname(e,c))"
+    'printl("LANPilot "+e.entindex()+" "+e.GetTeam()%s)})(null,c)'
+)
+SCORE_SCRIPT = '+" "+NetProps.GetPropInt(e,"m_iFrags")'
+SCRIPT_LINE = re.compile(r"LANPilot ([0-9]{1,3}) ([0-9]{1,2})(?: (-?[0-9]{1,9}))?")
+# A player in the answer to "users": 0:66:"Ada". The slot is the number of the entity less one.
+USERS_LINE = re.compile(r'([0-9]{1,3}):([0-9]{1,9}):".*"')
 
 
 class SourceConnection(ConnectionSettings):
@@ -195,7 +208,8 @@ class SourceAdapter(DiscoverValve, RconLimits, RconChat, RconCommands, GameAdapt
     # --- the order of the maps ----------------------------------------------------------
 
     async def read_rotation(self) -> Rotation:
-        """``nextlevel`` wins over the server's map cycle, once: every map change empties it."""
+        """``nextlevel`` wins over the server's map cycle, once: every map change empties it.
+        On CS:GO and CS2 it waits for the end of the match; the other games are in scripted.py."""
         value = variable_value(await self._execute(NEXT_LEVEL), NEXT_LEVEL)
         coming = MapRef(value) if value and MAP_NAME.fullmatch(value) else None
         return Rotation("", (), coming)
@@ -230,12 +244,33 @@ class SourceAdapter(DiscoverValve, RconLimits, RconChat, RconCommands, GameAdapt
 class Source1PlayerControl(RconPlayerControl, SourceAdapter):
     """Players over RCON for the Source 1 games. Not registered itself."""
 
+    #: The number of a team in the game -> its name.
+    teams: ClassVar[Mapping[int, str]] = {}
+    #: Whether a script can read the scores (not on CS:GO).
+    scores: ClassVar[bool] = True
+
     capabilities = SourceAdapter.capabilities | {
         Capability.LOAD_STATS,
         Capability.PLAYERS,
         Capability.KICK,
         Capability.BAN,
     }
+
+    async def list_players(self) -> Sequence[Player]:
+        players = await super().list_players()
+        if not players:
+            return players
+        try:
+            script = PLAYER_SCRIPT % (SCORE_SCRIPT if self.scores else "")
+            standings = parse_standings(await self._execute(script))
+            entities = parse_users(await self._execute("users")) if standings else {}
+        except AdapterError:
+            return players  # an older server without scripts still has its list
+        return [
+            dataclasses.replace(player, team=self.teams.get(team), score=score)
+            for player in players
+            for team, score in [standings.get(entities.get(player.id, 0), (0, None))]
+        ]
 
     def _parse_status(self, answer: str) -> list[tuple[Player, str | None]]:
         return parse_status(answer)
@@ -245,8 +280,8 @@ class Source1PlayerControl(RconPlayerControl, SourceAdapter):
 
 
 def parse_status(answer: str) -> list[tuple[Player, str | None]]:
-    """Players and their IP addresses from a Source 1 answer to ``status``. It has no
-    scores."""
+    """Players and their IP addresses from a Source 1 answer to ``status``. It has neither
+    scores nor teams."""
     players = []
     for line in answer_lines(answer):
         match = STATUS_PLAYER.fullmatch(line.strip())
@@ -266,6 +301,22 @@ def parse_status(answer: str) -> list[tuple[Player, str | None]]:
         )
         players.append((player, address))
     return players
+
+
+def parse_standings(answer: str) -> dict[int, tuple[int, int | None]]:
+    """Number of the entity -> team and score, from the answer to :data:`PLAYER_SCRIPT`."""
+    found = (SCRIPT_LINE.fullmatch(line.strip()) for line in answer_lines(answer))
+    return {
+        int(match[1]): (int(match[2]), int(match[3]) if match[3] else None)
+        for match in found
+        if match is not None
+    }
+
+
+def parse_users(answer: str) -> dict[str, int]:
+    """User id -> number of the entity, from the answer to ``users``."""
+    found = (USERS_LINE.fullmatch(line.strip()) for line in answer_lines(answer))
+    return {match[2]: int(match[1]) + 1 for match in found if match is not None}
 
 
 def parse_maps(listing: str, *, cs2: bool) -> list[str]:

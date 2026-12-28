@@ -331,7 +331,7 @@ async def test_a_player_reported_twice_is_not_banned(monkeypatch: pytest.MonkeyP
 
     with pytest.raises(CommandRejectedError, match="more than once"):
         await game.ban(players[0])
-    assert sent == ["status", "status"]
+    assert [command for command in sent if not command.startswith("user ")] == ["status", "status"]
 
 
 @pytest.mark.parametrize(
@@ -549,3 +549,19 @@ async def test_a_second_tool_on_the_console_does_no_harm(
         await adapter(server).set_rotation([MapRef("de_nuke")])
 
     assert server.files["motd.txt"] == "Welcome!\n"
+
+
+@pytest.mark.parametrize("game", ["cs16", "czero"])
+async def test_the_player_model_tells_the_team(game: str) -> None:
+    from tests.test_valve_match import adapter_for
+
+    async with GoldSrcSimulator(password="rc", players=4) as server:
+        roster = server.player_commands.roster
+        roster[0].model, roster[2].model, roster[3].model = "leet", "vip", "gordon"
+        adapter = adapter_for(game, server, password="rc")
+
+        teams = {p.name: p.team for p in await adapter.list_players()}
+
+        # The engine tells nothing about bots, and a model of another game no team.
+        assert teams == {"Ada": "T", "Bot01": None, "Player 3": "CT", "Player 4": None}
+        assert "user 3" not in server.commands

@@ -12,6 +12,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
+OWN_CYCLE = "mapcycle.txt"
 LIMITS = ("mp_timelimit", "mp_fraglimit", "mp_maxrounds", "mp_winlimit")
 # (game_type, game_mode) -> time limit and rounds of gamemode_*.cfg on CS:GO.
 MODE_LIMITS = {
@@ -34,6 +35,8 @@ class MatchCommands:
     modes: bool = False
     #: Whether ``nextlevel`` names the next map (the Source games).
     steered: bool = False
+    #: Whether ``mapcyclefile`` is a variable whose file the server's scripts can write.
+    scripted: bool = False
     values: dict[str, str] = field(default_factory=lambda: dict.fromkeys(LIMITS, "0"))
     #: What the players have read.
     messages: list[str] = field(default_factory=list)
@@ -41,6 +44,8 @@ class MatchCommands:
     def __post_init__(self) -> None:
         if self.steered:
             self.values["nextlevel"] = ""
+        if self.scripted:
+            self.values["mapcyclefile"] = OWN_CYCLE
         if self.modes:
             self.values.update(game_type="0", game_mode="0", mp_endmatch_votenextmap="1")
             self.map_loaded()
@@ -65,6 +70,8 @@ class MatchCommands:
             self.values["mp_endmatch_votenextmap"] = "1"
         if "nextlevel" in self.values:
             self.values["nextlevel"] = ""
+        if self.scripted:
+            self.values["mapcyclefile"] = OWN_CYCLE  # server.cfg runs with every map
 
 
 def console_commands(line: str) -> list[str]:

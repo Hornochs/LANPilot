@@ -55,6 +55,7 @@ from lanpilot.core.adapters import (
     UnsupportedError,
 )
 from lanpilot.core.transports.uweb import (
+    Cell,
     Page,
     PageNotFoundError,
     UWebAdmin,
@@ -115,6 +116,11 @@ CHANGING = "changing the current game"
 # getPlayerKey(): PlayerID "_" unique id "_" CreationTime, e.g. "257_0x0000000000000000_31.42".
 PLAYER_KEY = re.compile(r"[0-9]{1,9}_[0-9A-Za-z]{1,40}_[0-9.]{1,20}")
 TEAMS = {"0": "Red", "1": "Blue"}
+
+
+def _team(row: Sequence[Cell], columns: Mapping[str, int]) -> str | None:
+    """The team in the first column, which has no heading. Deathmatch has none."""
+    return TEAMS.get(row[0].text) if columns.get("") == 0 else None
 
 
 class UT3Connection(ConnectionSettings):
@@ -295,13 +301,13 @@ class UT3Adapter(UrlLimits, GameAdapter):
     async def list_players(self) -> Sequence[Player]:
         scoreboard = self._scoreboard(await self._get(f"{ROOT}/current"))
         humans = self._humans(await self._get(f"{ROOT}/current/players"))
-        names = [name for name, _, _ in scoreboard]
+        names = [name for name, _, _, _ in scoreboard]
         players = [
             Player(
                 id=key,
                 name=name,
                 # The scoreboard has no key; a score is matched by a name that is unique.
-                score=next((score for other, score, _ in scoreboard if other == name), None)
+                score=next((score for other, score, _, _ in scoreboard if other == name), None)
                 if names.count(name) == 1
                 else None,
                 ping=ping,
@@ -314,11 +320,12 @@ class UT3Adapter(UrlLimits, GameAdapter):
                 id=f"bot-{number}",
                 name=name,
                 score=score,
+                team=team,
                 bot=True,
                 can_kick=False,
                 can_ban=False,
             )
-            for number, (name, score, bot) in enumerate(scoreboard)
+            for number, (name, score, bot, team) in enumerate(scoreboard)
             if bot
         )
         return players
@@ -464,8 +471,8 @@ class UT3Adapter(UrlLimits, GameAdapter):
         return "\n".join(lines[1:])
 
     @staticmethod
-    def _scoreboard(page: Page) -> list[tuple[str, int | None, bool]]:
-        """Name, score and bot flag of everyone on the status page's scoreboard."""
+    def _scoreboard(page: Page) -> list[tuple[str, int | None, bool, str | None]]:
+        """Name, score, bot flag and team of everyone on the status page's scoreboard."""
         columns, rows = table(page, "player name", "score", "bot")
         if not columns:
             raise ProtocolError(M("The WebAdmin's status page has an unexpected format."))
@@ -474,6 +481,7 @@ class UT3Adapter(UrlLimits, GameAdapter):
                 row[columns["player name"]].text[:MAX_NAME_LENGTH],
                 parse_count(row[columns["score"]].text, signed=True),
                 row[columns["bot"]].text.lower() == "true",
+                _team(row, columns),
             )
             for row in rows
             if row[columns["bot"]].text  # not the "There are no players" row
@@ -490,7 +498,7 @@ class UT3Adapter(UrlLimits, GameAdapter):
             key = row[columns["controls"]].inputs.get("playerkey")
             if key is None or not PLAYER_KEY.fullmatch(key):
                 continue
-            team = TEAMS.get(row[0].text) if columns.get("") == 0 else None
+            team = _team(row, columns)
             humans.append(
                 (
                     key,

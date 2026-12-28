@@ -383,8 +383,9 @@ server), the player actions taken from the WebAdmin's code (`handleCurrentPlayer
   `[WebAdmin.WebAdmin]` removes the page (404).
 
 The adapter lists everyone from the scoreboard; human players get their key from the player
-page and their score from the scoreboard when their name is unique there. Bots are listed
-without buttons. A kick posts `kick`, a ban `banip` (by IP address, like the other games),
+page and their score from the scoreboard when their name is unique there. The first column of both
+pages is the number of the team, 0 red and 1 blue (seen with bots in Team Deathmatch on
+2026-12-28). Bots are listed without buttons. A kick posts `kick`, a ban `banip` (by IP address, like the other games),
 and the player must be gone from the answer.
 
 ### Not verified yet

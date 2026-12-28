@@ -66,6 +66,9 @@ class GoldSrcSimulator(asyncio.DatagramProtocol):
         )
         self.max_players = max_players
         self.challenge = "283211007"
+        #: Set after a restart of the server: old challenges count no more.
+        self.forgot_challenges = False
+        self.new_challenges = 0
         #: Commands that passed the password check, in order.
         self.commands: list[str] = []
         #: How often a wrong password arrived. A real server bans after a few.
@@ -118,6 +121,8 @@ class GoldSrcSimulator(asyncio.DatagramProtocol):
         if body.startswith(b"TSource Engine Query"):
             self._transport.sendto(self._info(), addr)
         elif body.startswith(b"challenge rcon"):
+            self.new_challenges += 1
+            self.forgot_challenges = False
             reply = f"challenge rcon {self.challenge}\n".encode() + b"\x00"
             self._transport.sendto(HEADER + reply, addr)
         elif body.startswith(b"rcon "):
@@ -148,7 +153,12 @@ class GoldSrcSimulator(asyncio.DatagramProtocol):
         if match is None:
             return
         _challenge, password, command = (part.decode(errors="replace") for part in match.groups())
-        # Like the measured server, the challenge value itself is not verified.
+        if self.forgot_challenges:
+            # As measured after a restart: no print packet, and the command is not run.
+            assert self._transport is not None
+            self._transport.sendto(HEADER + b"9No challenge for your address.\n\x00", addr)
+            return
+        # Otherwise the challenge value itself is not verified.
         if password != self.password:
             self.bad_passwords += 1
             self._print("Bad rcon_password.\n", addr)

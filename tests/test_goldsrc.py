@@ -155,6 +155,17 @@ async def test_closed_port_is_unreachable(server: GoldSrcSimulator) -> None:
         await client.execute("status")
 
 
+async def test_a_restarted_server_gets_a_new_challenge(server: GoldSrcSimulator) -> None:
+    client = rcon(server)
+    await client.execute("echo before")
+
+    server.forgot_challenges = True
+    assert "after" in await client.execute("echo after")
+
+    assert server.new_challenges == 2
+    assert server.commands == ["echo before", "echo after"]
+
+
 async def test_missing_challenge_is_a_protocol_error(server: GoldSrcSimulator) -> None:
     server.challenge = "not-a-number"
 

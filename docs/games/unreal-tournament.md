@@ -255,8 +255,9 @@ Measured on 2026-12-28 without people on the servers.
 - The GameSpy query of UT2004 does not name the limits. The console does: `getall
   XGame.xDeathMatch TimeLimit` lists the default of every class and the value of the running game,
   without anything between the entries (`0) Class X.Game.TimeLimit = 201) Game DM-Map.Game.TimeLimit = 5`).
-- **Chat:** `say <text>` in the console of the WebAdmin. Nothing in the text has a special meaning. The
-  WebAdmins read one byte per character (ISO-8859-1), so LANPilot sends forms in that encoding;
+- **Chat:** `say <text>` in the console of the WebAdmin. On UT99 and UT2004 nothing in the text has a
+  special meaning. **UT3 runs what follows `|` as another command** (`say a | say b` sent two messages)
+  and ignores what follows `//`; LANPilot sends `/` for both and removes `http://`. The WebAdmins read one byte per character (ISO-8859-1), so LANPilot sends forms in that encoding;
   characters outside it become `?`.
 
 ## Unreal Tournament 3

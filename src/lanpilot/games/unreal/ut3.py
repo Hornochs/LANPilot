@@ -64,6 +64,7 @@ from lanpilot.games.unreal.common import (
     MAP_NAME,
     MAX_NAME_LENGTH,
     bot_level,
+    one_command,
     parse_count,
     split_options,
     valid_options,
@@ -358,7 +359,7 @@ class UT3Adapter(GameAdapter):
     # --- chat --------------------------------------------------------------------------
 
     async def say(self, message: str) -> None:
-        await self.console(f"say {message}")
+        await self.console(f"say {one_command(message)}")
 
     # --- console -----------------------------------------------------------------------
 

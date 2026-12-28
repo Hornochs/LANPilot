@@ -372,7 +372,7 @@ _State: implemented (step 7.9)._ `Actions.say()` reduces what an operator typed 
 printable text of at most `chat_max_length` characters and audits it. What could end the command
 or start another one differs per engine, so each adapter makes the text harmless itself: Source
 and CS2 read `;` as the next command and `//` as a comment, Quake 3 and Call of Duty show ASCII
-only, TOXIKK chains commands with `|`, in Trackmania `$` starts a formatting code, and on Factorio
+only, UT3 and TOXIKK chain commands with `|`, in Trackmania `$` starts a formatting code, and on Factorio
 a line that starts with `/` is a command. The contract test sends all of these.
 
 ### Map lists
@@ -1171,7 +1171,7 @@ unless there is an image or one is queued already. `ServerManager.on_maps` repor
 that was read, and `want_listed()` queues its playable maps. Current maps and single requests go
 first (a priority queue). Some servers report the running map in another spelling than they list it
 (`dod_Anzio`, `dod_anzio`), so maps are compared without regard to case. One background task works through the
-queue with a pause of 0.5 s between maps, and calls `manager.announce()` after a find, so
+queue with a pause of 0.5 s between maps (a minute while no source can be reached), and calls `manager.announce()` after a find, so
 open pages show the image. While idle it reads the index again every minute, which picks
 up images stored by `lanpilot images prefetch` in another process. With `images.online`
 off nothing is queued and no task runs.

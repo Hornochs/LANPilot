@@ -729,7 +729,13 @@ class UT3Simulator:
             game = "0) UTDeathmatch DM-Deck.TheWorld:PersistentLevel.UTDeathmatch_2"
             result = f"{game}.{name} = {values.get(name, '0')}\n1) <none>"
         elif command.lower().startswith("say "):
-            self.messages.append(command[4:])  # nothing on this page
+            # As measured: "|" starts another command and "//" a comment. Nothing on this page.
+            for part in command.split("//")[0].split("|"):
+                name, _, text = part.strip().partition(" ")
+                if name.lower() == "say":
+                    self.messages.append(text)
+                else:
+                    self.commands.append(part.strip())
         elif command == "KillBots":
             self.roster = [player for player in self.roster if not player.bot]
             self.desired = self._humans()

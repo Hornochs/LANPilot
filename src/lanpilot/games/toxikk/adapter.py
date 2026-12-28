@@ -56,7 +56,7 @@ from lanpilot.core.adapters import (
 )
 from lanpilot.core.transports.udk_beacon import query_beacon
 from lanpilot.games.toxikk.session import Entry, Session, visit
-from lanpilot.games.unreal.common import GAME_CLASS, MAP_NAME
+from lanpilot.games.unreal.common import GAME_CLASS, MAP_NAME, one_command
 from lanpilot.games.unreal.discovery import find_beacons
 from lanpilot.games.unreal.limits import SCORE_LIMIT, TIME_LIMIT, UrlLimit, UrlLimits, as_url
 from lanpilot.i18n import M
@@ -509,9 +509,8 @@ class ToxikkAdapter(UrlLimits, GameAdapter):
         return _game_name(str(raw["game_type"])) or "", URL_LIMITS, running
 
     async def say(self, message: str) -> None:
-        # The game's console runs what follows "|" as another command.
         async with self._visit(admin=True) as session:
-            await session.command(f"say {message.replace('|', '/')}")
+            await session.command(f"say {one_command(message)}")
 
     # --- console -----------------------------------------------------------------------
 

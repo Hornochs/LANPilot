@@ -144,21 +144,23 @@ async def test_chat(
     ut3: UT3Simulator,  # noqa: F811
 ) -> None:
     text = 'Grüße; quit | exit // "now" 100%'
-    games: list[tuple[UnrealSimulator | UT3Simulator, GameAdapter]] = [
-        (server, adapter(server)),
-        (ut99, ut99_adapter(ut99)),
-        (ut3, ut3_adapter(ut3)),
-    ]
-    for simulator, game in games:
+    for simulator, game in ((server, adapter(server)), (ut99, ut99_adapter(ut99))):
         await game.say(text)
         assert simulator.messages == [text]
         assert simulator.commands == [f"say {text}"]
         await game.close()
 
+    third = ut3_adapter(ut3)
+    await third.say(text)
+    await third.say("https://lan.party//menu")
+    assert ut3.messages == ['Grüße; quit / exit / "now" 100%', "lan.party/menu"]
+    assert len(ut3.commands) == 2
+    await third.close()
+
 
 async def test_toxikk_chat_is_one_command(toxikk: ToxikkSimulator) -> None:  # noqa: F811
     game = toxikk_adapter(toxikk)
-    await game.say("Pizza | quit | admin exit ü")
-    assert toxikk.messages == ["Pizza / quit / admin exit ü"]
+    await game.say("Pizza | quit | admin exit ü // http://lan.party")
+    assert toxikk.messages == ["Pizza / quit / admin exit ü / lan.party"]
     assert not toxikk.ended
     await game.close()

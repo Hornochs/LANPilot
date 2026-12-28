@@ -59,6 +59,10 @@ QUIET_AFTER_MISS_SECONDS = 3600.0
 # Maps the lookup remembers not to ask for again soon; expired ones are dropped beyond this.
 MAX_REMEMBERED = 10_000
 PAUSE_SECONDS = 0.5  # between two maps, to be gentle with the sources
+# After this many lookups in a row that reached no source, LANPilot assumes that there is no
+# internet, as at some LAN parties, and tries only one map every OFFLINE_PAUSE_SECONDS.
+FAILURES_WHEN_OFFLINE = 3
+OFFLINE_PAUSE_SECONDS = 60.0
 # While idle, the index is read again this often: "lanpilot images prefetch" stores images
 # from another process.
 RELOAD_SECONDS = 60.0
@@ -192,6 +196,7 @@ class ImageLookup:
         return sum(self.want(adapter_id, ref, reach) for ref in refs)
 
     async def _work(self) -> None:
+        failures = 0
         async with self.open_fetcher() as fetcher:
             while True:
                 try:
@@ -213,8 +218,14 @@ class ImageLookup:
                     self.on_found()
                 if outcome in (Outcome.NOT_FOUND, Outcome.SKIPPED):
                     self._not_before[wanted.key] = time.monotonic() + QUIET_AFTER_MISS_SECONDS
+                if outcome is Outcome.FAILED and wanted.reach is Reach.BACKGROUND:
+                    # Nobody asks for it again before the next start: back to the end.
+                    self._not_before.pop(wanted.key, None)
+                    self.want(wanted.adapter_id, wanted.ref, wanted.reach)
                 if outcome is not Outcome.SKIPPED:
-                    await asyncio.sleep(self._pause)
+                    failures = failures + 1 if outcome is Outcome.FAILED else 0
+                    offline = failures >= FAILURES_WHEN_OFFLINE
+                    await asyncio.sleep(OFFLINE_PAUSE_SECONDS if offline else self._pause)
 
     async def _reload_index(self) -> None:
         async with self._sessionmaker() as db:

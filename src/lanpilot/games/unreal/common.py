@@ -105,6 +105,13 @@ def whole_number(value: str | None) -> int | None:
     return int(number[1]) if number else None
 
 
+def one_command(text: str) -> str:
+    """``text`` for the console of an Unreal Engine 3 game, which runs what follows ``|`` as
+    another command and ignores what follows ``//``."""
+    text = re.sub(r"\bhttps?://", "", text.replace("|", "/"), flags=re.IGNORECASE)
+    return re.sub(r"/{2,}", "/", text)
+
+
 def _count(value: str | None) -> int:
     try:
         return max(0, int(value or 0))

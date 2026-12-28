@@ -346,7 +346,7 @@ class ToxikkSimulator(Ue3Simulator):
 
     def _command(self, line: str) -> None:
         self.commands.append(line)
-        for part in line.split("|"):
+        for part in line.split("//")[0].split("|"):
             match = re.match(r"\s*([A-Za-z0-9]*)\s*(.*)", part)
             name, rest = (match.group(1).lower(), match.group(2)) if match else ("", "")
             if name == "admin":

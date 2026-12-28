@@ -218,7 +218,7 @@ Measured on 2026-12-28 on an empty server.
   brings back the server's own value. `?FragLimit=` does nothing. The server's ini files kept their
   values.
 - `say <text>` in the game's console shows a message to everybody; umlauts arrive. `|` would start
-  another command, so LANPilot sends `/` instead.
+  another command and `//` a comment, as on UT3; LANPilot sends `/` for both.
 
 ## Game types
 

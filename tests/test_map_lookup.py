@@ -629,6 +629,29 @@ async def test_the_current_map_goes_before_the_maps_of_a_list(lookups: Any) -> N
     assert source.asked == ["aim_3", "aim_1", "aim_2"]
 
 
+async def test_without_internet_the_queue_waits(
+    lookups: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    factory, _, index = lookups
+    monkeypatch.setattr(image_lookup, "OFFLINE_PAUSE_SECONDS", 0.05)
+    lookup = factory({"a": FixedSource("a", "https://example.org/x.png")})
+    fetcher = FakeFetcher({"https://example.org/x.png": FetchError("down")})
+    lookup._fetcher = lambda hosts: fetcher
+    lookup.want_listed("cs16", [MapRef(f"aim_{number}") for number in range(5)])
+    lookup.start()
+    try:
+        await asyncio.sleep(0.3)
+        assert 3 <= len(fetcher.requests) <= 12
+        assert len(lookup._queued) >= 4  # none was given up
+        fetcher.answers["https://example.org/x.png"] = png()
+        async with asyncio.timeout(5):
+            while lookup._queued:  # noqa: ASYNC110 - nothing signals the end
+                await asyncio.sleep(0.01)
+    finally:
+        await lookup.stop()
+    assert all(index.filename("cs16", f"aim_{number}") for number in range(5))
+
+
 async def test_poll_does_not_queue_a_map_without_image_again_and_again(lookups: Any) -> None:
     factory, _, _ = lookups
     source = FixedSource("a", None)

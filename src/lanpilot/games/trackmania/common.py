@@ -5,6 +5,8 @@ The map list is the playlist (``GetChallengeList``); a map's key is the track's 
 Administrators can add track files that are on the server but not in the playlist
 (``look_up_map``); changing to one inserts it into the playlist first. Players are named by
 their login; a ban lasts until the server restarts (it is not written to the blacklist).
+The game mode and its limits are settings for the next track: the server keeps a current and a
+next value of each. Every mode has limits of its own.
 Protocol facts and how they were measured: docs/games/trackmania.md.
 """
 
@@ -12,6 +14,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, replace
 from typing import Any, ClassVar, Literal
 
 from pydantic import Field, SecretStr
@@ -22,6 +25,8 @@ from lanpilot.core.adapters import (
     CommandRejectedError,
     ConnectionSettings,
     GameAdapter,
+    LimitField,
+    Limits,
     MapRef,
     Player,
     ProtocolError,
@@ -32,6 +37,32 @@ from lanpilot.core.transports.gbxremote import PERMISSION_DENIED, GbxFaultError,
 from lanpilot.i18n import M
 
 GAME_MODES = {0: "Rounds", 1: "Time Attack", 2: "Team", 3: "Laps", 4: "Stunts", 5: "Cup"}
+MODE_NUMBERS = {name: number for number, name in GAME_MODES.items()}
+# SetGameMode, when no track of the playlist fits (Stunts): "No challenge to play this mode."
+# (Sunrise), "No challenges to play this mode: Track type doesn't match server mode." (TMF).
+NO_TRACK_FOR_MODE = re.compile(r"No challenges? to play this mode")
+
+
+@dataclass(frozen=True)
+class ModeLimit:
+    field: LimitField
+    name: str  # of the methods: Get<name>, Set<name>
+    factor: int = 1  # the server counts times in milliseconds
+
+
+# With a limit of 0 the server ends the track at once, except for the time in Laps.
+_POINTS = LimitField("points", M("Points limit"), least=1, most=10_000)
+_TIME = LimitField("time", M("Time limit"), M("seconds"), least=1, most=36_000)
+MODE_LIMITS: Mapping[str, tuple[ModeLimit, ...]] = {
+    "Rounds": (ModeLimit(_POINTS, "RoundPointsLimit"),),
+    "Time Attack": (ModeLimit(_TIME, "TimeAttackLimit", 1000),),
+    "Team": (ModeLimit(_POINTS, "TeamPointsLimit"),),
+    "Laps": (
+        ModeLimit(LimitField("laps", M("Laps"), least=1), "NbLaps"),
+        ModeLimit(replace(_TIME, least=0), "LapsTimeLimit", 1000),
+    ),
+    "Cup": (ModeLimit(_POINTS, "CupPointsLimit"),),
+}
 TRACK_UNKNOWN = "Track unknown."  # TMF ChooseNextChallenge: no such file
 CHALLENGE_UNKNOWN = "Challenge unknown."  # no such file (TMF GetChallengeInfo, Sunrise all)
 NOT_IN_SELECTION = "Challenge not in the selection."  # the file exists, not in the playlist
@@ -102,9 +133,13 @@ class ChallengeAdapter(GameAdapter):
             Capability.PLAYERS,
             Capability.KICK,
             Capability.BAN,
+            Capability.LIMITS,
+            Capability.CHAT,
         }
     )
     connection_schema = ChallengeConnection
+    # Stunts is left out: it needs tracks made for it, and the server refuses it without one.
+    common_game_types: ClassVar[tuple[str, ...]] = ("Time Attack", "Rounds", "Team", "Laps")
     #: Whether the server answers status methods only after a login (TMF does, Sunrise not).
     status_needs_login: ClassVar[bool] = True
     #: The method that restarts the round on the same track.
@@ -215,7 +250,63 @@ class ChallengeAdapter(GameAdapter):
         return found
 
     async def change_map(self, target: MapRef) -> None:
-        await self._load(target.key)
+        if target.game_type is None:
+            await self._load(target.key)
+            return
+        if target.game_type not in self.common_game_types:
+            raise CommandRejectedError(M("This map or game type cannot be sent to the server."))
+        coming = await self._next_mode()
+        await self._call("SetGameMode", MODE_NUMBERS[target.game_type])
+        try:
+            await self._load(target.key)
+        except Exception:
+            # Otherwise the next track would be played in the new mode.
+            if coming is not None:
+                await self._call("SetGameMode", coming)
+            raise
+
+    async def _next_mode(self) -> int | None:
+        info = await self._call("GetNextGameInfo")
+        mode = info.get("GameMode") if isinstance(info, Mapping) else None
+        return mode if isinstance(mode, int) else None
+
+    # --- limits and chat ---------------------------------------------------------------
+
+    async def _mode(self) -> str:
+        return GAME_MODES.get(await self._call("GetGameMode"), "")
+
+    async def read_limits(self) -> Limits:
+        game_type = await self._mode()
+        limits = self._limits_of(game_type)
+        values: dict[str, int | None] = {}
+        waits = False
+        for item in limits:
+            answer = await self._call(f"Get{item.name}")
+            now, coming = (
+                (answer.get("CurrentValue"), answer.get("NextValue"))
+                if isinstance(answer, Mapping)
+                else (None, None)
+            )
+            if not isinstance(coming, int):
+                raise ProtocolError(M("The server's answer has an unexpected format."))
+            values[item.field.key] = None if coming % item.factor else coming // item.factor
+            waits = waits or now != coming
+        return Limits(game_type, tuple(item.field for item in limits), values, pending=waits)
+
+    def _limits_of(self, game_type: str) -> tuple[ModeLimit, ...]:
+        return MODE_LIMITS.get(game_type, ()) if game_type in self.common_game_types else ()
+
+    async def set_limits(self, values: Mapping[str, int]) -> None:
+        limits = {item.field.key: item for item in self._limits_of(await self._mode())}
+        if not values.keys() <= limits.keys():
+            raise CommandRejectedError(M("These limits cannot be sent to the server."))
+        for key, value in values.items():
+            item = limits[key]
+            await self._call(f"Set{item.name}", value * item.factor)
+
+    async def say(self, message: str) -> None:
+        # "$" starts a formatting code; two of them are the character itself.
+        await self._call("ChatSendServerMessage", message.replace("$", "$$"))
 
     async def restart(self, mode: RestartMode) -> None:
         if mode is RestartMode.SOFT:
@@ -343,6 +434,8 @@ def _translate(fault: GbxFaultError) -> Exception:
         return CommandRejectedError(
             M("The server is still loading a track and ignored this. Try again in a few seconds.")
         )
+    if NO_TRACK_FOR_MODE.match(fault.text):
+        return CommandRejectedError(M("The server has no track for this game mode."))
     if fault.text == LOGIN_UNKNOWN:
         return CommandRejectedError(M("This player is no longer on the server."))
     if fault.text == PERMISSION_DENIED:

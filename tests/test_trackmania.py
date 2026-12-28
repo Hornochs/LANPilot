@@ -2,6 +2,7 @@
 
 import asyncio
 import contextlib
+import dataclasses
 import struct
 import threading
 import xmlrpc.client
@@ -711,3 +712,84 @@ def test_maps_added_by_hand_in_the_web_interface(
     actions = [row[0] for row in query("SELECT action FROM audit_log WHERE action LIKE 'server.%'")]
     assert actions.count("server.add_map") == 3  # two refused, one added
     assert "server.remove_map" in actions
+
+
+# --- game modes, limits and chat ---------------------------------------------------------
+
+
+@pytest.fixture(params=["forever", "sunrise"])
+async def either(
+    request: pytest.FixtureRequest,
+) -> AsyncIterator[tuple[common.ChallengeAdapter, GbxRemoteSimulator]]:
+    async with GbxRemoteSimulator(passwords={"Admin": PASSWORD}, game=request.param) as simulator:
+        cls = TrackmaniaForeverAdapter if request.param == "forever" else TrackmaniaSunriseAdapter
+        game = cls(
+            ChallengeConnection(host="127.0.0.1", port=simulator.port, password=SecretStr(PASSWORD))
+        )
+        yield game, simulator
+        await game.close()
+
+
+async def test_every_track_goes_with_every_mode(
+    either: tuple[common.ChallengeAdapter, GbxRemoteSimulator],
+) -> None:
+    game, simulator = either
+    [target, *_] = [
+        item for item in await game.list_maps() if item.key != simulator.current_track["FileName"]
+    ]
+    assert target.game_type is None
+    assert ("Cup" in game.common_game_types) == (simulator.game == "forever")
+
+    await game.change_map(dataclasses.replace(target, game_type="Team"))
+    status = await game.query()
+    assert (status.map, status.game_type) == (target, "Team")
+    limits = await game.read_limits()
+    assert (limits.game_type, dict(limits.values)) == ("Team", {"points": 50})
+
+    await game.change_map(target)  # stays in the mode
+    assert (await game.query()).game_type == "Team"
+    for name in ("Stunts", "x"):
+        with pytest.raises(CommandRejectedError, match="cannot be sent"):
+            await game.change_map(dataclasses.replace(target, game_type=name))
+
+
+async def test_a_refused_track_leaves_the_mode(
+    either: tuple[common.ChallengeAdapter, GbxRemoteSimulator],
+) -> None:
+    game, simulator = either
+
+    with pytest.raises(CommandRejectedError, match="does not have this track"):
+        await game.change_map(MapRef("Lost.Challenge.Gbx", None, "Laps"))
+
+    assert (simulator.game_mode, simulator.next_mode) == (1, 1)
+
+
+async def test_limits_count_from_the_next_track_on(
+    either: tuple[common.ChallengeAdapter, GbxRemoteSimulator],
+) -> None:
+    game, simulator = either
+    limits = await game.read_limits()
+    assert (limits.game_type, dict(limits.values)) == ("Time Attack", {"time": 180})
+    assert not limits.pending
+
+    await game.set_limits({"time": 90})
+    limits = await game.read_limits()
+    assert (dict(limits.values), limits.pending) == ({"time": 90}, True)
+    assert simulator.limits["TimeAttackLimit"] == [180_000, 90_000]
+    await game.restart(RestartMode.SOFT)
+    assert not (await game.read_limits()).pending
+
+    simulator.limits["TimeAttackLimit"] = [90_500, 90_500]  # no whole seconds
+    assert (await game.read_limits()).values == {"time": None}
+    with pytest.raises(CommandRejectedError):
+        await game.set_limits({"points": 5})  # of other modes
+    simulator.game_mode = 4
+    assert (await game.read_limits()).fields == ()
+
+
+async def test_a_message_has_no_formatting_codes(
+    either: tuple[common.ChallengeAdapter, GbxRemoteSimulator],
+) -> None:
+    game, simulator = either
+    await game.say("Entry 5 $ $f00red äöü")
+    assert simulator.messages == ["Entry 5 $$ $$f00red äöü"]

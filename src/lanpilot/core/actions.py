@@ -351,7 +351,7 @@ class Actions:
                 action="server.set_limits",
                 required_role=Role.OPERATOR,
                 capability=Capability.LIMITS,
-                detail={"game_type": game_type[:100], **values},
+                detail={**values, "game_type": game_type[:100]},
                 operation=operation,
                 db=db,
             )

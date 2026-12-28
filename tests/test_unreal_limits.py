@@ -1,15 +1,8 @@
-"""Limits of UT2004 and TOXIKK, and the chat of all Unreal games, against the simulators."""
+"""Limits and chat of UT99, UT2004, UT3 and TOXIKK, against the simulators."""
 
 import pytest
 
-from lanpilot.core.adapters import (
-    Capability,
-    CommandRejectedError,
-    GameAdapter,
-    Limits,
-    RestartMode,
-)
-from lanpilot.core.adapters.registry import load_registry
+from lanpilot.core.adapters import CommandRejectedError, GameAdapter, Limits, RestartMode
 from lanpilot.games.unreal.ut2004 import running_value
 from lanpilot.testing.toxikk import ToxikkSimulator
 from lanpilot.testing.uweb import UnrealSimulator, UT3Simulator
@@ -73,6 +66,58 @@ async def test_ut2004(server: UnrealSimulator) -> None:  # noqa: F811
     await game.close()
 
 
+async def test_ut99(ut99: UnrealSimulator) -> None:  # noqa: F811
+    game = ut99_adapter(ut99)
+    maps = {item.game_type for item in await game.list_maps()}
+    await game.query()
+    deathmatch, flags = "Tournament DeathMatch", "Capture the Flag"
+    assert {deathmatch, flags} <= maps
+    assert values(await game.read_limits()) == (deathmatch, {"time": 0, "score": 30}, False)
+    assert ut99.commands == []  # the status tells
+
+    game.keep_limits({deathmatch: {"time": 12, "score": 15}})  # as after a start of LANPilot
+    assert (await game.read_limits()).pending
+    await game.restart(RestartMode.HARD)
+    assert ut99.limits == {"TimeLimit": 12, "FragLimit": 15}
+
+    # UT99 ignores an empty option, so LANPilot asks for the value of the ini file.
+    await load(game, "CTF-Face", flags)
+    assert ut99.limits == {"TimeLimit": 0, "GoalTeamScore": 3}
+    assert not (await game.read_limits()).pending
+
+    # UT99 has saved the values of the deathmatch, so they stay when LANPilot forgets them.
+    assert game.limits_saved_by_game
+    game.keep_limits({})
+    await load(game, "DM-Deck16][", deathmatch)
+    assert values(await game.read_limits()) == (deathmatch, {"time": 12, "score": 15}, False)
+    await game.close()
+
+
+async def test_ut3(ut3: UT3Simulator) -> None:  # noqa: F811
+    game = ut3_adapter(ut3)
+    await game.list_maps()
+    assert values(await game.read_limits()) == ("Deathmatch", {"time": 15, "score": 0}, False)
+
+    await game.set_limits({"time": 6, "score": 4})
+    await load(game, "DM-Arsenal", "Deathmatch")
+    url = ut3.changes[-1][2]
+    assert url.endswith("?TimeLimit=6?GoalScore=4") and url.count("TimeLimit") == 1
+    assert "bIsLanMatch=true" in url  # the other options stay
+    assert values(await game.read_limits()) == ("Deathmatch", {"time": 6, "score": 4}, False)
+
+    await load(game, "WAR-Avalanche", "Warfare")
+    assert "TimeLimit" not in ut3.changes[-1][2]
+    assert values(await game.read_limits()) == ("Warfare", {"time": 20, "score": 25}, False)
+
+    # UT3 has saved the values of the deathmatch, so they stay when LANPilot forgets them.
+    assert game.limits_saved_by_game
+    game.keep_limits({})
+    await load(game, "DM-Arsenal", "Deathmatch")
+    assert "TimeLimit" not in ut3.changes[-1][2]
+    assert values(await game.read_limits()) == ("Deathmatch", {"time": 6, "score": 4}, False)
+    await game.close()
+
+
 async def test_toxikk(toxikk: ToxikkSimulator) -> None:  # noqa: F811
     game = toxikk_adapter(toxikk)
     game_type, before, pending = values(await game.read_limits())
@@ -93,23 +138,16 @@ async def test_toxikk(toxikk: ToxikkSimulator) -> None:  # noqa: F811
 
 async def test_game_types_that_ignore_the_options_offer_none(
     server: UnrealSimulator,  # noqa: F811
+    ut99: UnrealSimulator,  # noqa: F811
 ) -> None:
-    server.game_class = "UT2k4Assault.ASGameInfo"
-    server.game_types += ((server.game_class, "Assault"),)  # type: ignore[assignment]
-    server.map_lists = {**server.map_lists, server.game_class: ([], [])}
-    game = adapter(server)
-    assert (await game.read_limits()).fields == ()
-    with pytest.raises(CommandRejectedError, match="limits cannot be sent"):
-        await game.set_limits({"time": 5})
-    await game.close()
-
-
-def test_ut99_and_ut3_have_no_limits() -> None:
-    """Both games write the options of a level into their ini files, which LANPilot must not
-    change."""
-    for name in ("ut99", "ut3"):
-        found = load_registry().get(name)
-        assert found is not None and Capability.LIMITS not in found.capabilities
+    server.game_class, ut99.game_class = "UT2k4Assault.ASGameInfo", "Botpack.Assault"
+    for simulator, game in ((server, adapter(server)), (ut99, ut99_adapter(ut99))):
+        simulator.game_types += ((simulator.game_class, "Assault"),)  # type: ignore[assignment]
+        simulator.map_lists = {**simulator.map_lists, simulator.game_class: ([], [])}
+        assert (await game.read_limits()).fields == ()
+        with pytest.raises(CommandRejectedError, match="limits cannot be sent"):
+            await game.set_limits({"time": 5})
+        await game.close()
 
 
 async def test_limits_do_not_stay_for_a_game_type_without(server: UnrealSimulator) -> None:  # noqa: F811

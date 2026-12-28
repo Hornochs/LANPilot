@@ -281,6 +281,9 @@ class GameAdapter(ABC):
     #: Whether all game types share the variables behind the limits. LANPilot then puts the
     #: server's own values back when it leaves a game type whose limits an operator set.
     limits_shared: ClassVar[bool] = False
+    #: Whether the game itself saves the limits it runs with in its configuration file, so they
+    #: also count without LANPilot. The user interface says so.
+    limits_saved_by_game: ClassVar[bool] = False
     #: The longest chat message ``say()`` takes.
     chat_max_length: ClassVar[int] = 120
 

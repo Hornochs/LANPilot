@@ -130,14 +130,14 @@
     </div>
     <p class="help">{% if state.limits.fields|map(attribute="least")|min == 0 %}{{ _("0 means no limit.") }} {% endif %}{{ _("An empty field leaves the server's value as it is.") }}</p>
     <button type="submit">{{ _("Set the limits") }}</button>
-    <p class="help">{% if state.limits.game_type %}{{ _("LANPilot remembers the limits for this game type and sets them again when it runs. The server's configuration files stay as they are.") }}{% else %}{{ _("LANPilot remembers the limits and sets them again after a map change or a restart of the server. The server's configuration files stay as they are.") }}{% endif %}</p>
+    <p class="help">{% if state.limits_saved_by_game %}{{ _("LANPilot remembers the limits for this game type and sets them again when it runs. The game also saves them in the server's configuration file, so they count without LANPilot, too.") }}{% elif state.limits.game_type %}{{ _("LANPilot remembers the limits for this game type and sets them again when it runs. The server's configuration files stay as they are.") }}{% else %}{{ _("LANPilot remembers the limits and sets them again after a map change or a restart of the server. The server's configuration files stay as they are.") }}{% endif %}</p>
   </form>
   {% if state.keeps_limits %}
   <form method="post" action="{{ root }}/servers/{{ state.server_id }}/limits/release">
     <input type="hidden" name="csrf_token" value="{{ auth.session.csrf_token }}">
     <input type="hidden" name="game_type" value="{{ state.limits.game_type }}">
     <button type="submit" class="link">{{ _("Let the server decide") }}</button>
-    <p class="help">{{ _("LANPilot then forgets these limits. The server's own ones return with a map change or a restart of the server at the latest.") }}</p>
+    <p class="help">{% if state.limits_saved_by_game %}{{ _("LANPilot then forgets these limits. The game has saved the last values in the server's configuration file, so they stay until somebody changes them.") }}{% else %}{{ _("LANPilot then forgets these limits. The server's own ones return with a map change or a restart of the server at the latest.") }}{% endif %}</p>
   </form>
   {% endif %}
   {% endif %}

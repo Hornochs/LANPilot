@@ -245,9 +245,15 @@ Measured on 2026-12-28 without people on the servers.
 - All three games take `?TimeLimit=` and a score limit (`?GoalScore=`; UT99 `?FragLimit=` or
   `?GoalTeamScore=`) as options of a level. The options stay in the address for the maps after it, also
   in other game types.
-- **UT99 writes the values into its ini file when the level starts, UT3 when it ends**, so they would
-  become the server's configuration. LANPilot must not change that, so it offers no limits for these
-  two games.
+- **UT99 writes the values into its ini file when the level starts, UT3 when it ends.** They become
+  the server's configuration and count without LANPilot, too; the page tells operators so. LANPilot
+  offers limits for all game types of UT99 but Assault, which takes its time from the map, and for the
+  six stock game types of UT3.
+- UT99 ignores an empty option, so the last value would stay in the address. For a game type without
+  kept limits LANPilot therefore reads the value of the ini file (`get <class> TimeLimit`) and sends that.
+  The GameSpy query names the running values (`timelimit`, `fraglimit`, `goalteamscore`).
+- UT3 takes a new address with every change, so LANPilot leaves the options out instead. Its running
+  values come from the console (`getall UTGame TimeLimit`).
 - **UT2004** does not write them for its own game types. An empty option (`?TimeLimit=`) brings back the
   value of the ini file. Assault, Invasion and Last Man Standing ignore the options; the game types
   of the 3SPN mod write them into the ini file. LANPilot offers limits for DeathMatch, Team
@@ -281,6 +287,10 @@ Server Build 3808`), installed through LinuxGSM and started as a LAN match
 
 ### Status
 
+- **Joining over the server browser.** The LAN beacon's answer carries the address to join. LinuxGSM's
+  default start line has `-multihome=0.0.0.0`; the server then tells clients to join `0.0.0.0`, so it is
+  in the list but cannot be joined. Leave `-multihome` out and map the host name to the LAN address in
+  `/etc/hosts` (not `127.0.1.1`, Debian's default); measured on 2026-12-28.
 - **No usable query.** UT3's LAN beacon (UDP 14001, `opengsq` `UT3`/`UDK`) only answers
   queries sent *from* port 14001; on the machine that runs the server that port is taken,
   and from elsewhere LANPilot would have to own it. GameSpy queries on the game port were not

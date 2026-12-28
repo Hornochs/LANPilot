@@ -175,9 +175,9 @@ What to take from it:
   `ServerStatus.game_type` ("" without game types), what can be set
   (`LimitField(key, label, unit, least, most)`) and the values, `None` for one that is no whole
   number. Offer a field only if you have seen the server act on it. `set_limits(values)` gets
-  checked numbers for those fields; use console variables or the like, and **never change a
-  configuration file**, not even through the game (UT99 and UT3 save the options of a level, so
-  they have no limits). LANPilot reads the values back, keeps them per game type and sets them
+  checked numbers for those fields; use console variables or the like, and **do not change a
+  configuration file**. If the game itself saves the limits it runs with (UT99, UT3), set
+  `limits_saved_by_game = True`; the user interface then tells operators. LANPilot reads the values back, keeps them per game type and sets them
   again as it does with bots. If the game takes limits only with a map, implement
   `keep_limits(kept)`: you get everything operators have set, by game type, and add it when you
   load a map. Set `limits_shared = True` if all game types use the same variables.

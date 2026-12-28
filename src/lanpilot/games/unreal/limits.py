@@ -1,13 +1,14 @@
-"""Limits as options of the address a level is loaded with (UT2004, TOXIKK).
+"""Limits of the Unreal games: options of the address a level is loaded with.
 
-The games read ``?TimeLimit=`` and ``?GoalScore=`` when a level starts, so a new value waits for
-the next map LANPilot loads. The console's ``set`` would change the defaults of the class, which
-belong to the server's configuration. An option stays in the address for the maps after it,
-in every game type; LANPilot therefore sends the limits of the game type it loads each time, and
-an empty option where it keeps none, which brings back the server's own value.
+The games read ``?TimeLimit=`` and their score limit when a level starts, so a new value waits
+for the next map LANPilot loads. The console's ``set`` would change the defaults of the class
+instead, which the games save to the server's ini file. An option stays in the address for the
+maps after it, in every game type; LANPilot therefore sends the limits of the game type it loads
+each time, and an empty option where it keeps none, which brings back the server's own value.
 
-UT99 and UT3 know the same options, but write their values into the ini file themselves (UT99 when
-the level starts, UT3 when it ends), so LANPilot offers no limits for them.
+UT99 (when the level starts) and UT3 (when it ends) save the values of these options in the ini
+file themselves. There the server's own value is the last one set, also without LANPilot
+(``limits_saved_by_game``).
 """
 
 from __future__ import annotations
@@ -22,7 +23,7 @@ TIME_LIMIT = LimitField("time", M("Time limit"), M("minutes"))
 SCORE_LIMIT = LimitField("score", M("Score limit"))
 FRAG_LIMIT = LimitField("score", M("Frag limit"))
 CAPTURE_LIMIT = LimitField("score", M("Capture limit"))
-OPTION_NAMES = ("TimeLimit", "GoalScore")
+LIVES = LimitField("score", M("Lives"))
 
 
 @dataclass(frozen=True)
@@ -36,6 +37,11 @@ class UrlLimits:
 
     _kept_limits: Mapping[str, Mapping[str, int]] = {}
     _limits_sent = False
+    #: What to empty for a game type without limits: the options of the others are still there.
+    limit_option_names: tuple[str, ...] = ("TimeLimit", "GoalScore")
+    #: Whether an empty option removes the last value from the address. If not, LANPilot has to
+    #: name a value with every level from the first one on, or it would reach other game types.
+    empty_option_resets = True
 
     async def _url_limits(self) -> tuple[str, Sequence[UrlLimit], Mapping[str, int | None]]:
         """The game type that runs, its limits, and the values the running level uses."""
@@ -69,10 +75,9 @@ class UrlLimits:
         if not self._kept_limits and not self._limits_sent:
             return {}
         kept = self._kept_limits.get(game_type, {})
-        self._limits_sent = bool(kept)
+        self._limits_sent = bool(kept) or not self.empty_option_resets
         if not limits:
-            # The options of the other game types are still in the address.
-            return dict.fromkeys(OPTION_NAMES, "")
+            return dict.fromkeys(self.limit_option_names, "")
         return {
             item.option: f"{kept[item.field.key]:d}" if item.field.key in kept else ""
             for item in limits

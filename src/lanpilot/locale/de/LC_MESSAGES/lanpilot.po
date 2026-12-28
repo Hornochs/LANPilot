@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: LANPilot VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-28 02:31+0100\n"
+"POT-Creation-Date: 2026-12-28 12:36+0100\n"
 "PO-Revision-Date: 2026-10-20 17:12+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -173,7 +173,7 @@ msgstr "Diese Map ist bereits in der Liste."
 msgid "{adapter_name} cannot list players."
 msgstr "{adapter_name} kann keine Spieler auflisten."
 
-#: src/lanpilot/core/actions.py:531 src/lanpilot/core/runtime.py:517
+#: src/lanpilot/core/actions.py:531 src/lanpilot/core/runtime.py:520
 msgid "The server did not answer in time."
 msgstr "Der Server hat nicht rechtzeitig geantwortet."
 
@@ -218,64 +218,64 @@ msgstr "Port"
 msgid "must be a host name or an IP address, without scheme or path"
 msgstr "muss ein Hostname oder eine IP-Adresse sein, ohne Schema oder Pfad"
 
-#: src/lanpilot/core/adapters/base.py:321
+#: src/lanpilot/core/adapters/base.py:324
 #, python-brace-format
 msgid "{game} cannot list maps"
 msgstr "{game} kann keine Maps auflisten"
 
-#: src/lanpilot/core/adapters/base.py:325
+#: src/lanpilot/core/adapters/base.py:328
 #, python-brace-format
 msgid "{game} cannot change the map"
 msgstr "{game} kann die Map nicht wechseln"
 
-#: src/lanpilot/core/adapters/base.py:328
+#: src/lanpilot/core/adapters/base.py:331
 #, python-brace-format
 msgid "{game} cannot restart"
 msgstr "{game} kann nicht neu starten"
 
-#: src/lanpilot/core/adapters/base.py:331
+#: src/lanpilot/core/adapters/base.py:334
 #, python-brace-format
 msgid "{game} cannot list players"
 msgstr "{game} kann keine Spieler auflisten"
 
-#: src/lanpilot/core/adapters/base.py:334
+#: src/lanpilot/core/adapters/base.py:337
 #, python-brace-format
 msgid "{game} cannot kick players"
 msgstr "{game} kann keine Spieler kicken"
 
-#: src/lanpilot/core/adapters/base.py:337
+#: src/lanpilot/core/adapters/base.py:340
 #, python-brace-format
 msgid "{game} cannot ban players"
 msgstr "{game} kann keine Spieler bannen"
 
-#: src/lanpilot/core/adapters/base.py:343
+#: src/lanpilot/core/adapters/base.py:346
 #, python-brace-format
 msgid "{game} cannot add maps by hand"
 msgstr "{game} kann keine Maps von Hand hinzufügen"
 
-#: src/lanpilot/core/adapters/base.py:347
+#: src/lanpilot/core/adapters/base.py:350
 #, python-brace-format
 msgid "{game} has no console"
 msgstr "{game} hat keine Konsole"
 
-#: src/lanpilot/core/adapters/base.py:357
-#: src/lanpilot/core/adapters/base.py:366
+#: src/lanpilot/core/adapters/base.py:360
+#: src/lanpilot/core/adapters/base.py:369
 #, python-brace-format
 msgid "{game} has no bots LANPilot can control"
 msgstr "{game} hat keine Bots, die LANPilot steuern kann"
 
-#: src/lanpilot/core/adapters/base.py:375
-#: src/lanpilot/core/adapters/base.py:383
+#: src/lanpilot/core/adapters/base.py:378
+#: src/lanpilot/core/adapters/base.py:386
 #, python-brace-format
 msgid "{game} has no limits LANPilot can control"
 msgstr "{game} hat keine Limits, die LANPilot steuern kann"
 
-#: src/lanpilot/core/adapters/base.py:391
+#: src/lanpilot/core/adapters/base.py:394
 #, python-brace-format
 msgid "{game} has no chat LANPilot can write to"
 msgstr "{game} hat keinen Chat, in den LANPilot schreiben kann"
 
-#: src/lanpilot/core/adapters/base.py:404
+#: src/lanpilot/core/adapters/base.py:407
 #, python-brace-format
 msgid "{game} cannot be discovered"
 msgstr "{game} kann nicht gefunden werden"
@@ -363,29 +363,29 @@ msgstr "Dieser Map-Name kann nicht gespeichert werden."
 msgid "Internal error while talking to the server; see the LANPilot log."
 msgstr "Interner Fehler bei der Kommunikation mit dem Server; siehe LANPilot-Log."
 
-#: src/lanpilot/core/runtime.py:152
+#: src/lanpilot/core/runtime.py:154
 msgid "The server does not keep the bot settings. LANPilot tries again after the next map change."
 msgstr "Der Server behält die Bot-Einstellungen nicht. LANPilot versucht es nach dem nächsten Map-Wechsel erneut."
 
-#: src/lanpilot/core/runtime.py:169
+#: src/lanpilot/core/runtime.py:171
 #, python-brace-format
 msgid "LANPilot could not set the bots: {reason}"
 msgstr "LANPilot konnte die Bots nicht einstellen: {reason}"
 
-#: src/lanpilot/core/runtime.py:179
+#: src/lanpilot/core/runtime.py:181
 msgid "The server does not keep the limits. LANPilot tries again after the next map change."
 msgstr "Der Server behält die Limits nicht. LANPilot versucht es nach dem nächsten Map-Wechsel erneut."
 
-#: src/lanpilot/core/runtime.py:202
+#: src/lanpilot/core/runtime.py:204
 #, python-brace-format
 msgid "LANPilot could not set the limits: {reason}"
 msgstr "LANPilot konnte die Limits nicht einstellen: {reason}"
 
-#: src/lanpilot/core/runtime.py:308
+#: src/lanpilot/core/runtime.py:310
 msgid "The adapter for this game is not installed."
 msgstr "Der Adapter für dieses Spiel ist nicht installiert."
 
-#: src/lanpilot/core/runtime.py:583 src/lanpilot/core/servers.py:295
+#: src/lanpilot/core/runtime.py:586 src/lanpilot/core/servers.py:295
 #, python-brace-format
 msgid "No answer within {seconds} seconds."
 msgstr "Keine Antwort innerhalb von {seconds} Sekunden."
@@ -491,7 +491,7 @@ msgstr "Die Status-Antwort des Servers ist abgeschnitten."
 #: src/lanpilot/core/transports/dewrito.py:85
 #: src/lanpilot/core/transports/dewrito.py:87
 #: src/lanpilot/core/transports/quake3.py:94
-#: src/lanpilot/games/unreal/common.py:68
+#: src/lanpilot/games/unreal/common.py:62
 msgid "The server's status answer could not be read."
 msgstr "Die Status-Antwort des Servers konnte nicht gelesen werden."
 
@@ -512,7 +512,7 @@ msgid "The server sent a split status answer."
 msgstr "Der Server hat eine geteilte Status-Antwort gesendet."
 
 #: src/lanpilot/core/transports/a2s.py:186
-#: src/lanpilot/games/unreal/common.py:66
+#: src/lanpilot/games/unreal/common.py:60
 msgid "The server did not answer the status query."
 msgstr "Der Server hat die Statusabfrage nicht beantwortet."
 
@@ -555,7 +555,7 @@ msgstr "Der Server hat eine fehlerhafte RCON-Antwort geschickt."
 #: src/lanpilot/core/transports/dewrito.py:175
 #: src/lanpilot/core/transports/quake3.py:223
 #: src/lanpilot/core/transports/source_rcon.py:170
-#: src/lanpilot/games/toxikk/adapter.py:525
+#: src/lanpilot/games/toxikk/adapter.py:524
 msgid "The command is empty, too long or contains a line break."
 msgstr "Der Befehl ist leer, zu lang oder enthält einen Zeilenumbruch."
 
@@ -740,7 +740,7 @@ msgid "The server refused the user name or password. Edit the server to enter ot
 msgstr "Der Server hat den Benutzernamen oder das Passwort abgelehnt. Den Server bearbeiten, um andere einzugeben."
 
 #: src/lanpilot/core/transports/uweb.py:422
-#: src/lanpilot/games/unreal/ut3.py:179
+#: src/lanpilot/games/unreal/ut3.py:205
 msgid "The server refused the WebAdmin user name or password."
 msgstr "Der Server hat den WebAdmin-Benutzernamen oder das Passwort abgelehnt."
 
@@ -764,7 +764,7 @@ msgstr "Die Antwort des WebAdmin konnte nicht gelesen werden."
 #: src/lanpilot/games/demo.py:54 src/lanpilot/games/quake3/callofduty.py:36
 #: src/lanpilot/games/quake3/callofduty.py:37
 #: src/lanpilot/games/quake3/quake3.py:51
-#: src/lanpilot/games/unreal/limits.py:21
+#: src/lanpilot/games/unreal/limits.py:22
 #: src/lanpilot/games/valve/common.py:216
 msgid "minutes"
 msgstr "Minuten"
@@ -772,20 +772,20 @@ msgstr "Minuten"
 #: src/lanpilot/games/demo.py:54 src/lanpilot/games/quake3/callofduty.py:36
 #: src/lanpilot/games/quake3/quake3.py:51
 #: src/lanpilot/games/trackmania/common.py:55
-#: src/lanpilot/games/unreal/limits.py:21
+#: src/lanpilot/games/unreal/limits.py:22
 #: src/lanpilot/games/valve/common.py:216
 msgid "Time limit"
 msgstr "Zeitlimit"
 
 #: src/lanpilot/games/demo.py:56 src/lanpilot/games/demo.py:57
 #: src/lanpilot/games/quake3/quake3.py:52
-#: src/lanpilot/games/unreal/limits.py:23
+#: src/lanpilot/games/unreal/limits.py:24
 #: src/lanpilot/games/valve/common.py:217
 msgid "Frag limit"
 msgstr "Fraglimit"
 
 #: src/lanpilot/games/demo.py:58 src/lanpilot/games/quake3/quake3.py:53
-#: src/lanpilot/games/unreal/limits.py:24
+#: src/lanpilot/games/unreal/limits.py:25
 msgid "Capture limit"
 msgstr "Eroberungslimit"
 
@@ -878,8 +878,8 @@ msgstr "Server.RconPassword in der dewrito_prefs.cfg des Servers."
 #: src/lanpilot/games/counterstrike/source.py:113
 #: src/lanpilot/games/eldewrito.py:261 src/lanpilot/games/toxikk/adapter.py:331
 #: src/lanpilot/games/trackmania/common.py:277
-#: src/lanpilot/games/unreal/ut3.py:436
-#: src/lanpilot/games/unreal/webadmin.py:347
+#: src/lanpilot/games/unreal/ut3.py:473
+#: src/lanpilot/games/unreal/webadmin.py:366
 msgid "This map or game type cannot be sent to the server."
 msgstr "Diese Map oder dieser Spielmodus kann nicht an den Server gesendet werden."
 
@@ -913,8 +913,8 @@ msgstr "Der Spieler ist nicht mehr auf dem Server."
 
 #: src/lanpilot/games/eldewrito.py:377 src/lanpilot/games/eldewrito.py:388
 #: src/lanpilot/games/toxikk/adapter.py:441
-#: src/lanpilot/games/unreal/ut3.py:304
-#: src/lanpilot/games/unreal/webadmin.py:201
+#: src/lanpilot/games/unreal/ut3.py:330
+#: src/lanpilot/games/unreal/webadmin.py:205
 msgid "The server did not remove the player."
 msgstr "Der Server hat den Spieler nicht entfernt."
 
@@ -1033,7 +1033,7 @@ msgstr "Zeitlimit pro Runde"
 
 #: src/lanpilot/games/quake3/callofduty.py:38
 #: src/lanpilot/games/quake3/callofduty.py:40
-#: src/lanpilot/games/unreal/limits.py:22
+#: src/lanpilot/games/unreal/limits.py:23
 msgid "Score limit"
 msgstr "Punktelimit"
 
@@ -1072,7 +1072,7 @@ msgstr "Der Server hat diesen Spieler mehrfach gemeldet, daher unternimmt LANPil
 
 #: src/lanpilot/games/quake3/common.py:428
 #: src/lanpilot/games/trackmania/common.py:324
-#: src/lanpilot/games/unreal/limits.py:62
+#: src/lanpilot/games/unreal/limits.py:68
 #: src/lanpilot/games/valve/common.py:252
 msgid "These limits cannot be sent to the server."
 msgstr "Diese Limits können nicht an den Server gesendet werden."
@@ -1085,7 +1085,7 @@ msgstr "Das Spiel kann kein Zeichen dieser Nachricht darstellen."
 msgid "The server adds or removes one bot every ten seconds. On an empty server whose time limit is over, bots come only after a restart of the match."
 msgstr "Der Server holt oder entfernt alle zehn Sekunden einen Bot. Auf einem leeren Server, dessen Zeitlimit abgelaufen ist, kommen Bots erst nach einem Neustart des Matches."
 
-#: src/lanpilot/games/quake3/quake3.py:88 src/lanpilot/games/unreal/ut3.py:313
+#: src/lanpilot/games/quake3/quake3.py:88 src/lanpilot/games/unreal/ut3.py:339
 #: src/lanpilot/games/valve/common.py:243
 #: src/lanpilot/games/valve/common.py:344
 #, python-brace-format
@@ -1094,8 +1094,8 @@ msgstr "Der Server hat den Wert von {name} nicht genannt."
 
 #: src/lanpilot/games/quake3/quake3.py:109
 #: src/lanpilot/games/toxikk/adapter.py:470
-#: src/lanpilot/games/unreal/ut2004.py:181 src/lanpilot/games/unreal/ut3.py:334
-#: src/lanpilot/games/unreal/webadmin.py:292
+#: src/lanpilot/games/unreal/ut2004.py:171 src/lanpilot/games/unreal/ut3.py:360
+#: src/lanpilot/games/unreal/webadmin.py:311
 #: src/lanpilot/games/valve/common.py:367
 msgid "These bot settings cannot be sent to the server."
 msgstr "Diese Bot-Einstellungen können nicht an den Server gesendet werden."
@@ -1143,8 +1143,8 @@ msgid "The server's map list names a map it does not have. A TOXIKK server crash
 msgstr "Die Map-Liste des Servers nennt eine Map, die er nicht hat. Ein TOXIKK-Server stürzt dadurch ab."
 
 #: src/lanpilot/games/toxikk/adapter.py:369
-#: src/lanpilot/games/unreal/ut3.py:247
-#: src/lanpilot/games/unreal/webadmin.py:178
+#: src/lanpilot/games/unreal/ut3.py:273
+#: src/lanpilot/games/unreal/webadmin.py:182
 #: src/lanpilot/games/valve/goldsrc.py:153
 #: src/lanpilot/games/valve/source.py:178
 #, python-brace-format
@@ -1172,25 +1172,25 @@ msgstr "TOXIKK wirft keine Administratoren vom Server."
 msgid "The server did not add or remove the bots."
 msgstr "Der Server hat die Bots nicht hinzugefügt oder entfernt."
 
-#: src/lanpilot/games/toxikk/adapter.py:533
+#: src/lanpilot/games/toxikk/adapter.py:532
 #, python-brace-format
 msgid "LANPilot does not send {command}: it can end the server. Change the map on the server page."
 msgstr "LANPilot sendet {command} nicht: Der Befehl kann den Server beenden. Die Map lässt sich auf der Serverseite wechseln."
 
-#: src/lanpilot/games/toxikk/adapter.py:543
+#: src/lanpilot/games/toxikk/adapter.py:542
 msgid "The command was sent. TOXIKK writes the output only to its own log (UDKGame/Logs/Launch.log)."
 msgstr "Der Befehl wurde gesendet. TOXIKK schreibt die Ausgabe nur in sein eigenes Log (UDKGame/Logs/Launch.log)."
 
-#: src/lanpilot/games/toxikk/adapter.py:637
+#: src/lanpilot/games/toxikk/adapter.py:636
 msgid "Another player uses this player's number as a name, and the server would remove that one instead."
 msgstr "Ein anderer Spieler verwendet die Nummer dieses Spielers als Namen, und der Server würde stattdessen ihn entfernen."
 
-#: src/lanpilot/games/toxikk/adapter.py:647
+#: src/lanpilot/games/toxikk/adapter.py:646
 #: src/lanpilot/web/templates/server.html:164
 msgid "Bots"
 msgstr "Bots"
 
-#: src/lanpilot/games/toxikk/adapter.py:650
+#: src/lanpilot/games/toxikk/adapter.py:649
 msgid "Mutators"
 msgstr "Mutatoren"
 
@@ -1328,127 +1328,131 @@ msgstr "Der Server hat keine Strecke für diesen Spielmodus."
 msgid "The login is not allowed to do this; use the Admin login."
 msgstr "Das Login darf das nicht; das Admin-Login verwenden."
 
-#: src/lanpilot/games/unreal/ut2004.py:69 src/lanpilot/games/unreal/ut3.py:93
-#: src/lanpilot/games/unreal/ut99.py:30
+#: src/lanpilot/games/unreal/limits.py:26
+msgid "Lives"
+msgstr "Leben"
+
+#: src/lanpilot/games/unreal/ut2004.py:67 src/lanpilot/games/unreal/ut3.py:117
+#: src/lanpilot/games/unreal/ut99.py:46
 msgid "WebAdmin port"
 msgstr "WebAdmin-Port"
 
-#: src/lanpilot/games/unreal/ut2004.py:71
+#: src/lanpilot/games/unreal/ut2004.py:69
 msgid "ListenPort in [UWeb.WebServer] of the server's ini file (LinuxGSM: 8075; the game's own default is 80)."
 msgstr "ListenPort in [UWeb.WebServer] der ini-Datei des Servers (LinuxGSM: 8075; der Standard des Spiels ist 80)."
 
-#: src/lanpilot/games/unreal/ut2004.py:79 src/lanpilot/games/unreal/ut99.py:40
-#: src/lanpilot/games/unreal/webadmin.py:77
+#: src/lanpilot/games/unreal/ut2004.py:77 src/lanpilot/games/unreal/ut99.py:56
+#: src/lanpilot/games/unreal/webadmin.py:78
 msgid "Query port"
 msgstr "Query-Port"
 
-#: src/lanpilot/games/unreal/ut2004.py:80
+#: src/lanpilot/games/unreal/ut2004.py:78
 msgid "The GameSpy query port: the game port plus 10 (7787 for game port 7777)."
 msgstr "Der GameSpy-Query-Port: Spiel-Port plus 10 (7787 bei Spiel-Port 7777)."
 
-#: src/lanpilot/games/unreal/ut2004.py:86 src/lanpilot/games/unreal/ut3.py:100
-#: src/lanpilot/games/unreal/ut99.py:47
-#: src/lanpilot/games/unreal/webadmin.py:78
+#: src/lanpilot/games/unreal/ut2004.py:84 src/lanpilot/games/unreal/ut3.py:124
+#: src/lanpilot/games/unreal/ut99.py:63
+#: src/lanpilot/games/unreal/webadmin.py:79
 msgid "WebAdmin user"
 msgstr "WebAdmin-Benutzer"
 
-#: src/lanpilot/games/unreal/ut2004.py:87 src/lanpilot/games/unreal/ut3.py:101
+#: src/lanpilot/games/unreal/ut2004.py:85 src/lanpilot/games/unreal/ut3.py:125
 msgid "With the standard access control the user is admin."
 msgstr "Bei der Standard-Zugriffskontrolle ist der Benutzer admin."
 
-#: src/lanpilot/games/unreal/ut2004.py:92 src/lanpilot/games/unreal/ut3.py:106
-#: src/lanpilot/games/unreal/ut99.py:53
-#: src/lanpilot/games/unreal/webadmin.py:79
+#: src/lanpilot/games/unreal/ut2004.py:90 src/lanpilot/games/unreal/ut3.py:130
+#: src/lanpilot/games/unreal/ut99.py:69
+#: src/lanpilot/games/unreal/webadmin.py:80
 msgid "WebAdmin password"
 msgstr "WebAdmin-Passwort"
 
-#: src/lanpilot/games/unreal/ut2004.py:93
+#: src/lanpilot/games/unreal/ut2004.py:91
 msgid "AdminPassword in [Engine.AccessControl] of the server's ini file."
 msgstr "AdminPassword in [Engine.AccessControl] der ini-Datei des Servers."
 
-#: src/lanpilot/games/unreal/ut2004.py:127
+#: src/lanpilot/games/unreal/ut2004.py:124
 msgid "Bots play only while a person plays, and leave when they are killed. A new difficulty takes effect with the next map."
 msgstr "Bots spielen nur, solange ein Mensch spielt, und gehen, wenn sie getötet werden. Eine neue Schwierigkeit gilt ab der nächsten Map."
 
-#: src/lanpilot/games/unreal/ut2004.py:176
+#: src/lanpilot/games/unreal/ut2004.py:166
 msgid "The WebAdmin did not tell the difficulty of the bots."
 msgstr "Das WebAdmin hat die Schwierigkeit der Bots nicht genannt."
 
-#: src/lanpilot/games/unreal/ut2004.py:194 src/lanpilot/games/unreal/ut3.py:251
+#: src/lanpilot/games/unreal/ut2004.py:184 src/lanpilot/games/unreal/ut3.py:277
 msgid "The WebAdmin did not tell which game is running."
 msgstr "Das WebAdmin hat nicht mitgeteilt, welches Spiel läuft."
 
-#: src/lanpilot/games/unreal/ut3.py:94
+#: src/lanpilot/games/unreal/ut3.py:118
 msgid "ListenPort in [IpDrv.WebServer] of UTWeb.ini (the game's default is 8080)."
 msgstr "ListenPort in [IpDrv.WebServer] der UTWeb.ini (der Standard des Spiels ist 8080)."
 
-#: src/lanpilot/games/unreal/ut3.py:108
+#: src/lanpilot/games/unreal/ut3.py:132
 msgid "AdminPassword in [Engine.AccessControl] of UTGame.ini. The WebAdmin needs bHttpAuth=true in [WebAdmin.WebAdmin]."
 msgstr "AdminPassword in [Engine.AccessControl] der UTGame.ini. Das WebAdmin benötigt bHttpAuth=true in [WebAdmin.WebAdmin]."
 
-#: src/lanpilot/games/unreal/ut3.py:139
+#: src/lanpilot/games/unreal/ut3.py:165
 msgid "The number changes at once. A new difficulty takes effect when LANPilot changes the map or reloads the level; on an empty server the bots then wait for the first person."
 msgstr "Die Anzahl ändert sich sofort. Eine neue Schwierigkeit gilt, sobald LANPilot die Map wechselt oder das Level neu lädt; auf einem leeren Server warten die Bots dann auf den ersten Menschen."
 
-#: src/lanpilot/games/unreal/ut3.py:187 src/lanpilot/games/unreal/ut3.py:383
+#: src/lanpilot/games/unreal/ut3.py:213 src/lanpilot/games/unreal/ut3.py:420
 msgid "The WebAdmin's status page has an unexpected format."
 msgstr "Die Statusseite des WebAdmin hat ein unerwartetes Format."
 
-#: src/lanpilot/games/unreal/ut3.py:207
-#: src/lanpilot/games/unreal/webadmin.py:143
+#: src/lanpilot/games/unreal/ut3.py:233
+#: src/lanpilot/games/unreal/webadmin.py:147
 msgid "The WebAdmin did not list any game types."
 msgstr "Das WebAdmin hat keine Spielmodi aufgelistet."
 
-#: src/lanpilot/games/unreal/ut3.py:296
-#: src/lanpilot/games/unreal/webadmin.py:193
+#: src/lanpilot/games/unreal/ut3.py:322
+#: src/lanpilot/games/unreal/webadmin.py:197
 msgid "This player cannot be removed over the WebAdmin."
 msgstr "Dieser Spieler kann über das WebAdmin nicht entfernt werden."
 
-#: src/lanpilot/games/unreal/ut3.py:370
-msgid "The WebAdmin's console is switched off (bConsoleEnabled in UTWeb.ini)."
-msgstr "Die Konsole des WebAdmin ist ausgeschaltet (bConsoleEnabled in der UTWeb.ini)."
-
-#: src/lanpilot/games/unreal/ut3.py:374
-msgid "The WebAdmin's console page has an unexpected format."
-msgstr "Die Konsolenseite des WebAdmin hat ein unerwartetes Format."
-
-#: src/lanpilot/games/unreal/ut3.py:399
-#: src/lanpilot/games/unreal/webadmin.py:206
-#: src/lanpilot/games/unreal/webadmin.py:285
-msgid "The WebAdmin's player page has an unexpected format."
-msgstr "Die Spielerseite des WebAdmin hat ein unerwartetes Format."
-
-#: src/lanpilot/games/unreal/ut3.py:419
-#: src/lanpilot/games/unreal/webadmin.py:330
+#: src/lanpilot/games/unreal/ut3.py:390 src/lanpilot/games/unreal/ut3.py:456
+#: src/lanpilot/games/unreal/webadmin.py:349
 msgid "The WebAdmin did not tell which game type is running."
 msgstr "Das WebAdmin hat nicht mitgeteilt, welcher Spielmodus läuft."
 
-#: src/lanpilot/games/unreal/ut3.py:458
-#: src/lanpilot/games/unreal/webadmin.py:353
+#: src/lanpilot/games/unreal/ut3.py:407
+msgid "The WebAdmin's console is switched off (bConsoleEnabled in UTWeb.ini)."
+msgstr "Die Konsole des WebAdmin ist ausgeschaltet (bConsoleEnabled in der UTWeb.ini)."
+
+#: src/lanpilot/games/unreal/ut3.py:411
+msgid "The WebAdmin's console page has an unexpected format."
+msgstr "Die Konsolenseite des WebAdmin hat ein unerwartetes Format."
+
+#: src/lanpilot/games/unreal/ut3.py:436
+#: src/lanpilot/games/unreal/webadmin.py:210
+#: src/lanpilot/games/unreal/webadmin.py:304
+msgid "The WebAdmin's player page has an unexpected format."
+msgstr "Die Spielerseite des WebAdmin hat ein unerwartetes Format."
+
+#: src/lanpilot/games/unreal/ut3.py:503
+#: src/lanpilot/games/unreal/webadmin.py:372
 msgid "The WebAdmin did not accept the change."
 msgstr "Das WebAdmin hat die Änderung nicht akzeptiert."
 
-#: src/lanpilot/games/unreal/ut99.py:32
+#: src/lanpilot/games/unreal/ut99.py:48
 msgid "ListenPort in [UWeb.WebServer] of the server's ini file (LinuxGSM: 8076; the game's own default is 80)."
 msgstr "ListenPort in [UWeb.WebServer] der ini-Datei des Servers (LinuxGSM: 8076; der Standard des Spiels ist 80)."
 
-#: src/lanpilot/games/unreal/ut99.py:41
+#: src/lanpilot/games/unreal/ut99.py:57
 msgid "The GameSpy query port: the game port plus 1 (7778 for game port 7777)."
 msgstr "Der GameSpy-Query-Port: Spiel-Port plus 1 (7778 bei Spiel-Port 7777)."
 
-#: src/lanpilot/games/unreal/ut99.py:48
+#: src/lanpilot/games/unreal/ut99.py:64
 msgid "AdminUsername in [UTServerAdmin.UTServerAdmin] of the server's ini file."
 msgstr "AdminUsername in [UTServerAdmin.UTServerAdmin] der ini-Datei des Servers."
 
-#: src/lanpilot/games/unreal/ut99.py:54
+#: src/lanpilot/games/unreal/ut99.py:70
 msgid "AdminPassword in [UTServerAdmin.UTServerAdmin] of the server's ini file."
 msgstr "AdminPassword in [UTServerAdmin.UTServerAdmin] der ini-Datei des Servers."
 
-#: src/lanpilot/games/unreal/ut99.py:76
+#: src/lanpilot/games/unreal/ut99.py:103
 msgid "Bots play only while a person plays, and leave when they are killed. A new difficulty applies to bots that join from then on."
 msgstr "Bots spielen nur, solange ein Mensch spielt, und gehen, wenn sie getötet werden. Eine neue Schwierigkeit gilt für Bots, die ab dann beitreten."
 
-#: src/lanpilot/games/unreal/webadmin.py:237
+#: src/lanpilot/games/unreal/webadmin.py:241
 msgid "The WebAdmin's player page does not add up; a player name may be forged."
 msgstr "Die Spielerseite des WebAdmin ist inkonsistent; ein Spielername könnte gefälscht sein."
 
@@ -2339,6 +2343,10 @@ msgid "Set the limits"
 msgstr "Limits einstellen"
 
 #: src/lanpilot/web/templates/server.html:133
+msgid "LANPilot remembers the limits for this game type and sets them again when it runs. The game also saves them in the server's configuration file, so they count without LANPilot, too."
+msgstr "LANPilot merkt sich die Limits für diesen Spielmodus und setzt sie wieder, wenn er läuft. Das Spiel speichert sie auch selbst in der Konfigurationsdatei des Servers, sie gelten also auch ohne LANPilot."
+
+#: src/lanpilot/web/templates/server.html:133
 msgid "LANPilot remembers the limits for this game type and sets them again when it runs. The server's configuration files stay as they are."
 msgstr "LANPilot merkt sich die Limits für diesen Spielmodus und setzt sie wieder, wenn er läuft. Die Konfigurationsdateien des Servers bleiben unverändert."
 
@@ -2350,6 +2358,10 @@ msgstr "LANPilot merkt sich die Limits und setzt sie nach einem Map-Wechsel oder
 #: src/lanpilot/web/templates/server.html:203
 msgid "Let the server decide"
 msgstr "Server entscheiden lassen"
+
+#: src/lanpilot/web/templates/server.html:140
+msgid "LANPilot then forgets these limits. The game has saved the last values in the server's configuration file, so they stay until somebody changes them."
+msgstr "LANPilot vergisst diese Limits dann. Das Spiel hat die letzten Werte in der Konfigurationsdatei des Servers gespeichert, sie bleiben also, bis jemand sie ändert."
 
 #: src/lanpilot/web/templates/server.html:140
 msgid "LANPilot then forgets these limits. The server's own ones return with a map change or a restart of the server at the latest."

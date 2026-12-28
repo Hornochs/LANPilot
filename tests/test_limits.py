@@ -1,6 +1,7 @@
 """Limits, chat and game types: checking and storing, keeping them in place, actions, page."""
 
 import dataclasses
+import html
 import json
 import time
 from collections.abc import AsyncIterator, Awaitable, Callable, Mapping
@@ -532,6 +533,20 @@ def test_operator_leaves_the_limits_to_the_server(site: TestClient, query: Query
     page = site.get(location).text
     assert "Time limit: 15 minutes" in page  # nothing was sent
     assert "kept by LANPilot" not in page
+
+
+def test_a_game_that_saves_the_limits_itself_is_named(
+    site: TestClient, query: Query, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(DemoAdapter, "limits_saved_by_game", True)
+    server_id = add_demo(site, query)
+    post(site, f"/servers/{server_id}/limits", **FORM)
+
+    page = html.unescape(site.get(f"/servers/{server_id}").text)
+
+    assert "The game also saves them in the server's configuration file" in page
+    assert "so they stay until somebody changes them" in page
+    assert "configuration files stay as they are" not in page
 
 
 def test_releasing_shared_limits_puts_the_servers_own_back(

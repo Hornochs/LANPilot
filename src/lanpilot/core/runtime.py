@@ -92,6 +92,8 @@ class ServerState:
     bots_wanted: BotSettings | None = None
     # Why the settings LANPilot keeps are not in place.
     bots_error: str | None = None
+    # Whether the game writes the limits it runs with into its configuration file.
+    limits_saved_by_game: bool = False
     # The limits the server had when LANPilot last looked, the ones LANPilot keeps in place, and
     # why those are not in place.
     limits: Limits | None = None
@@ -324,6 +326,7 @@ class ServerManager:
             chat_max_length=adapter_class.chat_max_length,
             bot_options=adapter_class.bot_options,
             bots_wanted=bots.load(server.bots, adapter_class.bot_options),
+            limits_saved_by_game=adapter_class.limits_saved_by_game,
             limits_kept=(
                 limits.load(server.limits)
                 if Capability.LIMITS in adapter_class.capabilities

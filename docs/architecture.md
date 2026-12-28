@@ -195,6 +195,7 @@ releases it.
 | `common_game_types` | game types every listed map without a `game_type` can be loaded with |
 | `unplayable_maps` | pattern of maps the server lists although nobody plays them (campaign, tests) |
 | `limits_shared` | whether one set of variables holds the limits of all game types (Quake 3) |
+| `limits_saved_by_game` | whether the game itself saves its limits in its configuration file (UT99, UT3) |
 | `chat_max_length` | the longest message `say()` takes |
 
 | Capability | Method |
@@ -338,8 +339,10 @@ Operators set when a match ends: by time and by frags, captures, points or round
 belong to a **game type**, because 25 frags mean something else than 25 flags. `servers.limits`
 keeps them as JSON, `{"game_types": {name: {key: value}}, "own": {…}}`, and LANPilot sets them
 again on the same occasions as the bots, if the server runs that game type. In a game type nobody
-has set limits for, the server's own values count. **No configuration file changes**: values are
-console variables or options of the next level.
+has set limits for, the server's own values count. LANPilot changes no configuration file: values are
+console variables or options of the next level. UT99 and UT3 save the options in their ini files
+themselves (`limits_saved_by_game`); the page says so, and there the last values stay after an
+operator lets the server decide.
 
 - An operator sees and sets the limits of the game type that runs. The form carries its name; if
   the server runs another one by then, nothing is set. An empty field leaves a value alone.
@@ -347,7 +350,7 @@ console variables or options of the next level.
   what the server had before the first change. It sets those values in the other game types and
   when the operator lets the server decide.
 - Games that take limits only with a level get all kept ones through `keep_limits()`
-  (`UrlLimits`, UT2004 and TOXIKK): they add `?TimeLimit=…?GoalScore=…` to every level LANPilot
+  (`UrlLimits`, the Unreal games and TOXIKK): they add `?TimeLimit=…?GoalScore=…` to every level LANPilot
   loads, or empty options in a game type without kept limits, because options stay in the address.
   `read_limits()` then answers with the values that were set and `pending`.
 
@@ -360,11 +363,12 @@ console variables or options of the next level.
 | Quake III Arena | `timelimit`, `fraglimit` or `capturelimit` | at once |
 | Call of Duty (all) | `scr_<type>_timelimit`, `scr_<type>_scorelimit` | at once; the score of United Offensive's own game types with the next match |
 | UT2004 (stock game types except Assault, Invasion, Last Man Standing) | `?TimeLimit=`, `?GoalScore=` | with the next map LANPilot loads |
+| UT99 (all but Assault) | `?TimeLimit=`, `?FragLimit=` or `?GoalTeamScore=` | with the next map LANPilot loads |
+| UT3 (the six stock game types) | `?TimeLimit=`, `?GoalScore=` | with the next map LANPilot loads |
 | TOXIKK | `?TimeLimit=`, `?GoalScore=` | with the next map LANPilot loads |
 | Trackmania | `Set…Limit` and `SetNbLaps` of the mode | with the next track |
 
-UT99 and UT3 have none: they know the same options, but write their values into the ini file
-themselves. ElDewrito keeps its limits in the files of the game variants, Factorio has no match.
+ElDewrito keeps its limits in the files of the game variants, Factorio has no match.
 
 ### Chat
 

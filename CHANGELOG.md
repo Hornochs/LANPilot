@@ -16,8 +16,8 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   No restart of the server is needed.
 - Limits: operators set how long a match takes and how many frags, points, captures or rounds win it.
   LANPilot keeps the values per game type and sets them again when it runs; the server's
-  configuration files stay as they are. Not on UT99 and UT3, which would write them into theirs, nor
-  on ElDewrito and Factorio. The database gets a new column (migration 0010).
+  configuration files stay as they are, except on UT99 and UT3: these games save the limits in their
+  ini files themselves. Not on ElDewrito and Factorio. The database gets a new column (migration 0010).
 - "Message to everyone": operators write into the chat of every game.
 - LANPilot looks for the images of all maps of a server by itself, not only for the current one.
   Opposing Force maps are looked up on GameTracker.

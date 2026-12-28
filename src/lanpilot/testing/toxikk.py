@@ -115,6 +115,12 @@ class ToxikkSimulator(Ue3Simulator):
         self.desired = 0
         self.difficulty = 2
         self.adds_bots = True
+        #: The limits of the server's configuration and those from the levels' options, which
+        #: stay for the next levels.
+        self.own_limits = {"TimeLimit": 20, "GoalScore": 25}
+        self.limit_options: dict[str, int] = {}
+        #: What the players have read in the chat.
+        self.messages: list[str] = []
         self.travels: list[str] = []
         self._numbers = count(256)
         self.players: list[SimulatedPlayer] = []
@@ -172,9 +178,10 @@ class ToxikkSimulator(Ue3Simulator):
             0x40000002: self.game_class.encode(),
             0x40000003: self.server_name.encode("latin-1"),
         }
+        limits = {**self.own_limits, **self.limit_options}
         numbers = {
-            0x100000F8: 25,
-            0x100000F9: 20,
+            0x100000F8: limits["GoalScore"],
+            0x100000F9: limits["TimeLimit"],
             0x100000F7: sum(player.bot for player in self.players),
         }
         body += struct.pack("!I", len(texts) + len(numbers))
@@ -347,6 +354,7 @@ class ToxikkSimulator(Ue3Simulator):
             elif name in ("quit", "exit", "disconnect", "debug"):
                 self._end()
             elif name == "say":
+                self.messages.append(rest)
                 self.say(rest)
             elif name == "killbots":
                 for player in [player for player in self.players if player.bot]:
@@ -426,6 +434,10 @@ class ToxikkSimulator(Ue3Simulator):
                 key, _, value = option.partition("=")
                 if key.lower() == "game":
                     self.game_class = value
+                elif key in self.own_limits:
+                    self.limit_options.pop(key, None)
+                    if value:
+                        self.limit_options[key] = int(value)
                 elif key.lower() == "difficulty":
                     self.difficulty = int(value)
                 elif key.lower() == "numplay":

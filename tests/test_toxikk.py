@@ -142,7 +142,7 @@ async def test_status_needs_neither_visit_nor_password(server: ToxikkSimulator) 
     assert status.map == MapRef("BL-Foundation")
     assert status.game_type == "Bloodlust"
     assert status.password_protected is False
-    assert status.details == {"Bots": "1", "Score limit": "25", "Time limit": "20 min"}
+    assert status.details == {"Bots": "1"}
     assert server.logins == []
 
 

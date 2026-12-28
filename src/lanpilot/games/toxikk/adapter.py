@@ -18,6 +18,7 @@ in and use the game's console, so LANPilot does the same as a spectator
   before it could be sent. Commands that end the server are refused.
 * Bots fill the server up. The number changes at once (``KillBots``, ``AddBots``), the
   difficulty only with options for the next map, which LANPilot adds when it changes the map.
+* Time and score limit are options for the next map, too; the beacon tells the running ones.
 * There is no ban: it would block an IP address LANPilot cannot see, possibly its own.
 """
 
@@ -57,6 +58,7 @@ from lanpilot.core.transports.udk_beacon import query_beacon
 from lanpilot.games.toxikk.session import Entry, Session, visit
 from lanpilot.games.unreal.common import GAME_CLASS, MAP_NAME
 from lanpilot.games.unreal.discovery import find_beacons
+from lanpilot.games.unreal.limits import SCORE_LIMIT, TIME_LIMIT, UrlLimit, UrlLimits, as_url
 from lanpilot.i18n import M
 
 GAME_CLASS_KEY = "game_class"  # MapRef.extra: the game type to load with the map
@@ -82,6 +84,8 @@ BOT_LEVELS = {
     "7": "Godlike",
 }
 BOT_SKILL_SETTING = 0
+# The same options in all game types; the beacon tells the values.
+URL_LIMITS = (UrlLimit(TIME_LIMIT, "TimeLimit"), UrlLimit(SCORE_LIMIT, "GoalScore"))
 MOST_PLAYERS = 32  # the game's limit for NumPlay
 BOTS_AT_ONCE = 9  # AddBots brings no more; the next one goes on
 BOTS_SECONDS = 3.0
@@ -162,7 +166,7 @@ class ToxikkConnection(ConnectionSettings):
     )
 
 
-class ToxikkAdapter(GameAdapter):
+class ToxikkAdapter(UrlLimits, GameAdapter):
     id = "toxikk"
     name = "TOXIKK"
     family = "toxikk"
@@ -177,6 +181,8 @@ class ToxikkAdapter(GameAdapter):
             Capability.CONSOLE,
             Capability.DISCOVER,
             Capability.BOTS,
+            Capability.LIMITS,
+            Capability.CHAT,
         }
     )
     connection_schema = ToxikkConnection
@@ -355,20 +361,22 @@ class ToxikkAdapter(GameAdapter):
         url = f"{target.key}?Game={target.extra[GAME_CLASS_KEY]}"
         if self._bots is not None:
             url += f"?NumPlay={max(1, self._bots.count)}?Difficulty={self._bots.level}"
-        return url
+        game_type = _game_name(target.extra[GAME_CLASS_KEY]) or ""
+        return url + as_url(self._limit_options(game_type, URL_LIMITS))
 
     async def restart(self, mode: RestartMode) -> None:
         if mode is RestartMode.SOFT:
             raise UnsupportedError(M("{game} cannot restart only the round", game=self.name))
         started = time.monotonic()
-        if self._bots is not None:
+        options = self._bots is not None or bool(self._kept_limits) or self._limits_sent
+        if options:
             await self._look()
         async with self._visit(admin=True) as session:
             found = None
-            if self._bots is not None and self._running is not None:
+            if options and self._running is not None:
                 found = (await _offered(session)).get(self._running)
-            # A plain restart keeps the difficulty; only a change to the same map sets it. In
-            # both cases LANPilot stays, as in change_map().
+            # A plain restart keeps difficulty and limits; only a change to the same map sets
+            # them. In both cases LANPilot stays, as in change_map().
             if found is not None:
                 await session.change_map(self._url(found))
             else:
@@ -488,6 +496,22 @@ class ToxikkAdapter(GameAdapter):
     def forget_bots(self) -> None:
         self._bots = None
         self._bots_hold = False
+
+    # --- limits and chat ---------------------------------------------------------------
+
+    async def _url_limits(self) -> tuple[str, Sequence[UrlLimit], Mapping[str, int | None]]:
+        raw = await self._beacon()
+        values = {TIME_LIMIT.key: "time_limit", SCORE_LIMIT.key: "frag_limit"}
+        running = {
+            key: value if isinstance(value := raw["raw"].get(name), int) and value >= 0 else None
+            for key, name in values.items()
+        }
+        return _game_name(str(raw["game_type"])) or "", URL_LIMITS, running
+
+    async def say(self, message: str) -> None:
+        # The game's console runs what follows "|" as another command.
+        async with self._visit(admin=True) as session:
+            await session.command(f"say {message.replace('|', '/')}")
 
     # --- console -----------------------------------------------------------------------
 
@@ -618,16 +642,9 @@ def _kick_target(entry: Entry, entries: Sequence[Entry]) -> str:
 
 def _details(raw: Mapping[str, Any]) -> dict[str, str]:
     details: dict[str, str] = {}
-    for label, key in (
-        (M("Bots"), "numbots"),
-        (M("Score limit"), "frag_limit"),
-        (M("Time limit"), "time_limit"),
-    ):
-        value = raw.get(key)
-        if isinstance(value, int) and 0 < value < 100_000:
-            details[label] = (
-                M("{minutes} min", minutes=value) if key == "time_limit" else str(value)
-            )
+    bots = raw.get("numbots")
+    if isinstance(bots, int) and 0 < bots < 100_000:
+        details[M("Bots")] = str(bots)
     mutators = [discovery.clean_text(item) for item in raw.get("mutators") or []]
     if listed := [item for item in mutators if item]:
         details[M("Mutators")] = "\n".join(listed[:16])

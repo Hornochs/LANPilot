@@ -1,39 +1,68 @@
 # LANPilot
 
 A web interface for monitoring and remote-controlling game servers at LAN parties: see every
-server on one dashboard, change the map, restart a match and manage players without logging
-into each machine.
+server on one dashboard, change the map, set the map rotation, bots and limits, restart a match
+and manage players without logging into each machine.
 
-> **Status: 1.0.** Accounts, server management, live dashboard, map changes and
-> restarts, player list with kick and ban, an optional console for administrators, map
-> images (uploaded or found online), an on-demand LAN scan that finds servers without
-> passwords, an English and German interface, and distribution packages. Working games:
-> **Counter-Strike 1.6, Source, Global Offensive and 2**, **TrackMania Nations/United
-> Forever** and **TrackMania Original/Sunrise/Nations ESWC**, **Unreal Tournament 99,
-> 2004 and 3**, **Quake III Arena and Call of Duty 1, United Offensive, 2, 4 and World at
-> War**, **ElDewrito**, **Factorio** and **TOXIKK** (player management not yet on CS2). More
-> games come next.
-> Progress is tracked in [docs/ROADMAP.md](docs/ROADMAP.md).
+> **Status: stable, in active development.** Working games: **Counter-Strike** (1.6, Condition Zero,
+> Source, Global Offensive, 2), **Half-Life** and its relatives (Deathmatch, Opposing Force, Team
+> Fortress Classic, Day of Defeat, and Day of Defeat: Source, Half-Life 2: Deathmatch, Team Fortress
+> 2), **TrackMania** (Nations/United Forever, Original, Sunrise, Nations ESWC), **Unreal Tournament**
+> (99, 2004, 3), **Quake III Arena**, **Call of Duty** (1, United Offensive, 2, 4, World at War),
+> **ElDewrito**, **Factorio** and **TOXIKK**. More games come next.
+> Progress is tracked in [docs/ROADMAP.md](docs/ROADMAP.md), what is new in
+> [CHANGELOG.md](CHANGELOG.md).
 
 ![The LANPilot dashboard with a card for each server](docs/images/dashboard.png)
-
-![A server page: status, map preview, players with kick and ban, map change and restarts](docs/images/server.png)
 
 ## What LANPilot does
 
 - **Dashboard** with one card per server: game, current map with a preview image, player
   count and status, updated live.
-- **Control** per server, as far as the game supports it: change map from a searchable list of
-  the maps installed on that server, soft restart (restart the round or match), hard restart
-  (reload the level), player list with kick and ban, and a raw console for administrators.
+- **Maps and game types**: change the map from a searchable list of the maps installed on that
+  server, or switch to another game type together with a map that goes with it.
+- **Map rotation**: set which maps are played and in which order, or only which one comes next.
+- **Bots**: how many play and how strong they are.
+- **Limits**: how long a match takes and how many frags, points or rounds win it.
+- **Message to everyone** in the game's chat.
+- **Restart** the round or match, or reload the level.
+- **Players**: a list with kick and ban, and a raw console for administrators.
 - **LAN scan** on request: finds the game servers in the configured networks without
   passwords and adds them with a pre-filled form.
 - **Map images** fetched from community sources, cached locally and pre-loadable for LAN
-  parties without internet access. The pictures of the TOXIKK maps come with LANPilot.
+  parties without internet access. Pictures of the TOXIKK maps and of about 125 maps no online
+  source has come with LANPilot.
 - **Accounts** with username and password, three roles (admin, operator, viewer) and an audit
   log of every action.
 - **Interface in English and German**, chosen per user or by the browser.
 - **Packages** for Debian/Ubuntu (`.deb`), Fedora/RHEL (`.rpm`) and Arch Linux.
+
+What a server page offers depends on the game; [the table below](#what-works-with-which-game)
+says which game can do what.
+
+### The server page
+
+Status, map and players, updated live:
+
+![A server page: status with map preview, next map, bots and limits, and the players with kick and ban](docs/images/server.png)
+
+Below them the controls. LANPilot remembers bots, limits and the map rotation and sets them again
+after a map change or a restart of the server, until "Let the server decide" ends that:
+
+![The controls: change map and game type, map rotation, restart, limits, message to everyone, bots](docs/images/server-controls.png)
+
+### Map rotation
+
+Drag the maps into the order they are to be played, or let one of them come next without ending
+the running match. The list can be downloaded as the game's own configuration file, for the server
+or for a playbook that sets it up.
+
+![The map rotation of a Counter-Strike 1.6 server, with the finished mapcycle.txt](docs/images/map-rotation.png)
+
+LANPilot compares its list with the one on the server. If somebody else changed that, for example
+an Ansible playbook, LANPilot leaves it alone and asks:
+
+![The server has another rotation: LANPilot's list and the server's side by side](docs/images/map-rotation-changed.png)
 
 ## Design principles
 
@@ -61,10 +90,41 @@ into each machine.
 | Quake III Arena, Call of Duty, United Offensive, Call of Duty 2, Call of Duty 4 (CoD4X), World at War | Quake 3 RCON + getstatus (UDP) | **supported** ([details](docs/games/quake3.md)) |
 | Jedi Knight | Quake 3 RCON (UDP) | planned |
 | ElDewrito (Halo Online) | WebSocket RCON + HTTP status | **supported** ([details](docs/games/eldewrito.md)) |
-| Factorio | Source RCON (TCP) + LAN announcement | **supported**: status, players, kick/ban, console (refuses commands that disable achievements), opt-in restart, LAN scan ([details](docs/games/factorio.md)) |
-| TOXIKK (LAN mode) | the game's own connection (UDP) + LAN beacon | **supported**: status, map and game type change, restart, players, kick, console without output, LAN scan, bundled map pictures ([details](docs/games/toxikk.md)) |
+| Factorio | Source RCON (TCP) + LAN announcement | **supported**: status, players, kick/ban, chat message, console (refuses commands that disable achievements), opt-in restart, LAN scan ([details](docs/games/factorio.md)) |
+| TOXIKK (LAN mode) | the game's own connection (UDP) + LAN beacon | **supported**: status, map and game type change, restart, bots, limits, chat message, players, kick, console without output, LAN scan, bundled map pictures ([details](docs/games/toxikk.md)) |
 | Battlefield 2, Halo 1, Serious Sam | game-specific | planned |
 | Renegade X, and games without any remote control | none usable ([why](docs/research/remote-control-protocols.md#other-games)) | not supported |
+
+### What works with which game
+
+| Game | Game types | Bots | Limits | Map rotation | Message |
+|---|---|---|---|---|---|
+| Counter-Strike 1.6 (`cs16`) | – | – | ✔ | saved | ✔ |
+| Counter-Strike: Condition Zero (`czero`) | – | ✔ | ✔ | saved | ✔ |
+| Half-Life Deathmatch (`hldm`), Opposing Force (`opfor`), Team Fortress Classic (`tfc`), Day of Defeat (`dod`) | – | – | ✔ | saved | ✔ |
+| Counter-Strike: Source (`css`), Team Fortress 2 (`tf2`) | – | ✔ | ✔ | steered | ✔ |
+| Counter-Strike: Global Offensive (`csgo`), Counter-Strike 2 (`cs2`) | ✔ | ✔ | ✔ | steered | ✔ |
+| Day of Defeat: Source (`dods`), Half-Life 2: Deathmatch (`hl2dm`) | – | – | ✔ | steered | ✔ |
+| Unreal Tournament 99 (`ut99`), 2004 (`ut2004`) | ✔ | ✔ | ✔ | saved | ✔ |
+| Unreal Tournament 3 (`ut3`) | ✔ | ✔ | ✔ | file only | ✔ |
+| Quake III Arena (`q3a`) | ✔ | ✔ | ✔ | steered | ✔ |
+| Call of Duty (`cod`), United Offensive (`coduo`), 2 (`cod2`), 4 (`cod4`), World at War (`codwaw`) | ✔ | – | ✔ | set again | ✔ |
+| TrackMania Forever (`tmforever`), Original/Sunrise/Nations ESWC (`tmsunrise`) | ✔ | – | ✔ | set again | ✔ |
+| TOXIKK (`toxikk`) | ✔ | ✔ | ✔ | – | ✔ |
+| ElDewrito (`eldewrito`) | ✔ | – | – | – | ✔ |
+| Factorio (`factorio`) | – | – | – | – | ✔ |
+
+Map rotation:
+
+- **saved**: the server keeps the list in its own file; it also counts without LANPilot.
+- **set again**: the server forgets the list when it restarts; LANPilot then sets it again.
+- **steered**: LANPilot names the next map after every map change. Without LANPilot the server
+  follows its own list, and LANPilot does not notice when somebody changes that one.
+- **file only**: LANPilot shows the list and provides the file; you put it on the server.
+- **–**: the players vote on the next map (TOXIKK, ElDewrito), or there are no matches (Factorio).
+
+Every game can restart the match or the level and has a player list with kick (not yet
+Counter-Strike 2); all but Factorio change maps.
 
 ### TOXIKK
 
@@ -72,7 +132,7 @@ TOXIKK has no remote control of its own: its admin commands exist only inside th
 LANPilot joins the server as a spectator, without the game and without Steam, and gives the
 commands from there. The server has to run in LAN mode (`?bIsLanMatch=true`).
 
-![A TOXIKK server with its map preview, bots, map change and restart](docs/images/toxikk-server.png)
+![A TOXIKK server with its map preview, bots, limits, map and game type change](docs/images/toxikk-server.png)
 
 ![The pictures of the TOXIKK maps, supplied with LANPilot](docs/images/toxikk-maps.png)
 
@@ -84,7 +144,8 @@ Packages for Debian/Ubuntu, Fedora/Rocky and Arch Linux are available from [repo
 - [docs/installation.md](docs/installation.md) – packages, first start, backup, upgrade
 - [docs/configuration.md](docs/configuration.md) – all settings, accounts and roles
 - [docs/reverse-proxy.md](docs/reverse-proxy.md) – Nginx, Caddy, Traefik, or none
-- [docs/adapters.md](docs/adapters.md) – adding support for a game
+- [docs/adapters.md](docs/adapters.md) – adding support for a game, with bots, limits, map rotation
+  and chat
 - [docs/ROADMAP.md](docs/ROADMAP.md) – phases, numbered steps and current status
 - [docs/architecture.md](docs/architecture.md) – how LANPilot is built
 - [docs/security.md](docs/security.md) – threat model and residual risks
@@ -112,5 +173,6 @@ python3 -m venv .venv
 
 ## License
 
-[MIT](LICENSE), except for the bundled pictures of the TOXIKK maps, which are © REAKKTOR.
-Third-party material and code provenance are listed in [NOTICE.md](NOTICE.md).
+[MIT](LICENSE), except for the bundled map pictures and the screenshots that show maps: they
+belong to the owners of the games. Third-party material and code provenance are listed in
+[NOTICE.md](NOTICE.md).

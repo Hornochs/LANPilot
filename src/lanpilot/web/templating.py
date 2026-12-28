@@ -12,6 +12,7 @@ from starlette.responses import Response
 
 from lanpilot import __version__, i18n
 from lanpilot.auth import roles
+from lanpilot.core import catalog
 from lanpilot.core.map_images import bundled_image
 from lanpilot.i18n import M
 
@@ -44,6 +45,14 @@ NOTICES = {
     ),
     "limits_set_next_map": M("The limits were set. They take effect with the next map."),
     "limits_released": M("The server decides about its limits again."),
+    "rotation_set": M("The map rotation was set."),
+    "rotation_stored": M(
+        "The map rotation was saved. This game's server takes it only from its configuration: "
+        "put the file below in place."
+    ),
+    "rotation_adopted": M("LANPilot has taken over the server's map rotation."),
+    "rotation_released": M("The server decides about its map rotation again."),
+    "next_map_set": M("The next map was set. The match that runs goes on."),
     "message_sent": M("The message was sent to the server's chat."),
     "maps_refreshed": M("The map list was read from the server again."),
     "image_saved": M("The map image has been saved."),
@@ -112,6 +121,7 @@ def render(
 
     values: dict[str, Any] = {
         "map_image_url": map_image_url,
+        "named_map": catalog.load().named,
         "auth": auth,
         "language": i18n.current(),
         "languages": i18n.LANGUAGES,

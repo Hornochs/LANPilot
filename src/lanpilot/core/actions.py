@@ -22,7 +22,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from lanpilot import audit, i18n
 from lanpilot.auth.roles import Role
-from lanpilot.core import bots, limits, maps, servers
+from lanpilot.core import bots, limits, maps, rotation, servers
 from lanpilot.core.adapters import (
     AdapterError,
     BotMode,
@@ -31,11 +31,23 @@ from lanpilot.core.adapters import (
     CommandRejectedError,
     GameAdapter,
     Limits,
+    MapRef,
     Player,
     RestartMode,
+    Rotation,
+    RotationFile,
+    RotationStorage,
 )
 from lanpilot.core.limits import KeptLimits
-from lanpilot.core.runtime import INTERNAL_ERROR, ServerBusyError, ServerManager
+from lanpilot.core.rotation import KeptRotation, KeptRotations, Standing
+from lanpilot.core.runtime import (
+    INTERNAL_ERROR,
+    ServerBusyError,
+    ServerManager,
+    ServerState,
+    rotation_detail,
+)
+from lanpilot.db.models import ServerMap
 from lanpilot.i18n import M
 
 logger = logging.getLogger(__name__)
@@ -413,6 +425,275 @@ class Actions:
         server.limits = limits.dump(kept)
         await db.flush()
 
+    # --- the order of the maps ------------------------------------------------------------
+
+    async def look_at_rotation(self, server_id: int) -> str | None:
+        """Read the order of the maps for a page. Returns why that failed, if it did; reading
+        only, so no audit entry."""
+        state = self._manager.state(server_id)
+        if state is None or not state.usable or not state.can(Capability.ROTATION):
+            return None
+
+        async def operation(adapter: GameAdapter) -> None:
+            self._manager.rotation_read(server_id, await adapter.read_rotation())
+
+        try:
+            await self._manager.call(server_id, operation, seconds=ACTION_TIMEOUT_SECONDS)
+        except ServerBusyError:
+            return BUSY
+        except TimeoutError:
+            return M("The server did not answer in time.")
+        except AdapterError as exc:
+            return i18n.message_of(exc) or type(exc).__name__
+        except LookupError:
+            return None
+        except Exception:
+            logger.exception("reading the rotation of server %s failed unexpectedly", server_id)
+            return INTERNAL_ERROR
+        self._manager.poll_soon(server_id)  # it may have to be set right
+        return None
+
+    async def offered_maps(
+        self, db: AsyncSession, state: ServerState, game_type: str
+    ) -> list[MapRef]:
+        """The maps that can be put into a server's rotation."""
+        runtime = self._manager.get(state.server_id)
+        adapter = runtime.adapter if runtime is not None else None
+        if adapter is None:
+            return []
+
+        def fits(row: ServerMap) -> bool:
+            return adapter.playable(row.key) and adapter.in_rotation(maps.to_ref(row))
+
+        return rotation.offered(
+            await maps.list_maps(db, state.server_id),
+            state.rotation_scope,
+            game_type,
+            state.common_game_types,
+            fits,
+        )
+
+    async def set_rotation(
+        self, actor: Actor, server_id: int, game_type: str, wanted: Sequence[tuple[str, str]]
+    ) -> str:
+        """Set the order of the maps and keep it. ``wanted`` are map name and game type of every
+        entry; ``game_type`` is the one whose list the operator saw."""
+        async with self._sessionmaker() as db:
+            state = self._manager.state(server_id)
+            if state is None:
+                raise ActionError(M("This server does not exist."), status=404)
+            known = await self.offered_maps(db, state, game_type)
+            kept = state.rotations_kept.get(game_type)
+            known += kept.maps if kept is not None else ()
+            if state.rotation is not None and state.rotation.game_type == game_type:
+                known += rotation.cleaned(state.rotation.maps)  # e.g. a list to start from
+            try:
+                chosen = rotation.check(wanted, known, state.rotation_scope)
+            except rotation.RotationError as exc:
+                # Nothing was sent anywhere, so there is nothing to audit.
+                raise ActionError(i18n.message_of(exc), status=400) from None
+
+            async def operation(adapter: GameAdapter, db: AsyncSession) -> str:
+                before = await self._rotation_of(adapter, game_type)
+                running = _running(self._manager.state(server_id))
+                lists = await self._kept_rotations(db, server_id)
+                kept = lists.get(game_type)
+                if kept is None:
+                    kept = KeptRotation((), rotation.cleaned(before.maps), before.source)
+                elif rotation.standing(kept, before, _storage(adapter)) is Standing.DIFFERENT:
+                    # Somebody gave the server another list: that is its own from now on.
+                    kept = replace(
+                        kept, own=rotation.cleaned(before.maps), own_source=before.source
+                    )
+                kept = kept.with_maps(chosen, running)
+                await self._put_rotation(adapter, db, server_id, lists, game_type, kept)
+                return "The map rotation was set."
+
+            return await self._perform(
+                actor,
+                server_id,
+                action="server.set_rotation",
+                required_role=Role.OPERATOR,
+                capability=Capability.ROTATION,
+                detail=rotation_detail(game_type[:100], KeptRotation(chosen)),
+                operation=operation,
+                db=db,
+            )
+
+    async def play_next(
+        self, actor: Actor, server_id: int, game_type: str, key: str, entry_type: str
+    ) -> str:
+        """Let the rotation go on with one of its maps when the match that runs is over."""
+
+        async def operation(adapter: GameAdapter, db: AsyncSession) -> str:
+            if not adapter.rotation_takes_next or _storage(adapter) is RotationStorage.BY_HAND:
+                raise CommandRejectedError(M("This game cannot be told which map comes next."))
+            before = await self._rotation_of(adapter, game_type)
+            lists = await self._kept_rotations(db, server_id)
+            kept = lists.get(game_type)
+            wanted = MapRef(key, None, entry_type or None)
+            identities = [rotation.identity(item) for item in kept.maps] if kept else []
+            if kept is None or rotation.identity(wanted) not in identities:
+                raise CommandRejectedError(M("This map is no longer in the rotation."))
+            if rotation.standing(kept, before, _storage(adapter)) is Standing.DIFFERENT:
+                raise CommandRejectedError(
+                    M("The server has another map rotation by now. Decide first which one counts.")
+                )
+            kept = kept.with_next(identities.index(rotation.identity(wanted)))
+            await self._put_rotation(adapter, db, server_id, lists, game_type, kept)
+            return f"{kept.next.label} comes next."
+
+        async with self._sessionmaker() as db:
+            return await self._perform(
+                actor,
+                server_id,
+                action="server.play_next",
+                required_role=Role.OPERATOR,
+                capability=Capability.ROTATION,
+                detail={"map": key[:200], "game_type": entry_type[:100] or game_type[:100]},
+                operation=operation,
+                db=db,
+            )
+
+    async def adopt_rotation(self, actor: Actor, server_id: int, game_type: str) -> str:
+        """Take over the list the server has. Nothing is sent."""
+        detail: dict[str, object] = {}
+
+        async def operation(adapter: GameAdapter, db: AsyncSession) -> str:
+            before = await self._rotation_of(adapter, game_type)
+            found = rotation.cleaned(before.maps)
+            if not found:
+                raise CommandRejectedError(M("The server has no map rotation to take over."))
+            lists = await self._kept_rotations(db, server_id)
+            running = _running(self._manager.state(server_id))
+            kept = KeptRotation(found, found, before.source).with_maps(found, running)
+            detail.update(rotation_detail(game_type[:100], kept))
+            lists = {**lists, game_type: kept}
+            await self._store_rotations(db, server_id, lists)
+            self._manager.rotation_decided(server_id, lists, before)
+            return "The server's map rotation was taken over."
+
+        async with self._sessionmaker() as db:
+            return await self._perform(
+                actor,
+                server_id,
+                action="server.adopt_rotation",
+                required_role=Role.OPERATOR,
+                capability=Capability.ROTATION,
+                detail=detail,
+                operation=operation,
+                db=db,
+            )
+
+    async def release_rotation(self, actor: Actor, server_id: int, game_type: str) -> str:
+        """Leave the order of the maps to the server again. It gets back the list it had, unless
+        somebody has given it another one meanwhile."""
+
+        async def operation(adapter: GameAdapter, db: AsyncSession) -> str:
+            before = await self._rotation_of(adapter, game_type)
+            lists = dict(await self._kept_rotations(db, server_id))
+            kept = lists.pop(game_type, None)
+            storage = _storage(adapter)
+            current = before
+            if (
+                kept is not None
+                and storage is not RotationStorage.BY_HAND
+                and rotation.standing(kept, before, storage) is Standing.IN_PLACE
+                and (kept.own != kept.maps or storage is RotationStorage.STEERED)
+                # An empty list in a file would leave the server without maps.
+                and (kept.own or storage is not RotationStorage.FILE)
+            ):
+                await adapter.set_rotation(kept.own, 0, kept.own_source)
+                current = await adapter.read_rotation()
+                if not rotation.same_order(kept.own, rotation.cleaned(current.maps)):
+                    raise CommandRejectedError(
+                        M("The server did not take its earlier map rotation back.")
+                    )
+            await self._store_rotations(db, server_id, lists)
+            self._manager.rotation_decided(server_id, lists, current)
+            return "The server decides about its map rotation."
+
+        async with self._sessionmaker() as db:
+            return await self._perform(
+                actor,
+                server_id,
+                action="server.release_rotation",
+                required_role=Role.OPERATOR,
+                capability=Capability.ROTATION,
+                detail={"game_type": game_type[:100]},
+                operation=operation,
+                db=db,
+            )
+
+    async def rotation_file(self, server_id: int, game_type: str) -> RotationFile | None:
+        """The kept rotation, or else the server's, as a file for its configuration."""
+        runtime = self._manager.get(server_id)
+        if runtime is None or runtime.adapter is None:
+            return None
+        state = runtime.state
+        kept = state.rotations_kept.get(game_type)
+        chosen: tuple[MapRef, ...] = kept.maps if kept is not None else ()
+        if kept is None and state.rotation is not None and state.rotation.game_type == game_type:
+            chosen = rotation.cleaned(state.rotation.maps)
+        if not chosen or not state.can(Capability.ROTATION):
+            return None
+        try:
+            return await runtime.adapter.rotation_file(chosen, game_type)
+        except AdapterError as exc:
+            raise ActionError(i18n.message_of(exc) or type(exc).__name__, status=502) from exc
+
+    async def _put_rotation(
+        self,
+        adapter: GameAdapter,
+        db: AsyncSession,
+        server_id: int,
+        lists: KeptRotations,
+        game_type: str,
+        kept: KeptRotation,
+    ) -> None:
+        """Send one list, read it back, and store it once the server has it."""
+        storage = _storage(adapter)
+        current = None
+        if storage is not RotationStorage.BY_HAND:
+            await adapter.set_rotation(kept.maps, kept.next_index)
+            current = await adapter.read_rotation()
+            taken = rotation.standing(kept, current, storage) is Standing.IN_PLACE
+            if current.next is not None and adapter.rotation_takes_next:
+                taken = taken and rotation.same_map(current.next, kept.next)
+            elif storage is RotationStorage.STEERED:
+                taken = False
+            if not taken:
+                raise CommandRejectedError(M("The server did not take the map rotation over."))
+        lists = {**lists, game_type: kept}
+        await self._store_rotations(db, server_id, lists)
+        self._manager.rotation_decided(server_id, lists, current)
+
+    @staticmethod
+    async def _rotation_of(adapter: GameAdapter, game_type: str) -> Rotation:
+        current = await adapter.read_rotation()
+        if current.game_type != game_type:
+            raise CommandRejectedError(
+                M("The server runs another game type by now. Check the rotation and try again.")
+            )
+        return current
+
+    @staticmethod
+    async def _kept_rotations(db: AsyncSession, server_id: int) -> KeptRotations:
+        server = await servers.get_server(db, server_id)
+        if server is None:
+            raise LookupError(server_id)
+        # Not a copy from before the lock: the poll loop writes how far the list was played.
+        await db.refresh(server)
+        return rotation.load(server.rotation)
+
+    @staticmethod
+    async def _store_rotations(db: AsyncSession, server_id: int, kept: KeptRotations) -> None:
+        server = await servers.get_server(db, server_id)
+        if server is None:
+            raise LookupError(server_id)
+        server.rotation = rotation.dump(kept)
+        await db.flush()
+
     async def say(self, actor: Actor, server_id: int, message: str) -> str:
         """Show a message to everybody on the server."""
         state = self._manager.state(server_id)
@@ -620,6 +901,19 @@ class Actions:
                 operation=operation,
                 db=db,
             )
+
+
+def _storage(adapter: GameAdapter) -> RotationStorage:
+    storage = adapter.rotation_storage
+    assert storage is not None  # noqa: S101 - validate_adapter_class() has checked it
+    return storage
+
+
+def _running(state: ServerState | None) -> MapRef | None:
+    """The map that runs, with its game type."""
+    if state is None or state.status is None or state.status.map is None:
+        return None
+    return replace(state.status.map, game_type=state.status.game_type)
 
 
 def clean_text(text: str, limit: int) -> str:

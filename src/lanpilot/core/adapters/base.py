@@ -46,6 +46,7 @@ class Capability(StrEnum):
     BOTS = "bots"  # read_bots() and set_bots(); needs bot_options
     LIMITS = "limits"  # read_limits() and set_limits(): when a match ends
     CHAT = "chat"  # say()
+    ROTATION = "rotation"  # read_rotation() and rotation_file(); set_rotation()
 
 
 class RestartMode(StrEnum):
@@ -56,6 +57,23 @@ class RestartMode(StrEnum):
 class BotMode(StrEnum):
     FILL = "fill"  # bots fill the server up to a number of players and leave as people join
     FIXED = "fixed"  # a fixed number of bots, however many people play
+
+
+class RotationStorage(StrEnum):
+    """Where the order of the maps lives, and so what LANPilot does when it differs."""
+
+    FILE = "file"  # the server saves it itself: it stays without LANPilot
+    MEMORY = "memory"  # the running server has it: a restart brings back the configured one
+    STEERED = "steered"  # LANPilot names the next map after every map change
+    BY_HAND = "by_hand"  # LANPilot can only read it; people put the file in place
+
+
+class RotationScope(StrEnum):
+    """What the maps of a rotation have to do with game types."""
+
+    PLAIN = "plain"  # one list of maps, without game types
+    MIXED = "mixed"  # one list, and every entry names its game type
+    PER_GAME_TYPE = "per_game_type"  # every game type has a list of its own
 
 
 class AdapterError(Exception):
@@ -172,6 +190,34 @@ class Limits:
 
 
 @dataclass(frozen=True)
+class Rotation:
+    """The order of the maps the server has now, as ``read_rotation()`` returns it."""
+
+    #: The game type the list belongs to, as in ``ServerStatus.game_type``; "" unless the
+    #: adapter keeps one list per game type.
+    game_type: str
+    #: The maps in the order they are played, ``game_type`` set only with
+    #: ``RotationScope.MIXED``. Where it starts does not matter. ``STEERED``: empty.
+    maps: tuple[MapRef, ...]
+    #: The map the server will load next; ``None`` if it does not tell. ``STEERED``: ``None``
+    #: means that no map has been named.
+    next: MapRef | None = None
+    #: The text the list was read from, if it says more than the maps (comments in a file).
+    #: ``set_rotation()`` gets it back when the server is to have its own list again.
+    source: str = ""
+
+
+@dataclass(frozen=True)
+class RotationFile:
+    """A rotation in the form the game's own configuration has it."""
+
+    name: str
+    text: str
+    #: Where it belongs and what else is needed, made with M().
+    hint: str
+
+
+@dataclass(frozen=True)
 class ServerStatus:
     name: str
     players: int
@@ -250,6 +296,7 @@ _CAPABILITY_METHODS: dict[Capability, tuple[str, ...]] = {
     Capability.BOTS: ("read_bots", "set_bots"),
     Capability.LIMITS: ("read_limits", "set_limits"),
     Capability.CHAT: ("say",),
+    Capability.ROTATION: ("read_rotation", "rotation_file"),
 }
 MAX_BOTS = 256
 MAX_CHAT_LENGTH = 200
@@ -284,6 +331,14 @@ class GameAdapter(ABC):
     #: Whether the game itself saves the limits it runs with in its configuration file, so they
     #: also count without LANPilot. The user interface says so.
     limits_saved_by_game: ClassVar[bool] = False
+    #: How the order of the maps is kept; required with ``Capability.ROTATION``.
+    rotation_storage: ClassVar[RotationStorage | None] = None
+    rotation_scope: ClassVar[RotationScope] = RotationScope.PLAIN
+    #: Whether ``set_rotation()`` can say which map comes next. If not, the game itself goes on
+    #: behind the map that runs.
+    rotation_takes_next: ClassVar[bool] = True
+    #: What operators should know about it, e.g. that players vote on the next map.
+    rotation_hint: ClassVar[str] = ""
     #: The longest chat message ``say()`` takes.
     chat_max_length: ClassVar[int] = 120
 
@@ -393,6 +448,35 @@ class GameAdapter(ABC):
         """
         raise UnsupportedError(M("{game} has no chat LANPilot can write to", game=self.name))
 
+    async def read_rotation(self) -> Rotation:
+        """Return the order of the maps the server has now.
+
+        LANPilot compares it with the one an operator set: after a map change, when the server
+        comes back, and when somebody opens the page.
+        """
+        raise UnsupportedError(M("{game} has no map rotation LANPilot can read", game=self.name))
+
+    async def set_rotation(self, maps: Sequence[MapRef], first: int = 0, source: str = "") -> None:
+        """Give the server this order; ``maps[first]`` is the one to be played next.
+
+        LANPilot reads it back afterwards. The map that runs goes on. ``source`` is
+        ``Rotation.source`` as read before, when the server gets its own list back; the adapter
+        may ignore it. ``maps`` is empty only then. ``STEERED``: only the next map is sent, and
+        an empty list gives the choice back to the server. Implemented by every adapter that
+        declares ``Capability.ROTATION``, except with ``RotationStorage.BY_HAND``.
+        """
+        raise UnsupportedError(M("{game} has no map rotation LANPilot can set", game=self.name))
+
+    async def rotation_file(self, maps: Sequence[MapRef], game_type: str) -> RotationFile:
+        """The rotation as a file for the server's configuration. Needs no connection where
+        that is possible; ``game_type`` is the list's, see ``Rotation.game_type``."""
+        raise UnsupportedError(M("{game} has no map rotation LANPilot can read", game=self.name))
+
+    @classmethod
+    def in_rotation(cls, item: MapRef) -> bool:
+        """Whether a map of the server's list can be part of a rotation."""
+        return True
+
     @classmethod
     async def discover(
         cls, networks: Sequence[IPv4Network], wait: float
@@ -447,8 +531,18 @@ def validate_adapter_class(cls: type[GameAdapter]) -> None:
         if implemented and not declared:
             raise TypeError(f"{where}: implements {method}() but declares no capability for it")
     _validate_bot_options(cls, where)
+    _validate_rotation(cls, where, overriding)
     if not 1 <= cls.chat_max_length <= MAX_CHAT_LENGTH:
         raise TypeError(f"{where}: chat_max_length must be between 1 and {MAX_CHAT_LENGTH}")
+
+
+def _validate_rotation(cls: type[GameAdapter], where: str, overriding: Sequence[type]) -> None:
+    storage = cls.rotation_storage
+    if (Capability.ROTATION in cls.capabilities) != (storage is not None):
+        raise TypeError(f"{where}: Capability.ROTATION and rotation_storage belong together")
+    sets = any("set_rotation" in vars(base) for base in overriding)
+    if sets != (storage not in (None, RotationStorage.BY_HAND)):
+        raise TypeError(f"{where}: set_rotation() does not fit rotation_storage {storage}")
 
 
 def _validate_bot_options(cls: type[GameAdapter], where: str) -> None:

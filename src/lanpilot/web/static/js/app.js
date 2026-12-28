@@ -140,7 +140,133 @@
     });
   }
 
+  // <form data-rotation>: a list of maps to put into order. The <template> holds an empty
+  // entry; every entry carries its value in a hidden field, so the order of the elements is
+  // what is sent.
+  function rotations(root) {
+    root.querySelectorAll("form[data-rotation]").forEach(function (form) {
+      var list = form.querySelector(".rotation-list");
+      var blank = form.querySelector("template").content.querySelector("li");
+      var picker = form.querySelector("#add_map");
+      var dragged = null;
+      var known = {};
+      if (picker) {
+        picker.querySelectorAll("option").forEach(function (option) {
+          known[option.value] = Object.assign({}, option.dataset);
+        });
+      }
+
+      function entryOf(value) {
+        return Array.prototype.filter.call(list.children, function (item) {
+          return item.querySelector("input").value === value;
+        })[0];
+      }
+
+      function changed() {
+        form.querySelector("[data-empty]").hidden = list.children.length > 0;
+        form.querySelector("[data-changed]").hidden = false;
+        // They work with the list as it is stored.
+        list.querySelectorAll("[data-play]").forEach(function (button) {
+          button.disabled = true;
+        });
+      }
+
+      function add(value) {
+        var map = known[value];
+        if (!map) {
+          return;
+        }
+        var present = entryOf(value);
+        if (present) {
+          present.classList.add("present");
+          window.setTimeout(function () {
+            present.classList.remove("present");
+          }, 1200);
+          return;
+        }
+        var item = document.importNode(blank, true);
+        item.querySelector("input").value = value;
+        item.querySelector("strong").textContent = map.label;
+        item.querySelector(".rotation-name .muted").textContent = map.type;
+        if (map.image) {
+          var image = document.createElement("img");
+          image.src = map.image;
+          image.alt = "";
+          item.querySelector(".map-art").classList.add("has-image");
+          item.querySelector(".map-art").appendChild(image);
+        }
+        list.appendChild(item);
+        changed();
+      }
+
+      form.addEventListener("click", function (event) {
+        var button = event.target.closest("button");
+        if (!button || button.type !== "button") {
+          return;
+        }
+        var item = button.closest("li");
+        if (button.hasAttribute("data-add")) {
+          add(picker.value);
+        } else if (button.hasAttribute("data-add-all")) {
+          // Only what the picker offers now: the maps of the chosen game type.
+          Array.prototype.map
+            .call(picker.options, function (option) {
+              return option.value;
+            })
+            .filter(function (value) {
+              return !entryOf(value);
+            })
+            .forEach(add);
+        } else if (button.hasAttribute("data-clear")) {
+          list.replaceChildren();
+          changed();
+        } else if (item && button.hasAttribute("data-remove")) {
+          item.remove();
+          changed();
+        } else if (item && button.dataset.move) {
+          var up = button.dataset.move === "-1";
+          var other = up ? item.previousElementSibling : item.nextElementSibling;
+          if (other) {
+            list.insertBefore(item, up ? other : other.nextElementSibling);
+            button.focus();
+            changed();
+          }
+        }
+      });
+
+      list.addEventListener("dragstart", function (event) {
+        dragged = event.target.closest("li");
+        event.dataTransfer.effectAllowed = "move";
+        event.dataTransfer.setData("text/plain", "");
+        dragged.classList.add("dragged");
+      });
+      list.addEventListener("dragover", function (event) {
+        var over = event.target.closest("li");
+        if (!dragged) {
+          return;
+        }
+        event.preventDefault();
+        if (over && over !== dragged) {
+          var box = over.getBoundingClientRect();
+          var behind = event.clientY > box.top + box.height / 2;
+          list.insertBefore(dragged, behind ? over.nextElementSibling : over);
+        }
+      });
+      list.addEventListener("drop", function (event) {
+        event.preventDefault();
+      });
+      list.addEventListener("dragend", function () {
+        if (dragged) {
+          dragged.classList.remove("dragged");
+          dragged = null;
+          changed();
+        }
+      });
+    });
+  }
+
   function ready() {
+    rotations(document); // before the options are filtered
     filterSelects(document); // before the pickers are built from the options
     enhance(document);
     tabs(document);

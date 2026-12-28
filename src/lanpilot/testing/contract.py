@@ -11,7 +11,8 @@ declares and verifies that the rest is refused properly.
 
 from __future__ import annotations
 
-from collections.abc import Awaitable, Callable
+import html
+from collections.abc import Awaitable, Callable, Sequence
 from ipaddress import IPv4Network
 
 from lanpilot.core.adapters import (
@@ -23,11 +24,15 @@ from lanpilot.core.adapters import (
     MapRef,
     Player,
     RestartMode,
+    Rotation,
+    RotationScope,
+    RotationStorage,
     ServerStatus,
     UnsupportedError,
     validate_adapter_class,
 )
 from lanpilot.core.adapters.base import LIMIT_KEY
+from lanpilot.core.rotation import cleaned, same_map, same_order
 
 
 async def _refuses(adapter: GameAdapter, capability: Capability) -> None:
@@ -47,6 +52,11 @@ async def _refuses(adapter: GameAdapter, capability: Capability) -> None:
         ),
         Capability.LIMITS: (adapter.read_limits, lambda: adapter.set_limits({"time": 10})),
         Capability.CHAT: (lambda: adapter.say("hello"),),
+        Capability.ROTATION: (
+            adapter.read_rotation,
+            lambda: adapter.set_rotation([MapRef("no_such_map")]),
+            lambda: adapter.rotation_file([MapRef("no_such_map")], ""),
+        ),
     }
     for call in calls.get(capability, ()):
         try:
@@ -99,6 +109,54 @@ async def _check_limits(adapter: GameAdapter) -> None:
             )
 
 
+async def _check_rotation(adapter: GameAdapter, maps: Sequence[MapRef]) -> None:
+    storage = adapter.rotation_storage
+    assert storage is not None  # validate_adapter_class() has checked it
+    before = await adapter.read_rotation()
+    assert isinstance(before, Rotation), "read_rotation() must return a Rotation"
+    status = await adapter.query()
+    expected = status.game_type or ""
+    if adapter.rotation_scope is not RotationScope.PER_GAME_TYPE:
+        expected = ""
+    assert before.game_type == expected, (
+        f"read_rotation() names the game type {before.game_type!r} instead of {expected!r}"
+    )
+    fitting = [
+        item
+        for item in maps
+        if adapter.playable(item.key)
+        and adapter.in_rotation(item)
+        and (not expected or item.game_type in (None, "", expected))
+    ]
+    mixed = adapter.rotation_scope is RotationScope.MIXED
+    chosen = cleaned(MapRef(i.key, i.name, i.game_type if mixed else None) for i in fitting)[:3]
+    assert chosen, "no map of the list fits into a rotation"
+    file = await adapter.rotation_file(chosen, before.game_type)
+    assert file.name and file.hint, "rotation_file() needs a name and a hint"
+    # Trackmania writes file names XML-escaped, the others as they are.
+    assert all(html.escape(item.key) in file.text for item in chosen), "rotation_file(): maps lack"
+    if storage is RotationStorage.BY_HAND:
+        return
+
+    for order, first in ((chosen, 0), (chosen[::-1], len(chosen) - 1), (chosen[:1], 0)):
+        await adapter.set_rotation(order, first)
+        now = await adapter.read_rotation()
+        if storage is not RotationStorage.STEERED:
+            assert same_order(order, cleaned(now.maps)), (
+                f"after set_rotation({order}) read_rotation() returned {now.maps}"
+            )
+        if storage is RotationStorage.STEERED or (now.next and adapter.rotation_takes_next):
+            assert now.next is not None and same_map(now.next, order[first]), (
+                f"{order[first]} should come next, read_rotation() returned {now.next}"
+            )
+    if before.maps or storage is not RotationStorage.FILE:
+        await adapter.set_rotation(cleaned(before.maps), 0, before.source)
+        after = await adapter.read_rotation()
+        assert same_order(cleaned(before.maps), cleaned(after.maps)), (
+            "the server's own rotation did not come back"
+        )
+
+
 async def check_adapter(adapter: GameAdapter) -> None:
     """Run the contract checks; raises ``AssertionError`` describing the first violation.
 
@@ -117,6 +175,7 @@ async def check_adapter(adapter: GameAdapter) -> None:
     if adapter.supports(Capability.LOAD_STATS):
         assert status.load, "LOAD_STATS is declared, but query() returned no load values"
 
+    maps: list[MapRef] = []
     if adapter.supports(Capability.MAP_LIST):
         maps = list(await adapter.list_maps())
         assert maps, "list_maps() returned no maps"
@@ -157,6 +216,8 @@ async def check_adapter(adapter: GameAdapter) -> None:
         await _check_bots(adapter, status.max_players)
     if adapter.supports(Capability.LIMITS):
         await _check_limits(adapter)
+    if adapter.supports(Capability.ROTATION):
+        await _check_rotation(adapter, maps)
     if adapter.supports(Capability.CHAT):
         # Everything an operator can type; the adapter has to make it harmless.
         for message in (

@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Map rotation") }} – {{ state.name }} – LANPilot{% endblock %}
+{% block content %}
+{% set storage = state.rotation_storage.value %}
+{% set url = root ~ "/servers/" ~ state.server_id ~ "/rotation" %}
+{% set editable = state.usable and state.rotation %}
+{% macro picture(item) %}
+{% set image = map_image_url(state.adapter_id, item.key) %}
+<span class="map-art{% if image %} has-image{% else %} tone-{{ item.key|tone }}{% endif %}">{% if image %}<img src="{{ image }}" alt="" loading="lazy">{% endif %}</span>
+{% endmacro %}
+{% macro entry(item, playable) %}
+<li draggable="true">
+  <input type="hidden" name="entry" value="{{ entry_value(item) if item else "" }}">
+  {% if item %}{{ picture(item) }}{% else %}<span class="map-art"></span>{% endif %}
+  <span class="rotation-name"><strong>{{ item.label if item else "" }}</strong> <span class="muted">{{ item.game_type or "" if item else "" }}</span></span>
+  <span class="rotation-buttons">
+    {% if playable %}
+    <button type="submit" class="small secondary" formaction="{{ url }}/next" name="play" value="{{ entry_value(item) }}" data-play>{{ _("Play next") }}</button>
+    {% endif %}
+    <button type="button" class="small secondary" data-move="-1" title="{{ _("Move up") }}" aria-label="{{ _("Move up") }}">↑</button>
+    <button type="button" class="small secondary" data-move="1" title="{{ _("Move down") }}" aria-label="{{ _("Move down") }}">↓</button>
+    <button type="button" class="small secondary" data-remove title="{{ _("Remove") }}" aria-label="{{ _("Remove") }}">✕</button>
+  </span>
+</li>
+{% endmacro %}
+{% macro plain(items) %}
+<ol class="rotation-plain">
+  {% for item in items %}
+  <li>{{ item.label }}{% if item.game_type %} <span class="muted">({{ item.game_type }})</span>{% endif %}</li>
+  {% endfor %}
+</ol>
+{% endmacro %}
+
+<h1>{{ _("Map rotation") }} <span class="muted">{{ state.name }}{% if game_type %} · {{ game_type }}{% endif %}</span></h1>
+{% if error %}
+<p class="banner error" role="alert">{{ error | tr }}</p>
+{% endif %}
+{% if unread %}
+<p class="banner warning">{{ _("LANPilot could not read the rotation from the server: %(reason)s", reason=unread | tr) }}</p>
+{% endif %}
+{% if state.rotation_error %}
+<p class="banner warning">{{ state.rotation_error | tr }}</p>
+{% endif %}
+
+{% if state.rotation_conflict or (storage == "by_hand" and kept and state.rotation_standing.value != "in_place") %}
+<section class="card">
+  <h2>{{ _("The server has another rotation") if storage != "by_hand" else _("The server does not have this rotation yet") }}</h2>
+  <p>{% if storage == "by_hand" %}{{ _("Put the file below in place and restart the server, or take over the server's rotation.") }}{% else %}{{ _("Somebody else changed it, for example a playbook or an administrator on the server. LANPilot has not touched it. Which one counts?") }}{% endif %}</p>
+  <div class="controls">
+    <div>
+      <h3>{{ _("In LANPilot") }}</h3>
+      {{ plain(entries) }}
+      {% if storage != "by_hand" %}
+      <form method="post" action="{{ url }}">
+        <input type="hidden" name="csrf_token" value="{{ auth.session.csrf_token }}">
+        <input type="hidden" name="game_type" value="{{ game_type }}">
+        {% for item in entries %}
+        <input type="hidden" name="entry" value="{{ entry_value(item) }}">
+        {% endfor %}
+        <button type="submit">{{ _("Set LANPilot's rotation") }}</button>
+      </form>
+      {% endif %}
+    </div>
+    <div>
+      <h3>{{ _("On the server") }}</h3>
+      {% if on_server %}
+      {{ plain(on_server) }}
+      <form method="post" action="{{ url }}/adopt">
+        <input type="hidden" name="csrf_token" value="{{ auth.session.csrf_token }}">
+        <input type="hidden" name="game_type" value="{{ game_type }}">
+        <button type="submit">{{ _("Take over the server's rotation") }}</button>
+      </form>
+      {% else %}
+      <p class="muted">{{ _("The server has no rotation at all.") }}</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if editable %}
+<section class="card">
+  <h2>{{ _("Order of the maps") }}</h2>
+  <p class="help">
+    {% if not kept %}
+    {% if storage == "steered" %}{{ _("The server follows its own list, which LANPilot cannot read. Set up a rotation here to replace it.") }}{% elif entries %}{{ _("This is the server's own rotation. LANPilot does not keep it yet.") }}{% else %}{{ _("The server has no rotation yet.") }}{% endif %}
+    {% elif storage == "steered" %}
+    {{ _("LANPilot names the next map to the server after every map change. Without LANPilot the server follows its own list; LANPilot cannot see whether that one was changed.") }}
+    {% elif storage == "memory" %}
+    {{ _("LANPilot sets this rotation again after a restart of the server. Without LANPilot the server's own one returns then.") }}
+    {% elif storage == "file" %}
+    {{ _("The server has saved this rotation, so it also counts without LANPilot.") }}
+    {% else %}
+    {{ _("This game's server takes a rotation only from its configuration file. LANPilot keeps the list, compares it with the server and gives you the file.") }}
+    {% endif %}
+    {% if game_type %}{{ _("Every game type has a rotation of its own; this is the one for %(name)s, which is running.", name=game_type) }}{% endif %}
+  </p>
+  {% if hint %}
+  <p class="help">{{ hint | tr }}</p>
+  {% endif %}
+  <form method="post" action="{{ url }}" data-rotation>
+    <input type="hidden" name="csrf_token" value="{{ auth.session.csrf_token }}">
+    <input type="hidden" name="game_type" value="{{ game_type }}">
+    <ol class="rotation-list">
+      {% for item in entries %}
+      {{ entry(item, kept and state.rotation_takes_next and storage != "by_hand" and not state.rotation_conflict) }}
+      {% endfor %}
+    </ol>
+    <template>{{ entry(none, false) }}</template>
+    <p class="muted" data-empty{% if entries %} hidden{% endif %}>{{ _("No maps yet. Add some below.") }}</p>
+    {% if offered %}
+    <div class="rotation-add">
+      {% if state.rotation_scope.value == "mixed" %}
+      <div>
+        <label for="add_type">{{ _("Game type") }}</label>
+        <select id="add_type">
+          {% for name in game_types %}
+          <option value="{{ name }}"{% if name == running %} selected{% endif %}>{{ name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      {% endif %}
+      <div>
+        <label for="add_map">{{ _("Map") }}</label>
+        <select id="add_map" data-searchable data-placeholder="{{ _("Type to search…") }}"{% if state.rotation_scope.value == "mixed" %} data-filter-by="add_type"{% endif %}>
+          {% for group in offered|groupby("game_type", default="") %}
+          <optgroup label="{{ group.grouper or _("Maps") }}" data-group="{{ group.grouper or "" }}">
+            {% for item in group.list|sort(attribute="label") %}
+            <option value="{{ entry_value(item) }}" data-label="{{ item.label }}" data-type="{{ item.game_type or "" }}" data-image="{{ map_image_url(state.adapter_id, item.key) or "" }}">{{ item.label }}{% if item.name and item.name not in item.key %} ({{ item.key }}){% endif %}</option>
+            {% endfor %}
+          </optgroup>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="rotation-add-buttons">
+        <button type="button" class="secondary" data-add>{{ _("Add") }}</button>
+        <button type="button" class="secondary" data-add-all>{{ _("Add all maps") }}</button>
+        <button type="button" class="secondary" data-clear>{{ _("Remove all") }}</button>
+      </div>
+    </div>
+    {% else %}
+    <p class="muted">{{ _("No maps are known for this server yet.") }}</p>
+    {% endif %}
+    <button type="submit">{{ _("Save the rotation") if storage == "by_hand" else _("Set the rotation") }}</button>
+    <span class="muted" data-changed hidden>{{ _("Not saved yet.") }}</span>
+    {% if storage != "by_hand" %}
+    <p class="help">{{ _("The match that runs goes on; the order counts from the next map on.") }}</p>
+    {% endif %}
+  </form>
+  {% if kept %}
+  <form method="post" action="{{ url }}/release" class="below">
+    <input type="hidden" name="csrf_token" value="{{ auth.session.csrf_token }}">
+    <input type="hidden" name="game_type" value="{{ game_type }}">
+    <button type="submit" class="link">{{ _("Let the server decide") }}</button>
+    <p class="help">{{ _("LANPilot then forgets this rotation and gives the server the one it had before.") if storage != "by_hand" else _("LANPilot then forgets this rotation. The server stays as it is.") }}</p>
+  </form>
+  {% endif %}
+</section>
+{% elif not unread %}
+<p class="muted">{{ _("LANPilot has not read the rotation from the server yet.") }}</p>
+{% endif %}
+
+{% if file %}
+<section class="card">
+  <h2>{{ _("As a file") }}</h2>
+  <p>{{ file.hint | tr }}</p>
+  <pre class="console-output">{{ file.text }}</pre>
+  <p>
+    <a class="button" href="{{ url }}/file?game_type={{ game_type|urlencode }}" download>{{ _("Download %(name)s", name=file.name) }}</a>
+    {% if has_original %}
+    <a class="cancel" href="{{ url }}/file?game_type={{ game_type|urlencode }}&amp;original=1" download>{{ _("Download the server's file from before") }}</a>
+    {% endif %}
+  </p>
+</section>
+{% endif %}
+
+{% if others %}
+<section class="card">
+  <h2>{{ _("Rotations for other game types") }}</h2>
+  <p class="help">{{ _("LANPilot also keeps these. They count when the server runs that game type.") }}</p>
+  <ul>
+    {% for name in others %}
+    <li>{{ name }} – <a href="{{ url }}/file?game_type={{ name|urlencode }}" download>{{ _("Download the file") }}</a></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+<p>
+  <a href="{{ root }}/servers/{{ state.server_id }}">{{ _("Back to the server") }}</a>
+  · <a href="{{ url }}">{{ _("Check again now") }}</a>
+</p>
+{% endblock %}

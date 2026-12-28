@@ -9,9 +9,12 @@
   {% if state.control_error %}
   <p class="banner warning">{{ _("Status works, but remote control does not: %(error)s", error=state.control_error | tr) }}</p>
   {% endif %}
-  {% for problem in (state.bots_error, state.limits_error) if problem %}
+  {% for problem in (state.bots_error, state.limits_error, state.rotation_error) if problem %}
   <p class="banner warning">{{ problem | tr }}</p>
   {% endfor %}
+  {% if state.rotation_conflict %}
+  <p class="banner warning">{{ _("Somebody else changed the server's map rotation. LANPilot leaves it as it is until you decide.") }}{% if auth.is_operator %} <a href="{{ root }}/servers/{{ state.server_id }}/rotation">{{ _("Compare the rotations") }}</a>{% endif %}</p>
+  {% endif %}
   <section class="card server-facts">
     {% set current = state.status.map if state.status else none %}
     {% set image = map_image_url(state.adapter_id, current.key) if current else none %}
@@ -25,6 +28,10 @@
       {% if state.status %}
       <dt>{{ _("Server name") }}</dt><dd>{{ state.status.name }}</dd>
       <dt>{{ _("Map") }}</dt><dd>{{ current.label if current else _("unknown") }}{% if state.status.game_type %} <span class="muted">({{ state.status.game_type }})</span>{% endif %}</dd>
+      {% if state.next_map %}
+      {% set upcoming = named_map(state.adapter_id, state.next_map) %}
+      <dt>{{ _("Next map") }}</dt><dd>{{ upcoming.label }}{% if upcoming.game_type %} <span class="muted">({{ upcoming.game_type }})</span>{% endif %}{% if state.rotation_kept and not state.rotation_conflict %} <span class="muted">({{ _("kept by LANPilot") }})</span>{% endif %}</dd>
+      {% endif %}
       <dt>{{ _("Players") }}</dt><dd>{{ state.status.players }}{% if state.status.max_players %}/{{ state.status.max_players }}{% endif %}</dd>
       {% if state.bots %}
       {% set level = state.bot_options.levels.get(state.bots.level) %}

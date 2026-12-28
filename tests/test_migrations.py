@@ -9,6 +9,7 @@ Every migration needs an entry in ``DATA``; a test checks that none is missing, 
 migration comes with data that exercises it.
 """
 
+import json
 import sqlite3
 from collections.abc import Callable
 from contextlib import closing
@@ -133,6 +134,11 @@ def _0010(db: sqlite3.Connection) -> None:
     )
 
 
+def _0011(db: sqlite3.Connection) -> None:
+    kept = {"maps": [["de_dust2", "", ""]], "own": [], "own_source": "", "position": 0}
+    db.execute("UPDATE servers SET rotation = ?", (json.dumps({"": {**kept, "seen": None}}),))
+
+
 # Revision -> what an installation at that revision could have stored.
 DATA: dict[str, Callable[[sqlite3.Connection], None]] = {
     "0001": _0001,
@@ -145,6 +151,7 @@ DATA: dict[str, Callable[[sqlite3.Connection], None]] = {
     "0008": _0008,
     "0009": _0009,
     "0010": _0010,
+    "0011": _0011,
 }
 
 
@@ -188,6 +195,8 @@ def test_upgrading_keeps_the_data(tmp_path: Path) -> None:
         assert rows("SELECT bots FROM servers") == [('{"count": 8, "mode": "fill", "level": "2"}',)]
         [(limits,)] = rows("SELECT limits FROM servers")
         assert '"Free For All": {"timelimit": 15}' in str(limits)
+        [(rotation,)] = rows("SELECT rotation FROM servers")
+        assert "de_dust2" in str(rotation)
         assert rows("SELECT key FROM server_maps ORDER BY key") == [("de_dust2",), ("de_inferno",)]
         # 0007 kept the image whose game is known from its URL and dropped the upload.
         assert rows("SELECT game, map_key FROM map_images ORDER BY map_key") == [

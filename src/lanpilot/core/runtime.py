@@ -20,7 +20,7 @@ from typing import TypeVar
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from lanpilot import audit, i18n
-from lanpilot.core import bots, catalog, limits, maps, secrets, servers
+from lanpilot.core import bots, catalog, limits, maps, rotation, secrets, servers
 from lanpilot.core.adapters import (
     AdapterError,
     AuthenticationError,
@@ -30,11 +30,15 @@ from lanpilot.core.adapters import (
     GameAdapter,
     Limits,
     MapRef,
+    Rotation,
+    RotationScope,
+    RotationStorage,
     ServerStatus,
 )
 from lanpilot.core.adapters.registry import AdapterRegistry
 from lanpilot.core.events import SERVER_CHANGED, SERVERS_CHANGED, Event, EventBus
 from lanpilot.core.limits import NOTHING_KEPT, KeptLimits
+from lanpilot.core.rotation import KeptRotation, KeptRotations, Standing
 from lanpilot.core.secrets import SecretBox, SecretError
 from lanpilot.db.base import utcnow
 from lanpilot.db.models import Server
@@ -49,15 +53,17 @@ FIRST_POLL_WAIT_SECONDS = 2.0
 # How long an action waits for the server's lock (held by the poll loop or other actions,
 # each bounded by its own timeout) before it gives up.
 LOCK_WAIT_SECONDS = 30.0
-# Settings LANPilot keeps in place: bots and limits. A server may load its own with a map, so
-# LANPilot looks at them after a map change or restart: with that status and with the next one,
-# because some games (CS:GO) run their configuration while the map loads. It never looks at them
+# Settings LANPilot keeps in place: bots, limits and the order of the maps. A server may load its
+# own with a map, so LANPilot looks at them after a map change or restart: with that status and
+# with the next one, because some games (CS:GO) run their configuration while the map loads. It
+# never looks at them
 # with every status: game servers log remote commands, and on some games looking means joining.
 CHECKS = 2
 OWN_CHANGE_CHECKS = 3  # the first comes before the server has begun to load
 ATTEMPTS = 2  # how often settings are set after one occasion before LANPilot gives up
 ERRORS = 3
 SETTINGS_TIMEOUT_SECONDS = 15.0
+ONE_MAP_CHECK_SECONDS = 60.0
 INTERNAL_ERROR = M("Internal error while talking to the server; see the LANPilot log.")
 
 
@@ -99,7 +105,18 @@ class ServerState:
     limits: Limits | None = None
     limits_kept: KeptLimits = NOTHING_KEPT
     limits_error: str | None = None
+    # The order of the maps the server had when LANPilot last looked, the lists LANPilot keeps
+    # (by game type), and why the one that counts now is not in place.
+    rotation: Rotation | None = None
+    rotations_kept: KeptRotations = field(default_factory=dict)
+    rotation_error: str | None = None
+    # LANPilot itself changed the map, which moves tracks around on some games (Trackmania): a
+    # different order is no news then.
+    rotation_disturbed: bool = False
     # See the attributes of the same name in GameAdapter.
+    rotation_storage: RotationStorage | None = None
+    rotation_scope: RotationScope = RotationScope.PLAIN
+    rotation_takes_next: bool = True
     common_game_types: tuple[str, ...] = ()
     chat_max_length: int = 0
     checked_at: datetime | None = None
@@ -117,6 +134,41 @@ class ServerState:
     def keeps_limits(self) -> bool:
         """Whether an operator set the limits of the game type that runs."""
         return self.limits is not None and self.limits_kept.keeps(self.limits.game_type)
+
+    @property
+    def rotation_kept(self) -> KeptRotation | None:
+        """The list LANPilot keeps for what runs now."""
+        return self.rotations_kept.get(self.rotation.game_type) if self.rotation else None
+
+    @property
+    def rotation_standing(self) -> Standing | None:
+        kept = self.rotation_kept
+        if kept is None or self.rotation is None or self.rotation_storage is None:
+            return None
+        return rotation.standing(kept, self.rotation, self.rotation_storage)
+
+    @property
+    def rotation_conflict(self) -> bool:
+        """Whether somebody else changed the order, so that an operator has to decide."""
+        return (
+            self.rotation_storage is not RotationStorage.BY_HAND
+            and not self.rotation_disturbed
+            and self.rotation_standing is not None
+            and not _set_without_asking(self)
+            and self.rotation_standing is not Standing.IN_PLACE
+        )
+
+    @property
+    def next_map(self) -> MapRef | None:
+        """The map that comes after this one, as far as LANPilot knows."""
+        kept = self.rotation_kept
+        if kept is not None and self.rotation_standing is Standing.IN_PLACE:
+            return kept.next
+        return self.rotation.next if self.rotation is not None else None
+
+
+def _set_without_asking(state: ServerState) -> bool:
+    return state.rotation_standing is Standing.RETURNED
 
 
 class _KeptSettings(ABC):
@@ -138,13 +190,17 @@ class _KeptSettings(ABC):
     def in_place(self, state: ServerState) -> bool: ...
 
     @abstractmethod
-    async def set_again(self, adapter: GameAdapter, state: ServerState) -> None: ...
+    async def set_again(self, adapter: GameAdapter, state: ServerState) -> ServerState: ...
 
     @abstractmethod
     def failed(self, reason: str) -> str: ...
 
     @abstractmethod
     def with_error(self, state: ServerState, error: str | None) -> ServerState: ...
+
+    def is_news(self, state: ServerState) -> bool:
+        """Whether setting them again belongs into the audit log. Asked before."""
+        return True
 
 
 class _KeptBots(_KeptSettings):
@@ -163,9 +219,10 @@ class _KeptBots(_KeptSettings):
     def in_place(self, state: ServerState) -> bool:
         return state.bots == state.bots_wanted
 
-    async def set_again(self, adapter: GameAdapter, state: ServerState) -> None:
+    async def set_again(self, adapter: GameAdapter, state: ServerState) -> ServerState:
         if state.bots_wanted is not None:
             await adapter.set_bots(state.bots_wanted)
+        return state
 
     def failed(self, reason: str) -> str:
         return M("LANPilot could not set the bots: {reason}", reason=reason)
@@ -197,14 +254,92 @@ class _KeptLimitValues(_KeptSettings):
     def in_place(self, state: ServerState) -> bool:
         return state.limits is not None and limits.in_place(state.limits, self._values(state))
 
-    async def set_again(self, adapter: GameAdapter, state: ServerState) -> None:
+    async def set_again(self, adapter: GameAdapter, state: ServerState) -> ServerState:
         await adapter.set_limits(self._values(state))
+        return state
 
     def failed(self, reason: str) -> str:
         return M("LANPilot could not set the limits: {reason}", reason=reason)
 
     def with_error(self, state: ServerState, error: str | None) -> ServerState:
         return replace(state, limits_error=error)
+
+
+class _KeptRotationOrder(_KeptSettings):
+    """The order of the maps. Unlike the others it is not simply set again: a list that is
+    neither LANPilot's nor the server's old one stays until an operator decides."""
+
+    capability = Capability.ROTATION
+    audit_action = "server.restore_rotation"
+    not_kept = M(
+        "The server does not keep the map rotation. LANPilot tries again after the next map change."
+    )
+
+    async def read(self, adapter: GameAdapter, state: ServerState) -> ServerState:
+        return with_rotation(state, await adapter.read_rotation())
+
+    def wanted(self, state: ServerState) -> dict[str, object]:
+        kept = state.rotation_kept
+        if kept is None or state.rotation is None:
+            return {}
+        return rotation_detail(state.rotation.game_type, kept)
+
+    def in_place(self, state: ServerState) -> bool:
+        kept, current = state.rotation_kept, state.rotation
+        if (
+            kept is None
+            or current is None
+            or state.rotation_storage is RotationStorage.BY_HAND
+            or state.rotation_conflict
+        ):
+            return True
+        if state.rotation_standing is not Standing.IN_PLACE:
+            return False
+        if state.rotation_storage is RotationStorage.STEERED:
+            return current.next is not None and rotation.same_map(current.next, kept.next)
+        if not state.rotation_takes_next:
+            return True
+        if current.next is not None:
+            return rotation.same_map(current.next, kept.next)
+        return not kept.adrift
+
+    def is_news(self, state: ServerState) -> bool:
+        return state.rotation_standing is not Standing.IN_PLACE
+
+    async def set_again(self, adapter: GameAdapter, state: ServerState) -> ServerState:
+        kept = state.rotation_kept
+        if kept is None or state.rotation is None:
+            return state
+        await adapter.set_rotation(kept.maps, kept.next_index)
+        done = {**state.rotations_kept, state.rotation.game_type: replace(kept, adrift=False)}
+        return replace(state, rotations_kept=done, rotation_disturbed=False)
+
+    def failed(self, reason: str) -> str:
+        return M("LANPilot could not set the map rotation: {reason}", reason=reason)
+
+    def with_error(self, state: ServerState, error: str | None) -> ServerState:
+        return replace(state, rotation_error=error)
+
+
+def with_rotation(state: ServerState, current: Rotation) -> ServerState:
+    """The state after the rotation was read, with the kept list moved on to what runs."""
+    kept = state.rotations_kept.get(current.game_type)
+    if kept is not None and state.status is not None and state.status.map is not None:
+        running = replace(state.status.map, game_type=state.status.game_type)
+        moved = {**state.rotations_kept, current.game_type: kept.arrived(running)}
+        state = replace(state, rotations_kept=moved)
+    state = replace(state, rotation=current)
+    if state.rotation_standing is Standing.IN_PLACE:
+        state = replace(state, rotation_disturbed=False)
+    return state
+
+
+def rotation_detail(game_type: str, kept: KeptRotation) -> dict[str, object]:
+    """A list for the audit log."""
+    names = [f"{item.key} ({item.game_type})" if item.game_type else item.key for item in kept.maps]
+    shown = ", ".join(names[:20]) + (" …" if len(names) > 20 else "")
+    detail: dict[str, object] = {"maps": shown, "count": len(names)}
+    return {"game_type": game_type, **detail} if game_type else detail
 
 
 @dataclass
@@ -238,11 +373,16 @@ class ServerRuntime:
     announced_map: str | None = None
     bots: Watch = field(default_factory=lambda: Watch(_KeptBots()))
     limits: Watch = field(default_factory=lambda: Watch(_KeptLimitValues()))
+    rotation: Watch = field(default_factory=lambda: Watch(_KeptRotationOrder()))
+    rotation_checked_at: float = 0.0
+    #: Whether the audit log already says that somebody else changed the order of the maps.
+    conflict_recorded: bool = False
 
     def look_at_settings(self, checks: int = CHECKS) -> None:
         """A map was loaded, or the server is back: its settings may have changed."""
         self.bots.start(checks)
         self.limits.start(checks)
+        self.rotation.start(checks)
 
 
 class ServerManager:
@@ -332,6 +472,14 @@ class ServerManager:
                 if Capability.LIMITS in adapter_class.capabilities
                 else NOTHING_KEPT
             ),
+            rotations_kept=(
+                rotation.load(server.rotation)
+                if Capability.ROTATION in adapter_class.capabilities
+                else {}
+            ),
+            rotation_storage=adapter_class.rotation_storage,
+            rotation_scope=adapter_class.rotation_scope,
+            rotation_takes_next=adapter_class.rotation_takes_next,
         )
         runtime.adapter.keep_limits(runtime.state.limits_kept.by_game_type)
         if server.enabled:
@@ -435,7 +583,7 @@ class ServerManager:
             runtime.state = replace(runtime.state, control_error=message)
             self._bus.publish(Event(SERVER_CHANGED, server_id))
 
-    # --- bots and limits ----------------------------------------------------------------
+    # --- bots, limits and the order of the maps ------------------------------------------
 
     def bots_set(self, server_id: int, wanted: BotSettings, current: BotSettings) -> None:
         """An operator set the bots, and the server took it. Called inside the operation, so
@@ -471,14 +619,55 @@ class ServerManager:
         runtime.state = replace(state, limits=current) if current is not None else state
         self._bus.publish(Event(SERVER_CHANGED, server_id))
 
+    def rotation_read(self, server_id: int, current: Rotation) -> ServerState | None:
+        """Somebody looked at the order of the maps. Called inside the operation."""
+        runtime = self._runtimes.get(server_id)
+        if runtime is None:
+            return None
+        before = runtime.state
+        runtime.state = with_rotation(before, current)
+        if runtime.state != before:
+            runtime.rotation.start(CHECKS)  # sets it right, if that needs no decision
+            self._bus.publish(Event(SERVER_CHANGED, server_id))
+        return runtime.state
+
+    def rotation_decided(
+        self, server_id: int, kept: KeptRotations, current: Rotation | None
+    ) -> None:
+        """An operator set the order of the maps, or left it to the server again. Called inside
+        the operation, like :meth:`bots_set`."""
+        runtime = self._runtimes.get(server_id)
+        if runtime is None:
+            return
+        runtime.rotation.start(CHECKS)
+        state = replace(
+            runtime.state, rotations_kept=kept, rotation_error=None, rotation_disturbed=False
+        )
+        runtime.state = replace(state, rotation=current) if current is not None else state
+        self._bus.publish(Event(SERVER_CHANGED, server_id))
+
     def map_loads(self, server_id: int) -> None:
         """LANPilot has made the server load a map, maybe the same one again."""
         runtime = self._runtimes.get(server_id)
         if runtime is not None:
             runtime.look_at_settings(OWN_CHANGE_CHECKS)
+            if runtime.state.rotation_storage is RotationStorage.MEMORY:
+                runtime.state = replace(runtime.state, rotation_disturbed=True)
 
     async def _check_settings(self, runtime: ServerRuntime) -> None:
-        for watch in (runtime.bots, runtime.limits):
+        kept = runtime.state.rotation_kept
+        now = asyncio.get_running_loop().time()
+        if (
+            kept is not None
+            and len(kept.maps) == 1
+            and runtime.state.rotation_storage is RotationStorage.STEERED
+            and now - runtime.rotation_checked_at >= ONE_MAP_CHECK_SECONDS
+        ):
+            # The same map again looks like no map change, but the server has forgotten its next.
+            runtime.rotation.checks = max(1, runtime.rotation.checks)
+        for watch in (runtime.bots, runtime.limits, runtime.rotation):
+            if watch is runtime.rotation and watch.checks:
+                runtime.rotation_checked_at = now
             await self._check(runtime, watch)
 
     async def _check(self, runtime: ServerRuntime, watch: Watch) -> None:
@@ -493,7 +682,7 @@ class ServerManager:
         ):
             return
         before = runtime.state
-        set_again = False
+        set_again = news = False
         error: str | None = None
         try:
             async with runtime.lock, asyncio.timeout(SETTINGS_TIMEOUT_SECONDS):
@@ -505,10 +694,12 @@ class ServerManager:
                 elif watch.attempts < ATTEMPTS:
                     watch.attempts += 1
                     watch.checks = max(1, watch.checks - 1)
-                    await settings.set_again(adapter, runtime.state)
+                    news = settings.is_news(runtime.state)
+                    runtime.state = await settings.set_again(adapter, runtime.state)
                     set_again = True
                 else:
                     error = settings.not_kept
+                await self._store_progress(before, runtime.state)
         except AuthenticationError as exc:
             # The transports do not send a refused password again, and this does not ask twice.
             watch.checks = 0
@@ -532,11 +723,29 @@ class ServerManager:
             # No word about it if LANPilot only looked.
             runtime.state = settings.with_error(runtime.state, error if wanted else None)
         self._publish_if_changed(before, runtime.state)
-        if wanted and (set_again or error is not None):
+        action = settings.audit_action
+        noticed = False
+        if watch is runtime.rotation:
+            noticed = runtime.state.rotation_conflict and not runtime.conflict_recorded
+            runtime.conflict_recorded = runtime.state.rotation_conflict
+        if noticed:
+            action = "server.rotation_differs"
+        if wanted and (noticed or (set_again and news) or error is not None):
             try:
-                await self._record_check(runtime, settings.audit_action, wanted, error)
+                await self._record_check(runtime, action, wanted, error)
             except Exception:  # e.g. a locked database; it must not end the polling
                 logger.exception("the audit entry for server %s was not written", before.server_id)
+
+    async def _store_progress(self, before: ServerState, after: ServerState) -> None:
+        """How far the rotation has been played, so that it goes on there after a restart of
+        LANPilot. Called with the server's lock, so no action writes in between."""
+        if before.rotations_kept == after.rotations_kept:
+            return
+        async with self._sessionmaker() as db:
+            server = await servers.get_server(db, after.server_id)
+            if server is not None:
+                server.rotation = rotation.dump(after.rotations_kept)
+                await db.commit()
 
     async def _record_check(
         self, runtime: ServerRuntime, action: str, wanted: dict[str, object], error: str | None

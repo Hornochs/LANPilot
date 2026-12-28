@@ -30,6 +30,10 @@ from lanpilot.core.adapters import (
     MapRef,
     Player,
     RestartMode,
+    Rotation,
+    RotationFile,
+    RotationScope,
+    RotationStorage,
     ServerStatus,
     ServerUnreachableError,
 )
@@ -57,6 +61,8 @@ SCORE_LIMITS = {
     "Team Deathmatch": LimitField("frags", M("Frag limit")),
     "Capture the Flag": LimitField("captures", M("Capture limit"), most=50),
 }
+# The rotation in the simulated server's configuration; a restart ("reboot") brings it back.
+CONFIGURED_ROTATION = (MAPS[0], MAPS[2], MAPS[5])
 DEFAULT_LIMITS = {"time": 20, "frags": 30, "captures": 5}
 
 
@@ -101,9 +107,12 @@ class DemoAdapter(GameAdapter):
             Capability.BOTS,
             Capability.LIMITS,
             Capability.CHAT,
+            Capability.ROTATION,
         }
     )
     connection_schema = DemoConnection
+    rotation_storage = RotationStorage.MEMORY
+    rotation_scope = RotationScope.MIXED
     unplayable_maps = re.compile(r"test_.*")
     bot_options = BotOptions(
         modes=(BotMode.FILL, BotMode.FIXED),
@@ -133,6 +142,9 @@ class DemoAdapter(GameAdapter):
         self.bots = DEFAULT_BOTS
         self.limits = dict(DEFAULT_LIMITS)
         self.messages: list[str] = []
+        self.configured_rotation: tuple[MapRef, ...] = CONFIGURED_ROTATION
+        self.rotation: tuple[MapRef, ...] = self.configured_rotation
+        self.rotation_next = 1
 
     async def _connect(self, *, authenticated: bool = True) -> None:
         if self._settings.behaviour == "offline":
@@ -217,6 +229,42 @@ class DemoAdapter(GameAdapter):
         await self._connect()
         self.messages.append(message)
 
+    async def read_rotation(self) -> Rotation:
+        await self._connect()
+        maps = tuple(MapRef(item.key, None, item.game_type) for item in self.rotation)
+        return Rotation("", maps, maps[self.rotation_next % len(maps)] if maps else None)
+
+    async def set_rotation(self, maps: Sequence[MapRef], first: int = 0, source: str = "") -> None:
+        await self._connect()
+        self.rotation = tuple(maps)
+        self.rotation_next = first
+
+    async def rotation_file(self, maps: Sequence[MapRef], game_type: str) -> RotationFile:
+        lines = [f"{item.key} {item.game_type}" for item in maps]
+        return RotationFile(
+            "rotation.txt",
+            "\n".join(lines) + "\n",
+            M("The simulated server has no files; this only shows what one looks like."),
+        )
+
+    def end_match(self) -> None:
+        """The match is over: the server loads the next map of its rotation."""
+        if self.rotation:
+            entry = self.rotation[self.rotation_next % len(self.rotation)]
+            self.rotation_next = (self.rotation_next + 1) % len(self.rotation)
+            self._map = next(
+                item
+                for item in MAPS
+                if (item.key, item.game_type or "") == (entry.key, entry.game_type or "")
+            )
+        self._load_configuration()
+
+    def reboot(self) -> None:
+        """The server is restarted and reads its configuration."""
+        self.rotation, self.rotation_next = self.configured_rotation, 1
+        self._map = self.rotation[0]
+        self._load_configuration()
+
     async def console(self, command: str) -> str:
         await self._connect()
         words = shlex.split(command)
@@ -224,6 +272,9 @@ class DemoAdapter(GameAdapter):
             return ""
         if words[0] == "status":
             return f"map: {self._map.key}\nplayers: {len(self._players)}"
+        if words[0] in ("endmatch", "reboot"):
+            (self.end_match if words[0] == "endmatch" else self.reboot)()
+            return f"map: {self._map.key}"
         if words[0] == "echo":
             return " ".join(words[1:])
         return f"Unknown command: {words[0]}"

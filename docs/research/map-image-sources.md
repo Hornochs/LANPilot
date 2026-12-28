@@ -132,7 +132,7 @@ Checked on 2026-12-27:
 
 ## Other games
 
-- 2026-12-28: LANPilot's sources were asked for all 1093 maps of 26 test servers; 126 had no picture.
+- 2026-12-28: LANPilot's sources were asked for all 1093 maps of 26 test servers; 140 had no picture.
   All pictures found were looked at: no placeholders, no other maps. The gaps, and where the pictures
   that are bundled now come from (`NOTICE.md`): [verified]
   - GameTracker files Opposing Force under `hl` (19 of 25 maps); United Offensive is `uo`, World at War

@@ -290,6 +290,42 @@ table.compact th, table.compact td { padding: 0.3rem 0.5rem; font-size: 0.85rem;
 [data-tabs-ready] > .tab-panel > h2 { display: none; }
 [hidden] { display: none; }
 
+button.secondary { background: var(--border); color: var(--text); }
+button:disabled { opacity: 0.5; cursor: default; }
+h3 { margin: 0 0 0.5rem; font-size: 1rem; }
+
+/* The order of the maps. The numbers come from the list itself, so they follow every move. */
+.rotation-list { margin: 1rem 0; padding: 0; list-style: none; counter-reset: rotation; }
+
+.rotation-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.4rem 0.6rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 0.35rem;
+  counter-increment: rotation;
+  cursor: grab;
+}
+
+.rotation-list li + li { margin-top: 0.4rem; }
+.rotation-list li::before { content: counter(rotation) "."; min-width: 2rem; color: var(--muted); text-align: right; }
+.rotation-list li.dragged { opacity: 0.5; }
+.rotation-list li.present { border-color: var(--accent); }
+.rotation-list .map-art { flex: 0 0 4.5rem; padding: 0; border-radius: 0.25rem; overflow: hidden; }
+.rotation-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.rotation-buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.3rem; }
+.rotation-plain { max-height: 20rem; margin: 0; padding-left: 2rem; overflow: auto; }
+.rotation-add { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0 1rem; align-items: end; }
+.rotation-add-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+@media (max-width: 40rem) {
+  .rotation-list .map-art { display: none; }
+  .rotation-list li { flex-wrap: wrap; }
+  .rotation-buttons { flex-basis: 100%; }
+}
+
 /* Tom Select in the dark theme. The selectors repeat the library's own ones, because its
    stylesheet sets the light colours with that specificity. */
 .ts-wrapper .ts-control,

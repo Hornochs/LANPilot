@@ -20,9 +20,11 @@ from lanpilot.core.adapters import (
     Capability,
     CommandRejectedError,
     DiscoveredServer,
+    MapRef,
     ProtocolError,
+    RotationFile,
 )
-from lanpilot.core.transports.uweb import read_page
+from lanpilot.core.transports.uweb import Page, read_page
 from lanpilot.games.unreal.common import (
     BOT_LEVELS,
     GAME_CLASS,
@@ -38,7 +40,12 @@ from lanpilot.games.unreal.limits import (
     TIME_LIMIT,
     UrlLimit,
 )
-from lanpilot.games.unreal.webadmin import ROOT, WebAdminAdapter, WebAdminConnection
+from lanpilot.games.unreal.webadmin import (
+    OPTIONS_KEY,
+    ROOT,
+    WebAdminAdapter,
+    WebAdminConnection,
+)
 from lanpilot.i18n import M
 
 _TIME = UrlLimit(TIME_LIMIT, "TimeLimit")
@@ -150,6 +157,43 @@ class UT2004Adapter(WebAdminAdapter):
                 f"{ROOT}/server_restart",
                 {"GameType": game_class, "MapName": name + options, "Save": "Accept"},
             )
+        )
+
+    async def _write_maps(self, game_class: str, page: Page, values: Sequence[str]) -> None:
+        # A game type can have several named lists; the page shows the one that is in use. The
+        # changes belong to the session until "Save".
+        numbers = page.options("MapListNum")
+        chosen = next((item for item in numbers if item.selected), numbers[0] if numbers else None)
+        fields = {
+            "MapListNum": chosen.value if chosen else "0",
+            "Session": page.inputs.get("Session", "Session"),
+        }
+        await self._map_page(game_class, {**fields, "MoveMap": "<<"})
+        for value in values:
+            await self._map_page(
+                game_class, {**fields, "ExcludeMapsSelect": value, "MoveMap": " > "}
+            )
+        name = page.inputs.get("ListName", "") or (chosen.label if chosen else "")
+        await self._map_page(game_class, {**fields, "ListName": name, "Save": "Save"})
+
+    async def rotation_file(self, maps: Sequence[MapRef], game_type: str) -> RotationFile:
+        game_class = self._class_of(game_type)
+        title = f"LANPilot {game_class.rpartition('.')[2]}"
+        lines = [
+            f"[{title.replace(' ', '')} MaplistRecord]",
+            f"DefaultTitle={title}",
+            f"DefaultGameType={game_class}",
+            "DefaultActive=0",
+            *(f"DefaultMaps={item.key}{item.extra.get(OPTIONS_KEY, '')}" for item in maps),
+        ]
+        return RotationFile(
+            "UT2004.ini",
+            "\n".join(lines) + "\n",
+            M(
+                "Add this list to the server's ini file (LinuxGSM: ut2k4server.ini in System) "
+                "while the server is stopped, then choose it in the WebAdmin under Defaults, "
+                "Maps. To change the server's own list instead, put the DefaultMaps lines there."
+            ),
         )
 
     async def _bot_difficulty(self, game_class: str) -> str | None:

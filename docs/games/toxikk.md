@@ -47,7 +47,7 @@ Steam. This works for servers in **LAN mode** only.
 | Map list | the server's map vote: every map once per game type |
 | Map change | `ServerChangeMap` with map and game type; the running options (`bIsLanMatch`, bots, …) stay |
 | Restart (hard) | `ServerRestartMap`: loads the running map again |
-| Players | the replicated player list: score, ping, team, bots and spectators marked |
+| Players | the replicated player list: score, ping, team, bots and spectators marked. Pings come in steps of 4 ms, so on a LAN most people have 0 |
 | Kick | `ServerKickBan` with the player's number, then checked |
 | Console | `ServerAdmin`, without its output (see below) |
 | Bots | `KillBots` and `AddBots` for the number, `?Difficulty=` with the next map (see below) |
@@ -232,6 +232,13 @@ Measured on 2026-12-28 on an empty server.
 | `cruzade.CRZArchRivals` | Arch Rivals | `CRZARPlayerController` (not measured) |
 
 The first five were loaded on the test server through LANPilot, each followed by a visit.
+
+## Ping
+
+Measured on 2026-12-28 with a second visitor that reported pings of its own: a game client tells the
+server its ping every 4 seconds (`ServerUpdatePing`), and the server keeps a quarter of it. 100 ms
+arrived as 100, 3 ms as 0. A 0 a player had from the start is never sent, so LANPilot shows 0 for a
+person the server reports no ping for, and nothing for bots.
 
 ## Open
 

@@ -16,6 +16,8 @@ class SimulatedPlayer:
     ping: int = 25
     address: str = "10.0.0.5:27005"
     skill: int | None = None  # of a bot: the difficulty it joined with
+    team: int = 2  # as the Source games number them
+    model: str = "urban"  # as Counter-Strike 1.6 sets it for the team
 
     @property
     def bot(self) -> bool:

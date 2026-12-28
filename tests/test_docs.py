@@ -7,14 +7,20 @@ import pytest
 
 from lanpilot.core.adapters import (
     AuthenticationError,
+    Capability,
     CommandRejectedError,
     MapRef,
+    RotationStorage,
     ServerUnreachableError,
     validate_adapter_class,
 )
+from lanpilot.core.adapters.registry import load_registry
 from lanpilot.core.adapters.schema import describe_fields
 
-GUIDE = Path(__file__).parent.parent / "docs" / "adapters.md"
+ROOT = Path(__file__).parent.parent
+GUIDE = ROOT / "docs" / "adapters.md"
+README = ROOT / "README.md"
+NOTHING = "\N{EN DASH}"
 
 
 def example(name: str) -> str:
@@ -26,8 +32,8 @@ def example(name: str) -> str:
 @pytest.fixture
 def guide() -> dict[str, object]:
     namespace: dict[str, object] = {}
-    exec(compile(example("adapter"), "docs/adapters.md#adapter", "exec"), namespace)  # noqa: S102
-    exec(compile(example("test"), "docs/adapters.md#test", "exec"), namespace)  # noqa: S102
+    for name in ("adapter", "match", "test", "match-test"):
+        exec(compile(example(name), f"docs/adapters.md#{name}", "exec"), namespace)  # noqa: S102
     return namespace
 
 
@@ -35,6 +41,50 @@ async def test_example_adapter_passes_its_own_contract_test(guide: dict[str, obj
     validate_adapter_class(guide["LineworldAdapter"])  # type: ignore[arg-type]
 
     await guide["test_lineworld_fulfils_the_contract"]()  # type: ignore[operator]
+
+
+async def test_example_with_match_controls_passes_its_contract_test(
+    guide: dict[str, object],
+) -> None:
+    validate_adapter_class(guide["LineworldMatchAdapter"])  # type: ignore[arg-type]
+
+    await guide["test_lineworld_match_controls_fulfil_the_contract"]()  # type: ignore[operator]
+
+
+def test_the_guide_lists_every_capability() -> None:
+    rows = [line.split("|")[1] for line in GUIDE.read_text().splitlines() if line.startswith("| `")]
+    named = set(re.findall(r"`([A-Z_]+)`", " ".join(rows)))
+
+    assert {item.name for item in Capability} <= named
+
+
+def test_the_readme_says_what_each_game_can_do() -> None:
+    """The table under "What works with which game" against the adapters."""
+    rotation = {
+        None: NOTHING,
+        RotationStorage.FILE: "saved",
+        RotationStorage.MEMORY: "set again",
+        RotationStorage.STEERED: "steered",
+        RotationStorage.BY_HAND: "file only",
+    }
+    expected = {}
+    for cls in load_registry().all():
+        flags = [
+            "✔" if item in cls.capabilities else NOTHING
+            for item in (Capability.BOTS, Capability.LIMITS)
+        ]
+        chat = "✔" if Capability.CHAT in cls.capabilities else NOTHING
+        expected[cls.id] = [*flags, rotation[cls.rotation_storage], chat]
+
+    table = {}
+    for line in README.read_text().splitlines():
+        cells = [cell.strip() for cell in line.strip("|").split("|")]
+        if len(cells) == 6:
+            for name in re.findall(r"`(\w+)`", cells[0]):
+                table[name] = cells[2:]
+
+    expected.pop("demo", None)
+    assert table == expected
 
 
 def test_example_connection_becomes_a_form(guide: dict[str, object]) -> None:
@@ -50,7 +100,7 @@ async def test_example_adapter_reports_errors_as_the_guide_says(guide: dict[str,
 
     adapter_class = guide["LineworldAdapter"]
     connection_class = guide["LineworldConnection"]
-    server = await guide["lineworld_simulator"]("s3cret")  # type: ignore[operator]
+    server = await guide["LineworldSimulator"]("s3cret").start()  # type: ignore[operator]
     port = server.sockets[0].getsockname()[1]
 
     def adapter(password: str, at: int = port) -> object:

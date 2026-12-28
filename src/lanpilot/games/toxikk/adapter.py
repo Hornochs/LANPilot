@@ -614,7 +614,8 @@ def _player(entry: Entry, team: int | None) -> Player:
         id=str(entry.id),
         name=_shown_name(entry),
         score=int(entry.score) if abs(entry.score) < 1e9 else None,
-        ping=None if entry.bot else entry.ping,
+        # Sent in steps of 4 ms, and never while it is 0, as it is for most people on a LAN.
+        ping=None if entry.bot else entry.ping or 0,
         team=side,
         bot=entry.bot,
         can_kick=not entry.admin,

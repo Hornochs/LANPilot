@@ -457,10 +457,10 @@ async def test_players_teams_bots_and_spectators(
     players = await control.list_players()
     assert sorted(players, key=lambda item: item.id) == [
         Player("256", "Anna", 12, 40, "Red", can_ban=False),
-        Player("257", "Bob", -1, None, "Blue", can_ban=False),
+        Player("257", "Bob", -1, 0, "Blue", can_ban=False),
         Player("258", "CYCLONE", 0, None, None, bot=True, can_ban=False),
-        Player("259", "Watcher", 0, None, "Spectator", can_ban=False),
-        Player("260", "Chief", 0, None, None, can_kick=False, can_ban=False),
+        Player("259", "Watcher", 0, 0, "Spectator", can_ban=False),
+        Player("260", "Chief", 0, 0, None, can_kick=False, can_ban=False),
     ]
     # LANPilot itself is a spectator nobody sees here, and it did not log in for this.
     assert server.logins == ["?Name=LANPilot?SpectatorOnly=1"]
@@ -472,7 +472,7 @@ async def test_players_teams_bots_and_spectators(
     visit = control._session
     assert visit is not None
     await until(lambda: any(entry.score == 3.0 for entry in visit._entries.values()))
-    assert Player("263", "Late", 3, None, None, can_ban=False) in await control.list_players()
+    assert Player("263", "Late", 3, 0, None, can_ban=False) in await control.list_players()
     assert len(server.logins) == 1  # still the same visit
     await control.close()
     assert "LANPILOT" not in [player.name for player in server.players]

@@ -36,6 +36,7 @@ from lanpilot.web import (
     routes_auth,
     routes_events,
     routes_map_images,
+    routes_rotation,
     routes_servers,
 )
 from lanpilot.web.deps import ForbiddenError, NotAuthenticatedError
@@ -211,6 +212,7 @@ def create_app(settings: Settings) -> FastAPI:
     app.include_router(routes_admin_audit.router)
     app.include_router(routes_admin_scan.router)
     app.include_router(routes_servers.router)
+    app.include_router(routes_rotation.router)
     app.include_router(routes_events.router)
     app.include_router(routes_map_images.router)
     app.include_router(routes_map_images.admin_router)

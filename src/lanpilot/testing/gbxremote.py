@@ -90,6 +90,8 @@ class GbxRemoteSimulator:
         self.environments = {"Stadium"}
         self.current = 0
         self.next_index = 1 % len(self.tracks)
+        #: The track that runs, once the playlist was changed below it.
+        self.running: dict[str, Any] | None = None
         self.server_name = server_name
         #: Players on the server: login, nickname, team, score.
         self.roster: list[dict[str, Any]] = [
@@ -156,7 +158,8 @@ class GbxRemoteSimulator:
 
     @property
     def current_track(self) -> dict[str, Any]:
-        return self.tracks[self.current]
+        """Also after it was taken out of the playlist."""
+        return self.running if self.running is not None else self.tracks[self.current]
 
     # --- protocol ----------------------------------------------------------------------
 
@@ -246,6 +249,8 @@ class GbxRemoteSimulator:
             "GetNetworkStats": ("SuperAdmin", lambda: {"Uptime": 21}),
             "GetChallengeInfo": (read, self._challenge_info),
             "InsertChallenge": ("Admin", self._insert),
+            "RemoveChallengeList": ("Admin", self._remove_list),
+            "AddChallengeList": ("Admin", self._add_list),
             "ChooseNextChallenge": ("Admin", self._choose),
             "NextChallenge": ("Admin", self._next),
             "ChallengeRestart" if sunrise else "RestartChallenge": ("Admin", self._restart),
@@ -257,6 +262,8 @@ class GbxRemoteSimulator:
             methods[f"Set{name}"] = ("Admin", functools.partial(self._set_limit, name))
         if not sunrise:
             methods["CheckChallengeForCurrentServerParams"] = ("User", self._check)
+        else:
+            del methods["GetNextChallengeIndex"]
         return methods
 
     def _set_mode(self, mode: int) -> bool | xmlrpc.client.Fault:
@@ -403,6 +410,27 @@ class GbxRemoteSimulator:
         self.next_index = self.current + 1
         return True
 
+    def _remove_list(self, filenames: list[str]) -> int:
+        """The playlist may become empty; the current track goes on."""
+        running = self.current_track
+        gone = [item for item in self.tracks if item["FileName"] in filenames]
+        self.disk_tracks += [item for item in gone if item not in self.disk_tracks]
+        self.tracks = [item for item in self.tracks if item not in gone]
+        self.running = running
+        self.current, self.next_index = -1, 0
+        return len(gone)
+
+    def _add_list(self, filenames: list[str]) -> int | xmlrpc.client.Fault:
+        found = [self._on_disk(name) for name in filenames]
+        if None in found:
+            return xmlrpc.client.Fault(-1000, "Challenge unknown.")
+        self.tracks += [dict(item) for item in found if item is not None]
+        return len(found)
+
+    def end_match(self) -> None:
+        """The time limit is over: the server plays what comes next."""
+        self._next()
+
     def _next(self) -> bool | xmlrpc.client.Fault:
         if self.loading:
             if self.game == "sunrise":
@@ -411,7 +439,7 @@ class GbxRemoteSimulator:
         if self.next_index == self.current:
             self.restarts.append("hard")
         self._load_settings()
-        self.current = self.next_index
+        self.current, self.running = self.next_index, None
         self.next_index = (self.current + 1) % len(self.tracks)
         return True
 

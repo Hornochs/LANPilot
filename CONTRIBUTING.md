@@ -117,10 +117,11 @@ the same license.
 ## Adding support for a game
 
 A game is supported through an *adapter*: a class that declares its capabilities (status,
-map list, map change, restart, players, console) and a connection schema from which the
+map list, map change, restart, players, bots, limits, map rotation, chat, console) and a connection schema from which the
 "add server" form is generated. The interface is described in
 [docs/architecture.md](docs/architecture.md#adapter-interface), and
-[docs/adapters.md](docs/adapters.md) walks through a complete adapter with its test.
+[docs/adapters.md](docs/adapters.md) walks through a complete adapter with its test, and
+through a second one with bots, limits, map rotation and chat.
 
 What a good adapter contribution contains:
 

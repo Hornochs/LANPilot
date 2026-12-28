@@ -599,7 +599,7 @@ async def test_ut3_lists_humans_and_bots_and_removes_humans(ut3: UT3Simulator) -
         (key, "Ada", None, 48, "Red", False),  # two players called Ada: no score
         ("257_0x0000000000000000_25.7000", "<b>Bob</b>", -1, 60, "Blue", False),
         ("258_0x0000000000000000_25.8000", "Ada", None, 52, "Blue", False),
-        ("bot-3", "Kragoth", 4, None, None, True),
+        ("bot-3", "Kragoth", 4, None, "Red", True),
     ]
     assert not players[3].can_kick and not players[3].can_ban
 

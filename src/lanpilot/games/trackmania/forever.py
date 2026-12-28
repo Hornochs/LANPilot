@@ -38,6 +38,7 @@ class TrackmaniaForeverAdapter(ChallengeAdapter):
     # Nations tracks are on tmnf.exchange, United ones on tmuf.exchange; a UId is unique.
     image_lookup: ClassVar[Mapping[str, str]] = {"tmx": "tmnf.exchange,tmuf.exchange"}
     status_needs_login = True
+    next_index_method = "GetNextChallengeIndex"
     soft_restart_method = "RestartChallenge"
     check_method = "CheckChallengeForCurrentServerParams"
     player_list_params = (1,)  # the Forever struct, without relayed servers

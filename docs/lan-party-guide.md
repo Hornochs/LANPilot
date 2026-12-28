@@ -21,7 +21,7 @@ session cookies and passwords, and LANPilot shows a warning on every page.
 | Role | For | May |
 |---|---|---|
 | `viewer` | everyone who should only look | see servers, maps and players |
-| `operator` | helpers at the admin desk | also change maps, restart matches, reload levels, kick players |
+| `operator` | helpers at the admin desk | also change maps and game types, set the map rotation, bots and limits, write to everyone in the game, restart matches, reload levels, kick players |
 | `admin` | the organisers | also ban players, manage servers, users and map images, read the audit log, use the console |
 
 Every action is recorded in the audit log with who did it and from where. Each user picks
@@ -67,9 +67,15 @@ queries with a broadcast to UDP 14001, which a firewall on the LANPilot host has
 **Map images** come from the internet. If the event has no internet access, load them
 beforehand: add the servers at home or the day before, let LANPilot read their map lists,
 then run `lanpilot images prefetch` (or "Look for all missing images online" per server).
-The images are stored locally and shown without internet. The stock maps of TOXIKK need none of
-this: their pictures come with LANPilot. Maps without an online image get
+The images are stored locally and shown without internet. Pictures of the stock maps of TOXIKK
+and ElDewrito and of about 110 other maps no online source has come with LANPilot. Maps without an online image get
 an uploaded one on the server's "Map images" page.
+
+**Map rotation, bots and limits** can be set before the event: LANPilot stores them and sets them
+again when a server restarts. If the servers are set up with a playbook, download the rotation as
+a file and put it there; otherwise the playbook and LANPilot disagree, and LANPilot asks which list
+counts. On the Source games and Quake III Arena the rotation is followed only while LANPilot runs.
+Which game can do what: [README](../README.md#what-works-with-which-game).
 
 **Try everything once:** "Test connection" for every server, one map change, one restart.
 A wrong password shows up on the server's page while its status keeps working.
@@ -79,6 +85,12 @@ A wrong password shows up on the server's page while its status keeps working.
 - The dashboard updates by itself; nobody needs to reload.
 - Map changes go only to maps in the server's list. A map that was copied onto a server
   later appears after "Read the map list from the server again".
+- "Play next" on the "Map rotation" page brings a map forward without ending the running match;
+  not on UT99, UT2004 and UT3.
+- "The server has another rotation" means that somebody changed the list on the server itself.
+  LANPilot leaves it alone until an operator picks one of the two.
+- "Message to everyone" appears in the game's chat, for example to announce the next tournament
+  round.
 - Kick and ban act on the player who is on the server at that moment. Counter-Strike bans
   by IP address, because LAN servers give every player the same Steam ID; TrackMania bans
   last until the server restarts. (Kick and ban have not yet been tried with real players;

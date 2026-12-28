@@ -171,13 +171,8 @@ class RconCommands:
         raise NotImplementedError
 
 
-class RconPlayerControl(RconCommands):
-    """Players from ``status``, kick by user id, ban by IP address (``addip``, then the kick,
-    then ``writeip`` so the ban survives a restart; server.cfg usually runs listip.cfg).
-
-    A ban by Steam ID would not work at a LAN party: servers with ``sv_lan 1`` give every
-    player the same ID (STEAM_ID_LAN).
-    """
+class RconPlayers(RconCommands):
+    """Players from ``status``, kick by user id."""
 
     def _parse_status(self, answer: str) -> list[tuple[Player, str | None]]:
         """Players and their IP addresses from the answer to ``status``."""
@@ -191,6 +186,15 @@ class RconPlayerControl(RconCommands):
 
     async def kick(self, player: Player, reason: str = "") -> None:
         await self._execute(self._kick_command(_user_id(player), safe_message(reason)))
+
+
+class RconPlayerControl(RconPlayers):
+    """Also a ban by IP address (``addip``, then the kick, then ``writeip`` so the ban survives
+    a restart; server.cfg usually runs listip.cfg).
+
+    A ban by Steam ID would not work at a LAN party: servers with ``sv_lan 1`` give every
+    player the same ID (STEAM_ID_LAN).
+    """
 
     async def ban(self, player: Player, reason: str = "") -> None:
         user_id = _user_id(player)
@@ -252,6 +256,24 @@ class RconLimits(RconCommands):
             raise CommandRejectedError(M("These limits cannot be sent to the server."))
         for name, value in values.items():
             await self._execute(f"{name} {value:d}")
+
+
+def mapcycle_maps(text: str) -> list[str]:
+    """The maps of a ``mapcycle.txt``: the first word of every line. Comments start with ``//``;
+    what follows the map's name are settings for it."""
+    names = []
+    for line in text.splitlines():
+        words = line.partition("//")[0].split()
+        name = words[0].strip('"') if words else ""
+        if MAP_NAME.fullmatch(name):
+            names.append(name)
+    return names
+
+
+def checked_names(maps: Sequence[MapRef]) -> list[str]:
+    if not all(MAP_NAME.fullmatch(item.key) for item in maps):
+        raise CommandRejectedError(M("This map name cannot be sent to the server."))
+    return [item.key for item in maps]
 
 
 class RconChat(RconCommands):

@@ -47,10 +47,15 @@ from lanpilot.core.adapters import (
     Player,
     ProtocolError,
     RestartMode,
+    Rotation,
+    RotationFile,
+    RotationScope,
+    RotationStorage,
     ServerStatus,
     UnsupportedError,
 )
 from lanpilot.core.transports.uweb import (
+    Cell,
     Page,
     PageNotFoundError,
     UWebAdmin,
@@ -103,12 +108,19 @@ URL_LIMITS: Mapping[str, tuple[UrlLimit, ...]] = {
     "UTVehicleCTFGame_Content": (_TIME, _CAPTURES),
     "UTOnslaughtGame_Content": (_TIME, _SCORE),
 }
+# "(GameClassName="UTDeathmatch",Maps=("DM-Arsenal","DM-Deck"))" in GameSpecificMapCycles.
+MAP_CYCLE = re.compile(r'\(GameClassName="([A-Za-z0-9_]{1,64})",Maps=\(([^()]*)\)\)')
 MOST_PLAYERS = 32  # the game's limit for NumPlay
 BOTS_AT_ONCE = 9  # AddBots brings no more; the next one goes on
 CHANGING = "changing the current game"
 # getPlayerKey(): PlayerID "_" unique id "_" CreationTime, e.g. "257_0x0000000000000000_31.42".
 PLAYER_KEY = re.compile(r"[0-9]{1,9}_[0-9A-Za-z]{1,40}_[0-9.]{1,20}")
 TEAMS = {"0": "Red", "1": "Blue"}
+
+
+def _team(row: Sequence[Cell], columns: Mapping[str, int]) -> str | None:
+    """The team in the first column, which has no heading. Deathmatch has none."""
+    return TEAMS.get(row[0].text) if columns.get("") == 0 else None
 
 
 class UT3Connection(ConnectionSettings):
@@ -153,9 +165,15 @@ class UT3Adapter(UrlLimits, GameAdapter):
             Capability.BOTS,
             Capability.LIMITS,
             Capability.CHAT,
+            Capability.ROTATION,
         }
     )
     limits_saved_by_game = True  # when the level ends
+    # The WebAdmin keeps its own map lists, but only a server with map voting set up for them
+    # uses those. The game's own cycle can be read, not written.
+    rotation_storage = RotationStorage.BY_HAND
+    rotation_scope = RotationScope.PER_GAME_TYPE
+    rotation_takes_next = False
     connection_schema = UT3Connection
     bot_options = BotOptions(
         modes=(BotMode.FILL,),
@@ -283,13 +301,13 @@ class UT3Adapter(UrlLimits, GameAdapter):
     async def list_players(self) -> Sequence[Player]:
         scoreboard = self._scoreboard(await self._get(f"{ROOT}/current"))
         humans = self._humans(await self._get(f"{ROOT}/current/players"))
-        names = [name for name, _, _ in scoreboard]
+        names = [name for name, _, _, _ in scoreboard]
         players = [
             Player(
                 id=key,
                 name=name,
                 # The scoreboard has no key; a score is matched by a name that is unique.
-                score=next((score for other, score, _ in scoreboard if other == name), None)
+                score=next((score for other, score, _, _ in scoreboard if other == name), None)
                 if names.count(name) == 1
                 else None,
                 ping=ping,
@@ -302,11 +320,12 @@ class UT3Adapter(UrlLimits, GameAdapter):
                 id=f"bot-{number}",
                 name=name,
                 score=score,
+                team=team,
                 bot=True,
                 can_kick=False,
                 can_ban=False,
             )
-            for number, (name, score, bot) in enumerate(scoreboard)
+            for number, (name, score, bot, team) in enumerate(scoreboard)
             if bot
         )
         return players
@@ -381,6 +400,45 @@ class UT3Adapter(UrlLimits, GameAdapter):
     def forget_bots(self) -> None:
         self._bots = None
 
+    # --- the order of the maps ----------------------------------------------------------
+
+    def remember_maps(self, maps: Sequence[MapRef]) -> None:
+        for item in maps:
+            game_class = item.extra.get(GAME_CLASS_KEY, "")
+            if item.game_type and GAME_CLASS.fullmatch(game_class):
+                self._game_names[game_class] = item.game_type
+            if item.name and "?" not in item.key:
+                self._titles[item.key.lower()] = item.name
+
+    async def read_rotation(self) -> Rotation:
+        page = await self._get(f"{ROOT}/current")
+        game = page.definitions.get("Game type")
+        if not game or not GAME_CLASS.fullmatch(game[-1]):
+            raise ProtocolError(M("The WebAdmin did not tell which game type is running."))
+        short = game[-1].rpartition(".")[2]
+        cycles = await self.console("get UTGame GameSpecificMapCycles")
+        maps: list[MapRef] = []
+        for name, listed in MAP_CYCLE.findall(cycles):
+            if name.lower() == short.lower():
+                keys = (item.strip().strip('"') for item in listed.split(","))
+                maps = [MapRef(key) for key in keys if MAP_NAME.fullmatch(split_options(key)[0])]
+        return Rotation(self._game_names.get(game[-1], game[0]), tuple(maps))
+
+    async def rotation_file(self, maps: Sequence[MapRef], game_type: str) -> RotationFile:
+        names = {label: game_class for game_class, label in self._game_names.items()}
+        if game_type not in names:
+            raise CommandRejectedError(M("Read the map list again, then the file can be made."))
+        short = names[game_type].rpartition(".")[2]
+        listed = ",".join(f'"{item.key}"' for item in maps)
+        return RotationFile(
+            "UTGame.ini",
+            f'[UTGame.UTGame]\nGameSpecificMapCycles=(GameClassName="{short}",Maps=({listed}))\n',
+            M(
+                "Replace the line with this GameClassName under [UTGame.UTGame] in the "
+                "server's UTGame.ini while the server is stopped."
+            ),
+        )
+
     # --- limits and chat ---------------------------------------------------------------
 
     async def _url_limits(self) -> tuple[str, Sequence[UrlLimit], Mapping[str, int | None]]:
@@ -413,8 +471,8 @@ class UT3Adapter(UrlLimits, GameAdapter):
         return "\n".join(lines[1:])
 
     @staticmethod
-    def _scoreboard(page: Page) -> list[tuple[str, int | None, bool]]:
-        """Name, score and bot flag of everyone on the status page's scoreboard."""
+    def _scoreboard(page: Page) -> list[tuple[str, int | None, bool, str | None]]:
+        """Name, score, bot flag and team of everyone on the status page's scoreboard."""
         columns, rows = table(page, "player name", "score", "bot")
         if not columns:
             raise ProtocolError(M("The WebAdmin's status page has an unexpected format."))
@@ -423,6 +481,7 @@ class UT3Adapter(UrlLimits, GameAdapter):
                 row[columns["player name"]].text[:MAX_NAME_LENGTH],
                 parse_count(row[columns["score"]].text, signed=True),
                 row[columns["bot"]].text.lower() == "true",
+                _team(row, columns),
             )
             for row in rows
             if row[columns["bot"]].text  # not the "There are no players" row
@@ -439,7 +498,7 @@ class UT3Adapter(UrlLimits, GameAdapter):
             key = row[columns["controls"]].inputs.get("playerkey")
             if key is None or not PLAYER_KEY.fullmatch(key):
                 continue
-            team = TEAMS.get(row[0].text) if columns.get("") == 0 else None
+            team = _team(row, columns)
             humans.append(
                 (
                     key,

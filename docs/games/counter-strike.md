@@ -88,6 +88,11 @@ A wrong RCON password therefore never makes a server look offline.
   (`STEAM_ID_LAN`); the test server's `server.cfg` runs `exec listip.cfg`, so the ban
   outlasts a restart. Bots cannot be banned. The message keeps only letters, digits, spaces
   and `.,!?()_-`, at most 64 characters, so it cannot end the command.
+- **Teams**: `status` has none. `user <user id>` prints a person's settings (`SV_User_f` and `Info_Print` in
+  `engine_i486.so`: the name padded to 20 characters, then the value) and leaves bots out. The game
+  sets `model` to the one of the team (`terror`, `leet`, `arctic`, `guerilla`, `militia`; `urban`, `gsg9`,
+  `sas`, `gign`, `spetsnaz`, `vip`), from which LANPilot reads the team. Not yet seen with a player;
+  a spectator may keep the model of the team they left. Bots of Condition Zero have no team in the list.
 - Console: the command goes to RCON as it is (measured: `echo hi` → `hi `).
 
 - **Counter-Strike 1.6 has no bots** (measured 2026-12-27, build 10211): the names of the bot
@@ -229,9 +234,12 @@ different workshop map has not been tried. LANPilot shows such a server as offli
 - Whether `bhop_water_v1` (listed by `maps *`) can be loaded.
 - Whether CS2 bans addresses after repeated wrong passwords.
 - How long an idle RCON connection is kept.
-- Player list, kick and ban: CS2's `status` lists players in a different layout than
-  Source 1, which has not been seen with players yet, so the `cs2` adapter has no player
-  management. It has the console (the command goes to RCON as it is).
+- A person's line in `status`: the player list was measured with bots, the line of a person follows the
+  known format (`2 01:23 15 0 active 786432 10.0.0.5:27005 'Ada'`).
+- Teams. No command of the console tells them: `script` does not exist, `status` and `status_json` name
+  none (looked for on 2026-12-28 in the lists of `find`). The server's log does, but it is only sent
+  over HTTP to an address the server can reach (`logaddress_add_http`).
+- Ban: CS2 has neither `addip` nor `writeip`, so LANPilot offers the kick only.
 - Workshop collections (`host_workshop_collection`).
 
 ## Counter-Strike: Source
@@ -294,7 +302,25 @@ of Source 1 `status`, not a measurement): a player line is
 unique id, connected, ping, loss, state, address); a bot is `#      2 "Bot01" BOT active`.
 The adapter kicks with `kickid <userid> <message>` and bans by IP address like on
 Counter-Strike 1.6 (`addip 0 <ip>`, `kickid`, `writeip`), with the same rules for the
-message. Status has no scores. The console sends the command as it is.
+message. The console sends the command as it is. A person's line was seen on 2026-12-28 as described
+(`#     33 "Ada"   [U:1:12345]   02:14   30    0 active 10.0.0.5:27005`).
+
+**Teams and scores** (measured with bots on 2026-12-28, build 11345315): `status` has neither. The console
+command `script` runs a line of Squirrel, without `sv_cheats`, and its output is in the RCON answer.
+LANPilot asks every player for `entindex()`, `GetTeam()` (1 spectator, 2 T, 3 CT) and `m_iFrags`, and
+`users` (`0:66:"Ada"`, slot and user id) tells who that is: the slot is the entity's number less one.
+A `;` ends the command also inside a script, so the line must do without. On a server without `script`
+the list has no teams.
+
+**Ping** (measured with a person on 2026-12-28): `status` printed 29 to 30 ms while the scoreboard showed 5.
+`status` prints the whole delay of the connection, including the wait for the server's next tick. The
+scoreboard takes off half the time between two packets of the player (`0.5 / cl_cmdrate`) and one and a half
+ticks, and shows at least 5 and at most 1000 ms (read from `UTIL_GetPlayerConnectionInfo` in the server
+library): 30 - 5 - 22.5 = 2.5, shown as 5. Scripts cannot read the scoreboard's value itself
+(`m_iPing` is empty except on TF2), so LANPilot asks for `cl_cmdrate` (`Convars.GetClientConvarValue`) and
+the tick (`FrameTime()`) and calculates the same. CS:GO calculates alike, but its scripts have no `Convars`;
+LANPilot takes 64 packets per second there, which makes the ping up to 4 ms too low for a player who sends
+128 (not tried with a person). Without `script` the ping is the one of `status`.
 
 ### Not verified yet
 
@@ -354,6 +380,10 @@ map list (38 maps), an unknown map, map change, match restart directly after the
 (through a new connection), level reload, a second map change 0.3 s after the first (it
 waited for the server and arrived), and a wrong password (sent once). Map change and match
 restart also worked through the web interface.
+
+**Teams** (measured with bots on 2026-12-28) come from a line of script as on CS:Source. Bots have the class
+`cs_bot` there instead of `player`, and scripts cannot read scores. Bots stand in `status` without a
+slot: `# 7 "Nick" BOT active 64`.
 
 **Players** (not measured, like on CS:Source): CS:GO prints the slot after the user id and
 the rate before the address: `#  3 2 "Ada" STEAM_1:1:12345 01:23 25 0 active 196608
@@ -441,6 +471,54 @@ Measured on 2026-12-28 without people on the servers, partly with bots.
   message: `say a; say b` sent two messages. Quotation marks around the text prevent that but are
   shown. LANPilot sends `,` for `;`, removes `http://` and shortens `//` to `/`. Umlauts and `€`
   arrive (UTF-8).
+
+## Map rotation
+
+Measured on 2026-12-28 without people on the servers, on CS:GO and CS2 with bots.
+
+- **CS 1.6 and all GoldSrc games** play the file `mapcyclefile` names (`mapcycle.txt`). Over RCON the
+  engine writes one file only, the message of the day: `motd_write <text>` writes into the file
+  `motdfile` names, `motd` prints it (`motd:` and the text). `motdfile` takes any plain `.txt` name in the
+  game's folder, so LANPilot points it at the map cycle for a moment and puts it back. The
+  message of the day itself is not touched; `motdfile` is checked again right before writing.
+  - The text needs real line feeds; `\n` typed as two characters mixes up the letters around it.
+    `;` does not start another command.
+  - An `rcon …` line may have 509 bytes. A longer one is neither run nor answered, so a list has
+    room for about 450 characters, 30 to 40 maps. LANPilot refuses longer ones.
+  - **The game reads the file again only when `mapcyclefile` holds another name than before**, and
+    then starts with its first map. LANPilot therefore writes the list so that the next map stands
+    first, and sets `mapcyclefile` to another spelling of the same file (`./mapcycle.txt`,
+    `././mapcycle.txt` …). After a restart it is `mapcycle.txt` again.
+  - Two maps in a row were played as set at the time limit on CS 1.6, Condition Zero, Day of Defeat,
+    Half-Life DM, TFC and Opposing Force. The last three stay on the scoreboard for about two minutes
+    when nobody is there.
+  - The file from before comes back with its comments, unless they contain `"`, `;`, `\` or `%` or
+    the text is too long (TFC's file has 1196 bytes); then only its maps do. The page offers the old
+    text as a download.
+- **CS:Source, TF2, DoD:S and HL2:DM:** `nextlevel <map>` is not usable: "will trigger a changelevel to the
+  specified map at the end of the round". With all limits at 0 CS:Source changed the map after the first
+  round, and even when the first people joined, because the game ends a round then ("Going to
+  intermission..."); TF2 did after a round was won. LANPilot gives the server a file instead:
+  - `script StringToFile("lanpilot_mapcycle.txt","de_dust2\nde_nuke\n")` writes into the game's folder
+    `scriptdata`, `FileToString` reads it. A command holds 511 characters, so LANPilot puts the text
+    together in pieces first.
+  - `mapcyclefile scriptdata/lanpilot_mapcycle.txt` counts at once. The game takes the map behind the
+    running one, or the first if the running one is not in the list.
+  - A `server.cfg` with `mapcyclefile` sets it back with every map, so LANPilot sets it again.
+  - The time limit starts anew when the first people join (9:24 → 9:59 left). CS:Source waits for the end
+    of the round when the time is over (`timeleft`: "Last Round").
+- **CS:GO and CS2:** `nextlevel <map>` wins over the server's map cycle, once; the map change empties it.
+  `nextlevel ""` takes it back. It waits for the end of the match: on CS:GO two rounds ended and the map
+  stayed.
+- **CS:GO and CS2** let the players vote at the end of a match, and the vote wins over `nextlevel`.
+  With `mp_endmatch_votenextmap 0` the server took the map that was set (CS:GO's log: "ConVar
+  'nextlevel' is set, next map will be 'de_nuke'"). The configuration of the game mode switches the
+  vote on again with every map, so LANPilot sets both each time. Workshop maps are left out;
+  whether `nextlevel` finds them was not tried.
+- **As a file:** `cfg/mapcycle.txt` for the Source games. CS:GO and CS2 need a map group: with LANPilot's
+  `gamemodes_server.txt` in the `csgo` folder and `+mapgroup mg_lanpilot` in the start line,
+  `print_mapgroup_sv` listed the maps on both. The names of the game modes are those of
+  `gamemodes.txt`; for one LANPilot has no name for (CS2's Rush) the file has the map group only.
 
 ## Source RCON simulator
 

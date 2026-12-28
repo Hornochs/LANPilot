@@ -21,7 +21,11 @@ from lanpilot.games.valve.common import (
     RconBots,
     quota_options,
 )
-from lanpilot.games.valve.goldsrc import GOLDSRC_CAPABILITIES, GoldSrcAdapter
+from lanpilot.games.valve.goldsrc import (
+    COUNTER_STRIKE_MODELS,
+    GOLDSRC_CAPABILITIES,
+    GoldSrcAdapter,
+)
 
 __all__ = [
     "ConditionZeroAdapter",
@@ -90,3 +94,4 @@ class ConditionZeroAdapter(RconBots, GoldSrcAdapter):
     image_lookup: ClassVar[Mapping[str, str]] = {"gametracker": "czero", "gamebanana": "7"}
     soft_restart_command = "sv_restart 1"
     limit_fields = (TIME_LIMIT, ROUND_LIMIT, WIN_LIMIT)
+    team_models = COUNTER_STRIKE_MODELS

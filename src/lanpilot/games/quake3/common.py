@@ -159,6 +159,34 @@ def rotation_maps(rotation: str) -> list[str]:
     return list(names)
 
 
+def rotation_entries(rotation: str) -> list[tuple[str | None, str]]:
+    """Game type code and map of every entry of a ``sv_mapRotation`` value: ``gametype war map
+    mp_crash map mp_vacant ...``. The code is ``None`` where the rotation names none before the
+    first map: such a map keeps the game type that runs."""
+    entries: list[tuple[str | None, str]] = []
+    code: str | None = None
+    words = iter(rotation.split())
+    for word in words:  # like the game, which passes over words it does not know
+        if word.lower() == "gametype" and GAME_TYPE_CODE.fullmatch(following := next(words, "")):
+            code = following.lower()
+        elif word.lower() == "map" and MAP_NAME.fullmatch(following := next(words, "")):
+            entries.append((code, following))
+    return entries
+
+
+def rotation_text(entries: Sequence[tuple[str | None, str]], *, short: bool = False) -> str:
+    """The value of ``sv_mapRotation``. Every entry names its game type, so that a map change by
+    hand to another one does not carry over; ``short`` names it only where it changes."""
+    parts: list[str] = []
+    before: str | None = None
+    for code, name in entries:
+        if code is not None and not (short and code == before):
+            parts.append(f"gametype {code}")
+        parts.append(f"map {name}")
+        before = code
+    return " ".join(parts)
+
+
 def directory_maps(listing: str, extension: str = "bsp") -> list[str]:
     """Map names from the answer to ``dir <folder> <extension>``, in the server's order."""
     names: dict[str, None] = {}
@@ -434,6 +462,32 @@ class Quake3FamilyAdapter(GameAdapter):
         if not text:
             raise CommandRejectedError(M("The game cannot show any character of this message."))
         await self._execute(f"say {text}")
+
+    # --- the order of the maps ----------------------------------------------------------
+
+    def _code_of(self, item: MapRef) -> str | None:
+        """The g_gametype value of a rotation's entry; one LANPilot has no name for (of a mod)
+        is its own name. Checked, because it goes into a command."""
+        if item.game_type is None:
+            return None
+        code = next(
+            (code for code, name in self.game_types.items() if name == item.game_type),
+            item.game_type,
+        )
+        if not GAME_TYPE_CODE.fullmatch(code):
+            raise CommandRejectedError(M("This map or game type cannot be sent to the server."))
+        return code
+
+    def _checked_entries(self, maps: Sequence[MapRef]) -> list[tuple[str | None, str]]:
+        if not all(MAP_NAME.fullmatch(item.key) for item in maps):
+            raise CommandRejectedError(M("This map name cannot be sent to the server."))
+        return [(self._code_of(item), item.key) for item in maps]
+
+    def _entry_refs(self, entries: Sequence[tuple[str | None, str]]) -> tuple[MapRef, ...]:
+        return tuple(
+            MapRef(name, None, self.game_types.get(code, code) if code else None)
+            for code, name in entries
+        )
 
     # --- console -----------------------------------------------------------------------
 

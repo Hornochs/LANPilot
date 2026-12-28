@@ -46,8 +46,8 @@ license.** They show TOXIKK by REAKKTOR Studios; © REAKKTOR, all rights reserve
 no license for them. They are included because the game is no longer maintained and its
 website, the only source of these pictures, may disappear. LANPilot works without them:
 deleting the directory brings back the coloured placeholders. The screenshots
-`docs/images/toxikk-server.png` and `docs/images/toxikk-maps.png` show some of them. Rights
-holders who want them removed can open an issue.
+`docs/images/toxikk-server.png`, `docs/images/toxikk-maps.png` and `docs/images/dashboard.png` show
+some of them. Rights holders who want them removed can open an issue.
 
 Taken on 2026-12-27, scaled down to 960×540 and encoded as WebP. Eleven are from the galleries
 on [toxikk.com/maps](https://toxikk.com/maps/), below `https://toxikk.com/wp-content/gallery/`:
@@ -68,6 +68,12 @@ on [toxikk.com/maps](https://toxikk.com/maps/), below `https://toxikk.com/wp-con
 
 `tt-caliber.webp` (840×280), which the website does not have, is the preview picture
 `LevelPrevs.MAP_Caliber` from the game's package `UDKGame/Content/Toxikk/GFx/CRZGFx.upk`.
+
+## Screenshots of LANPilot
+
+The screenshots in `docs/images/` show LANPilot itself. The map previews in them are not covered
+by LANPilot's MIT license: they belong to the owners of the games (among them Valve Corporation,
+Activision, Epic Games, Microsoft Corporation, Nadeo / Ubisoft and REAKKTOR).
 
 ## Pictures of maps no online source has
 

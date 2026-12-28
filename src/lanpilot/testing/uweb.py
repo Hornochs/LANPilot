@@ -162,7 +162,10 @@ class UnrealSimulator:
         hostname: str = "Simulated UT",
     ) -> None:
         self.game = game
-        self.game_types, self.map_lists = GAMES[game]
+        self.game_types, map_lists = GAMES[game]
+        self.map_lists = copy.deepcopy(map_lists)
+        #: UT2004: the lists as the WebAdmin session has them, until "Save".
+        self.edited: dict[str, tuple[list[str], list[str]]] = {}
         self.username = username
         self.password = password
         self.hostname = hostname
@@ -208,6 +211,7 @@ class UnrealSimulator:
         app.router.add_get("/ServerAdmin/current_game", self._current_game)
         app.router.add_post("/ServerAdmin/current_game", self._current_game)
         app.router.add_get("/ServerAdmin/defaults_maps", self._defaults_maps)
+        app.router.add_post("/ServerAdmin/defaults_maps", self._defaults_maps)
         app.router.add_get("/ServerAdmin/defaults_bots", self._defaults_bots)
         app.router.add_get("/ServerAdmin/defaults_rules", self._defaults_rules)
         app.router.add_get("/ServerAdmin/current_restart", self._current_restart)
@@ -313,13 +317,45 @@ class UnrealSimulator:
         )
 
     async def _defaults_maps(self, request: web.Request) -> web.Response:
-        included, excluded = self.map_lists.get(request.query.get("GameType", ""), ([], []))
+        form = await _form(request)
+        game_type = form.get("GameType") or request.query.get("GameType", "")
+        lists = self.edited.get(game_type) or self.map_lists.get(game_type, ([], []))
+        if form:
+            lists = self._edit(game_type, copy.deepcopy(lists), form)
+        included, excluded = lists[0] or [""], lists[1]
+        ut2004 = (
+            '<select name="MapListNum"><option value="0">Default</option>'
+            '<option value="1" selected>LAN</option></select>'
+            '<input type="hidden" name="Session" value="Session">'
+            '<input type="text" name="ListName" value="LAN">'
+        )
         return self._page(
             '<form method="post" action="defaults_maps">'
+            f"{ut2004 if self.game == 'ut2004' else ''}"
             f"{_select('ExcludeMapsSelect', excluded, ' size=9 multiple')}"
             f"{_select('IncludeMapsSelect', included, ' size=9 multiple')}"
             "</form>"
         )
+
+    def _edit(
+        self, game_type: str, lists: tuple[list[str], list[str]], form: dict[str, str]
+    ) -> tuple[list[str], list[str]]:
+        """A click on the map list page: empty the list, or put a map at its end."""
+        included, excluded = lists
+        if self.game == "ut2004" and form.get("MapListNum") != "1":
+            return lists  # another list of the game type
+        if form.get("DelAllMap") or form.get("MoveMap") == "<<":
+            excluded.extend(value for value in included if value)
+            included.clear()
+        elif form.get("AddMap") or form.get("MoveMap") == " > ":
+            value = form.get("ExcludeMapsSelect", "")
+            if value in excluded:
+                excluded.remove(value)
+                included.append(value)
+        self.edited[game_type] = lists
+        if self.game == "ut99" or form.get("Save"):  # UT99 keeps every click
+            self.map_lists[game_type] = lists
+        return lists
 
     async def _defaults_bots(self, request: web.Request) -> web.Response:
         # UT99's own page calls 2 "Adept", 3 "Experienced" and 4 "Skilled".
@@ -572,6 +608,11 @@ class UT3Simulator:
         self.current_map = "DM-Deck"
         self.layout = ""  # ?LinkSetup=... of the running map
         self.mutator = "UTGame.UTMutator_BigHead"  # a running mutator ("" for none)
+        #: The maps of each game type in the ini file.
+        self.map_cycles = {
+            "UTDeathmatch": ["DM-Arsenal", "DM-Deck"],
+            "UTOnslaughtGame_Content": ["WAR-Avalanche"],
+        }
         self.roster = [
             SimulatedPlayer(256, "Ada", 7, 48, 0),
             SimulatedPlayer(257, "<b>Bob</b>", -1, 60, 1, ip="10.0.0.6"),
@@ -746,6 +787,15 @@ class UT3Simulator:
             }
             game = "0) UTDeathmatch DM-Deck.TheWorld:PersistentLevel.UTDeathmatch_2"
             result = f"{game}.{name} = {values.get(name, '0')}\n1) <none>"
+        elif command == "get UTGame GameSpecificMapCycles":
+            result = "({})".format(
+                ",".join(
+                    '(GameClassName="{}",Maps=({}))'.format(
+                        name, ",".join(f'"{item}"' for item in listed)
+                    )
+                    for name, listed in self.map_cycles.items()
+                )
+            )
         elif command.lower().startswith("say "):
             # As measured: "|" starts another command and "//" a comment. Nothing on this page.
             for part in command.split("//")[0].split("|"):

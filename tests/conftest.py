@@ -17,6 +17,7 @@ from lanpilot.app import create_app
 from lanpilot.auth import passwords, users
 from lanpilot.auth.roles import Role
 from lanpilot.config import Settings, load_settings
+from lanpilot.core.transports.goldsrc_rcon import GoldSrcRcon
 from lanpilot.db import migrate
 from lanpilot.db.engine import create_engine, create_sessionmaker
 
@@ -42,6 +43,14 @@ def _fast_password_hashing(monkeypatch: pytest.MonkeyPatch) -> None:
     cheap = PasswordHasher(time_cost=1, memory_cost=8, parallelism=1)
     monkeypatch.setattr(passwords, "_hasher", cheap)
     passwords._dummy_hash.cache_clear()
+
+
+@pytest.fixture(autouse=True)
+def _short_rcon_waits(monkeypatch: pytest.MonkeyPatch) -> None:
+    """How long the RCON of GoldSrc waits for more packets: simulators send them at once."""
+    defaults = GoldSrcRcon.__init__.__kwdefaults__
+    assert defaults is not None
+    monkeypatch.setitem(defaults, "quiet_seconds", 0.05)
 
 
 @pytest.fixture(autouse=True)

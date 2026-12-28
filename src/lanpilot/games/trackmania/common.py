@@ -16,6 +16,7 @@ import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import Any, ClassVar, Literal
+from xml.sax.saxutils import escape
 
 from pydantic import Field, SecretStr
 
@@ -31,6 +32,9 @@ from lanpilot.core.adapters import (
     Player,
     ProtocolError,
     RestartMode,
+    Rotation,
+    RotationFile,
+    RotationStorage,
     ServerStatus,
 )
 from lanpilot.core.transports.gbxremote import PERMISSION_DENIED, GbxFaultError, GbxRemote
@@ -138,9 +142,13 @@ class ChallengeAdapter(GameAdapter):
             Capability.BAN,
             Capability.LIMITS,
             Capability.CHAT,
+            Capability.ROTATION,
         }
     )
     connection_schema = ChallengeConnection
+    rotation_storage = RotationStorage.MEMORY
+    #: The method that tells the index of the next track, if the game has one.
+    next_index_method: ClassVar[str | None] = None
     # Laps needs a track with laps, so those are listed for it on their own. Stunts is left out:
     # it needs tracks made for it, and the server refuses it without one.
     common_game_types: ClassVar[tuple[str, ...]] = ("Time Attack", "Rounds", "Team")
@@ -171,6 +179,7 @@ class ChallengeAdapter(GameAdapter):
             if self.status_needs_login
             else GbxRemote(connection.host, connection.port, None, "")
         )
+        self._remembered: tuple[MapRef, ...] = ()
 
     async def close(self) -> None:
         await self._client.close()
@@ -216,6 +225,16 @@ class ChallengeAdapter(GameAdapter):
         )
 
     async def list_maps(self) -> Sequence[MapRef]:
+        """The playlist, and what a rotation LANPilot set has taken out of it."""
+        tracks = await self._playlist()
+        listed = {track.key for track in tracks}
+        tracks += [track for track in self._remembered if track.key not in listed]
+        return [*tracks, *await self._tracks_with_laps(tracks)]
+
+    def remember_maps(self, maps: Sequence[MapRef]) -> None:
+        self._remembered = tuple(maps)
+
+    async def _playlist(self) -> list[MapRef]:
         tracks: list[MapRef] = []
         start = 0  # counts what the server sent, usable or not
         while start < MAX_TRACKS:
@@ -226,7 +245,7 @@ class ChallengeAdapter(GameAdapter):
             start += len(page)
             if len(page) < PAGE_SIZE:
                 break
-        return [*tracks, *await self._tracks_with_laps(tracks)]
+        return tracks
 
     async def _tracks_with_laps(self, tracks: Sequence[MapRef]) -> list[MapRef]:
         """The tracks to choose from for the Laps mode, which skips all others. The server tells
@@ -289,6 +308,53 @@ class ChallengeAdapter(GameAdapter):
         info = await self._call("GetNextGameInfo")
         mode = info.get("GameMode") if isinstance(info, Mapping) else None
         return mode if isinstance(mode, int) else None
+
+    # --- the order of the tracks -------------------------------------------------------
+
+    async def read_rotation(self) -> Rotation:
+        tracks = await self._playlist()
+        coming = None
+        if self.next_index_method is not None and tracks:
+            index = await self._call(self.next_index_method)
+            if isinstance(index, int) and 0 <= index < len(tracks):
+                coming = tracks[index]
+        # random_map_order in the MatchSettings, which no method tells, mixes the list at a start.
+        return Rotation("", tuple(tracks), coming, shuffled=True)
+
+    async def set_rotation(self, maps: Sequence[MapRef], first: int = 0, source: str = "") -> None:
+        """Take every track out and put the new ones in. The track that runs goes on, and the
+        server then plays the list from its beginning, so the next one stands there."""
+        wanted = [item.key for item in (*maps[first:], *maps[:first])]
+        if not wanted or not all(valid_filename(name) for name in wanted):
+            raise CommandRejectedError(M("This track name cannot be sent to the server."))
+        before = [track.key for track in await self._playlist()]
+        results = await self._client.multicall(
+            [("RemoveChallengeList", [before]), ("AddChallengeList", [wanted])]
+        )
+        fault = next((item for item in results if isinstance(item, GbxFaultError)), None)
+        if fault is None:
+            return
+        if not await self._playlist():  # a server without tracks would stand still
+            await self._client.multicall([("AddChallengeList", [before])])
+        raise _translate(fault) from fault
+
+    async def rotation_file(self, maps: Sequence[MapRef], game_type: str) -> RotationFile:
+        lines = [
+            '<?xml version="1.0" encoding="utf-8" ?>',
+            "<playlist>",
+            "\t<startindex>1</startindex>",
+            *(f"\t<challenge><file>{escape(item.key)}</file></challenge>" for item in maps),
+            "</playlist>",
+        ]
+        return RotationFile(
+            "lanpilot.txt",
+            "\n".join(lines) + "\n",
+            M(
+                "The tracks in the form of the server's MatchSettings file "
+                "(GameData/Tracks/MatchSettings). Put the challenge lines in place of the ones in "
+                "your file, so that its game mode settings stay."
+            ),
+        )
 
     # --- limits and chat ---------------------------------------------------------------
 

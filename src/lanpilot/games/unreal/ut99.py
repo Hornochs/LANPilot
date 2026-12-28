@@ -16,8 +16,16 @@ from typing import ClassVar
 
 from pydantic import Field, SecretStr
 
-from lanpilot.core.adapters import BotMode, BotOptions, Capability, DiscoveredServer
-from lanpilot.core.transports.uweb import read_page
+from lanpilot.core.adapters import (
+    BotMode,
+    BotOptions,
+    Capability,
+    CommandRejectedError,
+    DiscoveredServer,
+    MapRef,
+    RotationFile,
+)
+from lanpilot.core.transports.uweb import Page, read_page
 from lanpilot.games.unreal.common import (
     BOT_LEVELS,
     bot_level,
@@ -38,6 +46,21 @@ from lanpilot.games.unreal.webadmin import ROOT, WebAdminAdapter, WebAdminConnec
 from lanpilot.i18n import M
 
 _TIME = UrlLimit(TIME_LIMIT, "TimeLimit")
+# The class whose section of the ini file holds the maps of a game type. All kinds of
+# deathmatch share one list.
+MAP_LISTS: Mapping[str, str] = {
+    "DeathMatchPlus": "Botpack.TDMmaplist",
+    "TeamGamePlus": "Botpack.TDMmaplist",
+    "LastManStanding": "Botpack.TDMmaplist",
+    "CTFGame": "Botpack.CTFmaplist",
+    "Domination": "Botpack.DOMmaplist",
+    "Assault": "Botpack.ASmaplist",
+}
+
+
+# The lists built into the game have at most this many maps. A line that is missing in the ini
+# file keeps its built-in map, so the file empties the rest.
+BUILT_IN_MAPS = 32
 
 
 class UT99Connection(WebAdminConnection):
@@ -93,6 +116,10 @@ class UT99Adapter(WebAdminAdapter):
     limit_option_names = ("TimeLimit",)
     empty_option_resets = False
     limits_saved_by_game = True  # when the level starts
+    rotation_hint = M(
+        "Deathmatch, team deathmatch and Last Man Standing share one list on the server: "
+        "a change for one of them changes the others."
+    )
     kick_box = ("KickPlayer", "kick")
     ban_box = ("BanPlayer", "ban")
     bot_options = BotOptions(
@@ -127,6 +154,31 @@ class UT99Adapter(WebAdminAdapter):
             if value or own is not None:
                 complete[name] = value or f"{own:d}"
         return complete
+
+    async def _write_maps(self, game_class: str, page: Page, values: Sequence[str]) -> None:
+        await self._map_page(game_class, {"MapListType": "Custom", "DelAllMap": "< <"})
+        for value in values:
+            await self._map_page(
+                game_class, {"MapListType": "Custom", "ExcludeMapsSelect": value, "AddMap": "  > "}
+            )
+
+    async def rotation_file(self, maps: Sequence[MapRef], game_type: str) -> RotationFile:
+        section = MAP_LISTS.get(self._class_of(game_type).rpartition(".")[2])
+        if section is None:
+            raise CommandRejectedError(
+                M("LANPilot does not know where the server keeps the maps of this game type.")
+            )
+        names = [item.key + self.map_extension for item in maps]
+        names += [""] * (BUILT_IN_MAPS - len(names))
+        lines = [f"[{section}]", *(f"Maps[{n}]={name}" for n, name in enumerate(names)), "MapNum=0"]
+        return RotationFile(
+            "UnrealTournament.ini",
+            "\n".join(lines) + "\n",
+            M(
+                "Replace this section in the server's ini file (LinuxGSM: ut99server.ini in "
+                "System) while the server is stopped: it writes the file itself."
+            ),
+        )
 
     async def _default(self, game_class: str, name: str) -> str:
         return (await self.console(f"get {game_class} {name}")).strip()

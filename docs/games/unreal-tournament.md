@@ -266,6 +266,28 @@ Measured on 2026-12-28 without people on the servers.
   and ignores what follows `//`; LANPilot sends `/` for both and removes `http://`. The WebAdmins read one byte per character (ISO-8859-1), so LANPilot sends forms in that encoding;
   characters outside it become `?`.
 
+## Map rotation
+
+Measured on 2026-12-28 without people on the servers.
+
+- **UT99 and UT2004** have a list for every game type. The game looks for the running map in it and
+  loads the one behind it (`MapList.GetNextMap()`), so LANPilot cannot choose another next map. The
+  WebAdmin's page `defaults_maps` changes a list by single clicks: empty it (UT99 `DelAllMap=< <`,
+  UT2004 `MoveMap=<<`), then add map by map at the end (`ExcludeMapsSelect` with `AddMap` or
+  `MoveMap= > `). LANPilot checks first that the server has every map. The game writes the
+  list into its ini file; it was still there after a restart.
+  - UT99: all kinds of deathmatch (DeathMatch, Team Game, Last Man Standing) share the list
+    `[Botpack.TDMmaplist]`. A line missing in the ini file keeps the map built into the game, so
+    LANPilot's file has 32 lines, the unused ones empty.
+  - UT2004: a game type can have several named lists; LANPilot changes the one in use. The clicks
+    belong to the WebAdmin session until `Save`.
+  - That the next map at the end of a match is the one behind the running map could not be seen:
+    the matches do not end on an empty server.
+- **UT3:** the console prints the lists (`get UTGame GameSpecificMapCycles`), but `set` has no effect, and
+  the map lists of the WebAdmin count only for servers that let the players vote with them.
+  LANPilot therefore reads the list and gives out the line for `UTGame.ini`; with that line in place
+  and the server restarted, the page showed the two as equal.
+
 ## Unreal Tournament 3
 
 Measured on 2026-10-14 against a Linux UT3 server (patch 5, `Server: UnrealEngine UWeb Web
@@ -361,8 +383,9 @@ server), the player actions taken from the WebAdmin's code (`handleCurrentPlayer
   `[WebAdmin.WebAdmin]` removes the page (404).
 
 The adapter lists everyone from the scoreboard; human players get their key from the player
-page and their score from the scoreboard when their name is unique there. Bots are listed
-without buttons. A kick posts `kick`, a ban `banip` (by IP address, like the other games),
+page and their score from the scoreboard when their name is unique there. The first column of both
+pages is the number of the team, 0 red and 1 blue (seen with bots in Team Deathmatch on
+2026-12-28). Bots are listed without buttons. A kick posts `kick`, a ban `banip` (by IP address, like the other games),
 and the player must be gone from the answer.
 
 ### Not verified yet

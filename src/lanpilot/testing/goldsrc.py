@@ -20,6 +20,7 @@ from types import TracebackType
 
 from lanpilot.testing.rcon_players import PlayerCommands, default_roster
 from lanpilot.testing.valve_bots import BotCommands
+from lanpilot.testing.valve_match import MatchCommands
 
 HEADER = b"\xff\xff\xff\xff"
 PRINT_LIMIT = 1395  # the real server flushes its print buffer at about this size
@@ -52,6 +53,10 @@ class GoldSrcSimulator(asyncio.DatagramProtocol):
         #: Players, kicks and bans (``status``, ``kick``, ``addip``, ``writeip``).
         self.player_commands = PlayerCommands(default_roster(players))
         #: The bots of Condition Zero; the other GoldSrc games have none (CS 1.6 neither).
+        #: Limits and chat (``mp_timelimit``, ``say``).
+        self.match = MatchCommands(
+            '"{name}" is "{value}"\n', 'L 12/28/2026 - 00:27:00: Server say "{text}"\n'
+        )
         self.bot_commands = (
             BotCommands(
                 self.player_commands.roster, variable='"{name}" is "{value}"\n', modes=False
@@ -177,6 +182,9 @@ class GoldSrcSimulator(asyncio.DatagramProtocol):
             answer = self.bot_commands.run(name, argument)
             if answer is not None:
                 return answer
+        answer = self.match.run(name, argument)
+        if answer is not None:
+            return answer
         if name == "kick":
             if argument.startswith("#"):
                 self.player_commands.kick(argument[1:].strip())

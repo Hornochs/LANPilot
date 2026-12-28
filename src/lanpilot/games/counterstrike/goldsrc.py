@@ -10,6 +10,7 @@ from collections.abc import Mapping
 from typing import ClassVar
 
 from lanpilot.core.adapters import Capability
+from lanpilot.games.valve.common import ROUND_LIMIT, TIME_LIMIT, WIN_LIMIT
 from lanpilot.games.valve.goldsrc import (
     GOLDSRC_CAPABILITIES,
     GoldSrcAdapter,
@@ -38,3 +39,4 @@ class CounterStrike16Adapter(GoldSrcAdapter):
     image_lookup: ClassVar[Mapping[str, str]] = {"gametracker": "cs", "gamebanana": "4254"}
     # Restarts the round after one second and resets the scores.
     soft_restart_command = "sv_restart 1"
+    limit_fields = (TIME_LIMIT, ROUND_LIMIT, WIN_LIMIT)

@@ -40,6 +40,9 @@ from tests.conftest import ClientFactory, Query, UserFactory, csrf_token, sign_i
 
 PASSWORD = "rcon-s3cret"
 
+# How LANPilot asks for the game mode that runs.
+MODE_QUERY = ["game_type", "game_mode"]
+
 
 @pytest.fixture(params=["cs2", "csgo", "css"])
 async def server(request: pytest.FixtureRequest) -> AsyncIterator[SourceSimulator]:
@@ -323,7 +326,7 @@ async def test_cs2_status_maps_and_restarts(cs2: SourceSimulator) -> None:
     assert status.load == {}
 
     maps = await game.list_maps()
-    assert [item.key for item in maps] == [*sorted(cs2.maps), "bhop_water"]
+    assert {item.key for item in maps} == {*cs2.maps, "bhop_water"}
     assert maps[-1].extra == {"workshop": "1"}
 
     await game.change_map(MapRef("cs_office"))
@@ -333,7 +336,7 @@ async def test_cs2_status_maps_and_restarts(cs2: SourceSimulator) -> None:
     await game.close()
 
     assert cs2.restarts == ["soft", "hard"]
-    assert cs2.commands == [
+    assert [command for command in cs2.commands if command not in MODE_QUERY] == [
         "maps *",
         "ds_workshop_listmaps",
         "changelevel cs_office",
@@ -352,7 +355,7 @@ async def test_cs2_workshop_maps(cs2: SourceSimulator) -> None:
     await game.restart(RestartMode.HARD)  # the level is reloaded the workshop way, too
     await game.close()
 
-    assert cs2.commands[-3:] == [
+    assert [command for command in cs2.commands if command not in MODE_QUERY][-3:] == [
         "ds_workshop_changelevel bhop_water",
         "ds_workshop_listmaps",
         "ds_workshop_changelevel bhop_water",
@@ -408,8 +411,8 @@ async def test_cs2_never_asks_for_stats(cs2: SourceSimulator) -> None:
 
     await game.query()
 
-    assert cs2.commands == []
-    assert cs2.connections == 0
+    assert cs2.commands == MODE_QUERY
+    assert cs2.connections == 1
 
 
 async def test_wrong_password_keeps_status_working(css: SourceSimulator) -> None:
@@ -566,13 +569,15 @@ def test_cs2_server_in_the_web_interface(
     )
     assert status == 303, page
     [(server_id,)] = query("SELECT id FROM servers")
-    assert query("SELECT count(*) FROM server_maps") == [(6,)]
+    assert query("SELECT count(DISTINCT key) FROM server_maps") == [(6,)]
 
     card = client.get(f"/servers/{server_id}/card").text
     assert "Counter-Strike 2" in card and "Dust II" in card and "online" in card  # catalogue name
 
     assert ">Office (cs_office)</option>" in web_page(client, server_id)
-    [(office,)] = query("SELECT id FROM server_maps WHERE key = 'cs_office'")
+    [(office,)] = query(
+        "SELECT id FROM server_maps WHERE key = 'cs_office' AND game_type = 'Casual'"
+    )
     assert post(f"/servers/{server_id}/map", map_id=str(office))[0] == 303
     assert ">Office<" in client.get(f"/servers/{server_id}/card").text
     assert background_server.current_map == "cs_office"

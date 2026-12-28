@@ -38,6 +38,13 @@ NOTICES = {
     "bots_set": M("The bots were set. LANPilot sets them again after a map change or restart."),
     "bots_set_next_map": M("The bots were set. The new difficulty takes effect with the next map."),
     "bots_released": M("The server decides about its bots again."),
+    "limits_set": M(
+        "The limits were set. LANPilot sets them again whenever the server runs this game type "
+        "with others."
+    ),
+    "limits_set_next_map": M("The limits were set. They take effect with the next map."),
+    "limits_released": M("The server decides about its limits again."),
+    "message_sent": M("The message was sent to the server's chat."),
     "maps_refreshed": M("The map list was read from the server again."),
     "image_saved": M("The map image has been saved."),
     "image_removed": M("The map image has been removed."),

@@ -238,6 +238,34 @@ Skilled, Adept, Masterful, Inhuman and Godlike.
 
 Not verified: bots joining with a person on UT99 and UT2004, and how bots make room for people.
 
+## Limits and chat
+
+Measured on 2026-12-28 without people on the servers.
+
+- All three games take `?TimeLimit=` and a score limit (`?GoalScore=`; UT99 `?FragLimit=` or
+  `?GoalTeamScore=`) as options of a level. The options stay in the address for the maps after it, also
+  in other game types.
+- **UT99 writes the values into its ini file when the level starts, UT3 when it ends.** They become
+  the server's configuration and count without LANPilot, too; the page tells operators so. LANPilot
+  offers limits for all game types of UT99 but Assault, which takes its time from the map, and for the
+  six stock game types of UT3.
+- UT99 ignores an empty option, so the last value would stay in the address. For a game type without
+  kept limits LANPilot therefore reads the value of the ini file (`get <class> TimeLimit`) and sends that.
+  The GameSpy query names the running values (`timelimit`, `fraglimit`, `goalteamscore`).
+- UT3 takes a new address with every change, so LANPilot leaves the options out instead. Its running
+  values come from the console (`getall UTGame TimeLimit`).
+- **UT2004** does not write them for its own game types. An empty option (`?TimeLimit=`) brings back the
+  value of the ini file. Assault, Invasion and Last Man Standing ignore the options; the game types
+  of the 3SPN mod write them into the ini file. LANPilot offers limits for DeathMatch, Team
+  DeathMatch, the CTF types, Bombing Run, Double Domination, Mutant and Onslaught.
+- The GameSpy query of UT2004 does not name the limits. The console does: `getall
+  XGame.xDeathMatch TimeLimit` lists the default of every class and the value of the running game,
+  without anything between the entries (`0) Class X.Game.TimeLimit = 201) Game DM-Map.Game.TimeLimit = 5`).
+- **Chat:** `say <text>` in the console of the WebAdmin. On UT99 and UT2004 nothing in the text has a
+  special meaning. **UT3 runs what follows `|` as another command** (`say a | say b` sent two messages)
+  and ignores what follows `//`; LANPilot sends `/` for both and removes `http://`. The WebAdmins read one byte per character (ISO-8859-1), so LANPilot sends forms in that encoding;
+  characters outside it become `?`.
+
 ## Unreal Tournament 3
 
 Measured on 2026-10-14 against a Linux UT3 server (patch 5, `Server: UnrealEngine UWeb Web
@@ -259,6 +287,10 @@ Server Build 3808`), installed through LinuxGSM and started as a LAN match
 
 ### Status
 
+- **Joining over the server browser.** The LAN beacon's answer carries the address to join. LinuxGSM's
+  default start line has `-multihome=0.0.0.0`; the server then tells clients to join `0.0.0.0`, so it is
+  in the list but cannot be joined. Leave `-multihome` out and map the host name to the LAN address in
+  `/etc/hosts` (not `127.0.1.1`, Debian's default); measured on 2026-12-28.
 - **No usable query.** UT3's LAN beacon (UDP 14001, `opengsq` `UT3`/`UDK`) only answers
   queries sent *from* port 14001; on the machine that runs the server that port is taken,
   and from elsewhere LANPilot would have to own it. GameSpy queries on the game port were not
@@ -353,10 +385,14 @@ All three adapters look their maps up in two indexes shipped with LANPilot (see
   test server get an image; the rest are community map packs (CBP, UCMP). DM-Deck17 is
   covered, DM-Deck16][ (UT99) is not.
 
+The maps of these test servers neither source has a picture of (7 of UT99, 56 of UT2004, among them
+the CBP and UCMP packs) come with LANPilot: the preview pictures stored in the map files (see
+[NOTICE.md](../../NOTICE.md)). UT3's Necris variants use the picture of the map they are based on.
+
 The wiki has one page per map name, so a map that exists in several games shows the same
 picture in all of them. Its images are mostly GIF (UT2004) or small JPEG (UT99, 250 px wide);
 LANPilot uses the first frame. Plans such as `…-Pickups.png` are skipped. Anything still
-missing needs an uploaded image.
+missing (CTF-Coret of UT3, other community maps) needs an uploaded image.
 
 ## Simulators
 

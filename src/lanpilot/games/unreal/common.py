@@ -50,14 +50,8 @@ def valid_options(options: str) -> bool:
     return all(key in ALLOWED_OPTIONS for key in keys)
 
 
-async def query_status(
-    host: str, port: int, game_names: Mapping[str, str] | None = None
-) -> ServerStatus:
-    """Status from the GameSpy query, which needs no password.
-
-    ``game_names`` maps the lower-case short class name the query reports ("xdeathmatch")
-    to the name users know ("DeathMatch").
-    """
+async def query_info(host: str, port: int) -> dict[str, str]:
+    """The answer of the GameSpy query, which needs no password; keys in lower case."""
     try:
         # opengsq's timeout is per packet; a server that keeps sending would extend it.
         async with asyncio.timeout(QUERY_TIMEOUT_SECONDS):
@@ -66,8 +60,18 @@ async def query_status(
         raise ServerUnreachableError(M("The server did not answer the status query.")) from exc
     except Exception as exc:
         raise ProtocolError(M("The server's status answer could not be read.")) from exc
-    info = {str(key).lower(): str(value) for key, value in dict(status.info).items()}
+    return {str(key).lower(): str(value) for key, value in dict(status.info).items()}
 
+
+async def query_status(
+    host: str, port: int, game_names: Mapping[str, str] | None = None
+) -> ServerStatus:
+    """Status from the GameSpy query.
+
+    ``game_names`` maps the lower-case short class name the query reports ("xdeathmatch")
+    to the name users know ("DeathMatch").
+    """
+    info = await query_info(host, port)
     current = info.get("mapname", "")
     title = info.get("maptitle", "").strip()
     game = info.get("gametype", "")
@@ -97,6 +101,19 @@ def bot_level(value: str) -> str | None:
     """The key of a difficulty the game prints as a number ("5.000000"), or ``None``."""
     number = re.fullmatch(r"([0-9])(?:\.0{1,6})?", value.strip())
     return number[1] if number and number[1] in BOT_LEVELS else None
+
+
+def whole_number(value: str | None) -> int | None:
+    """A limit the game prints as a number ("3.000000"), or ``None``."""
+    number = re.fullmatch(r"([0-9]{1,6})(?:\.0*)?", (value or "").strip())
+    return int(number[1]) if number else None
+
+
+def one_command(text: str) -> str:
+    """``text`` for the console of an Unreal Engine 3 game, which runs what follows ``|`` as
+    another command and ignores what follows ``//``."""
+    text = re.sub(r"\bhttps?://", "", text.replace("|", "/"), flags=re.IGNORECASE)
+    return re.sub(r"/{2,}", "/", text)
 
 
 def _count(value: str | None) -> int:

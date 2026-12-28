@@ -79,9 +79,10 @@ Servers that do not answer are asked less often, up to six times the interval.
 | `sources` | which sources to ask, in this order | `["steam_workshop", "gamebanana", "gametracker", "tmx", "unreal_archive", "liandri", "steam_store"]` |
 | `retry_days` | after no source had an image, wait this long before asking again | `7` |
 
-The stock maps of TOXIKK have pictures that come with LANPilot; they are shown whatever is set
-here. With `online` on, LANPilot looks for an image of the current map of every server by
-itself. Administrators can ask for all missing images of a server on its map image page,
+The stock maps of TOXIKK and some maps no online source has a picture of come with one; those are
+shown whatever is set here. With `online` on, LANPilot looks for images of all maps of every server
+by itself, the current maps first. On a new server with hundreds of maps that takes a few minutes.
+Administrators can ask again for all missing images of a server on its map image page,
 and `lanpilot images prefetch` does the same for every server from the command line, for
 example before a LAN party without internet. Found images are stored in the data
 directory and shown from there; the internet is only needed while looking.
@@ -90,7 +91,7 @@ directory and shown from there; the internet is only needed while looking.
 |---|---|---|
 | `steam_workshop` | the preview image of a Steam Workshop item | maps whose server reports the workshop id |
 | `gamebanana` | screenshots of community maps | custom maps whose name matches an upload exactly |
-| `gametracker` | 160×120 thumbnails of stock and popular maps | other Counter-Strike maps |
+| `gametracker` | 160×120 thumbnails of stock and popular maps | maps of the Valve games, Quake III Arena and Call of Duty |
 | `tmx` | TrackMania Exchange screenshots (320×240) or thumbnails | Trackmania tracks, found by their unique id |
 | `unreal_archive` | screenshots of maps uploaded to Unreal Archive | Unreal Tournament maps, looked up in an index shipped with LANPilot; mostly community maps, few stock maps |
 | `liandri` | screenshots from the Liandri Archives (the Unreal wiki) | Unreal Tournament stock maps, looked up in an index shipped with LANPilot; the wiki has hardly any community maps |

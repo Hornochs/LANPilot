@@ -21,7 +21,7 @@
 <h2>{{ _("Images") }}</h2>
 <p class="muted">{{ _("An image is used for every server of this game that has a map with the same name. JPEG, PNG or WebP, up to %(megabytes)s MB; it is scaled down and stored without metadata.", megabytes=max_megabytes) }}</p>
 {% if online %}
-<p class="muted">{{ _("LANPilot looks for an image of the current map online by itself. Images it finds keep a note of their source. An image you remove is not fetched again automatically.") }}</p>
+<p class="muted">{{ _("LANPilot looks for images of the maps online by itself. Images it finds keep a note of their source. An image you remove is not fetched again automatically.") }}</p>
 {% if maps %}
 <form method="post" action="{{ root }}/admin/servers/{{ server.id }}/maps/fetch-images">
   <input type="hidden" name="csrf_token" value="{{ auth.session.csrf_token }}">
@@ -33,7 +33,7 @@
 {% endif %}
 {% if maps %}
 <div class="map-list">
-  {% for map in maps %}
+  {% for map, game_types in maps %}
   {% set image = map_image_url(game, map.key) %}
   <section class="map-entry">
     <div class="map-art{% if image %} has-image{% else %} tone-{{ map.key|tone }}{% endif %}">
@@ -41,7 +41,8 @@
       <span>{{ map.label }}</span>
     </div>
     {% set lower = map.key|lower %}
-    <p class="muted">{{ map.key }}{% if map.game_type %} · {{ map.game_type }}{% endif %}
+    <p class="muted">{{ map.key }}{% if game_types|length > 5 %} · {{ _("%(count)s game types", count=game_types|length) }}{% elif game_types %} · {{ game_types|join(", ") }}{% endif %}
+      {%- if not playable(map.key) %} · {{ _("not offered for a map change") }}{% endif %}
       {%- if map.source == manual_source %} · {{ _("added by hand") }}{% endif %}
       {%- if image and providers.get(lower) %} · {{ _("image from %(provider)s", provider=providers[lower]) }}
       {%- elif image and lower not in providers %} · {{ _("image supplied with LANPilot") }}

@@ -6,7 +6,7 @@ from __future__ import annotations
 import asyncio
 import ipaddress
 import re
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from ipaddress import IPv4Network
 from typing import ClassVar
 
@@ -17,6 +17,8 @@ from lanpilot.core.adapters import (
     BotSettings,
     CommandRejectedError,
     DiscoveredServer,
+    LimitField,
+    Limits,
     MapRef,
     Player,
     ProtocolError,
@@ -208,6 +210,82 @@ class RconPlayerControl(RconCommands):
         await self._execute(f"addip 0 {address}")
         await self._execute(self._kick_command(user_id, safe_message(reason)))
         await self._execute("writeip")
+
+
+# Limits of a match: the key of a field is the console variable behind it.
+TIME_LIMIT = LimitField("mp_timelimit", M("Time limit"), M("minutes"))
+FRAG_LIMIT = LimitField("mp_fraglimit", M("Frag limit"))
+ROUND_LIMIT = LimitField("mp_maxrounds", M("Rounds per match"))
+WIN_LIMIT = LimitField("mp_winlimit", M("Rounds to win"))
+WHOLE_NUMBER = re.compile(r"([0-9]{1,6})(?:\.0*)?")
+
+
+class RconLimits(RconCommands):
+    """Limits that are console variables. They count at once, also for the match that runs."""
+
+    limit_fields: ClassVar[tuple[LimitField, ...]] = (TIME_LIMIT,)
+
+    async def _game_type(self) -> str:
+        """The name of the game type that runs; "" for a game without."""
+        return ""
+
+    def _fields(self, game_type: str) -> tuple[LimitField, ...]:
+        return self.limit_fields
+
+    async def read_limits(self) -> Limits:
+        game_type = await self._game_type()
+        fields = self._fields(game_type)
+        values: dict[str, int | None] = {}
+        for field in fields:
+            answer = variable_value(await self._execute(field.key), field.key)
+            if answer is None:
+                raise ProtocolError(
+                    M("The server did not tell the value of {name}.", name=field.key)
+                )
+            number = WHOLE_NUMBER.fullmatch(answer.strip())
+            values[field.key] = int(number[1]) if number else None
+        return Limits(game_type, fields, values)
+
+    async def set_limits(self, values: Mapping[str, int]) -> None:
+        known = {field.key for field in self._fields(await self._game_type())}
+        if not values.keys() <= known:
+            raise CommandRejectedError(M("These limits cannot be sent to the server."))
+        for name, value in values.items():
+            await self._execute(f"{name} {value:d}")
+
+
+class RconChat(RconCommands):
+    """``say``: the message appears in the chat as one of the console."""
+
+    chat_max_length: ClassVar[int] = 120
+
+    def _chat_text(self, message: str) -> str:
+        return message
+
+    async def say(self, message: str) -> None:
+        await self._execute(f"say {self._chat_text(message)}")
+
+
+def one_command(text: str) -> str:
+    """``text`` for an engine whose console ends a command at ``;`` and ignores what follows
+    ``//``. An address keeps its meaning without the scheme."""
+    text = re.sub(r"\bhttps?://", "", text, flags=re.IGNORECASE)
+    return re.sub(r"/{2,}", "/", text.replace(";", ","))
+
+
+# Single-player chapters, demos and test maps that come with the games.
+CAMPAIGN_MAPS = (
+    r"[ct][0-9]a[0-9][a-z0-9]{0,2}|hldemo[0-9]|of[0-9]a[0-9][a-z]?|ofboot[0-9]"
+    r"|test_.*|background[0-9]+|training[0-9]*|itemtest|tr_.*|gd_.*|lobby_.*"
+)
+# Half-Life's own deathmatch maps: the mods list them too, but have no starting places there.
+HALFLIFE_MAPS = (
+    "boot_camp|bounce|contamination|crossfire|datacore|disposal|doublecross|frenzy|gasworks"
+    "|lambda_bunker|pool_party|rapidcore|rocket_frenzy|rustmill|snark_pit|stalkyard|subtransit"
+    "|undertow|xen_dm"
+)
+UNPLAYABLE = re.compile(CAMPAIGN_MAPS, re.IGNORECASE)
+UNPLAYABLE_IN_MODS = re.compile(f"{CAMPAIGN_MAPS}|{HALFLIFE_MAPS}", re.IGNORECASE)
 
 
 # Difficulty of the bots in Counter-Strike and Team Fortress 2, by the variable's value.

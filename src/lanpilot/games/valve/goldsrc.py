@@ -35,8 +35,11 @@ from lanpilot.games.valve.common import (
     MAP_NAME,
     MAX_NAME_LENGTH,
     STATS_INTERVAL_SECONDS,
+    UNPLAYABLE,
     DiscoverValve,
+    RconChat,
     RconCommands,
+    RconLimits,
     RconPlayerControl,
     ip_of,
     parse_stats,
@@ -74,6 +77,8 @@ GOLDSRC_CAPABILITIES = frozenset(
         Capability.BAN,
         Capability.CONSOLE,
         Capability.DISCOVER,
+        Capability.LIMITS,
+        Capability.CHAT,
     }
 )
 
@@ -86,12 +91,15 @@ class GoldSrcConnection(ConnectionSettings):
     )
 
 
-class GoldSrcAdapter(DiscoverValve, RconPlayerControl, RconCommands, GameAdapter):
+class GoldSrcAdapter(
+    DiscoverValve, RconPlayerControl, RconLimits, RconChat, RconCommands, GameAdapter
+):
     """A GoldSrc game. Not registered itself; a game sets ``id``, ``name``, ``family``,
     ``image_lookup`` and, if it can restart a round, ``soft_restart_command`` together
     with ``Capability.RESTART_SOFT``."""
 
     capabilities = GOLDSRC_CAPABILITIES
+    unplayable_maps = UNPLAYABLE
     connection_schema = GoldSrcConnection
     #: The command that restarts the round or match; ``None`` when the game has none.
     soft_restart_command: ClassVar[str | None] = None

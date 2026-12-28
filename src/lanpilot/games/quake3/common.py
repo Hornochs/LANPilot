@@ -8,6 +8,7 @@ Protocol facts and how they were measured: docs/games/quake3.md. Each game sets:
   ``g_gametype`` before loading the map;
 * ``_reported_maps()``: the maps the server has (``dir`` where the engine has it, the
   catalogue and the map rotation where it does not);
+* ``_limit_fields()``: the limits of a game type and the cvars behind them;
 * the restart commands and the kick command; ``BAN`` only where the game can ban by IP
   address.
 """
@@ -18,7 +19,8 @@ import asyncio
 import ipaddress
 import itertools
 import re
-from collections.abc import Mapping, Sequence
+import unicodedata
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from ipaddress import IPv4Network
 from typing import ClassVar
@@ -32,6 +34,8 @@ from lanpilot.core.adapters import (
     ConnectionSettings,
     DiscoveredServer,
     GameAdapter,
+    LimitField,
+    Limits,
     MapRef,
     Player,
     ProtocolError,
@@ -179,6 +183,23 @@ def safe_message(text: str) -> str:
     return " ".join(UNSAFE_IN_MESSAGE.sub("", text).split())[:MAX_MESSAGE_LENGTH]
 
 
+# German letters have two-letter spellings; what else is not ASCII loses its accents.
+ASCII_SPELLING = str.maketrans(
+    {"ä": "ae", "ö": "oe", "ü": "ue", "Ä": "Ae", "Ö": "Oe", "Ü": "Ue", "ß": "ss", "€": "EUR"}
+)
+
+
+def chat_text(text: str) -> str:
+    """A chat message in the characters all of these engines show (Quake 3 prints a dot for
+    anything beyond ASCII). The console drops what follows ``//``, and the message travels
+    between quotation marks."""
+    text = unicodedata.normalize("NFKD", text.translate(ASCII_SPELLING))
+    text = text.encode("ascii", "ignore").decode()
+    text = re.sub(r"\bhttps?://", "", text, flags=re.IGNORECASE)
+    text = text.translate({ord('"'): "'", ord(";"): ",", ord("\\"): "/", ord("%"): None})
+    return re.sub(r"/[/*]+", "/", text).strip()
+
+
 def _int(value: str) -> int | None:
     return int(value) if re.fullmatch(r"-?[0-9]{1,9}", value) else None
 
@@ -198,6 +219,8 @@ class Quake3FamilyAdapter(GameAdapter):
             Capability.KICK,
             Capability.CONSOLE,
             Capability.DISCOVER,
+            Capability.LIMITS,
+            Capability.CHAT,
         }
     )
     connection_schema: ClassVar[type[ConnectionSettings]] = Quake3Connection
@@ -371,6 +394,48 @@ class Quake3FamilyAdapter(GameAdapter):
     async def kick(self, player: Player, reason: str = "") -> None:
         entry = await self._still_there(player)
         await self._execute(self._kick_command(entry.slot, reason))
+
+    # --- limits and chat ---------------------------------------------------------------
+
+    def _limit_fields(self, code: str) -> dict[str, LimitField]:
+        """The cvars behind the limits of a game type, and how they are shown."""
+        raise NotImplementedError
+
+    async def _limit_values(
+        self, cvars: Iterable[str], info: Mapping[str, str]
+    ) -> dict[str, str | None]:
+        return {cvar: cvar_value(await self._execute(cvar), cvar) for cvar in cvars}
+
+    async def _running(self) -> Mapping[str, str]:
+        return (await get_status(self._host, self._port, QUERY_TIMEOUT_SECONDS)).info
+
+    async def read_limits(self) -> Limits:
+        info = await self._running()
+        code = info.get("g_gametype", "").lower()
+        fields = self._limit_fields(code) if code in self.game_types else {}
+        values: dict[str, int | None] = {}
+        for cvar, text in (await self._limit_values(fields, info)).items():
+            number = re.fullmatch(r"([0-9]{1,6})(?:\.0*)?", (text or "").strip())
+            values[fields[cvar].key] = int(number[1]) if number else None
+        name = self._game_type_name(code) if code else ""
+        return Limits(name, tuple(fields.values()), values)
+
+    async def set_limits(self, values: Mapping[str, int]) -> None:
+        code = (await self._running()).get("g_gametype", "").lower()
+        fields = self._limit_fields(code) if code in self.game_types else {}
+        cvars = {field.key: cvar for cvar, field in fields.items()}
+        if not values.keys() <= cvars.keys():
+            raise CommandRejectedError(M("These limits cannot be sent to the server."))
+        for key, value in values.items():
+            await self._execute(f"{cvars[key]} {value:d}")
+
+    async def say(self, message: str) -> None:
+        text = chat_text(message)
+        if not text:
+            raise CommandRejectedError(M("The game cannot show any character of this message."))
+        await self._execute(f"say {text}")
+
+    # --- console -----------------------------------------------------------------------
 
     async def console(self, command: str) -> str:
         return await self._execute(command)

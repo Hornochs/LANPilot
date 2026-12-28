@@ -37,10 +37,14 @@ from lanpilot.games.valve.common import (
     MAP_NAME,
     MAX_NAME_LENGTH,
     STATS_INTERVAL_SECONDS,
+    UNPLAYABLE,
     DiscoverValve,
+    RconChat,
     RconCommands,
+    RconLimits,
     RconPlayerControl,
     ip_of,
+    one_command,
     parse_stats,
     query_status,
 )
@@ -82,7 +86,7 @@ class SourceConnection(ConnectionSettings):
     )
 
 
-class SourceAdapter(DiscoverValve, RconCommands, GameAdapter):
+class SourceAdapter(DiscoverValve, RconLimits, RconChat, RconCommands, GameAdapter):
     """A Source or Source 2 game. Not registered itself; a game sets ``id``, ``name``,
     ``family``, ``image_lookup`` and, where it differs, ``soft_restart_command``."""
 
@@ -96,8 +100,11 @@ class SourceAdapter(DiscoverValve, RconCommands, GameAdapter):
             Capability.RESTART_HARD,
             Capability.CONSOLE,
             Capability.DISCOVER,
+            Capability.LIMITS,
+            Capability.CHAT,
         }
     )
+    unplayable_maps = UNPLAYABLE
     #: Whether ``maps *`` answers in the CS2 format (bare names) instead of the Source 1 one.
     cs2_listing: ClassVar[bool] = False
     #: The command that restarts the round or match; ``None`` when the game has none.
@@ -179,6 +186,9 @@ class SourceAdapter(DiscoverValve, RconCommands, GameAdapter):
 
     async def _is_workshop_map(self, name: str) -> bool:
         return False
+
+    def _chat_text(self, message: str) -> str:
+        return one_command(message)
 
     async def console(self, command: str) -> str:
         return await self._rcon().execute(command)

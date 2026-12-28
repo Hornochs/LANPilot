@@ -226,7 +226,7 @@ def test_connection_test_reports_status_and_remote_control(admin: TestClient, qu
     assert status == 200
     assert "Connection test for Demo One" in page
     assert "Foundry, 3/6 players" in page
-    assert "Remote control works: the server lists 6 maps." in page
+    assert "Remote control works: the server lists 9 maps." in page
     assert 'class="banner success"' in page
 
 

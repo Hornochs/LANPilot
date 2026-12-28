@@ -195,7 +195,22 @@ class Quake3Simulator(asyncio.DatagramProtocol):
         default_factory=lambda: {"bot_minplayers": "0", "g_spSkill": "2", "bot_enable": "1"}
     )
 
+    #: What the players have read in the chat.
+    messages: list[str] = field(default_factory=list)
+
     def __post_init__(self) -> None:
+        # Time and score limits: one set in Quake 3, one per game type in Call of Duty.
+        self.limits = (
+            {"timelimit": "20", "fraglimit": "50", "capturelimit": "8"}
+            if self.flavour is QUAKE3
+            else {
+                f"scr_{code}_{name}": value
+                for code in self.flavour.game_types
+                for name, value in (("timelimit", "30"), ("scorelimit", "50"))
+            }
+        )
+        #: The limits as they were when the match began: some game types use these.
+        self.match_limits = dict(self.limits)
         self.maps = list(self.flavour.maps)
         self.current_map = self.maps[0]
         self.game_type = self.flavour.game_types[0]
@@ -250,6 +265,8 @@ class Quake3Simulator(asyncio.DatagramProtocol):
             "gamename": self.flavour.gamename,
             "protocol": "68",
         }
+        if self.flavour is QUAKE3:
+            info.update(self.limits)
         if self.flavour.version:
             info["version"] = self.flavour.version
         if self.flavour.needpass_key:
@@ -322,6 +339,23 @@ class Quake3Simulator(asyncio.DatagramProtocol):
             answer = self._bots(command.partition(" ")[0], argument)
             if answer is not None:
                 return answer
+        if name in self.limits:
+            if argument:
+                self.limits[name] = argument
+                return ""
+            return self.flavour.cvar_format.format(
+                name=name, value=self.limits[name], default="30", info=""
+            )
+        if name.startswith("ui_") and f"scr_{name[3:]}" in self.limits and not argument:
+            late = self.flavour is UNITED_OFFENSIVE and self.game_type in ("bas", "ctf", "dom")
+            source = self.match_limits if late else self.limits
+            return self.flavour.cvar_format.format(
+                name=name, value=source[f"scr_{name[3:]}"], default="", info=""
+            )
+        if name == "say":
+            # The tokenizer drops comments; the message is sent as one quoted string.
+            self.messages.append(re.split(r"//|/\*|\"", argument)[0])
+            return ""
         if name == "clientkick":
             return self._kick(argument)
         if name == "addip" and self.flavour is QUAKE3:
@@ -366,6 +400,7 @@ class Quake3Simulator(asyncio.DatagramProtocol):
         return "g_gametype will be changed upon restarting.\n"
 
     def _apply_pending(self) -> None:
+        self.match_limits = dict(self.limits)
         if self.pending_game_type is not None:
             self.game_type = self.pending_game_type
             self.pending_game_type = None

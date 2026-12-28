@@ -78,6 +78,8 @@ class ElDewritoSimulator:
     teams: bool = False
     banned: list[str] = field(default_factory=list)
     commands: list[str] = field(default_factory=list)
+    #: Messages of the server in the chat.
+    messages: list[str] = field(default_factory=list)
     logins: int = 0
     _stopping: int = 0
     _runners: list[web.AppRunner] = field(default_factory=list)
@@ -291,6 +293,7 @@ class ElDewritoSimulator:
         return self.join_password
 
     def _server_say(self, arguments: list[str]) -> str:
+        self.messages.append(" ".join(arguments))
         return ""
 
     def _server_listplayers(self, arguments: list[str]) -> str:

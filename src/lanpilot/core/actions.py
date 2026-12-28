@@ -16,13 +16,13 @@ import logging
 import re
 import time
 from collections.abc import Awaitable, Callable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from lanpilot import audit, i18n
 from lanpilot.auth.roles import Role
-from lanpilot.core import bots, maps, servers
+from lanpilot.core import bots, limits, maps, servers
 from lanpilot.core.adapters import (
     AdapterError,
     BotMode,
@@ -30,9 +30,11 @@ from lanpilot.core.adapters import (
     Capability,
     CommandRejectedError,
     GameAdapter,
+    Limits,
     Player,
     RestartMode,
 )
+from lanpilot.core.limits import KeptLimits
 from lanpilot.core.runtime import INTERNAL_ERROR, ServerBusyError, ServerManager
 from lanpilot.i18n import M
 
@@ -181,14 +183,27 @@ class Actions:
             manager.poll_soon(server_id)
         return message
 
-    async def change_map(self, actor: Actor, server_id: int, map_id: int) -> str:
-        """Switch to a map from the server's stored list, identified by its row id."""
+    async def change_map(
+        self, actor: Actor, server_id: int, map_id: int, game_type: str | None = None
+    ) -> str:
+        """Switch to a map from the server's stored list, identified by its row id.
+
+        ``game_type`` is the game type an operator chose for it. A map that goes with every game
+        type needs it to change the type; for the others it must be the map's own.
+        """
         async with self._sessionmaker() as db:
             row = await maps.get_map(db, server_id, map_id)
             if row is None:
                 # Nothing was sent anywhere, so there is nothing to audit.
                 raise ActionError(M("Pick a map from this server's list."), status=400)
             target = maps.to_ref(row)
+            state = self._manager.state(server_id)
+            if game_type and not row.game_type:
+                if state is None or game_type not in state.common_game_types:
+                    raise ActionError(M("Pick a game type from the list."), status=400)
+                target = replace(target, game_type=game_type)
+            elif game_type and game_type != row.game_type:
+                raise ActionError(M("This map does not go with that game type."), status=400)
             label = row.label
 
             async def operation(adapter: GameAdapter, _db: AsyncSession) -> str:
@@ -202,7 +217,7 @@ class Actions:
                 action="server.change_map",
                 required_role=Role.OPERATOR,
                 capability=Capability.MAP_CHANGE,
-                detail={"map": row.key, "game_type": row.game_type},
+                detail={"map": row.key, "game_type": target.game_type or ""},
                 operation=operation,
                 db=db,
             )
@@ -299,6 +314,138 @@ class Actions:
         server.bots = bots.dump(wanted) if wanted is not None else None
         await db.flush()
 
+    async def set_limits(
+        self, actor: Actor, server_id: int, game_type: str, values: Mapping[str, int]
+    ) -> str:
+        """Set limits of the game type that runs and keep them for it: LANPilot sets them again
+        whenever the server runs this game type with others.
+
+        ``game_type`` is the one the operator saw. If the server runs another one by now, the
+        numbers mean something else and nothing is set."""
+
+        async def operation(adapter: GameAdapter, db: AsyncSession) -> str:
+            before = await self._limits_of(adapter, game_type)
+            try:
+                wanted = limits.check(before, values)
+            except limits.LimitError as exc:
+                raise CommandRejectedError(i18n.message_of(exc)) from None
+            await adapter.set_limits(wanted)
+            current = await adapter.read_limits()
+            if current.game_type != before.game_type or not limits.in_place(current, wanted):
+                raise CommandRejectedError(M("The server did not take the limits over."))
+            own = {
+                key: value
+                for key in (wanted if adapter.limits_shared else ())
+                if (value := before.values.get(key)) is not None
+            }
+            kept = await self._kept_limits(db, server_id)
+            kept = kept.with_values(current.game_type, wanted, own)
+            await self._store_limits(db, server_id, kept)
+            self._manager.limits_decided(server_id, kept, current)
+            return "The limits were set."
+
+        async with self._sessionmaker() as db:
+            return await self._perform(
+                actor,
+                server_id,
+                action="server.set_limits",
+                required_role=Role.OPERATOR,
+                capability=Capability.LIMITS,
+                detail={**values, "game_type": game_type[:100]},
+                operation=operation,
+                db=db,
+            )
+
+    async def release_limits(self, actor: Actor, server_id: int, game_type: str) -> str:
+        """Stop keeping the limits of a game type. Nothing is sent: they stay as they are until
+        the server's own configuration sets others. Only where all game types share them
+        LANPilot puts back what the server had before it changed them."""
+        state = self._manager.state(server_id)
+        shared = state is not None and bool(state.limits_kept.own)
+
+        async def operation(adapter: GameAdapter, db: AsyncSession) -> str:
+            kept = await self._kept_limits(db, server_id)
+            current = None
+            if kept.own:
+                current = await self._limits_of(adapter, game_type)
+                if own := KeptLimits(own=kept.own).wanted(current):
+                    await adapter.set_limits(own)
+                    current = await adapter.read_limits()
+            kept = kept.without(game_type)
+            await self._store_limits(db, server_id, kept)
+            self._manager.limits_decided(server_id, kept, current)
+            return "The server decides about its limits."
+
+        async with self._sessionmaker() as db:
+            return await self._perform(
+                actor,
+                server_id,
+                action="server.release_limits",
+                required_role=Role.OPERATOR,
+                capability=Capability.LIMITS,
+                detail={"game_type": game_type[:100]},
+                operation=operation,
+                db=db,
+                talks_to_server=shared,
+            )
+
+    @staticmethod
+    async def _limits_of(adapter: GameAdapter, game_type: str) -> Limits:
+        current = await adapter.read_limits()
+        if current.game_type != game_type:
+            raise CommandRejectedError(
+                M("The server runs another game type by now. Check the limits and try again.")
+            )
+        return current
+
+    @staticmethod
+    async def _kept_limits(db: AsyncSession, server_id: int) -> KeptLimits:
+        server = await servers.get_server(db, server_id)
+        if server is None:
+            raise LookupError(server_id)
+        return limits.load(server.limits)
+
+    @staticmethod
+    async def _store_limits(db: AsyncSession, server_id: int, kept: KeptLimits) -> None:
+        server = await servers.get_server(db, server_id)
+        if server is None:
+            raise LookupError(server_id)
+        server.limits = limits.dump(kept)
+        await db.flush()
+
+    async def say(self, actor: Actor, server_id: int, message: str) -> str:
+        """Show a message to everybody on the server."""
+        state = self._manager.state(server_id)
+        if state is None:
+            raise ActionError(M("This server does not exist."), status=404)
+        text = clean_text(message, len(message))
+        if not text:
+            raise ActionError(M("Enter a message."), status=400)
+        if len(text) > state.chat_max_length:
+            raise ActionError(
+                M(
+                    "The message is longer than {most} characters.",
+                    most=state.chat_max_length,
+                ),
+                status=400,
+            )
+
+        async def operation(adapter: GameAdapter, _db: AsyncSession) -> str:
+            await adapter.say(text)
+            return "The message was sent."
+
+        async with self._sessionmaker() as db:
+            return await self._perform(
+                actor,
+                server_id,
+                action="server.say",
+                required_role=Role.OPERATOR,
+                capability=Capability.CHAT,
+                detail={"message": text},
+                operation=operation,
+                db=db,
+            )
+
     async def add_map(self, actor: Actor, server_id: int, key: str) -> str:
         """Add a map the server has but does not list, after the server confirmed it."""
         key = key.strip()
@@ -333,6 +480,7 @@ class Actions:
         async def operation(adapter: GameAdapter, db: AsyncSession) -> str:
             reported = await adapter.list_maps()
             count = await maps.replace_reported(db, server_id, reported, adapter.id)
+            self._manager.maps_read(adapter.id, reported)
             return f"The server lists {count} maps."
 
         async with self._sessionmaker() as db:

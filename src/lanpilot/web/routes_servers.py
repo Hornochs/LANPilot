@@ -11,14 +11,17 @@ from starlette.responses import RedirectResponse, Response
 
 from lanpilot import i18n
 from lanpilot.auth.roles import Role
-from lanpilot.core import bots, maps
+from lanpilot.core import bots, limits, maps
 from lanpilot.core.actions import ActionError, Actions, Actor
 from lanpilot.core.adapters import BotMode, Capability, Player, RestartMode
+from lanpilot.core.adapters.base import LIMIT_KEY
 from lanpilot.core.runtime import ServerManager, ServerState
 from lanpilot.web.deps import Auth, CsrfProtected, DbSession, RequireAuth, client_ip, require_role
 from lanpilot.web.templating import render
 
 router = APIRouter(prefix="/servers")
+
+LIMIT_PREFIX = "limit_"  # of the form fields, followed by the limit's key
 
 RequireOperator = Annotated[Auth, Depends(require_role(Role.OPERATOR))]
 RequireAdmin = Annotated[Auth, Depends(require_role(Role.ADMIN))]
@@ -49,12 +52,15 @@ async def _page(
     status_code: int = 200,
 ) -> Response:
     state = _state(request, server_id)
-    by_game_type: dict[str, list[object]] = {}
-    for row in await maps.list_maps(db, server_id):
-        by_game_type.setdefault(row.game_type, []).append(row)
+    adapter = request.app.state.registry.get(state.adapter_id)
     context = {
         "state": state,
-        "maps": by_game_type,
+        "maps": maps.choose(
+            await maps.list_maps(db, server_id),
+            state.status.game_type if state.status else None,
+            state.common_game_types,
+            adapter.playable if adapter is not None else lambda key: True,
+        ),
         "error": error,
         **await _players(request, state),
         "console_enabled": _actions(request).console_enabled,
@@ -135,9 +141,11 @@ async def change_map(
     auth: RequireOperator,
     server_id: int,
     map_id: Annotated[int, Form()],
+    game_type: Annotated[str, Form(max_length=maps.MAX_GAME_TYPE_LENGTH)] = "",
 ) -> Response:
-    actions: Actions = request.app.state.actions
-    action = actions.change_map(_actor(request, auth), server_id, map_id)
+    action = _actions(request).change_map(
+        _actor(request, auth), server_id, map_id, game_type or None
+    )
     return await _run(request, db, server_id, action, "map_changed")
 
 
@@ -178,6 +186,58 @@ async def release_bots(
 ) -> Response:
     action = _actions(request).release_bots(_actor(request, auth), server_id)
     return await _run(request, db, server_id, action, "bots_released")
+
+
+@router.post("/{server_id}/limits", dependencies=[CsrfProtected])
+async def set_limits(
+    request: Request,
+    db: DbSession,
+    auth: RequireOperator,
+    server_id: int,
+    game_type: Annotated[str, Form(max_length=maps.MAX_GAME_TYPE_LENGTH)] = "",
+) -> Response:
+    values: dict[str, int] = {}
+    try:
+        for name, text in (await request.form()).items():
+            key = name.removeprefix(LIMIT_PREFIX)
+            if key == name or not LIMIT_KEY.fullmatch(key) or not isinstance(text, str):
+                continue
+            if (number := limits.read_number(text)) is not None:  # empty: leave it alone
+                values[key] = number
+    except limits.LimitError as exc:
+        return await _page(request, db, server_id, error=i18n.message_of(exc), status_code=400)
+
+    def notice() -> str:
+        state = _state(request, server_id)
+        waits = state.limits is not None and state.limits.pending
+        return "limits_set_next_map" if waits else "limits_set"
+
+    action = _actions(request).set_limits(_actor(request, auth), server_id, game_type, values)
+    return await _run(request, db, server_id, action, notice)
+
+
+@router.post("/{server_id}/limits/release", dependencies=[CsrfProtected])
+async def release_limits(
+    request: Request,
+    db: DbSession,
+    auth: RequireOperator,
+    server_id: int,
+    game_type: Annotated[str, Form(max_length=maps.MAX_GAME_TYPE_LENGTH)] = "",
+) -> Response:
+    action = _actions(request).release_limits(_actor(request, auth), server_id, game_type)
+    return await _run(request, db, server_id, action, "limits_released")
+
+
+@router.post("/{server_id}/say", dependencies=[CsrfProtected])
+async def say(
+    request: Request,
+    db: DbSession,
+    auth: RequireOperator,
+    server_id: int,
+    message: Annotated[str, Form(max_length=1000)] = "",
+) -> Response:
+    action = _actions(request).say(_actor(request, auth), server_id, message)
+    return await _run(request, db, server_id, action, "message_sent")
 
 
 @router.post("/{server_id}/maps/refresh", dependencies=[CsrfProtected])

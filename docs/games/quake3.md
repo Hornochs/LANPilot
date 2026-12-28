@@ -202,7 +202,39 @@ Measured on 2026-12-27 with Quake III Arena 1.32c, without people on the server.
 - `bot_enable 0` (only read at the start) switches bots off; LANPilot then refuses to set any.
 - The server keeps one place free (`sv_maxclients` − 1 bots at most, from the engine source).
 
+- **A server with bots can hang for good while it loads a map** (1.32c): it uses a whole CPU core and
+  answers nothing until it is restarted. Seen after two to four changes with three bots, also when
+  the server changed the map by itself at the end of a match, and never without bots. LANPilot
+  therefore sends `bot_minplayers 0` and `kick allbots` before a map change and the number
+  afterwards; 15 changes between four game types in a row then went well. It cannot help when the
+  server changes the map itself.
+
 The Call of Duty games have no bots of their own.
+
+## Limits and chat
+
+Measured on 2026-12-28 without people on the servers.
+
+- **Quake 3:** `timelimit`, `fraglimit` and `capturelimit` count at once (server log: "Timelimit hit.",
+  "Fraglimit hit.", "Capturelimit hit.") and are part of the `getstatus` answer. All game types share
+  them, and they stay over a map change. The engine saves the three by itself in `q3config.cfg`, its
+  list of saved variables, as it does whoever changes them; what `q3server.cfg` sets wins at the next
+  start. LANPilot remembers what the server had before it changed them
+  and sets that in the game types an operator has not set limits for.
+- **Call of Duty:** every game type has its own variables, `scr_<type>_timelimit` (minutes),
+  `scr_<type>_scorelimit` and in some `scr_<type>_roundlimit`. The running match takes them over within
+  two seconds; `ui_<type>_scorelimit` (Call of Duty, United Offensive, Call of Duty 2) or
+  `ui_scorelimit` (4, World at War) shows it. Tried in every game type of all five games, with two
+  exceptions: United Offensive's `bas`, `ctf` and `dom` read the score limit only when a match starts
+  (`map_restart` is enough), and World at War's War takes at most 5.
+- When the time is over the server goes on to the next map of `sv_mapRotation`; with an empty rotation
+  it restarts the same map.
+- Time limits may be fractions (`scr_sd_timelimit "2.5"`). LANPilot shows them as "set by the server"
+  and sets whole minutes only.
+- **Chat:** `say <text>`; the server prints nothing. `;` does not start another command. The
+  tokenizer drops what follows `//`, the text travels between quotation marks, and Quake 3 replaces
+  every character beyond ASCII with a dot (engine source). LANPilot sends plain ASCII ("ü" as "ue") to
+  all games of the family. How it looks to a player has not been seen.
 
 ## Call of Duty: United Offensive and Call of Duty 2
 

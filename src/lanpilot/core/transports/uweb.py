@@ -41,6 +41,7 @@ MAX_TAGS = 50_000
 MAX_CELLS = 20_000  # table cells, colspan padding included
 MAX_TABLE_DEPTH = 16
 ENCODING = "iso-8859-1"
+FORM_TYPE = "application/x-www-form-urlencoded"
 
 
 class PageNotFoundError(ProtocolError):
@@ -403,8 +404,15 @@ class UWebAdmin:
                 session.request(
                     method,
                     self._base + path,
-                    data=dict(fields) if fields is not None else None,
-                    headers=self._headers,
+                    # The WebAdmins read one byte per character, not UTF-8.
+                    data=(
+                        urlencode(fields, encoding=ENCODING, errors="replace")
+                        if fields is not None
+                        else None
+                    ),
+                    headers=self._headers
+                    if fields is None
+                    else {**self._headers, "Content-Type": FORM_TYPE},
                     allow_redirects=False,
                 ) as response,
             ):

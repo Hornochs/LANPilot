@@ -142,7 +142,7 @@ async def test_status_needs_neither_visit_nor_password(server: ToxikkSimulator) 
     assert status.map == MapRef("BL-Foundation")
     assert status.game_type == "Bloodlust"
     assert status.password_protected is False
-    assert status.details == {"Bots": "1", "Score limit": "25", "Time limit": "20 min"}
+    assert status.details == {"Bots": "1"}
     assert server.logins == []
 
 
@@ -945,7 +945,7 @@ def test_a_toxikk_server_in_the_web_interface(
     [(server_id,)] = query("SELECT id FROM servers")
     assert query("SELECT count(*) FROM server_maps") == [(5,)]
     page = client.get(f"/servers/{server_id}").text
-    assert '<optgroup label="Squad Assault">' in page and "Foundation" in page
+    assert '<optgroup label="Squad Assault"' in page and "Foundation" in page
     assert "Anna" in client.get(f"/servers/{server_id}/players").text
 
     [(target,)] = query("SELECT id FROM server_maps WHERE key = 'CC-Citadel'")

@@ -19,6 +19,7 @@ from lanpilot.core.adapters import (
     BotSettings,
     Capability,
     GameAdapter,
+    Limits,
     MapRef,
     Player,
     RestartMode,
@@ -26,6 +27,7 @@ from lanpilot.core.adapters import (
     UnsupportedError,
     validate_adapter_class,
 )
+from lanpilot.core.adapters.base import LIMIT_KEY
 
 
 async def _refuses(adapter: GameAdapter, capability: Capability) -> None:
@@ -43,6 +45,8 @@ async def _refuses(adapter: GameAdapter, capability: Capability) -> None:
             adapter.read_bots,
             lambda: adapter.set_bots(BotSettings(0, BotMode.FILL, "easy")),
         ),
+        Capability.LIMITS: (adapter.read_limits, lambda: adapter.set_limits({"time": 10})),
+        Capability.CHAT: (lambda: adapter.say("hello"),),
     }
     for call in calls.get(capability, ()):
         try:
@@ -73,6 +77,26 @@ async def _check_bots(adapter: GameAdapter, places: int) -> None:
         await adapter.set_bots(settings)
         now = await adapter.read_bots()
         assert now == settings, f"after set_bots({settings}) read_bots() returned {now}"
+
+
+async def _check_limits(adapter: GameAdapter) -> None:
+    before = await adapter.read_limits()
+    assert isinstance(before, Limits), "read_limits() must return Limits"
+    status = await adapter.query()
+    assert before.game_type == (status.game_type or ""), (
+        f"read_limits() names the game type {before.game_type!r}, the status {status.game_type!r}"
+    )
+    keys = [item.key for item in before.fields]
+    assert len(keys) == len(set(keys)), "read_limits(): a field appears twice"
+    assert all(LIMIT_KEY.fullmatch(key) for key in keys), "read_limits(): bad field key"
+    assert set(before.values) == set(keys), "read_limits(): values and fields differ"
+    for item in before.fields:
+        for value in (1, min(7, item.most), item.most, item.least):
+            await adapter.set_limits({item.key: value})
+            now = await adapter.read_limits()
+            assert now.values[item.key] == value, (
+                f"after set_limits({{{item.key!r}: {value}}}) read_limits() returned {now.values}"
+            )
 
 
 async def check_adapter(adapter: GameAdapter) -> None:
@@ -131,6 +155,16 @@ async def check_adapter(adapter: GameAdapter) -> None:
 
     if adapter.supports(Capability.BOTS):
         await _check_bots(adapter, status.max_players)
+    if adapter.supports(Capability.LIMITS):
+        await _check_limits(adapter)
+    if adapter.supports(Capability.CHAT):
+        # Everything an operator can type; the adapter has to make it harmless.
+        for message in (
+            "hello",
+            'a "quote"; quit // $x % \\ | äöü €',
+            "x" * adapter.chat_max_length,
+        ):
+            await adapter.say(message)
 
     for capability in Capability:
         if not adapter.supports(capability):

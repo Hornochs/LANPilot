@@ -478,7 +478,7 @@ def test_ut2004_server_in_the_web_interface(
     card = client.get(f"/servers/{server_id}/card").text
     assert "Deck 17" in card and "DeathMatch" in card and "online" in card
     server_page = client.get(f"/servers/{server_id}").text
-    assert '<optgroup label="Capture the Flag">' in server_page
+    assert '<optgroup label="Capture the Flag"' in server_page
 
     [(ctf,)] = query("SELECT id FROM server_maps WHERE key = 'CTF-Face3'")
     assert post(f"/servers/{server_id}/map", map_id=str(ctf))[0] == 303

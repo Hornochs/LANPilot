@@ -33,6 +33,7 @@ from typing import Literal, cast
 
 from lanpilot.testing.rcon_players import PlayerCommands, default_roster
 from lanpilot.testing.valve_bots import GAME_MODE, BotCommands
+from lanpilot.testing.valve_match import MatchCommands, console_commands
 
 HEADER = b"\xff\xff\xff\xff"
 AUTH = 3
@@ -100,6 +101,8 @@ class SourceSimulator:
         self.player_commands = PlayerCommands(default_roster(players))
         #: Number and difficulty of the bots (``bot_quota`` and so on), if the game has bots.
         self.bot_commands = self._bots()
+        #: Limits, game modes and chat (``mp_timelimit``, ``game_type``, ``say``).
+        self.match = self._match()
         self.max_players = max_players
         #: Commands that passed the password check, in order (end markers excluded).
         self.commands: list[str] = []
@@ -135,6 +138,15 @@ class SourceSimulator:
         return BotCommands(
             roster, variable="{name} = {value}\n", map_defaults=GAME_MODE, adapt=True
         )
+
+    def _match(self) -> MatchCommands:
+        if self.cs2:
+            chat = "[All Chat][Console (0)]: {text}\n"
+            return MatchCommands("{name} = {value}\n", chat, modes=True)
+        if self.game == "csgo" and self.identity is None:
+            printed = '"{name}" = "{value}" ( def. "5" ) game notify replicated - What it does.\n'
+            return MatchCommands(printed, modes=True)
+        return MatchCommands()
 
     @property
     def players(self) -> int:
@@ -249,7 +261,7 @@ class SourceSimulator:
                 changes = len(self.map_changes)
                 for packet_id, body in commands:
                     command = body.decode(errors="replace")
-                    answer = self._run(command)
+                    answer = "".join(self._run(part) for part in console_commands(command))
                     if self.game == "csgo":
                         answer += (
                             "L 10/14/2026 - 14:18:30: rcon from "
@@ -295,6 +307,9 @@ class SourceSimulator:
             answer = self.bot_commands.run(name, argument)
             if answer is not None:
                 return answer
+        answer = self.match.run(name, argument)
+        if answer is not None:
+            return answer
         if name == "maps":
             if self.cs2:
                 # Downloaded workshop maps are listed here as well.
@@ -394,6 +409,7 @@ class SourceSimulator:
         self.map_changes.append(name)
         if self.bot_commands is not None:
             self.bot_commands.map_loaded()
+        self.match.map_loaded()
         if not self.cs2:
             return ""  # CS:Source prints nothing for a successful change
         return (

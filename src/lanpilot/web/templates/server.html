@@ -12,30 +12,69 @@
   {% endif %}
 </div>
 
-{% if can_operate and state.can("map_change") %}
-<section class="card narrow">
+{% if can_operate %}
+<div class="controls">
+<div>
+{% if state.can("map_change") %}
+<section class="card">
+  {% if not maps.any %}
   <h2>{{ _("Change map") }}</h2>
-  {% if maps %}
-  <form method="post" action="{{ root }}/servers/{{ state.server_id }}/map">
-    <input type="hidden" name="csrf_token" value="{{ auth.session.csrf_token }}">
-    <label for="map_id">{{ _("Map") }}</label>
-    <select id="map_id" name="map_id" data-searchable data-placeholder="{{ _("Type to search…") }}" required>
-      {% for game_type, rows in maps.items() %}
-      {% if game_type %}<optgroup label="{{ game_type }}">{% endif %}
-      {% for row in rows %}
-      {% set current = state.status.map if state.status else none %}
-      <option value="{{ row.id }}"{% if current and current.key|lower == row.key|lower and (not row.game_type or not state.status.game_type or row.game_type == state.status.game_type) %} selected{% endif %}>{{ row.label }}{% if row.name and row.name not in row.key %} ({{ row.key }}){% endif %}</option>
-      {% endfor %}
-      {% if game_type %}</optgroup>{% endif %}
-      {% endfor %}
-    </select>
-    <button type="submit">{{ _("Change map") }}</button>
-  </form>
-  {% else %}
   <p class="muted">{{ _("No maps are known for this server yet.") }}</p>
+  {% else %}
+  {% set current = state.status.map if state.status else none %}
+  {% macro option(row, selected) %}
+  <option value="{{ row.id }}"{% if selected %} selected{% endif %}>{{ row.label }}{% if row.name and row.name not in row.key %} ({{ row.key }}){% endif %}</option>
+  {% endmacro %}
+  <div{% if maps.game_types %} data-tabs{% endif %}>
+    <div class="tab-panel" id="tab-map">
+      <h2>{{ _("Change map") }}</h2>
+      {% if maps.here %}
+      <form method="post" action="{{ root }}/servers/{{ state.server_id }}/map">
+        <input type="hidden" name="csrf_token" value="{{ auth.session.csrf_token }}">
+        {% if maps.current %}
+        <p class="help">{{ _("Maps for the game type that is running: %(name)s", name=maps.current) }}</p>
+        {% endif %}
+        <label for="map_id">{{ _("Map") }}</label>
+        <select id="map_id" name="map_id" data-searchable data-placeholder="{{ _("Type to search…") }}" required>
+          {% for row in maps.here %}
+          {{ option(row, current and current.key|lower == row.key|lower) }}
+          {% endfor %}
+        </select>
+        <button type="submit">{{ _("Change map") }}</button>
+      </form>
+      {% else %}
+      <p class="muted">{{ _("The server does not tell which game type is running, or it runs one LANPilot does not offer. Choose a game type together with a map.") }}</p>
+      {% endif %}
+    </div>
+    {% if maps.game_types %}
+    <div class="tab-panel" id="tab-game-type"{% if not maps.here %} data-open{% endif %}>
+      <h2>{{ _("Change game type") }}</h2>
+      <form method="post" action="{{ root }}/servers/{{ state.server_id }}/map">
+        <input type="hidden" name="csrf_token" value="{{ auth.session.csrf_token }}">
+        <label for="game_type">{{ _("Game type") }}</label>
+        <select id="game_type" name="game_type" data-searchable required>
+          {% for name in maps.game_types %}
+          <option value="{{ name }}"{% if name in maps.common %} data-common{% endif %}{% if name == maps.current %} selected{% endif %}>{{ name }}</option>
+          {% endfor %}
+        </select>
+        <label for="game_type_map_id">{{ _("Map") }}</label>
+        <select id="game_type_map_id" name="map_id" data-searchable data-filter-by="game_type" data-placeholder="{{ _("Type to search…") }}" required>
+          {% for name, rows in maps.by_game_type.items() %}
+          <optgroup label="{{ name or _("Every game type") }}" data-group="{{ name }}">
+            {% for row in rows %}
+            {{ option(row, current and current.key|lower == row.key|lower and (row.game_type == maps.current or (not row.game_type and maps.current in maps.common))) }}
+            {% endfor %}
+          </optgroup>
+          {% endfor %}
+        </select>
+        <button type="submit">{{ _("Change game type and map") }}</button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
   {% endif %}
   {% if state.can("map_list") %}
-  <form method="post" action="{{ root }}/servers/{{ state.server_id }}/maps/refresh">
+  <form method="post" action="{{ root }}/servers/{{ state.server_id }}/maps/refresh" class="below">
     <input type="hidden" name="csrf_token" value="{{ auth.session.csrf_token }}">
     <button type="submit" class="link">{{ _("Read the map list from the server again") }}</button>
   </form>
@@ -43,10 +82,85 @@
 </section>
 {% endif %}
 
-{% if can_operate and state.can("bots") %}
+{% if (state.can("restart_soft") or state.can("restart_hard")) %}
+<section class="card">
+  <h2>{{ _("Restart") }}</h2>
+  {% if state.can("restart_soft") %}
+  <form method="post" action="{{ root }}/servers/{{ state.server_id }}/restart">
+    <input type="hidden" name="csrf_token" value="{{ auth.session.csrf_token }}">
+    <input type="hidden" name="mode" value="soft">
+    <button type="submit">{{ _("Restart the match") }}</button>
+    <p class="help">{{ _("Scores are reset; players stay connected.") }}</p>
+  </form>
+  {% endif %}
+  {% if state.can("restart_hard") %}
+  <details>
+    <summary>{{ _("Reload the level") }}</summary>
+    <form method="post" action="{{ root }}/servers/{{ state.server_id }}/restart">
+      <input type="hidden" name="csrf_token" value="{{ auth.session.csrf_token }}">
+      <input type="hidden" name="mode" value="hard">
+      <p class="help">{{ _("The current level is loaded again from scratch. Depending on the game, players are briefly disconnected.") }}</p>
+      <button type="submit" class="danger">{{ _("Reload the level now") }}</button>
+    </form>
+  </details>
+  {% endif %}
+</section>
+{% endif %}
+</div>
+<div>
+{% if state.can("limits") %}
+<section class="card">
+  <h2>{{ _("Limits") }}{% if state.limits and state.limits.game_type %} <span class="muted">{{ state.limits.game_type }}</span>{% endif %}</h2>
+  {% if not state.limits %}
+  <p class="muted">{{ _("LANPilot has not read the limits from the server yet.") }}</p>
+  {% elif not state.limits.fields %}
+  <p class="muted">{{ _("This game type has no limits LANPilot can set.") }}</p>
+  {% else %}
+  <form method="post" action="{{ root }}/servers/{{ state.server_id }}/limits">
+    <input type="hidden" name="csrf_token" value="{{ auth.session.csrf_token }}">
+    <input type="hidden" name="game_type" value="{{ state.limits.game_type }}">
+    <div class="fields">
+      {% for field in state.limits.fields %}
+      {% set value = state.limits["values"][field.key] %}
+      <div>
+        <label for="limit_{{ field.key }}">{{ field.label | tr }}{% if field.unit %} ({{ field.unit | tr }}){% endif %}</label>
+        <input id="limit_{{ field.key }}" name="limit_{{ field.key }}" type="number" min="{{ field.least }}" max="{{ field.most }}" value="{{ value if value is not none else "" }}">
+      </div>
+      {% endfor %}
+    </div>
+    <p class="help">{% if state.limits.fields|map(attribute="least")|min == 0 %}{{ _("0 means no limit.") }} {% endif %}{{ _("An empty field leaves the server's value as it is.") }}</p>
+    <button type="submit">{{ _("Set the limits") }}</button>
+    <p class="help">{% if state.limits_saved_by_game %}{{ _("LANPilot remembers the limits for this game type and sets them again when it runs. The game also saves them in the server's configuration file, so they count without LANPilot, too.") }}{% elif state.limits.game_type %}{{ _("LANPilot remembers the limits for this game type and sets them again when it runs. The server's configuration files stay as they are.") }}{% else %}{{ _("LANPilot remembers the limits and sets them again after a map change or a restart of the server. The server's configuration files stay as they are.") }}{% endif %}</p>
+  </form>
+  {% if state.keeps_limits %}
+  <form method="post" action="{{ root }}/servers/{{ state.server_id }}/limits/release">
+    <input type="hidden" name="csrf_token" value="{{ auth.session.csrf_token }}">
+    <input type="hidden" name="game_type" value="{{ state.limits.game_type }}">
+    <button type="submit" class="link">{{ _("Let the server decide") }}</button>
+    <p class="help">{% if state.limits_saved_by_game %}{{ _("LANPilot then forgets these limits. The game has saved the last values in the server's configuration file, so they stay until somebody changes them.") }}{% else %}{{ _("LANPilot then forgets these limits. The server's own ones return with a map change or a restart of the server at the latest.") }}{% endif %}</p>
+  </form>
+  {% endif %}
+  {% endif %}
+</section>
+{% endif %}
+
+{% if state.can("chat") %}
+<section class="card">
+  <h2>{{ _("Message to everyone") }}</h2>
+  <form method="post" action="{{ root }}/servers/{{ state.server_id }}/say">
+    <input type="hidden" name="csrf_token" value="{{ auth.session.csrf_token }}">
+    <label for="message">{{ _("Text") }}</label>
+    <input id="message" name="message" type="text" maxlength="{{ state.chat_max_length }}" autocomplete="off" required>
+    <button type="submit">{{ _("Send") }}</button>
+    <p class="help">{{ _("Appears in the game's chat as a message from the server.") }}</p>
+  </form>
+</section>
+{% endif %}
+
+{% if state.can("bots") %}
 {% set options = state.bot_options %}
 {% set chosen = state.bots_wanted or state.bots %}
-<section class="card narrow">
+<section class="card">
   <h2>{{ _("Bots") }}</h2>
   <form method="post" action="{{ root }}/servers/{{ state.server_id }}/bots">
     <input type="hidden" name="csrf_token" value="{{ auth.session.csrf_token }}">
@@ -92,30 +206,8 @@
   {% endif %}
 </section>
 {% endif %}
-
-{% if can_operate and (state.can("restart_soft") or state.can("restart_hard")) %}
-<section class="card narrow">
-  <h2>{{ _("Restart") }}</h2>
-  {% if state.can("restart_soft") %}
-  <form method="post" action="{{ root }}/servers/{{ state.server_id }}/restart">
-    <input type="hidden" name="csrf_token" value="{{ auth.session.csrf_token }}">
-    <input type="hidden" name="mode" value="soft">
-    <button type="submit">{{ _("Restart the match") }}</button>
-    <p class="help">{{ _("Scores are reset; players stay connected.") }}</p>
-  </form>
-  {% endif %}
-  {% if state.can("restart_hard") %}
-  <details>
-    <summary>{{ _("Reload the level") }}</summary>
-    <form method="post" action="{{ root }}/servers/{{ state.server_id }}/restart">
-      <input type="hidden" name="csrf_token" value="{{ auth.session.csrf_token }}">
-      <input type="hidden" name="mode" value="hard">
-      <p class="help">{{ _("The current level is loaded again from scratch. Depending on the game, players are briefly disconnected.") }}</p>
-      <button type="submit" class="danger">{{ _("Reload the level now") }}</button>
-    </form>
-  </details>
-  {% endif %}
-</section>
+</div>
+</div>
 {% endif %}
 <p>
   <a href="{{ root }}/">{{ _("Back to all servers") }}</a>

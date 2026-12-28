@@ -85,6 +85,26 @@ Because the load figures need SuperAdmin, the adapter offers no load values.
 - A second `NextChallenge` sent right after the first returned `true` but had no visible
   effect.
 
+### Game modes, limits and chat
+
+Measured on 2026-12-28 on TMNF and Sunrise eXtreme, without players.
+
+- `SetGameMode(<n>)` counts from the next track on (`GetCurrentGameInfo` and `GetNextGameInfo` differ
+  until then): 0 Rounds, 1 Time Attack, 2 Team, 3 Laps, 5 Cup (Forever only; `New mode unknown.` on
+  Sunrise). 4 Stunts is refused without a track for it (`No challenges to play this mode: Track type
+  doesn't match server mode.`), so LANPilot does not offer it.
+- **Laps skips tracks without laps**: after a change to one the server loads the next track that has
+  some. `GetChallengeInfo` tells (`LapRace`), so LANPilot lists those tracks for Laps (8 of the 60 on
+  the TMNF server).
+- Every mode has its limits: `TimeAttackLimit`, `RoundPointsLimit`, `TeamPointsLimit`, `NbLaps` with
+  `LapsTimeLimit`, `CupPointsLimit` (Forever). `Get…` answers `{CurrentValue, NextValue}`; `Set…` changes
+  the next value, which counts from the next track or restart of the round on. Times are in
+  milliseconds. A time limit of 30 s changed the track after 39 s.
+- **0 is no "unlimited"**: with `SetTimeAttackLimit(0)` the track was over at once. `SetNbLaps(0)` is
+  refused. Only `LapsTimeLimit` 0 means that there is none.
+- `ChatSendServerMessage(<text>)` shows a message; umlauts arrive. `$` starts a formatting code, so
+  LANPilot doubles it.
+
 ### Tracks outside the playlist
 
 The Tracks directory of the test server held 275 track files, the playlist 60. Measured with

@@ -67,6 +67,7 @@ differences that matter:
 | Space Age | `/evolution` | one line per surface; `[planet=vulcanus]`, `fulgora`, `gleba`, `aquilo` only with Space Age |
 | map age | `/time` | `2413 hours and 1 minute` |
 | kick, ban | `/kick <name> <reason>`, `/ban <name> <reason>` | not tried (no other player online) |
+| chat | any line that does not start with `/` | empty; the log shows `[CHAT] <server>: …`, umlauts, `;` and `//` as they are |
 | save | `/server-save` | `Saving the map` at once; the save runs in the background |
 | stop | `/quit` | empty; the server waits for a running save, saves the map again (blocking) and exits |
 

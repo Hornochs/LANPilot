@@ -42,6 +42,7 @@ class TrackmaniaForeverAdapter(ChallengeAdapter):
     check_method = "CheckChallengeForCurrentServerParams"
     player_list_params = (1,)  # the Forever struct, without relayed servers
     message_parameter = True
+    common_game_types = (*ChallengeAdapter.common_game_types, "Cup")
 
     @classmethod
     async def discover(

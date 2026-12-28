@@ -25,10 +25,12 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import copy
 import html
 from dataclasses import dataclass
 from types import TracebackType
 from typing import Literal, cast
+from urllib.parse import parse_qsl
 
 from aiohttp import web
 from aiohttp.typedefs import Handler
@@ -96,6 +98,24 @@ def _select(name: str, values: list[str], attributes: str = "") -> str:
     return f"<select class='mini' name='{name}'{attributes}>{options}</select>"
 
 
+# The limits in the servers' ini files, by game type: the options and their values.
+LIMITS = {
+    "Botpack.DeathMatchPlus": {"TimeLimit": 0, "FragLimit": 30},
+    "Botpack.CTFGame": {"TimeLimit": 0, "GoalTeamScore": 3},
+    "XGame.xDeathMatch": {"TimeLimit": 20, "GoalScore": 25},
+    "XGame.xCTFGame": {"TimeLimit": 20, "GoalScore": 3},
+    "Onslaught.ONSOnslaughtGame": {"TimeLimit": 20, "GoalScore": 1},
+}
+
+
+async def _form(request: web.Request) -> dict[str, str]:
+    """The posted fields. The WebAdmins take every byte for one character (latin-1)."""
+    if request.method != "POST":
+        return {}
+    body = (await request.read()).decode("latin-1")
+    return dict(parse_qsl(body, keep_blank_values=True, encoding="latin-1"))
+
+
 class _Query(asyncio.DatagramProtocol):
     def __init__(self, server: UnrealSimulator) -> None:
         self.server = server
@@ -126,6 +146,8 @@ class _Query(asyncio.DatagramProtocol):
             "maxplayers": "16",
             "password": password,
         }
+        if ut99:  # UT2004 does not tell its limits here
+            fields.update({name.lower(): str(value) for name, value in server.limits.items()})
         body = "".join(f"\\{key}\\{value}" for key, value in fields.items())
         self.transport.sendto(f"{body}\\final\\\\queryid\\1.1".encode("latin-1"), addr)
 
@@ -157,6 +179,12 @@ class UnrealSimulator:
         self.difficulty = 2
         self.running_difficulty = 2
         self.adjusts_skill = False
+        #: Limits from the options of the levels so far; they stay for the next ones.
+        self.limit_options: dict[str, str] = {}
+        #: The limits in the ini file. UT99 saves those of a level when it starts.
+        self.ini_limits = copy.deepcopy(LIMITS)
+        #: What the players have read in the chat.
+        self.messages: list[str] = []
         self.game_class = self.game_types[0][0]
         self.current_map = self.map_lists[self.game_class][0][0].removesuffix(".unr")
         #: Travels the server made, as "Map?Game=Class" URLs (without .unr).
@@ -168,6 +196,12 @@ class UnrealSimulator:
         self.query_port = 0
         self._runner: web.AppRunner | None = None
         self._udp: asyncio.DatagramTransport | None = None
+
+    @property
+    def limits(self) -> dict[str, int]:
+        """The limits of the running level."""
+        own = self.ini_limits.get(self.game_class, {})
+        return {name: int(self.limit_options.get(name, value)) for name, value in own.items()}
 
     async def start(self) -> None:
         app = web.Application(middlewares=[self._auth])
@@ -248,10 +282,20 @@ class UnrealSimulator:
         if known:  # like the real servers, an unknown map is "switched to" without effect
             self.current_map, self.game_class = name, game_class
             self.running_difficulty = self.difficulty
+            for option in options.split("?"):
+                key, _, value = option.partition("=")
+                if key not in ("TimeLimit", "FragLimit", "GoalScore", "GoalTeamScore"):
+                    continue
+                if value:
+                    self.limit_options[key] = value
+                elif self.game == "ut2004":  # UT99 takes an empty option for none at all
+                    self.limit_options.pop(key, None)
+            if self.game == "ut99" and game_class in self.ini_limits:
+                self.ini_limits[game_class] = self.limits
         return self._page(f"{PLEASE_WAIT}The server is now switching to map '{html.escape(url)}'.")
 
     async def _current_game(self, request: web.Request) -> web.Response:
-        form = await request.post() if request.method == "POST" else {}
+        form = await _form(request)
         if form.get("SwitchMap"):  # keeps the running game type, whatever is selected
             return self._travel(str(form.get("MapSelect", "")), self.game_class)
         if form.get("SwitchGameTypeAndMap") and self.game == "ut99":
@@ -323,13 +367,13 @@ class UnrealSimulator:
         )
 
     async def _server_restart(self, request: web.Request) -> web.Response:
-        form = await request.post()
+        form = await _form(request)
         return self._travel(str(form.get("MapName", "")), str(form.get("GameType", "")))
 
     # --- players and console --------------------------------------------------------------
 
     async def _current_players(self, request: web.Request) -> web.Response:
-        form = await request.post() if request.method == "POST" else {}
+        form = await _form(request)
         ut99 = self.game == "ut99"
         kick, ban = ("KickPlayer", "BanPlayer") if ut99 else ("Kick", "Ban")
         for player in list(self.roster):
@@ -440,7 +484,7 @@ class UnrealSimulator:
         return f'<table border="0"><tr>{header}</tr>{"".join(rows)}</table>'
 
     async def _current_console(self, request: web.Request) -> web.Response:
-        command = str((await request.post()).get("SendText", ""))
+        command = str((await _form(request)).get("SendText", ""))
         if command:
             self.commands.append(command)
             ut99 = self.game == "ut99"
@@ -448,7 +492,10 @@ class UnrealSimulator:
             # name; UT99 the other way round. Unknown commands add nothing.
             if command.lower().startswith("say "):
                 said = command[4:]
+                self.messages.append(said)
                 self.console_log.append(f"(Event) Admin: {said}" if ut99 else said)
+            elif command.startswith(("get ", "getall ")) and command.split()[1] in self.ini_limits:
+                self.console_log.append(self._limit(*command.split()[:3]))
             elif command.lower().startswith("get "):
                 self.console_log.append("16" if ut99 else "WebAdmin: 32")
             elif command.lower().startswith("echo "):  # stands for any answer
@@ -460,6 +507,17 @@ class UnrealSimulator:
                 self.roster = [player for player in self.roster if not player.bot]
             del self.console_log[:-CONSOLE_LOG_LINES]
         return self._page('<frameset rows="*,40"></frameset>')
+
+    def _limit(self, command: str, class_name: str, name: str) -> str:
+        """``get``: the default of the class; ``getall`` also what the running game uses."""
+        own = self.ini_limits[class_name].get(name, 0)
+        if self.game == "ut99":
+            return f"{own}.000000" if name == "GoalTeamScore" else str(own)
+        if command == "get":
+            return f"WebAdmin: {own}"
+        short = class_name.rpartition(".")[2]
+        running = f"1) {short} {self.current_map}.{short}.{name} = {self.limits.get(name, 0)}"
+        return f"WebAdmin: 0) Class {class_name}.{name} = {own}{running}2) Class X.Y.{name} = 0"
 
     def _set(self, class_name: str, name: str, value: str) -> None:
         ut99 = self.game == "ut99"
@@ -524,6 +582,12 @@ class UT3Simulator:
         #: Bots: up to how many players the server fills, and the difficulty of the level.
         self.desired = 1
         self.difficulty = 1
+        #: The limits in the running address; ``None``: those of the command line (UT3_URL).
+        self.limit_options: dict[str, str] | None = None
+        #: The limits in the ini file, by game type: UT3 saves those of a level when it ends.
+        self.ini_limits: dict[str, dict[str, str]] = {}
+        #: What the players have read in the chat.
+        self.messages: list[str] = []
         self.console_enabled = True
         self.commands: list[str] = []
         #: Changes as (map with options, game type, urlextra, mutator) tuples.
@@ -631,7 +695,7 @@ class UT3Simulator:
         return f"{player.id}_0x0000000000000000_{player.id / 10:.4f}"
 
     async def _players(self, request: web.Request) -> web.Response:
-        form = await request.post() if request.method == "POST" else {}
+        form = await _form(request)
         action, key = str(form.get("action", "")), str(form.get("playerkey", ""))
         target = next((p for p in self.roster if self._key(p) == key), None)
         if action and target is not None and not target.bot:
@@ -668,7 +732,7 @@ class UT3Simulator:
     async def _console(self, request: web.Request) -> web.Response:
         if not self.console_enabled:
             return web.Response(status=404, text="Not found")
-        command = str((await request.post()).get("command", ""))
+        command = str((await _form(request)).get("command", ""))
         self.commands.append(command)
         result = ""
         if command.lower().startswith("getall "):
@@ -678,9 +742,18 @@ class UT3Simulator:
                 "NumPlayers": str(self._humans()),
                 "NumBots": str(len(self.roster) - self._humans()),
                 "GameDifficulty": f"{self.difficulty}.000000",
+                **self.limits,
             }
             game = "0) UTDeathmatch DM-Deck.TheWorld:PersistentLevel.UTDeathmatch_2"
             result = f"{game}.{name} = {values.get(name, '0')}\n1) <none>"
+        elif command.lower().startswith("say "):
+            # As measured: "|" starts another command and "//" a comment. Nothing on this page.
+            for part in command.split("//")[0].split("|"):
+                name, _, text = part.strip().partition(" ")
+                if name.lower() == "say":
+                    self.messages.append(text)
+                else:
+                    self.commands.append(part.strip())
         elif command == "KillBots":
             self.roster = [player for player in self.roster if not player.bot]
             self.desired = self._humans()
@@ -693,6 +766,29 @@ class UT3Simulator:
             f"{html.escape(command)}</span><br />\r\n{html.escape(result)}</div>\r\n</div>"
             '<div id="menu"><h2>Navigation</h2></div>'
         )
+
+    @property
+    def limits(self) -> dict[str, str]:
+        """The limits of the running level."""
+        own = self.ini_limits.get(self.game_class, {"TimeLimit": "20", "GoalScore": "25"})
+        return {**own, **self._url_limits()}
+
+    def _url_limits(self) -> dict[str, str]:
+        if self.limit_options is not None:
+            return self.limit_options
+        options = dict(item.partition("=")[::2] for item in UT3_URL.split("?")[1:])
+        return {name: options[name] for name in ("TimeLimit", "GoalScore") if name in options}
+
+    def _url(self) -> str:
+        if self.limit_options is None:
+            return UT3_URL
+        kept = [
+            item
+            for item in UT3_URL.split("?")[1:]
+            if not item.startswith(("TimeLimit=", "GoalScore="))
+        ]
+        kept += [f"{name}={value}" for name, value in self.limit_options.items()]
+        return "".join(f"?{item}" for item in kept)
 
     def _add_bots(self, more: int) -> None:
         self.desired = min(32, max(1, max(self.desired, len(self.roster)) + more))
@@ -722,26 +818,30 @@ class UT3Simulator:
             f'<input type="checkbox" name="mutgroup7" value="UTGame.UTMutator_BigHead"{checked} />'
             '<input type="checkbox" name="mutgroup8" value="UTGame.UTMutator_LowGrav" />'
             '<input type="hidden" name="mutatorGroupCount" value="10" />'
-            f'<input type="hidden" name="urlextra" value="{UT3_URL}{self.layout}" />'
+            f'<input type="hidden" name="urlextra" value="{self._url()}{self.layout}" />'
             '<button type="submit" name="action" value="change">Change game</button></form>'
         )
 
     async def _data(self, request: web.Request) -> web.Response:
-        form = await request.post()
+        form = await _form(request)
         return web.Response(text=self._map_select(str(form.get("gametype", ""))))
 
     async def _change(self, request: web.Request) -> web.Response:
-        form = await request.post()
+        form = await _form(request)
         url, game_class = str(form.get("map", "")), str(form.get("gametype", ""))
         urlextra, mutator = str(form.get("urlextra", "")), str(form.get("mutgroup7", ""))
         self.changes.append((url, game_class, urlextra, mutator))
         known = [value for value, _ in UT3_MAPS.get(game_class, [])]
         if url in known:
+            self.ini_limits[self.game_class] = self.limits
             name, _, layout = url.partition("?")
             self.current_map, self.game_class = name, game_class
             self.layout = f"?{layout}" if layout else ""
             options = dict(item.partition("=")[::2] for item in urlextra.split("?")[1:])
             self.difficulty = int(options.get("Difficulty", self.difficulty))
+            self.limit_options = {
+                name: options[name] for name in ("TimeLimit", "GoalScore") if name in options
+            }
             # Everybody travels along, bots with the difficulty they had.
             self.desired = 0
             wanted = max(1, int(options.get("NumPlay", "1")))

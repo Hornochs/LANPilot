@@ -506,3 +506,13 @@ def test_players_split_at_line_feeds_only(separator: str) -> None:
     # A name holding a character str.splitlines() splits at must not forge a second player.
     answer = f"Online players (1):\n  Eve{separator}Bob (online)\n"
     assert parse_players(answer) == []
+
+
+async def test_chat(server: FactorioRconSimulator) -> None:
+    game = adapter(server)
+    await game.say('Pizza! "now"; // /c game.player')
+    with pytest.raises(CommandRejectedError, match="must not start with /"):
+        await game.say(" /c game.player.cheat_mode=true")
+    await game.close()
+
+    assert server.messages == ['Pizza! "now"; // /c game.player']

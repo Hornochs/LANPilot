@@ -26,6 +26,7 @@ from lanpilot.i18n import M
 
 ADAPTER_ID_PATTERN = re.compile(r"[a-z][a-z0-9_]{1,31}")
 BOT_LEVEL_KEY = re.compile(r"[a-z0-9_]{1,32}")
+LIMIT_KEY = BOT_LEVEL_KEY
 HOST_PATTERN = re.compile(r"[A-Za-z0-9._:-]+")
 
 
@@ -43,6 +44,8 @@ class Capability(StrEnum):
     LOAD_STATS = "load_stats"  # query() fills ServerStatus.load
     DISCOVER = "discover"  # discover()
     BOTS = "bots"  # read_bots() and set_bots(); needs bot_options
+    LIMITS = "limits"  # read_limits() and set_limits(): when a match ends
+    CHAT = "chat"  # say()
 
 
 class RestartMode(StrEnum):
@@ -83,9 +86,11 @@ class UnsupportedError(AdapterError):
 class MapRef:
     """A map as the server knows it.
 
-    ``key`` is what is sent back to the server to select the map. ``extra`` carries
-    identifiers that help finding a preview image, such as a Trackmania ``uid`` or a Steam
-    ``workshop_id``.
+    ``key`` is what is sent back to the server to select the map. ``game_type`` is the name of
+    the game type the map is loaded with; a map that goes with every type of
+    ``GameAdapter.common_game_types`` has none in the map list, and gets the chosen one when it
+    is passed to ``change_map()``. ``extra`` carries identifiers that help finding a preview
+    image, such as a Trackmania ``uid`` or a Steam ``workshop_id``.
     """
 
     key: str
@@ -137,6 +142,32 @@ class BotSettings:
     mode: BotMode | None
     level: str | None  # a key of BotOptions.levels
     #: In an answer of ``read_bots()``: part of it takes effect only with the next map.
+    pending: bool = field(default=False, compare=False)
+
+
+@dataclass(frozen=True)
+class LimitField:
+    """One limit that ends a match, a whole number. 0 means that there is no such limit;
+    ``least`` is 1 where the game does not know that."""
+
+    key: str
+    label: str  # shown to users, made with M(), e.g. "Time limit"
+    unit: str = ""  # made with M(), e.g. "minutes"
+    least: int = 0
+    most: int = 999
+
+
+@dataclass(frozen=True)
+class Limits:
+    """The limits of the game type that runs, as ``read_limits()`` returns them."""
+
+    #: As in ``ServerStatus.game_type``; "" for a game without game types.
+    game_type: str
+    #: What can be set for this game type, in the order shown; empty: nothing.
+    fields: tuple[LimitField, ...]
+    #: Field key -> value; ``None``: the server has something LANPilot does not offer.
+    values: Mapping[str, int | None]
+    #: The values were taken over, but at least one takes effect only with the next map.
     pending: bool = field(default=False, compare=False)
 
 
@@ -217,8 +248,11 @@ _CAPABILITY_METHODS: dict[Capability, tuple[str, ...]] = {
     Capability.MANUAL_MAPS: ("look_up_map",),
     Capability.DISCOVER: ("discover",),
     Capability.BOTS: ("read_bots", "set_bots"),
+    Capability.LIMITS: ("read_limits", "set_limits"),
+    Capability.CHAT: ("say",),
 }
 MAX_BOTS = 256
+MAX_CHAT_LENGTH = 200
 
 
 class GameAdapter(ABC):
@@ -238,6 +272,20 @@ class GameAdapter(ABC):
     image_lookup: ClassVar[Mapping[str, str]] = {}
     #: What can be set about bots; required with ``Capability.BOTS``.
     bot_options: ClassVar[BotOptions | None] = None
+    #: Names of the game types that every listed map without a ``game_type`` can be loaded with,
+    #: in the order shown. Further game types are the ones that listed maps name themselves.
+    common_game_types: ClassVar[tuple[str, ...]] = ()
+    #: Maps the server lists although nobody plays them there, such as single-player chapters:
+    #: matched against the whole key. LANPilot does not offer them for a map change.
+    unplayable_maps: ClassVar[re.Pattern[str] | None] = None
+    #: Whether all game types share the variables behind the limits. LANPilot then puts the
+    #: server's own values back when it leaves a game type whose limits an operator set.
+    limits_shared: ClassVar[bool] = False
+    #: Whether the game itself saves the limits it runs with in its configuration file, so they
+    #: also count without LANPilot. The user interface says so.
+    limits_saved_by_game: ClassVar[bool] = False
+    #: The longest chat message ``say()`` takes.
+    chat_max_length: ClassVar[int] = 120
 
     def __init__(self, connection: ConnectionSettings) -> None:
         if not isinstance(connection, self.connection_schema):
@@ -256,6 +304,16 @@ class GameAdapter(ABC):
     def forget_bots(self) -> None:  # noqa: B027 - optional hook, not abstract
         """An operator leaves the bots to the server again: drop settings that were kept for
         the next map. Nothing is sent."""
+
+    def keep_limits(self, kept: Mapping[str, Mapping[str, int]]) -> None:  # noqa: B027
+        """The limits operators set, by game type, whenever they change and once at the start.
+        For games that take limits only together with a map: ``change_map()`` and ``restart()``
+        add those of the game type they load. Nothing is sent."""
+
+    @classmethod
+    def playable(cls, key: str) -> bool:
+        """Whether a map from the server's list is one people play."""
+        return cls.unplayable_maps is None or cls.unplayable_maps.fullmatch(key) is None
 
     @abstractmethod
     async def query(self) -> ServerStatus:
@@ -309,6 +367,31 @@ class GameAdapter(ABC):
         difficulty only to new ones. Never load the level again for it.
         """
         raise UnsupportedError(M("{game} has no bots LANPilot can control", game=self.name))
+
+    async def read_limits(self) -> Limits:
+        """Return the limits of the game type that runs now, and which of them can be set.
+
+        LANPilot compares the values with what an operator set, on the same occasions as the
+        bots. After ``set_limits()`` they must equal those values for as long as they hold, also
+        where they wait for the next map (``pending``).
+        """
+        raise UnsupportedError(M("{game} has no limits LANPilot can control", game=self.name))
+
+    async def set_limits(self, values: Mapping[str, int]) -> None:
+        """Set limits of the game type that runs now, without loading the level again.
+
+        LANPilot has checked keys and numbers against the fields ``read_limits()`` returned and
+        reads them back afterwards. The server's configuration files must stay as they are.
+        """
+        raise UnsupportedError(M("{game} has no limits LANPilot can control", game=self.name))
+
+    async def say(self, message: str) -> None:
+        """Show ``message`` to everybody on the server, as a message of the server.
+
+        LANPilot passes one line of printable text, at most ``chat_max_length`` characters. The
+        adapter replaces what would end the command or start another one on this engine.
+        """
+        raise UnsupportedError(M("{game} has no chat LANPilot can write to", game=self.name))
 
     @classmethod
     async def discover(
@@ -364,6 +447,8 @@ def validate_adapter_class(cls: type[GameAdapter]) -> None:
         if implemented and not declared:
             raise TypeError(f"{where}: implements {method}() but declares no capability for it")
     _validate_bot_options(cls, where)
+    if not 1 <= cls.chat_max_length <= MAX_CHAT_LENGTH:
+        raise TypeError(f"{where}: chat_max_length must be between 1 and {MAX_CHAT_LENGTH}")
 
 
 def _validate_bot_options(cls: type[GameAdapter], where: str) -> None:

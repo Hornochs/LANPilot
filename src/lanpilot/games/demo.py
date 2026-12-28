@@ -9,8 +9,9 @@ from __future__ import annotations
 
 import asyncio
 import dataclasses
+import re
 import shlex
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from typing import Literal
 
 from pydantic import Field, SecretStr
@@ -24,6 +25,8 @@ from lanpilot.core.adapters import (
     CommandRejectedError,
     ConnectionSettings,
     GameAdapter,
+    LimitField,
+    Limits,
     MapRef,
     Player,
     RestartMode,
@@ -37,14 +40,24 @@ MAPS = (
     MapRef("dm_foundry", "Foundry", "Deathmatch"),
     MapRef("dm_overgrown", "Overgrown", "Deathmatch"),
     MapRef("dm_reactor", "Reactor", "Deathmatch"),
+    MapRef("dm_overgrown", "Overgrown", "Team Deathmatch"),
+    MapRef("dm_reactor", "Reactor", "Team Deathmatch"),
     MapRef("ctf_twin_forts", "Twin Forts", "Capture the Flag"),
     MapRef("ctf_canyon", "Canyon", "Capture the Flag"),
     MapRef("race_a01", "A01 Race", "Race"),
+    MapRef("test_box", None, "Deathmatch"),  # not offered: nobody plays it
 )
 PLAYER_NAMES = ("Ada", "Grace", "Linus", "Margaret", "Dennis", "Barbara")
 BOT_INDEX = 3
 # What the simulated server starts every map with, like games whose configuration does.
 DEFAULT_BOTS = BotSettings(1, BotMode.FIXED, "normal")
+TIME_LIMIT = LimitField("time", M("Time limit"), M("minutes"))
+SCORE_LIMITS = {
+    "Deathmatch": LimitField("frags", M("Frag limit")),
+    "Team Deathmatch": LimitField("frags", M("Frag limit")),
+    "Capture the Flag": LimitField("captures", M("Capture limit"), most=50),
+}
+DEFAULT_LIMITS = {"time": 20, "frags": 30, "captures": 5}
 
 
 class DemoConnection(ConnectionSettings):
@@ -86,9 +99,12 @@ class DemoAdapter(GameAdapter):
             Capability.CONSOLE,
             Capability.LOAD_STATS,
             Capability.BOTS,
+            Capability.LIMITS,
+            Capability.CHAT,
         }
     )
     connection_schema = DemoConnection
+    unplayable_maps = re.compile(r"test_.*")
     bot_options = BotOptions(
         modes=(BotMode.FILL, BotMode.FIXED),
         levels={"easy": M("Easy"), "normal": M("Normal"), "hard": M("Hard"), "expert": M("Expert")},
@@ -115,6 +131,8 @@ class DemoAdapter(GameAdapter):
         ]
         self.restarts: list[RestartMode] = []
         self.bots = DEFAULT_BOTS
+        self.limits = dict(DEFAULT_LIMITS)
+        self.messages: list[str] = []
 
     async def _connect(self, *, authenticated: bool = True) -> None:
         if self._settings.behaviour == "offline":
@@ -143,19 +161,27 @@ class DemoAdapter(GameAdapter):
 
     async def change_map(self, target: MapRef) -> None:
         await self._connect()
-        match = next((item for item in MAPS if item.key == target.key), None)
+        found = [item for item in MAPS if item.key == target.key]
+        match = next(
+            (item for item in found if item.game_type == target.game_type),
+            found[0] if found else None,
+        )
         if match is None:
             raise CommandRejectedError(
                 M("The server has no map named {key}.", key=repr(target.key))
             )
         self._map = match
+        self._load_configuration()
+
+    def _load_configuration(self) -> None:
         self.bots = DEFAULT_BOTS
+        self.limits = dict(DEFAULT_LIMITS)
 
     async def restart(self, mode: RestartMode) -> None:
         await self._connect()
         self.restarts.append(mode)
         if mode is RestartMode.HARD:
-            self.bots = DEFAULT_BOTS
+            self._load_configuration()
         self._players = [dataclasses.replace(player, score=0) for player in self._players]
 
     async def list_players(self) -> Sequence[Player]:
@@ -175,6 +201,21 @@ class DemoAdapter(GameAdapter):
     async def set_bots(self, settings: BotSettings) -> None:
         await self._connect()
         self.bots = settings
+
+    async def read_limits(self) -> Limits:
+        await self._connect()
+        game_type = self._map.game_type or ""
+        score = SCORE_LIMITS.get(game_type)
+        fields = (TIME_LIMIT, score) if score is not None else (TIME_LIMIT,)
+        return Limits(game_type, fields, {item.key: self.limits[item.key] for item in fields})
+
+    async def set_limits(self, values: Mapping[str, int]) -> None:
+        await self._connect()
+        self.limits.update(values)
+
+    async def say(self, message: str) -> None:
+        await self._connect()
+        self.messages.append(message)
 
     async def console(self, command: str) -> str:
         await self._connect()

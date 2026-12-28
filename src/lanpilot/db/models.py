@@ -91,6 +91,9 @@ class Server(Base):
     # The bots an operator asked for, as a JSON object (lanpilot.core.bots). NULL: LANPilot
     # leaves them to the server.
     bots: Mapped[str | None] = mapped_column(Text, default=None)
+    # The time and score limits operators asked for, by game type, as a JSON object
+    # (lanpilot.core.limits). NULL: LANPilot leaves them to the server.
+    limits: Mapped[str | None] = mapped_column(Text, default=None)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, onupdate=utcnow)
 

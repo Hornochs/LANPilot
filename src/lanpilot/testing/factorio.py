@@ -67,6 +67,8 @@ class FactorioRconSimulator:
         self.banned: list[str] = []
         #: Non-empty commands that passed the password check, in order.
         self.commands: list[str] = []
+        #: Messages of the server in the chat: every line that is not a command.
+        self.messages: list[str] = []
         #: How many empty commands arrived (Factorio does not answer them).
         self.empty_commands = 0
         self.connections = 0
@@ -152,6 +154,9 @@ class FactorioRconSimulator:
                 await writer.wait_closed()
 
     def _run(self, command: str) -> str:
+        if not command.lstrip().startswith("/"):
+            self.messages.append(command)
+            return ""
         words = command.split(" ", 2)
         name = words[1] if len(words) > 1 else ""
         match words[0]:

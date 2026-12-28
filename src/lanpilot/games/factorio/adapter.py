@@ -183,6 +183,7 @@ class FactorioAdapter(GameAdapter):
             Capability.CONSOLE,
             Capability.RESTART_HARD,
             Capability.DISCOVER,
+            Capability.CHAT,
         }
     )
 
@@ -375,6 +376,14 @@ class FactorioAdapter(GameAdapter):
         return await discovery.gather_found(
             describe(host, game_port) for host, game_port in announced.items()
         )
+
+    async def say(self, message: str) -> None:
+        # What does not start with "/" is chat. A lone space hides nothing: the server takes
+        # the first character that is not one.
+        text = message.lstrip()
+        if text.startswith("/"):
+            raise CommandRejectedError(M("A message must not start with /."))
+        await self._execute(text)
 
     async def console(self, command: str) -> str:
         return await self._execute(check_console_command(command))

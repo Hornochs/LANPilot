@@ -11,7 +11,16 @@ from collections.abc import Mapping
 from typing import ClassVar
 
 from lanpilot.core.adapters import BotMode, BotOptions, Capability
-from lanpilot.games.valve.common import BOT_HINT, RconBots, quota_options
+from lanpilot.games.valve.common import (
+    BOT_HINT,
+    FRAG_LIMIT,
+    ROUND_LIMIT,
+    TIME_LIMIT,
+    UNPLAYABLE_IN_MODS,
+    WIN_LIMIT,
+    RconBots,
+    quota_options,
+)
 from lanpilot.games.valve.goldsrc import GOLDSRC_CAPABILITIES, GoldSrcAdapter
 
 __all__ = [
@@ -30,6 +39,7 @@ class HalfLifeDeathmatchAdapter(GoldSrcAdapter):
     name = "Half-Life Deathmatch"
     family = "valve"
     image_lookup: ClassVar[Mapping[str, str]] = {"gametracker": "hl", "gamebanana": "34"}
+    limit_fields = (TIME_LIMIT, FRAG_LIMIT)
 
 
 class TeamFortressClassicAdapter(GoldSrcAdapter):
@@ -39,6 +49,8 @@ class TeamFortressClassicAdapter(GoldSrcAdapter):
     name = "Team Fortress Classic"
     family = "valve"
     image_lookup: ClassVar[Mapping[str, str]] = {"gametracker": "tfc", "gamebanana": "284"}
+    limit_fields = (TIME_LIMIT, FRAG_LIMIT)
+    unplayable_maps = UNPLAYABLE_IN_MODS
 
 
 class DayOfDefeatAdapter(GoldSrcAdapter):
@@ -52,15 +64,17 @@ class DayOfDefeatAdapter(GoldSrcAdapter):
     capabilities = GOLDSRC_CAPABILITIES | {Capability.RESTART_SOFT}
     image_lookup: ClassVar[Mapping[str, str]] = {"gametracker": "dod", "gamebanana": "11"}
     soft_restart_command = "mp_clan_restartround 1"
+    unplayable_maps = UNPLAYABLE_IN_MODS
 
 
 class OpposingForceAdapter(GoldSrcAdapter):
-    """No round restart, as on Half-Life. GameTracker has no Opposing Force images."""
+    """No round restart, as on Half-Life. GameTracker files its maps under Half-Life."""
 
     id = "opfor"
     name = "Half-Life: Opposing Force"
     family = "valve"
-    image_lookup: ClassVar[Mapping[str, str]] = {"gamebanana": "262"}
+    image_lookup: ClassVar[Mapping[str, str]] = {"gametracker": "hl", "gamebanana": "262"}
+    limit_fields = (TIME_LIMIT, FRAG_LIMIT)
 
 
 class ConditionZeroAdapter(RconBots, GoldSrcAdapter):
@@ -75,3 +89,4 @@ class ConditionZeroAdapter(RconBots, GoldSrcAdapter):
     bot_quota_modes = False
     image_lookup: ClassVar[Mapping[str, str]] = {"gametracker": "czero", "gamebanana": "7"}
     soft_restart_command = "sv_restart 1"
+    limit_fields = (TIME_LIMIT, ROUND_LIMIT, WIN_LIMIT)

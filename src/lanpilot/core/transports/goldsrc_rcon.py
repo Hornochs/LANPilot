@@ -30,11 +30,13 @@ from lanpilot.i18n import M
 HEADER = b"\xff\xff\xff\xff"
 SPLIT_HEADER = b"\xfe\xff\xff\xff"
 PRINT = 0x6C  # "l"
+REJECT = 0x39  # "9": what the engine answers to a client it does not let in
 
 MAX_DATAGRAMS = 512
 MAX_RESPONSE_BYTES = 1024 * 1024
 REFUSED_TEXT = "Bad rcon_password."
-BAD_CHALLENGE = "Bad challenge."
+# After a restart the server knows no challenge any more: "No challenge for your address."
+CHALLENGE_REFUSALS = (b"Bad challenge", b"No challenge")
 CHALLENGE_PATTERN = re.compile(rb"challenge rcon (\d{1,20})")
 
 
@@ -81,6 +83,16 @@ def printed_text(packets: list[bytes]) -> str:
         if len(packet) >= 5 and packet.startswith(HEADER) and packet[4] == PRINT
     ]
     return b"".join(chunks).decode("utf-8", errors="replace")
+
+
+def challenge_refused(packets: list[bytes]) -> bool:
+    """Whether the server asks for a new challenge instead of running the command."""
+    return any(
+        packet.startswith(HEADER)
+        and packet[4:5] in (bytes([PRINT]), bytes([REJECT]))
+        and packet[5:].startswith(CHALLENGE_REFUSALS)
+        for packet in packets
+    )
 
 
 class GoldSrcRcon:
@@ -167,10 +179,13 @@ class GoldSrcRcon:
             if self._challenge is None:
                 self._challenge = await self._fetch_challenge()
             line = f'rcon {self._challenge} "{self._password}" {command}\n'
-            text = printed_text(await self._exchange(line.encode()))
-            if text.startswith(BAD_CHALLENGE) and attempt == 0:
+            packets = await self._exchange(line.encode())
+            text = printed_text(packets)
+            if challenge_refused(packets) and attempt == 0:
                 self._challenge = None  # challenges expire; get a new one and retry once
                 continue
+            if challenge_refused(packets):
+                break
             if text.startswith(REFUSED_TEXT):
                 self._refused = True
                 raise AuthenticationError(M("The server refused the RCON password."))

@@ -187,6 +187,7 @@ class ElDewritoAdapter(GameAdapter):
             Capability.BAN,
             Capability.CONSOLE,
             Capability.DISCOVER,
+            Capability.CHAT,
         }
     )
     connection_schema = ElDewritoConnection
@@ -385,6 +386,13 @@ class ElDewritoAdapter(GameAdapter):
         answer = await self._execute(f"Server.KickBanIndex {row.slot}")
         if "Added IP" not in answer:
             raise CommandRejectedError(M("The server did not remove the player."))
+
+    # --- chat --------------------------------------------------------------------------
+
+    async def say(self, message: str) -> None:
+        # The game drops quotation marks; everything else arrives as it is.
+        text = message.replace('"', "'")
+        await self._execute(f'Server.Say "{text}"')
 
     # --- console -----------------------------------------------------------------------
 

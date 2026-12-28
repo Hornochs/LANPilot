@@ -29,7 +29,7 @@ package to a version and to the npm registry's integrity hash.
 
 ## Data sources
 
-Map preview images are not distributed with LANPilot, except those of TOXIKK (see below).
+Map preview images are not distributed with LANPilot, except the ones listed below.
 They are fetched at runtime from the sources an administrator enables and stay the property
 of their respective owners.
 
@@ -68,3 +68,59 @@ on [toxikk.com/maps](https://toxikk.com/maps/), below `https://toxikk.com/wp-con
 
 `tt-caliber.webp` (840×280), which the website does not have, is the preview picture
 `LevelPrevs.MAP_Caliber` from the game's package `UDKGame/Content/Toxikk/GFx/CRZGFx.upk`.
+
+## Pictures of maps no online source has
+
+**The files in the other directories below `src/lanpilot/web/static/maps/` are not covered by
+LANPilot's MIT license either.** They show maps of commercial games and of the communities around
+them; the rights belong to the publishers and authors named here. They are included because none
+of LANPilot's online sources has a picture of these maps. LANPilot works without them, as
+described above, and rights holders who want one removed can open an issue. They were taken on
+2026-12-28, scaled down to at most 640 pixels and encoded as WebP. A character that is not safe in
+a file name is written as `_`.
+
+| Directory | Files | Origin | Rights |
+|---|---|---|---|
+| `cs2/` | 2 | the map's picture in the game (`panorama/images/map_icons/screenshots/1080p/<map>`) | © Valve Corporation |
+| `csgo/` | 3 | the map's picture in the game (`csgo/maps/<map>.jpg`) | © Valve Corporation and the maps' authors |
+| `eldewrito/` | 12 | the map's picture in ElDewrito 0.7.1 (`ui/assets/maps/large/<map>.jpg`) | Halo Online © Microsoft Corporation |
+| `hldm/`, `opfor/` | 8 | views rendered for LANPilot from the games' map files | games and textures © Valve Corporation, Gearbox Software and the maps' authors |
+| `q3a/` | 4 | the map's picture in the game (`pak6.pk3`, `levelshots/<map>.jpg`) | © id Software |
+| `tmforever/` | 1 | the thumbnail stored in the track file | © Nadeo / Ubisoft |
+| `ut99/`, `ut2004/` | 63 | the preview picture stored in the map file; for `dm-cbp2-summit` in its texture package `NaThSummit.utx` | games © Epic Games; maps (among them the Community Bonus Packs and the UCMP packs) © their authors |
+| `tf2/` | 32 | [Official Team Fortress Wiki](https://wiki.teamfortress.com/), the files below | screenshots of the game © Valve Corporation and the maps' authors |
+
+| File in `tf2/` | File on the wiki |
+|---|---|
+| `2koth_abbey.webp` | `File:2koth abbey.png` |
+| `arena_afterlife.webp` | `File:Arena Afterlife.png` |
+| `arena_lumberyard_event.webp` | `File:Arena lumberyard event.png` |
+| `cp_ambush_event.webp` | `File:cp ambush event.png` |
+| `cp_cargo.webp` | `File:Cp cargo.png` |
+| `cp_conifer.webp` | `File:Cp conifer.png` |
+| `cp_cowerhouse.webp` | `File:Cp_Cowerhouse.png` |
+| `cp_darkmarsh.webp` | `File:Cp darkmarsh.png` |
+| `cp_fulgur.webp` | `File:Cp fulgur.png` |
+| `cp_outpost.webp` | `File:Cp outpost.png` |
+| `cppl_gavle.webp` | `File:Cppl gavle.png` |
+| `ctf_pressure.webp` | `File:Ctf pressure.png` |
+| `ctf_sidewinder.webp` | `File:Ctf sidewinder.png` |
+| `htf_marshlands.webp` | `File:Sd Marshlands.png` |
+| `koth_boardwalk.webp` | `File:Koth boardwalk.png` |
+| `koth_databank_snowy.webp` | `File:Koth databank snowy.png` |
+| `koth_demolition.webp` | `File:Koth demolition.png` |
+| `koth_dusker.webp` | `File:Koth Dusker.png` |
+| `koth_fjord.webp` | `File:Koth fjord.png` |
+| `koth_mannhole.webp` | `File:Koth mannhole.png` |
+| `koth_toxic.webp` | `File:Koth toxic.png` |
+| `koth_winter_ridge.webp` | `File:Koth Winter Ridge.png` |
+| `pd_circus.webp` | `File:Pd circus.png` |
+| `pd_nutcracker.webp` | `File:Pd nutcracker.png` |
+| `pl_aquarius.webp` | `File:Pl aquarius.png` |
+| `pl_citadel.webp` | `File:Pl_citadel.png` |
+| `pl_permafrost.webp` | `File:Pl permafrost.png` |
+| `pl_sawtooth.webp` | `File:Pl sawtooth.png` |
+| `plr_matterhorn.webp` | `File:Plr matterhorn.png` |
+| `tow_dynamite.webp` | `File:Tow dynamite.png` |
+| `vsh_outburst.webp` | `File:Vsh outburst.png` |
+| `zi_blazehattan.webp` | `File:Zi blazehattan.png` |

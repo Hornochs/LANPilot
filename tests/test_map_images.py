@@ -183,7 +183,8 @@ def test_images_are_listed_on_the_management_page(site: TestClient, query: Query
     page = site.get(f"/admin/servers/{server_id}/maps").text
 
     assert page.count("<img") == 1
-    assert page.count("Upload image") == 5
+    assert page.count("Upload image") == 6
+    assert "Deathmatch, Team Deathmatch" in page  # one entry per map
     assert page.count("Replace image") == 1
     assert "Twin Forts" in page
 
@@ -299,6 +300,31 @@ def test_every_toxikk_stock_map_has_a_bundled_picture() -> None:
     assert map_images.bundled_image("toxikk", "BL-MyMap") is None
     assert map_images.bundled_image("ut3", "BL-Dekk") is None
     assert map_images.bundled_image("toxikk", "../toxikk/bl-dekk") is None
+
+
+def test_bundled_pictures_are_found_by_the_servers_spelling() -> None:
+    for game, key, name in (
+        ("ut99", "DM-Deck16][", "dm-deck16__"),
+        ("ut2004", "CTF-CBP2-Skorbut", "ctf-cbp2-skorbut"),
+        ("hldm", "contamination", "contamination"),
+        ("eldewrito", "guardian", "guardian"),
+        (
+            "tmforever",
+            "Campaigns/Nations/Red/D13-Race.Challenge.Gbx",
+            "campaigns_nations_red_d13-race.challenge.gbx",
+        ),
+    ):
+        assert map_images.bundled_image(game, key) == f"/static/maps/{game}/{name}.webp"
+
+
+def test_every_directory_of_bundled_pictures_is_in_the_notice() -> None:
+    notice = (Path(__file__).parent.parent / "NOTICE.md").read_text("utf-8")
+
+    for game in {path.parent.name for path in bundled_files()}:
+        assert f"`{game}/`" in notice or f"/maps/{game}/`" in notice
+    for path in bundled_files():
+        if path.parent.name in ("tf2", "toxikk"):
+            assert f"`{path.name}`" in notice
 
 
 @pytest.mark.parametrize("path", bundled_files(), ids=lambda path: path.stem)

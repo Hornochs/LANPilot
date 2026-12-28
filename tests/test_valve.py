@@ -118,7 +118,7 @@ def test_image_sources_name_each_game() -> None:
         "hldm": {"gametracker": "hl", "gamebanana": "34"},
         "tfc": {"gametracker": "tfc", "gamebanana": "284"},
         "dod": {"gametracker": "dod", "gamebanana": "11"},
-        "opfor": {"gamebanana": "262"},
+        "opfor": {"gametracker": "hl", "gamebanana": "262"},
         "czero": {"gametracker": "czero", "gamebanana": "7"},
     }
 

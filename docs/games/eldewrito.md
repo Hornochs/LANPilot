@@ -212,6 +212,13 @@ Influential VIP.
 Custom variants and Forge maps are loaded by name with the same commands; LANPilot does not
 offer them (not tried).
 
+### Limits and chat
+
+- Time and score limits are part of a game variant's file. No console command changes them, so
+  LANPilot offers none.
+- `Server.Say "<text>"` was sent with umlauts, `;`, `//` and quotation marks on 2026-12-28: everything
+  arrived as text (`logs/chat.log`), only the quotation marks were gone. LANPilot sends `'` for them.
+
 ## Open
 
 To be checked with a player on the server:

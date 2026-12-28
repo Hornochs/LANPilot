@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import functools
 import hashlib
 import struct
 import xmlrpc.client
@@ -53,6 +54,17 @@ def track(name: str, environment: str = "Stadium", author: str = "Nadeo") -> dic
 DEFAULT_TRACKS = tuple(
     track(name) for name in ("B11-Race", "B12-Race", "B03-Race", "$fffB05$o-Race", "A01-Race")
 )
+
+
+# What a server starts with; times in milliseconds.
+LIMITS = {
+    "TimeAttackLimit": 180_000,
+    "RoundPointsLimit": 30,
+    "TeamPointsLimit": 50,
+    "NbLaps": 5,
+    "LapsTimeLimit": 0,
+    "CupPointsLimit": 100,
+}
 
 
 class GbxRemoteSimulator:
@@ -88,6 +100,11 @@ class GbxRemoteSimulator:
         self.removed: list[tuple[str, str, str]] = []
         self.max_players = max_players
         self.game_mode = game_mode
+        self.next_mode = game_mode
+        #: Name of the Get and Set methods -> current and next value.
+        self.limits = {name: [value, value] for name, value in LIMITS.items()}
+        #: Messages of the server in the chat.
+        self.messages: list[str] = []
         self.join_password = join_password
         #: Methods called after a successful login, in order (multicall entries included).
         self.calls: list[str] = []
@@ -219,6 +236,9 @@ class GbxRemoteSimulator:
             "GetPlayerList": (read, self._player_list),
             "GetMaxPlayers": (read, lambda: {"CurrentValue": self.max_players}),
             "GetGameMode": (read, lambda: self.game_mode),
+            "GetNextGameInfo": (read, lambda: {"GameMode": self.next_mode}),
+            "SetGameMode": ("Admin", self._set_mode),
+            "ChatSendServerMessage": ("Admin", self._say),
             "GetServerPassword": (read, self._password),
             "GetCurrentRanking": (read, self._ranking),
             "Kick": ("Admin", lambda *params: self._remove("Kick", *params)),
@@ -230,9 +250,41 @@ class GbxRemoteSimulator:
             "NextChallenge": ("Admin", self._next),
             "ChallengeRestart" if sunrise else "RestartChallenge": ("Admin", self._restart),
         }
+        for name in self.limits:
+            if sunrise and name.startswith("Cup"):
+                continue
+            methods[f"Get{name}"] = (read, functools.partial(self._limit, name))
+            methods[f"Set{name}"] = ("Admin", functools.partial(self._set_limit, name))
         if not sunrise:
             methods["CheckChallengeForCurrentServerParams"] = ("User", self._check)
         return methods
+
+    def _set_mode(self, mode: int) -> bool | xmlrpc.client.Fault:
+        if mode not in GAME_MODES or (mode == 5 and self.game == "sunrise"):
+            return xmlrpc.client.Fault(-1000, "New mode unknown.")
+        if mode == 4:
+            text = "No challenges to play this mode: Track type doesn't match server mode."
+            return xmlrpc.client.Fault(-1000, text)
+        self.next_mode = mode
+        return True
+
+    def _limit(self, name: str) -> dict[str, int]:
+        now, coming = self.limits[name]
+        return {"CurrentValue": now, "NextValue": coming}
+
+    def _set_limit(self, name: str, value: int) -> bool:
+        self.limits[name][1] = value
+        return True
+
+    def _say(self, message: str) -> bool:
+        self.messages.append(message)
+        return True
+
+    def _load_settings(self) -> None:
+        """With every track, and with a restart of the running one."""
+        self.game_mode = self.next_mode
+        for values in self.limits.values():
+            values[0] = values[1]
 
     def _password(self) -> str:
         # Below Admin the server only says whether there is one.
@@ -358,6 +410,7 @@ class GbxRemoteSimulator:
             return xmlrpc.client.Fault(-1000, "Change in progress.")
         if self.next_index == self.current:
             self.restarts.append("hard")
+        self._load_settings()
         self.current = self.next_index
         self.next_index = (self.current + 1) % len(self.tracks)
         return True
@@ -367,6 +420,7 @@ class GbxRemoteSimulator:
             if self.game == "sunrise":
                 return True
             return xmlrpc.client.Fault(-1000, "Change in progress.")
+        self._load_settings()
         self.restarts.append("soft")
         return True
 

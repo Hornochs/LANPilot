@@ -132,6 +132,20 @@ Checked on 2026-12-27:
 
 ## Other games
 
+- 2026-12-28: LANPilot's sources were asked for all 1093 maps of 26 test servers; 140 had no picture.
+  All pictures found were looked at: no placeholders, no other maps. The gaps, and where the pictures
+  that are bundled now come from (`NOTICE.md`): [verified]
+  - GameTracker files Opposing Force under `hl` (19 of 25 maps); United Offensive is `uo`, World at War
+    `codww`, Condition Zero `czero`, TFC `tfc`. It has nothing for `contamination`, `rocket_frenzy`,
+    ElDewrito, the "pro" maps of Quake 3 and 33 newer maps of TF2.
+  - The Official Team Fortress Wiki answers its API (`/w/api.php`), but refuses more than about one
+    request per second (429). Its search does not find file names of maps.
+  - `half-life.fandom.com` and `unreal.fandom.com` answer their API; the image host answered 403.
+    combineoverwiki.net asks for a JavaScript check. LANPilot does not get around either.
+  - UT99 and UT2004 maps carry their preview picture in the map file (`LevelInfo.Screenshot`, 256×256 or
+    512×256). Screenshots of Unreal Archive's map packs are not in the order of the maps: with two
+    uploads of the same pack only 1 of 19 pictures belonged to the same map.
+  - Sunrise's "Crazy" tracks have no thumbnail in the file and are not on TrackMania Exchange.
 - GameTracker slugs `cod`, `cod2`, `cod4`, `q3`, `bf2` work; `cod5` and `jk3` do not. [verified]
 - No open-licensed multi-game image dataset was found.
 

@@ -20,6 +20,7 @@ from types import TracebackType
 
 from lanpilot.testing.rcon_players import PlayerCommands, default_roster
 from lanpilot.testing.valve_bots import BotCommands
+from lanpilot.testing.valve_match import MatchCommands
 
 HEADER = b"\xff\xff\xff\xff"
 PRINT_LIMIT = 1395  # the real server flushes its print buffer at about this size
@@ -52,6 +53,10 @@ class GoldSrcSimulator(asyncio.DatagramProtocol):
         #: Players, kicks and bans (``status``, ``kick``, ``addip``, ``writeip``).
         self.player_commands = PlayerCommands(default_roster(players))
         #: The bots of Condition Zero; the other GoldSrc games have none (CS 1.6 neither).
+        #: Limits and chat (``mp_timelimit``, ``say``).
+        self.match = MatchCommands(
+            '"{name}" is "{value}"\n', 'L 12/28/2026 - 00:27:00: Server say "{text}"\n'
+        )
         self.bot_commands = (
             BotCommands(
                 self.player_commands.roster, variable='"{name}" is "{value}"\n', modes=False
@@ -61,6 +66,9 @@ class GoldSrcSimulator(asyncio.DatagramProtocol):
         )
         self.max_players = max_players
         self.challenge = "283211007"
+        #: Set after a restart of the server: old challenges count no more.
+        self.forgot_challenges = False
+        self.new_challenges = 0
         #: Commands that passed the password check, in order.
         self.commands: list[str] = []
         #: How often a wrong password arrived. A real server bans after a few.
@@ -113,6 +121,8 @@ class GoldSrcSimulator(asyncio.DatagramProtocol):
         if body.startswith(b"TSource Engine Query"):
             self._transport.sendto(self._info(), addr)
         elif body.startswith(b"challenge rcon"):
+            self.new_challenges += 1
+            self.forgot_challenges = False
             reply = f"challenge rcon {self.challenge}\n".encode() + b"\x00"
             self._transport.sendto(HEADER + reply, addr)
         elif body.startswith(b"rcon "):
@@ -143,7 +153,12 @@ class GoldSrcSimulator(asyncio.DatagramProtocol):
         if match is None:
             return
         _challenge, password, command = (part.decode(errors="replace") for part in match.groups())
-        # Like the measured server, the challenge value itself is not verified.
+        if self.forgot_challenges:
+            # As measured after a restart: no print packet, and the command is not run.
+            assert self._transport is not None
+            self._transport.sendto(HEADER + b"9No challenge for your address.\n\x00", addr)
+            return
+        # Otherwise the challenge value itself is not verified.
         if password != self.password:
             self.bad_passwords += 1
             self._print("Bad rcon_password.\n", addr)
@@ -177,6 +192,9 @@ class GoldSrcSimulator(asyncio.DatagramProtocol):
             answer = self.bot_commands.run(name, argument)
             if answer is not None:
                 return answer
+        answer = self.match.run(name, argument)
+        if answer is not None:
+            return answer
         if name == "kick":
             if argument.startswith("#"):
                 self.player_commands.kick(argument[1:].strip())

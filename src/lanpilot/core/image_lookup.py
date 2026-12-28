@@ -7,15 +7,19 @@ source's id as provider. Maps no source had an image for are remembered in
 administrator removed, so it does not come straight back. Maps LANPilot brings a picture
 along for are never looked up.
 
-How hard to try depends on who asks (``Reach``): the poll asks for the current map of
-every server and respects every remembered miss; "fetch missing images" asks again for maps
-that were not found before; a request for one map asks in any case.
+How hard to try depends on who asks (``Reach``): LANPilot itself asks for the current map of
+every server and, after it has read a map list, for all maps of that list, and respects every
+remembered miss; "fetch missing images" asks again for maps that were not found before; a
+request for one map asks in any case. The current maps and single requests go first.
 """
 
 from __future__ import annotations
 
 import asyncio
 import contextlib
+import hashlib
+import itertools
+import json
 import logging
 import time
 from collections.abc import Callable, Iterable, Mapping
@@ -27,6 +31,7 @@ from pathlib import Path
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from lanpilot import __version__
 from lanpilot.config import ImageSettings
 from lanpilot.core import catalog, image_sources
 from lanpilot.core.adapters import MapRef
@@ -40,12 +45,13 @@ from lanpilot.core.map_images import (
     normalise_key,
 )
 from lanpilot.db.base import utcnow
-from lanpilot.db.models import MapImageMiss
+from lanpilot.db.models import AppSetting, MapImageMiss
 
 logger = logging.getLogger(__name__)
 
 REASON_NOT_FOUND = "not_found"
 REASON_REMOVED = "removed"
+WAYS_SETTING = "image_lookup.ways"  # key in app_settings
 RETRY_AFTER_FAILURE_SECONDS = 600.0
 # The poll reports the current map every few seconds. After a lookup found nothing, or a
 # remembered miss applied, it is not queued again for this long (memory only).
@@ -53,6 +59,10 @@ QUIET_AFTER_MISS_SECONDS = 3600.0
 # Maps the lookup remembers not to ask for again soon; expired ones are dropped beyond this.
 MAX_REMEMBERED = 10_000
 PAUSE_SECONDS = 0.5  # between two maps, to be gentle with the sources
+# After this many lookups in a row that reached no source, LANPilot assumes that there is no
+# internet, as at some LAN parties, and tries only one map every OFFLINE_PAUSE_SECONDS.
+FAILURES_WHEN_OFFLINE = 3
+OFFLINE_PAUSE_SECONDS = 60.0
 # While idle, the index is read again this often: "lanpilot images prefetch" stores images
 # from another process.
 RELOAD_SECONDS = 60.0
@@ -61,8 +71,13 @@ MAX_QUEUE = 10_000
 
 class Reach(StrEnum):
     AUTOMATIC = "automatic"  # the current map of a polled server
+    BACKGROUND = "background"  # the other maps of a server's list
     MISSING = "missing"  # an administrator asked for all missing images
     ONE = "one"  # an administrator asked for this map
+
+
+#: What is looked up before everything else: somebody looks at the server right now.
+FIRST = frozenset({Reach.AUTOMATIC, Reach.ONE})
 
 
 class Outcome(StrEnum):
@@ -111,8 +126,12 @@ class ImageLookup:
         self.on_found = on_found
         # Map -> monotonic time before which the poll does not queue it again.
         self._not_before: dict[tuple[str, str], float] = {}
-        self._queue: asyncio.Queue[Wanted] = asyncio.Queue(MAX_QUEUE)
-        self._queued: set[tuple[str, str]] = set()
+        # (0 for FIRST, 1 for the rest; running number; what is wanted)
+        self._queue: asyncio.PriorityQueue[tuple[int, int, Wanted]] = asyncio.PriorityQueue(
+            MAX_QUEUE
+        )
+        self._numbers = itertools.count()
+        self._queued: dict[tuple[str, str], int] = {}  # map -> its best place in the queue
         self._task: asyncio.Task[None] | None = None
 
     @property
@@ -147,47 +166,66 @@ class ImageLookup:
         if not self.enabled or adapter is None:
             return False
         wanted = Wanted(adapter_id, adapter.image_lookup, ref, reach)
-        if wanted.key in self._queued or self._has_image(wanted):
+        place = 0 if reach in FIRST else 1
+        if self._queued.get(wanted.key, 2) <= place or self._has_image(wanted):
             return False
         now = time.monotonic()
-        if reach is Reach.AUTOMATIC and self._not_before.get(wanted.key, 0) > now:
+        automatic = reach in (Reach.AUTOMATIC, Reach.BACKGROUND)
+        if automatic and self._not_before.get(wanted.key, 0) > now:
             return False
         if len(self._not_before) > MAX_REMEMBERED:
             self._not_before = {
                 key: until for key, until in self._not_before.items() if until > now
             }
         try:
-            self._queue.put_nowait(wanted)
+            self._queue.put_nowait((place, next(self._numbers), wanted))
         except asyncio.QueueFull:
             return False
-        self._queued.add(wanted.key)
+        self._queued[wanted.key] = place
         return True
+
+    def want_listed(self, adapter_id: str, refs: Iterable[MapRef]) -> int:
+        """Queue the maps of a server's list that people can play, behind the current ones."""
+        adapter = self._registry.get(adapter_id)
+        if adapter is None:
+            return 0
+        playable = [ref for ref in refs if adapter.playable(ref.key)]
+        return self.want_all(adapter_id, playable, Reach.BACKGROUND)
 
     def want_all(self, adapter_id: str, refs: Iterable[MapRef], reach: Reach) -> int:
         return sum(self.want(adapter_id, ref, reach) for ref in refs)
 
     async def _work(self) -> None:
+        failures = 0
         async with self.open_fetcher() as fetcher:
             while True:
                 try:
                     async with asyncio.timeout(RELOAD_SECONDS):
-                        wanted = await self._queue.get()
+                        _, _, wanted = await self._queue.get()
                 except TimeoutError:
                     await self._reload_index()
                     continue
+                if wanted.key not in self._queued:
+                    continue  # it was moved to the front and is done
                 try:
                     outcome = await self.lookup(fetcher, wanted)
                 except Exception:
                     logger.exception("looking up an image for %s failed", wanted.ref.key)
                     outcome = Outcome.FAILED
                 finally:
-                    self._queued.discard(wanted.key)
+                    self._queued.pop(wanted.key, None)
                 if outcome is Outcome.FOUND and self.on_found is not None:
                     self.on_found()
                 if outcome in (Outcome.NOT_FOUND, Outcome.SKIPPED):
                     self._not_before[wanted.key] = time.monotonic() + QUIET_AFTER_MISS_SECONDS
+                if outcome is Outcome.FAILED and wanted.reach is Reach.BACKGROUND:
+                    # Nobody asks for it again before the next start: back to the end.
+                    self._not_before.pop(wanted.key, None)
+                    self.want(wanted.adapter_id, wanted.ref, wanted.reach)
                 if outcome is not Outcome.SKIPPED:
-                    await asyncio.sleep(self._pause)
+                    failures = failures + 1 if outcome is Outcome.FAILED else 0
+                    offline = failures >= FAILURES_WHEN_OFFLINE
+                    await asyncio.sleep(OFFLINE_PAUSE_SECONDS if offline else self._pause)
 
     async def _reload_index(self) -> None:
         async with self._sessionmaker() as db:
@@ -283,10 +321,28 @@ async def remember_miss(db: AsyncSession, game: str, map_key: str, reason: str) 
     await db.flush()
 
 
-async def forget_not_found(db: AsyncSession) -> int:
-    """Forget every "not found". Called at start-up: an update may have brought new sources
-    or new identifiers, which deserve a chance before ``retry_days`` have passed. Images an
-    administrator removed stay remembered. Commits."""
+def _ways_to_look(registry: AdapterRegistry, sources: Iterable[str]) -> str:
+    """Stands for everything that decides what a lookup can find."""
+    games = {item.id: dict(item.image_lookup) for item in registry.all()}
+    text = json.dumps([__version__, list(sources), games], sort_keys=True)
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+async def forget_not_found(
+    db: AsyncSession, registry: AdapterRegistry, sources: Iterable[str]
+) -> int:
+    """Forget every "not found" if there are new ways to look since. Called at start-up: an
+    update or another configuration may have brought new sources or identifiers, which deserve
+    a chance before ``retry_days`` have passed. A mere restart must not ask the sources for
+    hundreds of maps again. Images an administrator removed stay remembered. Commits."""
+    ways = _ways_to_look(registry, sources)
+    stored = await db.get(AppSetting, WAYS_SETTING)
+    if stored is not None and stored.value == ways:
+        return 0
+    if stored is None:
+        db.add(AppSetting(key=WAYS_SETTING, value=ways))
+    else:
+        stored.value = ways
     result = await db.execute(delete(MapImageMiss).where(MapImageMiss.reason == REASON_NOT_FOUND))
     await db.commit()
     return int(getattr(result, "rowcount", 0) or 0)

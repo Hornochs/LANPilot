@@ -138,10 +138,11 @@ def create_app(settings: Settings) -> FastAPI:
         )
         app.state.image_lookup = lookup
         manager.on_map = lookup.want
+        manager.on_maps = lookup.want_listed
         try:
             async with sessionmaker() as db:
                 await app.state.map_images.load(db)
-                await image_lookup.forget_not_found(db)
+                await image_lookup.forget_not_found(db, app.state.registry, settings.images.sources)
             orphans = map_images.sweep(
                 settings.data_dir / map_images.DIRECTORY_NAME, app.state.map_images
             )

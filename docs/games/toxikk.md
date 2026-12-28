@@ -209,6 +209,17 @@ it, and adds both options whenever it changes the map or reloads the level. For 
 sends `KillBots` on every map, because the options start at 1. Not verified: how the bots make
 room for people who join.
 
+## Limits and chat
+
+Measured on 2026-12-28 on an empty server.
+
+- `?TimeLimit=` and `?GoalScore=` work in all five game types tried; the beacon reports the values of the
+  running level (`time_limit`, `frag_limit`). They stay for the maps after it, and an empty option
+  brings back the server's own value. `?FragLimit=` does nothing. The server's ini files kept their
+  values.
+- `say <text>` in the game's console shows a message to everybody; umlauts arrive. `|` would start
+  another command and `//` a comment, as on UT3; LANPilot sends `/` for both.
+
 ## Game types
 
 | Class | Name | Controller class |

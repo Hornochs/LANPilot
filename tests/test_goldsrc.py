@@ -432,6 +432,10 @@ def test_counter_strike_server_in_the_web_interface(
 
     assert post(f"/servers/{server_id}/restart", mode="soft")[0] == 303
     assert background_server.restarts == ["soft"]
+
+    rotation = client.get(f"/servers/{server_id}/rotation")  # of maps without a game type
+    assert rotation.status_code == 200
+    assert 'data-label="Office"' in rotation.text and "mapcycle.txt" in rotation.text
     for path in (f"/servers/{server_id}", "/admin/servers", "/admin/audit"):
         assert PASSWORD not in client.get(path).text
 
@@ -524,3 +528,24 @@ async def test_map_names_are_checked_before_they_are_written(server: GoldSrcSimu
     with pytest.raises(CommandRejectedError):
         await adapter(server).set_rotation([MapRef("de_nuke;quit")])
     assert server.commands == []
+
+
+async def test_a_second_tool_on_the_console_does_no_harm(
+    server: GoldSrcSimulator, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    run = server.match.run
+
+    def other_tool(name: str, argument: str) -> str | None:
+        answer = run(name, argument)
+        if (name, argument) == ("motdfile", "mapcycle.txt"):
+            run("motdfile", "motd.txt")  # it puts back what it has found before
+        return answer
+
+    monkeypatch.setattr(server.match, "run", other_tool)
+
+    with pytest.raises(ProtocolError, match="Somebody else"):
+        await adapter(server).read_rotation()
+    with pytest.raises(ProtocolError, match="Somebody else"):
+        await adapter(server).set_rotation([MapRef("de_nuke")])
+
+    assert server.files["motd.txt"] == "Welcome!\n"

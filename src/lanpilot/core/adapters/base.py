@@ -205,6 +205,8 @@ class Rotation:
     #: The text the list was read from, if it says more than the maps (comments in a file).
     #: ``set_rotation()`` gets it back when the server is to have its own list again.
     source: str = ""
+    #: The server mixes its own list when it starts, so the order does not tell whose it is.
+    shuffled: bool = False
 
 
 @dataclass(frozen=True)

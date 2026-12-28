@@ -206,8 +206,17 @@ class GoldSrcAdapter(
         finally:
             await self._execute(f"motdfile {before}")
 
-    async def _read_file(self) -> str:
+    async def _expect_motd_file(self, name: str) -> None:
+        """Somebody else on the console, such as a second LANPilot, may have moved it meanwhile:
+        then the answer was another file, or the maps would replace the message of the day."""
+        if variable_value(await self._execute("motdfile"), "motdfile") != name:
+            raise ProtocolError(
+                M("Somebody else is using the server's console right now. Please try again.")
+            )
+
+    async def _read_file(self, name: str) -> str:
         answer = await self._execute("motd")
+        await self._expect_motd_file(name)
         if not answer.startswith(MOTD_PREFIX):
             raise ProtocolError(M("The server did not show its map cycle file."))
         return answer.removeprefix(MOTD_PREFIX).replace("\r\n", "\n")
@@ -224,7 +233,7 @@ class GoldSrcAdapter(
     async def read_rotation(self) -> Rotation:
         value, name = await self._cycle()
         async with self._motd_file(name):
-            text = await self._read_file()
+            text = await self._read_file(name)
         maps = tuple(MapRef(key) for key in mapcycle_maps(text))
         # Another name than LANPilot gave it: the game reads the file anew when the match ends,
         # and begins with its first map.
@@ -238,6 +247,7 @@ class GoldSrcAdapter(
             raise CommandRejectedError(M("The server needs at least one map."))
         value, name = await self._cycle()
         async with self._motd_file(name):
+            await self._expect_motd_file(name)
             await self._write_file(lines, source)
         dots = (value.count("./") % MAX_DOTS) + 1
         self._cycle_file = "./" * dots + name

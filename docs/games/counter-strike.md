@@ -442,6 +442,42 @@ Measured on 2026-12-28 without people on the servers, partly with bots.
   shown. LANPilot sends `,` for `;`, removes `http://` and shortens `//` to `/`. Umlauts and `€`
   arrive (UTF-8).
 
+## Map rotation
+
+Measured on 2026-12-28 without people on the servers, on CS:GO and CS2 with bots.
+
+- **CS 1.6 and all GoldSrc games** play the file `mapcyclefile` names (`mapcycle.txt`). Over RCON the
+  engine writes one file only, the message of the day: `motd_write <text>` writes into the file
+  `motdfile` names, `motd` prints it (`motd:` and the text). `motdfile` takes any plain `.txt` name in the
+  game's folder, so LANPilot points it at the map cycle for a moment and puts it back. The
+  message of the day itself is not touched; `motdfile` is checked again right before writing.
+  - The text needs real line feeds; `\n` typed as two characters mixes up the letters around it.
+    `;` does not start another command.
+  - An `rcon …` line may have 509 bytes. A longer one is neither run nor answered, so a list has
+    room for about 450 characters, 30 to 40 maps. LANPilot refuses longer ones.
+  - **The game reads the file again only when `mapcyclefile` holds another name than before**, and
+    then starts with its first map. LANPilot therefore writes the list so that the next map stands
+    first, and sets `mapcyclefile` to another spelling of the same file (`./mapcycle.txt`,
+    `././mapcycle.txt` …). After a restart it is `mapcycle.txt` again.
+  - Two maps in a row were played as set at the time limit on CS 1.6, Condition Zero, Day of Defeat,
+    Half-Life DM, TFC and Opposing Force. The last three stay on the scoreboard for about two minutes
+    when nobody is there.
+  - The file from before comes back with its comments, unless they contain `"`, `;`, `\` or `%` or
+    the text is too long (TFC's file has 1196 bytes); then only its maps do. The page offers the old
+    text as a download.
+- **Source games:** `nextlevel <map>` wins over the server's map cycle, once; the map change
+  empties it. `nextlevel ""` takes it back. The map cycle itself cannot be read or
+  written over RCON.
+- **CS:GO and CS2** let the players vote at the end of a match, and the vote wins over `nextlevel`.
+  With `mp_endmatch_votenextmap 0` the server took the map that was set (CS:GO's log: "ConVar
+  'nextlevel' is set, next map will be 'de_nuke'"). The configuration of the game mode switches the
+  vote on again with every map, so LANPilot sets both each time. Workshop maps are left out;
+  whether `nextlevel` finds them was not tried.
+- **As a file:** `cfg/mapcycle.txt` for the Source games. CS:GO and CS2 need a map group: with LANPilot's
+  `gamemodes_server.txt` in the `csgo` folder and `+mapgroup mg_lanpilot` in the start line,
+  `print_mapgroup_sv` listed the maps on both. The names of the game modes are those of
+  `gamemodes.txt`; for one LANPilot has no name for (CS2's Rush) the file has the map group only.
+
 ## Source RCON simulator
 
 `lanpilot.testing.source.SourceSimulator` answers the status query and Source RCON on one

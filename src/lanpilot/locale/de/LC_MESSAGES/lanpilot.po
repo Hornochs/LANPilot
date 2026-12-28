@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: LANPilot VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-28 13:44+0100\n"
+"POT-Creation-Date: 2026-12-28 14:21+0100\n"
 "PO-Revision-Date: 2026-10-20 17:12+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -207,7 +207,7 @@ msgstr "Diese Map ist bereits in der Liste."
 msgid "{adapter_name} cannot list players."
 msgstr "{adapter_name} kann keine Spieler auflisten."
 
-#: src/lanpilot/core/actions.py:848 src/lanpilot/games/trackmania/common.py:527
+#: src/lanpilot/core/actions.py:848 src/lanpilot/games/trackmania/common.py:528
 msgid "This player is no longer on the server."
 msgstr "Dieser Spieler ist nicht mehr auf dem Server."
 
@@ -229,15 +229,15 @@ msgstr "Die Konsole ist ausgeschaltet (enable_console in der Konfiguration)."
 msgid "Enter one line of at most 500 printable characters."
 msgstr "Eine Zeile mit höchstens 500 druckbaren Zeichen eingeben."
 
-#: src/lanpilot/core/adapters/base.py:266 src/lanpilot/games/demo.py:72
+#: src/lanpilot/core/adapters/base.py:268 src/lanpilot/games/demo.py:72
 msgid "Host"
 msgstr "Host"
 
-#: src/lanpilot/core/adapters/base.py:267
+#: src/lanpilot/core/adapters/base.py:269
 msgid "IP address or host name of the game server."
 msgstr "IP-Adresse oder Hostname des Gameservers."
 
-#: src/lanpilot/core/adapters/base.py:271 src/lanpilot/games/demo.py:76
+#: src/lanpilot/core/adapters/base.py:273 src/lanpilot/games/demo.py:76
 #: src/lanpilot/games/quake3/callofduty.py:137
 #: src/lanpilot/games/quake3/common.py:80
 #: src/lanpilot/games/valve/goldsrc.py:105
@@ -245,79 +245,79 @@ msgstr "IP-Adresse oder Hostname des Gameservers."
 msgid "Port"
 msgstr "Port"
 
-#: src/lanpilot/core/adapters/base.py:278
+#: src/lanpilot/core/adapters/base.py:280
 msgid "must be a host name or an IP address, without scheme or path"
 msgstr "muss ein Hostname oder eine IP-Adresse sein, ohne Schema oder Pfad"
 
-#: src/lanpilot/core/adapters/base.py:384
+#: src/lanpilot/core/adapters/base.py:386
 #, python-brace-format
 msgid "{game} cannot list maps"
 msgstr "{game} kann keine Maps auflisten"
 
-#: src/lanpilot/core/adapters/base.py:388
+#: src/lanpilot/core/adapters/base.py:390
 #, python-brace-format
 msgid "{game} cannot change the map"
 msgstr "{game} kann die Map nicht wechseln"
 
-#: src/lanpilot/core/adapters/base.py:391
+#: src/lanpilot/core/adapters/base.py:393
 #, python-brace-format
 msgid "{game} cannot restart"
 msgstr "{game} kann nicht neu starten"
 
-#: src/lanpilot/core/adapters/base.py:394
+#: src/lanpilot/core/adapters/base.py:396
 #, python-brace-format
 msgid "{game} cannot list players"
 msgstr "{game} kann keine Spieler auflisten"
 
-#: src/lanpilot/core/adapters/base.py:397
+#: src/lanpilot/core/adapters/base.py:399
 #, python-brace-format
 msgid "{game} cannot kick players"
 msgstr "{game} kann keine Spieler kicken"
 
-#: src/lanpilot/core/adapters/base.py:400
+#: src/lanpilot/core/adapters/base.py:402
 #, python-brace-format
 msgid "{game} cannot ban players"
 msgstr "{game} kann keine Spieler bannen"
 
-#: src/lanpilot/core/adapters/base.py:406
+#: src/lanpilot/core/adapters/base.py:408
 #, python-brace-format
 msgid "{game} cannot add maps by hand"
 msgstr "{game} kann keine Maps von Hand hinzufügen"
 
-#: src/lanpilot/core/adapters/base.py:410
+#: src/lanpilot/core/adapters/base.py:412
 #, python-brace-format
 msgid "{game} has no console"
 msgstr "{game} hat keine Konsole"
 
-#: src/lanpilot/core/adapters/base.py:420
-#: src/lanpilot/core/adapters/base.py:429
+#: src/lanpilot/core/adapters/base.py:422
+#: src/lanpilot/core/adapters/base.py:431
 #, python-brace-format
 msgid "{game} has no bots LANPilot can control"
 msgstr "{game} hat keine Bots, die LANPilot steuern kann"
 
-#: src/lanpilot/core/adapters/base.py:438
-#: src/lanpilot/core/adapters/base.py:446
+#: src/lanpilot/core/adapters/base.py:440
+#: src/lanpilot/core/adapters/base.py:448
 #, python-brace-format
 msgid "{game} has no limits LANPilot can control"
 msgstr "{game} hat keine Limits, die LANPilot steuern kann"
 
-#: src/lanpilot/core/adapters/base.py:454
+#: src/lanpilot/core/adapters/base.py:456
 #, python-brace-format
 msgid "{game} has no chat LANPilot can write to"
 msgstr "{game} hat keinen Chat, in den LANPilot schreiben kann"
 
-#: src/lanpilot/core/adapters/base.py:462
-#: src/lanpilot/core/adapters/base.py:478
+#: src/lanpilot/core/adapters/base.py:464
+#: src/lanpilot/core/adapters/base.py:480
 #, python-brace-format
 msgid "{game} has no map rotation LANPilot can read"
 msgstr "{game} hat keine Map-Reihenfolge, die LANPilot lesen kann"
 
-#: src/lanpilot/core/adapters/base.py:473
+#: src/lanpilot/core/adapters/base.py:475
 #, python-brace-format
 msgid "{game} has no map rotation LANPilot can set"
 msgstr "{game} hat keine Map-Reihenfolge, die LANPilot setzen kann"
 
-#: src/lanpilot/core/adapters/base.py:496
+#: src/lanpilot/core/adapters/base.py:498
 #, python-brace-format
 msgid "{game} cannot be discovered"
 msgstr "{game} kann nicht gefunden werden"
@@ -401,21 +401,21 @@ msgstr "Das ist kein JPEG-, PNG- oder WebP-Bild."
 msgid "This map name cannot be stored."
 msgstr "Dieser Map-Name kann nicht gespeichert werden."
 
-#: src/lanpilot/core/rotation.py:161
+#: src/lanpilot/core/rotation.py:167
 msgid "Add at least one map."
 msgstr "Bitte mindestens eine Map hinzufügen."
 
-#: src/lanpilot/core/rotation.py:163
+#: src/lanpilot/core/rotation.py:169
 #, python-brace-format
 msgid "A rotation has at most {most} maps."
 msgstr "Eine Map-Reihenfolge hat höchstens {most} Maps."
 
-#: src/lanpilot/core/rotation.py:171
+#: src/lanpilot/core/rotation.py:177
 #, python-brace-format
 msgid "{key} is not in this server's map list."
 msgstr "{key} steht nicht in der Map-Liste dieses Servers."
 
-#: src/lanpilot/core/rotation.py:175
+#: src/lanpilot/core/rotation.py:181
 msgid "Every map can be in the rotation only once."
 msgstr "Jede Map kann nur einmal in der Reihenfolge stehen."
 
@@ -1053,7 +1053,7 @@ msgid "LANPilot does not send this command: it would turn off achievements or da
 msgstr "LANPilot sendet diesen Befehl nicht: Er würde die Errungenschaften abschalten oder das Spiel beschädigen."
 
 #: src/lanpilot/games/factorio/adapter.py:224
-#: src/lanpilot/games/trackmania/common.py:376
+#: src/lanpilot/games/trackmania/common.py:377
 msgid "The server's answer has an unexpected format."
 msgstr "Die Antwort des Servers hat ein unerwartetes Format."
 
@@ -1181,7 +1181,7 @@ msgid "The server reported this player more than once, so LANPilot does not act 
 msgstr "Der Server hat diesen Spieler mehrfach gemeldet, daher unternimmt LANPilot nichts."
 
 #: src/lanpilot/games/quake3/common.py:456
-#: src/lanpilot/games/trackmania/common.py:389
+#: src/lanpilot/games/trackmania/common.py:390
 #: src/lanpilot/games/unreal/limits.py:68
 #: src/lanpilot/games/valve/common.py:252
 msgid "These limits cannot be sent to the server."
@@ -1407,40 +1407,40 @@ msgstr "Der Server kann diese Strecke nicht ausführen: {fault}"
 msgid "The server's answer about this track has an unexpected format."
 msgstr "Die Antwort des Servers zu dieser Strecke hat ein unerwartetes Format."
 
-#: src/lanpilot/games/trackmania/common.py:328
-#: src/lanpilot/games/trackmania/common.py:440
+#: src/lanpilot/games/trackmania/common.py:329
+#: src/lanpilot/games/trackmania/common.py:441
 msgid "This track name cannot be sent to the server."
 msgstr "Dieser Streckenname kann nicht an den Server gesendet werden."
 
-#: src/lanpilot/games/trackmania/common.py:352
+#: src/lanpilot/games/trackmania/common.py:353
 msgid "The tracks in the form of the server's MatchSettings file (GameData/Tracks/MatchSettings). Put the challenge lines in place of the ones in your file, so that its game mode settings stay."
 msgstr "Die Strecken in der Form der MatchSettings-Datei des Servers (GameData/Tracks/MatchSettings). In der vorhandenen Datei nur die challenge-Zeilen ersetzen, damit ihre Einstellungen zum Spielmodus erhalten bleiben."
 
-#: src/lanpilot/games/trackmania/common.py:405
+#: src/lanpilot/games/trackmania/common.py:406
 msgid "The server did not report which track is running."
 msgstr "Der Server hat nicht gemeldet, welche Strecke läuft."
 
-#: src/lanpilot/games/trackmania/common.py:418
+#: src/lanpilot/games/trackmania/common.py:419
 msgid "The server's player list has an unexpected format."
 msgstr "Die Spielerliste des Servers hat ein unerwartetes Format."
 
-#: src/lanpilot/games/trackmania/common.py:434
+#: src/lanpilot/games/trackmania/common.py:435
 msgid "This player cannot be removed."
 msgstr "Dieser Spieler kann nicht entfernt werden."
 
-#: src/lanpilot/games/trackmania/common.py:519
+#: src/lanpilot/games/trackmania/common.py:520
 msgid "The server does not have this track."
 msgstr "Der Server hat diese Strecke nicht."
 
-#: src/lanpilot/games/trackmania/common.py:522
+#: src/lanpilot/games/trackmania/common.py:523
 msgid "The server is still loading a track and ignored this. Try again in a few seconds."
 msgstr "Der Server lädt noch eine Strecke und hat dies ignoriert. In ein paar Sekunden erneut versuchen."
 
-#: src/lanpilot/games/trackmania/common.py:525
+#: src/lanpilot/games/trackmania/common.py:526
 msgid "The server has no track for this game mode."
 msgstr "Der Server hat keine Strecke für diesen Spielmodus."
 
-#: src/lanpilot/games/trackmania/common.py:529
+#: src/lanpilot/games/trackmania/common.py:530
 msgid "The login is not allowed to do this; use the Admin login."
 msgstr "Das Login darf das nicht; das Admin-Login verwenden."
 
@@ -1449,7 +1449,7 @@ msgid "Lives"
 msgstr "Leben"
 
 #: src/lanpilot/games/unreal/ut2004.py:74 src/lanpilot/games/unreal/ut3.py:123
-#: src/lanpilot/games/unreal/ut99.py:64
+#: src/lanpilot/games/unreal/ut99.py:69
 msgid "WebAdmin port"
 msgstr "WebAdmin-Port"
 
@@ -1457,7 +1457,7 @@ msgstr "WebAdmin-Port"
 msgid "ListenPort in [UWeb.WebServer] of the server's ini file (LinuxGSM: 8075; the game's own default is 80)."
 msgstr "ListenPort in [UWeb.WebServer] der ini-Datei des Servers (LinuxGSM: 8075; der Standard des Spiels ist 80)."
 
-#: src/lanpilot/games/unreal/ut2004.py:84 src/lanpilot/games/unreal/ut99.py:74
+#: src/lanpilot/games/unreal/ut2004.py:84 src/lanpilot/games/unreal/ut99.py:79
 #: src/lanpilot/games/unreal/webadmin.py:81
 msgid "Query port"
 msgstr "Query-Port"
@@ -1467,7 +1467,7 @@ msgid "The GameSpy query port: the game port plus 10 (7787 for game port 7777)."
 msgstr "Der GameSpy-Query-Port: Spiel-Port plus 10 (7787 bei Spiel-Port 7777)."
 
 #: src/lanpilot/games/unreal/ut2004.py:91 src/lanpilot/games/unreal/ut3.py:130
-#: src/lanpilot/games/unreal/ut99.py:81
+#: src/lanpilot/games/unreal/ut99.py:86
 #: src/lanpilot/games/unreal/webadmin.py:82
 msgid "WebAdmin user"
 msgstr "WebAdmin-Benutzer"
@@ -1477,7 +1477,7 @@ msgid "With the standard access control the user is admin."
 msgstr "Bei der Standard-Zugriffskontrolle ist der Benutzer admin."
 
 #: src/lanpilot/games/unreal/ut2004.py:97 src/lanpilot/games/unreal/ut3.py:136
-#: src/lanpilot/games/unreal/ut99.py:87
+#: src/lanpilot/games/unreal/ut99.py:92
 #: src/lanpilot/games/unreal/webadmin.py:83
 msgid "WebAdmin password"
 msgstr "WebAdmin-Passwort"
@@ -1562,35 +1562,35 @@ msgstr "Die Spielerseite des WebAdmin hat ein unerwartetes Format."
 msgid "The WebAdmin did not accept the change."
 msgstr "Das WebAdmin hat die Änderung nicht akzeptiert."
 
-#: src/lanpilot/games/unreal/ut99.py:66
+#: src/lanpilot/games/unreal/ut99.py:71
 msgid "ListenPort in [UWeb.WebServer] of the server's ini file (LinuxGSM: 8076; the game's own default is 80)."
 msgstr "ListenPort in [UWeb.WebServer] der ini-Datei des Servers (LinuxGSM: 8076; der Standard des Spiels ist 80)."
 
-#: src/lanpilot/games/unreal/ut99.py:75
+#: src/lanpilot/games/unreal/ut99.py:80
 msgid "The GameSpy query port: the game port plus 1 (7778 for game port 7777)."
 msgstr "Der GameSpy-Query-Port: Spiel-Port plus 1 (7778 bei Spiel-Port 7777)."
 
-#: src/lanpilot/games/unreal/ut99.py:82
+#: src/lanpilot/games/unreal/ut99.py:87
 msgid "AdminUsername in [UTServerAdmin.UTServerAdmin] of the server's ini file."
 msgstr "AdminUsername in [UTServerAdmin.UTServerAdmin] der ini-Datei des Servers."
 
-#: src/lanpilot/games/unreal/ut99.py:88
+#: src/lanpilot/games/unreal/ut99.py:93
 msgid "AdminPassword in [UTServerAdmin.UTServerAdmin] of the server's ini file."
 msgstr "AdminPassword in [UTServerAdmin.UTServerAdmin] der ini-Datei des Servers."
 
-#: src/lanpilot/games/unreal/ut99.py:115
+#: src/lanpilot/games/unreal/ut99.py:120
 msgid "Deathmatch, team deathmatch and Last Man Standing share one list on the server: a change for one of them changes the others."
 msgstr "Deathmatch, Team-Deathmatch und Last Man Standing teilen sich auf dem Server eine Liste: Eine Änderung für einen Spielmodus ändert auch die anderen."
 
-#: src/lanpilot/games/unreal/ut99.py:125
+#: src/lanpilot/games/unreal/ut99.py:130
 msgid "Bots play only while a person plays, and leave when they are killed. A new difficulty applies to bots that join from then on."
 msgstr "Bots spielen nur, solange ein Mensch spielt, und gehen, wenn sie getötet werden. Eine neue Schwierigkeit gilt für Bots, die ab dann beitreten."
 
-#: src/lanpilot/games/unreal/ut99.py:164
+#: src/lanpilot/games/unreal/ut99.py:169
 msgid "LANPilot does not know where the server keeps the maps of this game type."
 msgstr "LANPilot weiß nicht, wo der Server die Maps dieses Spielmodus ablegt."
 
-#: src/lanpilot/games/unreal/ut99.py:172
+#: src/lanpilot/games/unreal/ut99.py:178
 msgid "Replace this section in the server's ini file (LinuxGSM: ut99server.ini in System) while the server is stopped: it writes the file itself."
 msgstr "Diesen Abschnitt in der ini-Datei des Servers ersetzen (LinuxGSM: ut99server.ini in System), während der Server gestoppt ist: Er schreibt die Datei selbst."
 
@@ -1623,15 +1623,19 @@ msgstr "Der Wert von rcon_password in der Konfiguration des Servers (server.cfg)
 msgid "The server's mapcyclefile is not a plain text file LANPilot can use."
 msgstr "Der mapcyclefile des Servers nennt keine einfache Textdatei, die LANPilot verwenden kann."
 
-#: src/lanpilot/games/valve/goldsrc.py:212
+#: src/lanpilot/games/valve/goldsrc.py:214
+msgid "Somebody else is using the server's console right now. Please try again."
+msgstr "Jemand anderes benutzt gerade die Konsole des Servers. Bitte erneut versuchen."
+
+#: src/lanpilot/games/valve/goldsrc.py:221
 msgid "The server did not show its map cycle file."
 msgstr "Der Server hat seine Mapcycle-Datei nicht gezeigt."
 
-#: src/lanpilot/games/valve/goldsrc.py:238
+#: src/lanpilot/games/valve/goldsrc.py:247
 msgid "The server needs at least one map."
 msgstr "Der Server braucht mindestens eine Map."
 
-#: src/lanpilot/games/valve/goldsrc.py:251
+#: src/lanpilot/games/valve/goldsrc.py:261
 msgid "Put this file into the game's folder on the server, next to server.cfg (e.g. cstrike/mapcycle.txt)."
 msgstr "Diese Datei auf dem Server in den Ordner des Spiels legen, neben die server.cfg (z. B. cstrike/mapcycle.txt)."
 
@@ -1829,7 +1833,7 @@ msgid "unknown"
 msgstr "unbekannt"
 
 #: src/lanpilot/web/templates/_server_live.html:30
-#: src/lanpilot/web/templates/rotation.html:124
+#: src/lanpilot/web/templates/rotation.html:125
 #: src/lanpilot/web/templates/server.html:37
 #: src/lanpilot/web/templates/server.html:60
 msgid "Map"
@@ -2508,130 +2512,130 @@ msgstr "Das ist die eigene Reihenfolge des Servers. LANPilot hat sie noch nicht 
 msgid "The server has no rotation yet."
 msgstr "Der Server hat noch keine Reihenfolge."
 
-#: src/lanpilot/web/templates/rotation.html:88
+#: src/lanpilot/web/templates/rotation.html:89
 msgid "LANPilot names the next map to the server after every map change. Without LANPilot the server follows its own list; LANPilot cannot see whether that one was changed."
 msgstr "LANPilot nennt dem Server nach jedem Map-Wechsel die nächste Map. Ohne LANPilot folgt der Server seiner eigenen Liste; ob diese geändert wurde, kann LANPilot nicht sehen."
 
-#: src/lanpilot/web/templates/rotation.html:90
+#: src/lanpilot/web/templates/rotation.html:91
 msgid "LANPilot sets this rotation again after a restart of the server. Without LANPilot the server's own one returns then."
 msgstr "LANPilot setzt diese Reihenfolge nach einem Neustart des Servers wieder. Ohne LANPilot gilt dann wieder die eigene des Servers."
 
-#: src/lanpilot/web/templates/rotation.html:92
+#: src/lanpilot/web/templates/rotation.html:93
 msgid "The server has saved this rotation, so it also counts without LANPilot."
 msgstr "Der Server hat diese Reihenfolge gespeichert, sie gilt also auch ohne LANPilot."
 
-#: src/lanpilot/web/templates/rotation.html:94
+#: src/lanpilot/web/templates/rotation.html:95
 msgid "This game's server takes a rotation only from its configuration file. LANPilot keeps the list, compares it with the server and gives you the file."
 msgstr "Der Server dieses Spiels nimmt eine Reihenfolge nur aus seiner Konfigurationsdatei an. LANPilot speichert die Liste, vergleicht sie mit dem Server und gibt die Datei aus."
 
-#: src/lanpilot/web/templates/rotation.html:96
+#: src/lanpilot/web/templates/rotation.html:97
 #, python-format
 msgid "Every game type has a rotation of its own; this is the one for %(name)s, which is running."
 msgstr "Jeder Spielmodus hat eine eigene Reihenfolge; das hier ist die für %(name)s, der gerade läuft."
 
-#: src/lanpilot/web/templates/rotation.html:110
+#: src/lanpilot/web/templates/rotation.html:111
 msgid "No maps yet. Add some below."
 msgstr "Noch keine Maps. Unten lassen sich welche hinzufügen."
 
 #: src/lanpilot/web/templates/admin/scan.html:29
-#: src/lanpilot/web/templates/rotation.html:115
+#: src/lanpilot/web/templates/rotation.html:116
 #: src/lanpilot/web/templates/server.html:54
 msgid "Game type"
 msgstr "Spielmodus"
 
-#: src/lanpilot/web/templates/rotation.html:125
+#: src/lanpilot/web/templates/rotation.html:126
 #: src/lanpilot/web/templates/server.html:38
 #: src/lanpilot/web/templates/server.html:61
 msgid "Type to search…"
 msgstr "Zum Suchen tippen …"
 
-#: src/lanpilot/web/templates/rotation.html:127
+#: src/lanpilot/web/templates/rotation.html:128
 msgid "Maps"
 msgstr "Maps"
 
 #: src/lanpilot/web/templates/admin/scan.html:40
-#: src/lanpilot/web/templates/rotation.html:136
+#: src/lanpilot/web/templates/rotation.html:137
 msgid "Add"
 msgstr "Hinzufügen"
 
-#: src/lanpilot/web/templates/rotation.html:137
+#: src/lanpilot/web/templates/rotation.html:138
 msgid "Add all maps"
 msgstr "Alle Maps hinzufügen"
 
-#: src/lanpilot/web/templates/rotation.html:138
+#: src/lanpilot/web/templates/rotation.html:139
 msgid "Remove all"
 msgstr "Alle entfernen"
 
 #: src/lanpilot/web/templates/admin/server_maps.html:84
-#: src/lanpilot/web/templates/rotation.html:142
+#: src/lanpilot/web/templates/rotation.html:143
 #: src/lanpilot/web/templates/server.html:22
 msgid "No maps are known for this server yet."
 msgstr "Für diesen Server sind noch keine Maps bekannt."
 
-#: src/lanpilot/web/templates/rotation.html:144
+#: src/lanpilot/web/templates/rotation.html:145
 msgid "Save the rotation"
 msgstr "Reihenfolge speichern"
 
-#: src/lanpilot/web/templates/rotation.html:144
+#: src/lanpilot/web/templates/rotation.html:145
 msgid "Set the rotation"
 msgstr "Reihenfolge setzen"
 
-#: src/lanpilot/web/templates/rotation.html:145
+#: src/lanpilot/web/templates/rotation.html:146
 msgid "Not saved yet."
 msgstr "Noch nicht gespeichert."
 
-#: src/lanpilot/web/templates/rotation.html:147
+#: src/lanpilot/web/templates/rotation.html:148
 msgid "The match that runs goes on; the order counts from the next map on."
 msgstr "Das laufende Match geht weiter; die Reihenfolge gilt ab der nächsten Map."
 
-#: src/lanpilot/web/templates/rotation.html:154
+#: src/lanpilot/web/templates/rotation.html:155
 #: src/lanpilot/web/templates/server.html:151
 #: src/lanpilot/web/templates/server.html:215
 msgid "Let the server decide"
 msgstr "Server entscheiden lassen"
 
-#: src/lanpilot/web/templates/rotation.html:155
+#: src/lanpilot/web/templates/rotation.html:156
 msgid "LANPilot then forgets this rotation and gives the server the one it had before."
 msgstr "LANPilot vergisst diese Reihenfolge dann und gibt dem Server die zurück, die er vorher hatte."
 
-#: src/lanpilot/web/templates/rotation.html:155
+#: src/lanpilot/web/templates/rotation.html:156
 msgid "LANPilot then forgets this rotation. The server stays as it is."
 msgstr "LANPilot vergisst diese Reihenfolge dann. Der Server bleibt, wie er ist."
 
-#: src/lanpilot/web/templates/rotation.html:160
+#: src/lanpilot/web/templates/rotation.html:161
 msgid "LANPilot has not read the rotation from the server yet."
 msgstr "LANPilot hat die Reihenfolge noch nicht vom Server gelesen."
 
-#: src/lanpilot/web/templates/rotation.html:165
+#: src/lanpilot/web/templates/rotation.html:166
 msgid "As a file"
 msgstr "Als Datei"
 
-#: src/lanpilot/web/templates/rotation.html:169
+#: src/lanpilot/web/templates/rotation.html:170
 #, python-format
 msgid "Download %(name)s"
 msgstr "%(name)s herunterladen"
 
-#: src/lanpilot/web/templates/rotation.html:171
+#: src/lanpilot/web/templates/rotation.html:172
 msgid "Download the server's file from before"
 msgstr "Frühere Datei des Servers herunterladen"
 
-#: src/lanpilot/web/templates/rotation.html:179
+#: src/lanpilot/web/templates/rotation.html:180
 msgid "Rotations for other game types"
 msgstr "Reihenfolgen für andere Spielmodi"
 
-#: src/lanpilot/web/templates/rotation.html:180
+#: src/lanpilot/web/templates/rotation.html:181
 msgid "LANPilot also keeps these. They count when the server runs that game type."
 msgstr "Diese speichert LANPilot auch. Sie gelten, sobald der Server den jeweiligen Spielmodus spielt."
 
-#: src/lanpilot/web/templates/rotation.html:183
+#: src/lanpilot/web/templates/rotation.html:184
 msgid "Download the file"
 msgstr "Datei herunterladen"
 
-#: src/lanpilot/web/templates/rotation.html:189
+#: src/lanpilot/web/templates/rotation.html:190
 msgid "Back to the server"
 msgstr "Zurück zum Server"
 
-#: src/lanpilot/web/templates/rotation.html:190
+#: src/lanpilot/web/templates/rotation.html:191
 msgid "Check again now"
 msgstr "Jetzt prüfen"
 

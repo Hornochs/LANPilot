@@ -77,6 +77,7 @@ src/lanpilot/
     routes_admin_audit.py ✔    /admin/audit
     routes_admin_scan.py ✔     /admin/scan: the on-demand LAN scan
     routes_servers.py ✔        /servers/{id} and its actions
+    routes_rotation.py ✔       /servers/{id}/rotation: the order of the maps, also as a file
     routes_events.py ✔         /events (server-sent events)
     serve.py ✔                 runs Uvicorn; ends the event streams when LANPilot stops
     routes_map_images.py ✔     /map-images/<file>, /admin/servers/{id}/maps
@@ -91,6 +92,7 @@ src/lanpilot/
     actions.py ✔            Actions: the only path that changes a game server; audit
     bots.py ✔               bot settings: checking what was entered, storing them as JSON
     limits.py ✔             time and score limits per game type: checking and storing them
+    rotation.py ✔           order of the maps: checking, comparing and storing it
     maps.py ✔               stored map lists (names filled in from the catalogue), choose()
     catalog.py ✔            stock map catalogue: display names per game
     map_images.py ✔         image processing, cache directory, MapImageIndex
@@ -120,7 +122,7 @@ src/lanpilot/
   testing/lan.py ✔          simulators of the LAN discovery answers of Trackmania and Unreal
   testing/rcon_players.py ✔ players, kicks and bans for the RCON simulators
   testing/valve_bots.py ✔   bots of the RCON simulators (bot_quota and so on)
-  testing/valve_match.py ✔  limits, game modes and chat of the RCON simulators
+  testing/valve_match.py ✔  limits, game modes, chat and nextlevel of the RCON simulators
   testing/quake3.py ✔       simulator of Quake 3 and the Call of Duty servers
   testing/eldewrito.py ✔    simulator of an ElDewrito server (status server and RCON WebSocket)
   testing/ue3net.py ✔       server side of the Unreal Engine 3 game connection, with a bad network
@@ -196,6 +198,10 @@ releases it.
 | `unplayable_maps` | pattern of maps the server lists although nobody plays them (campaign, tests) |
 | `limits_shared` | whether one set of variables holds the limits of all game types (Quake 3) |
 | `limits_saved_by_game` | whether the game itself saves its limits in its configuration file (UT99, UT3) |
+| `rotation_storage` | `RotationStorage`: where the server keeps the order of its maps; required with `ROTATION`, else `None` |
+| `rotation_scope` | `RotationScope`: one list (`PLAIN`), one whose entries name a game type (`MIXED`) or one list per game type (`PER_GAME_TYPE`) |
+| `rotation_takes_next` | whether `set_rotation()` can say which map comes next (not UT99, UT2004, UT3) |
+| `rotation_hint` | what operators should know about the game's rotation |
 | `chat_max_length` | the longest message `say()` takes |
 
 | Capability | Method |
@@ -212,6 +218,7 @@ releases it.
 | `BOTS` | `read_bots() -> BotSettings` and `set_bots(settings)`; optional hook `forget_bots()` |
 | `LIMITS` | `read_limits() -> Limits` and `set_limits(values)`; optional hook `keep_limits(kept)` |
 | `CHAT` | `say(message)`: a message of the server to everybody |
+| `ROTATION` | `read_rotation() -> Rotation`, `set_rotation(maps, first, source)` and `rotation_file(maps, game_type) -> RotationFile`; optional hook `remember_maps(maps)`, classmethod `in_rotation(item)` |
 | `DISCOVER` | classmethod `discover(networks, wait) -> Sequence[DiscoveredServer]` |
 
 Methods of undeclared capabilities raise `UnsupportedError` (the base class does this).
@@ -266,7 +273,7 @@ adapter's tests call it.
 **Demo adapter** (`games/demo.py`, id `demo`): a simulated server with every capability
 except ban and discover, and switchable behaviour (`normal`, `slow`, `offline`; wrong
 password → `AuthenticationError`). Its bots and limits are forgotten with every map, which shows how
-LANPilot sets them again. It is offered in the user interface only when
+LANPilot sets them again; the console commands `endmatch` and `reboot` show the same for the map rotation. It is offered in the user interface only when
 `enable_demo_adapter` is set.
 
 Games without remote control get no adapter (decision of 2026-10-22): LANPilot is for
@@ -369,6 +376,55 @@ operator lets the server decide.
 | Trackmania | `Set…Limit` and `SetNbLaps` of the mode | with the next track |
 
 ElDewrito keeps its limits in the files of the game variants, Factorio has no match.
+
+### Map rotation
+
+_State: implemented (step 7.10) in `core/rotation.py`, `core/runtime.py`, `core/actions.py`,
+`web/routes_rotation.py` and the adapters._
+
+Operators set which maps are played and in which order. `servers.rotation` keeps the lists as JSON,
+by game type ("" where the server has one list). A `KeptRotation` holds the maps, the list the
+server had before (`own`, with the text it was read from in `own_source`), how far the list was
+played (`position`) and which foreign list was already reported (`seen`). Entries are
+map name and game type, not rows of `server_maps`, because those change when the list is read again.
+A rotation is a circle: two lists that differ only in where they begin are the same.
+
+How the list gets to the server (`RotationStorage`):
+
+| Storage | Games | Way | Without LANPilot |
+|---|---|---|---|
+| `FILE` | CS 1.6, Condition Zero, Half-Life DM, TFC, Day of Defeat, Opposing Force | `motd_write` into `mapcycle.txt` | stays |
+| `FILE` | UT99, UT2004 | map lists of the WebAdmin, per game type; the game writes its ini file | stays |
+| `MEMORY` | Call of Duty (all) | `sv_mapRotation`, `sv_mapRotationCurrent` | until the server restarts |
+| `MEMORY` | TrackMania Forever and Sunrise | `RemoveChallengeList`, `AddChallengeList` | until the server restarts |
+| `STEERED` | CS:Source, CS:GO, CS2, HL2:DM, DoD:S, TF2 | `nextlevel`, named again after every map change | the server follows its own list |
+| `STEERED` | Quake III Arena | `nextmap`, named again after every map change | the server follows its own list |
+| `BY_HAND` | UT3 | LANPilot reads the list and gives out the file | – |
+
+TOXIKK and ElDewrito have no fixed order (the players vote), Factorio has no matches; the server
+page says so.
+
+Another tool, for example a playbook, may change the list. LANPilot reads it on the same occasions
+as bots and limits and when an operator opens the page, and compares (`rotation.standing()`):
+
+| On the server | `MEMORY` | `FILE` |
+|---|---|---|
+| LANPilot's list | nothing to do | nothing to do |
+| the list from before (`RETURNED`) | the server was restarted: set it again | ask |
+| anything else (`DIFFERENT`) | ask | ask |
+
+"Ask" means: nothing is sent, `server.rotation_differs` is audited once, and the page shows both
+lists with the choice to set LANPilot's or to take over the server's. A `STEERED` server's own list
+cannot be read, so a change of it goes unnoticed; the page says that. Trackmania mixes its own list
+at every start if the match settings say so (`Rotation.shuffled`), so there the list from before is
+recognised by its tracks, not by their order.
+
+- After a map change by hand the rotation goes on behind that map; if the map is not in it, at the
+  stored position.
+- "Play next" is `set_rotation()` with another `first`; the match that runs goes on.
+- "Let the server decide" gives the server its earlier list back, unless somebody has changed the
+  list meanwhile.
+- Nothing counts as set before it was read back.
 
 ### Chat
 
@@ -776,13 +832,13 @@ Derived behaviour (implemented in `web/middleware.py` and `auth/sessions.py`):
 
 ## Data model
 
-_State: all tables below are implemented (migrations 0001–0010)._
+_State: all tables below are implemented (migrations 0001–0011)._
 
 | Table | Content |
 |---|---|
 | `users` | username (lower-case, unique), Argon2id hash, role, active flag, last login, chosen language (NULL: the browser's) |
 | `sessions` | SHA-256 of the session token, user, CSRF token, created/last seen/expires, client IP and user agent |
-| `servers` | name (unique), adapter id, host, port, `settings` (JSON of the other non-secret connection values), `credentials` (encrypted secrets or NULL), `enabled`, `bots` (JSON: the count, mode and level of bots LANPilot keeps in place; NULL: the server decides), `limits` (JSON: the limits LANPilot keeps in place, by game type; NULL: the server decides) |
+| `servers` | name (unique), adapter id, host, port, `settings` (JSON of the other non-secret connection values), `credentials` (encrypted secrets or NULL), `enabled`, `bots` (JSON: the count, mode and level of bots LANPilot keeps in place; NULL: the server decides), `limits` (JSON: the limits LANPilot keeps in place, by game type; NULL: the server decides), `rotation` (JSON: the order of the maps LANPilot keeps, by game type; NULL: the server decides) |
 | `server_maps` | server (cascade delete), `key`, `name`, `game_type` ("" if none), `source`, `extra` (JSON: track UId, workshop id); unique per server, key and game type |
 | `map_images` | `game` (adapter id), `map_key` (lower-case; unique together), `filename` (random, unique), `provider` (`upload` or a source id), `source_url`, `width`, `height` |
 | `map_image_misses` | `game`, `map_key` (unique together), `reason` (`not_found`, `removed`), `checked_at` |
@@ -978,6 +1034,10 @@ Limits: `set_limits()` and `release_limits()` (operator, `LIMITS`) work the same
 type the operator saw. `say()` (operator, `CHAT`) sends a chat message; the audit entry has its
 text.
 
+Map rotation (operator, `ROTATION`): `set_rotation()`, `play_next()`, `adopt_rotation()` (take over the
+server's list) and `release_rotation()`; `look_at_rotation()` reads the list for the page and
+`rotation_file()` makes the file. Only maps of the stored map list are accepted.
+
 Players: `list_players()` reads the list under the server's lock (not audited, as it changes
 nothing). The answer is shared for 3 s, and concurrent requests for the same server share one
 query (single flight), so many open server pages cannot queue up in front of actions; a kick
@@ -989,6 +1049,10 @@ allows it, because ids can be reused. The audit entry records id, name and reaso
 (administrator, `CONSOLE`) refuses with 403 unless `enable_console` is set, accepts one
 printable line of at most 500 characters, audits the command (first 200 characters) and
 returns at most 64 KB of the answer.
+
+**Routes** for the rotation (`web/routes_rotation.py`, operator): `GET /servers/{id}/rotation` asks the
+server for its list; `POST` to it and to `/next`, `/adopt` and `/release`; `GET …/file` is the download,
+with `original=1` the text the server had before.
 
 **Routes** (`web/routes_servers.py`): `GET /servers/{id}` (any signed-in user),
 `POST /servers/{id}/map`, `/restart`, `/bots`, `/bots/release`, `/limits`, `/limits/release`, `/say`,
@@ -1069,6 +1133,9 @@ post followed by a redirect. JavaScript adds two things for signed-in users only
   (`maps.choose()`). `app.js` builds the tabs (`data-tabs`) and filters the second picker
   (`data-filter-by`); without JavaScript both forms stand below each other and the server checks
   the combination. If the server does not tell its game type, the second tab opens.
+- **Map rotation.** `rotation.html` is a page of its own. `rotations()` in `app.js` moves entries by
+  dragging or with the arrow buttons and adds maps from the picker; every entry is a hidden field
+  `entry` with map name and game type, so the form posts the list in its order.
 - **Searchable map picker.** `static/js/app.js` turns every `<select data-searchable>` into
   a Tom Select control. The picker must keep its height when focused (see the comment in
   `app.css`): if it grows, the submit button below moves and the first click on it is lost.

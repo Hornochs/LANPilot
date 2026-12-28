@@ -73,6 +73,9 @@ async def _page(
             for item in items
         ]
 
+    groups: dict[str, list[MapRef]] = {}
+    for item in offered:
+        groups.setdefault(item.game_type or "", []).append(item)
     on_server = rotation.cleaned(current.maps) if current is not None else ()
     runtime = _manager(request).get(server_id)
     adapter = runtime.adapter if runtime is not None else None
@@ -88,6 +91,7 @@ async def _page(
         "entries": named(kept.maps if kept is not None else on_server),
         "on_server": named(on_server),
         "offered": offered,
+        "offered_by_type": {kind: groups[kind] for kind in sorted(groups)},
         "game_types": list(dict.fromkeys(item.game_type for item in offered if item.game_type)),
         "running": state.status.game_type if state.status else None,
         "others": sorted(name for name in state.rotations_kept if name != game_type),

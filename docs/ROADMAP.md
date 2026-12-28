@@ -20,7 +20,7 @@ _Last updated: 2026-12-28_
 | 7 – More games | in progress |
 | 8 – Hardening and 1.0 | done |
 
-**Done:** 0.1–0.5, 1.1–1.9, 2.1–2.4, 4.1–4.5, 5.1–5.2, 6.1–6.2, 7.1, 7.4–7.9 and 8.1–8.5, which completes
+**Done:** 0.1–0.5, 1.1–1.9, 2.1–2.4, 4.1–4.5, 5.1–5.2, 6.1–6.2, 7.1, 7.4–7.10 and 8.1–8.5, which completes
 phases 0, 1, 2, 4, 5, 6 and 8; 3.1, 3.2, 3.4 and 3.5; of 7.2 ElDewrito. Version 1.0.0 is released.
 
 **Verified:** lint, type check and tests pass locally and in CI. The package workflow built
@@ -104,6 +104,12 @@ Number and difficulty of bots (7.8) were set, read back and kept over map change
 servers: CS:Source, CS:GO 1.38.8.1, CS2 1.42.0.2, TF2, Condition Zero, Quake III Arena 1.32c, UT99
 v469, UT2004 3369, UT3 and TOXIKK 1.2, without people on them (2026-12-27/28). CS 1.6 turned out to
 have no bots. What each game does is in its document under "Bots".
+
+The map rotation (7.10) was tried on real servers of all 23 games that have one: three maps set
+through the page and, except on UT99, UT2004 and UT3, two map changes in that order; a restart of
+every server; lists changed behind LANPilot's back on four of them; the earlier list given back; and
+one exported file of every kind put on a server. To check with real players: the map change at the
+end of a match on UT99, UT2004 and UT3, and Quake 3 with bots.
 
 Game modes, limits, chat and the lookup of all map images (7.9) were tried on real servers of all 26
 games, without people on them (2026-12-28): a map change in every game type LANPilot offers, limits
@@ -299,6 +305,9 @@ Player management should be checked with real players at the next LAN party (see
   Trackmania; time and score limits per game type (`Capability.LIMITS`, migration 0010); a message to
   everybody (`Capability.CHAT`); images for all maps of a server, looked up in the background or
   brought along.
+- **7.10** ✔ Map rotation (`Capability.ROTATION`): which maps are played and in which order, kept in the
+  database, compared with the server and available as a file for its configuration. All games but
+  TOXIKK, ElDewrito and Factorio; on UT3 only as a file.
 
 ### Phase 8 – Hardening and 1.0
 

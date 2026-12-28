@@ -318,7 +318,8 @@ class ChallengeAdapter(GameAdapter):
             index = await self._call(self.next_index_method)
             if isinstance(index, int) and 0 <= index < len(tracks):
                 coming = tracks[index]
-        return Rotation("", tuple(tracks), coming)
+        # random_map_order in the MatchSettings, which no method tells, mixes the list at a start.
+        return Rotation("", tuple(tracks), coming, shuffled=True)
 
     async def set_rotation(self, maps: Sequence[MapRef], first: int = 0, source: str = "") -> None:
         """Take every track out and put the new ones in. The track that runs goes on, and the

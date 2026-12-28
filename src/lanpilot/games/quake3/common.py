@@ -165,11 +165,11 @@ def rotation_entries(rotation: str) -> list[tuple[str | None, str]]:
     first map: such a map keeps the game type that runs."""
     entries: list[tuple[str | None, str]] = []
     code: str | None = None
-    words = rotation.split()
-    for word, following in zip(words[::2], words[1::2], strict=False):
-        if word.lower() == "gametype" and GAME_TYPE_CODE.fullmatch(following):
+    words = iter(rotation.split())
+    for word in words:  # like the game, which passes over words it does not know
+        if word.lower() == "gametype" and GAME_TYPE_CODE.fullmatch(following := next(words, "")):
             code = following.lower()
-        elif word.lower() == "map" and MAP_NAME.fullmatch(following):
+        elif word.lower() == "map" and MAP_NAME.fullmatch(following := next(words, "")):
             entries.append((code, following))
     return entries
 

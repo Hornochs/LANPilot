@@ -181,6 +181,19 @@ What to take from it:
   again as it does with bots. If the game takes limits only with a map, implement
   `keep_limits(kept)`: you get everything operators have set, by game type, and add it when you
   load a map. Set `limits_shared = True` if all game types use the same variables.
+- **Map rotation** (`Capability.ROTATION`): which maps come, and in which order. Say with
+  `rotation_storage` where the server keeps the list: `FILE` (it survives a restart), `MEMORY` (a
+  restart brings the server's own back, and LANPilot sets it again), `STEERED` (you can only name
+  the next map; LANPilot does so after every map change) or `BY_HAND` (you can only read it).
+  `read_rotation()` returns `Rotation(game_type, maps, next, source)`; `source` is the text the list
+  was read from, if it says more than the maps, and comes back in `set_rotation()` when the server is
+  to have its own list again. `set_rotation(maps, first, source)` makes `maps[first]` the next map
+  and must not end the match that runs; with an empty list a `STEERED` server decides again. Set
+  `rotation_takes_next = False` if the game itself goes on behind the running map, and
+  `rotation_scope` if entries name game types (`MIXED`) or every type has its list
+  (`PER_GAME_TYPE`). `rotation_file(maps, game_type)` returns the list in the form of the game's own
+  configuration, with a hint where it belongs. Check every name before it goes into a command, and
+  check everything before you take the old list apart.
 - **Chat** (`Capability.CHAT`): `say(message)` gets one line of printable text of at most
   `chat_max_length` characters, typed by an operator. Replace what your engine takes for the end
   of the command, a comment or another command; test it with a simulator that behaves the same.

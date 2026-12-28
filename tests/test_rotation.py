@@ -92,6 +92,15 @@ def test_a_restart_is_told_from_somebody_elses_change(
     assert rotation.standing(kept, Rotation("", refs(on_server)), storage) is standing
 
 
+def test_a_server_that_shuffles_its_list_is_recognised_by_its_maps() -> None:
+    kept = KeptRotation(refs("a b"), refs("w x y z"))
+    memory = RotationStorage.MEMORY
+
+    for maps, standing in (("y w z x", Standing.RETURNED), ("y w z", Standing.DIFFERENT)):
+        current = Rotation("", refs(maps), shuffled=True)
+        assert rotation.standing(kept, current, memory) is standing
+
+
 def test_a_list_that_names_a_map_twice_counts_it_once() -> None:
     kept = KeptRotation(refs("a b"))
 

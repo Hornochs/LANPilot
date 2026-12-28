@@ -157,6 +157,13 @@ players to be tried, so LANPilot leaves it alone.
 Chat: `say <text>`, on GoldSrc as on CS 1.6, on Source as on CS:Source
 ([counter-strike.md](counter-strike.md#limits-and-chat)).
 
+## Map rotation
+
+As on Counter-Strike ([counter-strike.md](counter-strike.md#map-rotation)): the GoldSrc games get their
+`mapcycle.txt` over `motd_write`, the Source games `nextlevel` after every map change. Tried on
+2026-12-28 on every game here with two map changes; on TF2, HL2:DM and DoD:S with the console's
+`changelevel_next`, because their matches do not end on an empty server.
+
 ## Open
 
 - Bots with people on the server: that they make room, and their skill in a game.

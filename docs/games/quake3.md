@@ -236,6 +236,27 @@ Measured on 2026-12-28 without people on the servers.
   every character beyond ASCII with a dot (engine source). LANPilot sends plain ASCII ("ü" as "ue") to
   all games of the family. How it looks to a player has not been seen.
 
+## Map rotation
+
+Measured on 2026-12-28 without people on the servers.
+
+- **Call of Duty** plays `sv_mapRotation` (`gametype war map mp_crash map mp_vacant …`; an entry without
+  `gametype` keeps the running type). The game copies it to `sv_mapRotationCurrent`, takes the maps from
+  there one by one and starts over when that is empty. Both can be set over RCON; LANPilot puts the
+  part of the list that comes first into the second one. Words the game does not know are passed
+  over.
+  - 956 characters were taken by all five games. LANPilot stops at 950 and names a game type only
+    where it changes if the list is longer otherwise.
+  - Both variables are forgotten when the server restarts. Two map changes with game types were
+    seen on all five games (`map_rotate`; on Call of Duty 2 also at the time limit).
+- **Quake 3** runs the command in `nextmap` when a match is over. LANPilot sets
+  `kick allbots; g_gametype 3; map q3dm19`: the bots go first, because the server can hang when it loads a
+  map with them. The new map sets `nextmap` to `map_restart 0`, so it is set again after every
+  change. Tried with `vstr nextmap`. An empty server stays at the scoreboard. When
+  the server is to decide again, it gets back the value LANPilot has found (often `vstr m2` or alike).
+- **As a file:** Call of Duty 2 and Quake 3 were started with LANPilot's line and file and
+  played the maps in that order.
+
 ## Call of Duty: United Offensive and Call of Duty 2
 
 Measured on 2026-10-21 against LinuxGSM's United Offensive 1.51 (`coduo_lnxded`, protocol

@@ -58,6 +58,11 @@ MAP_LISTS: Mapping[str, str] = {
 }
 
 
+# The lists built into the game have at most this many maps. A line that is missing in the ini
+# file keeps its built-in map, so the file empties the rest.
+BUILT_IN_MAPS = 32
+
+
 class UT99Connection(WebAdminConnection):
     port: int = Field(
         default=8076,
@@ -164,6 +169,7 @@ class UT99Adapter(WebAdminAdapter):
                 M("LANPilot does not know where the server keeps the maps of this game type.")
             )
         names = [item.key + self.map_extension for item in maps]
+        names += [""] * (BUILT_IN_MAPS - len(names))
         lines = [f"[{section}]", *(f"Maps[{n}]={name}" for n, name in enumerate(names)), "MapNum=0"]
         return RotationFile(
             "UnrealTournament.ini",

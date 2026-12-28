@@ -77,6 +77,10 @@ def same_order(first: Iterable[MapRef], second: Iterable[MapRef]) -> bool:
     return one == two[start:] + two[:start]
 
 
+def same_maps(first: Iterable[MapRef], second: Iterable[MapRef]) -> bool:
+    return {identity(item) for item in first} == {identity(item) for item in second}
+
+
 def same_map(one: MapRef, two: MapRef) -> bool:
     """A server does not always name the game type; then the map alone counts."""
     if one.key.lower() != two.key.lower():
@@ -148,7 +152,9 @@ def standing(kept: KeptRotation, current: Rotation, storage: RotationStorage) ->
     maps = cleaned(current.maps)
     if storage is RotationStorage.STEERED or same_order(kept.maps, maps):
         return Standing.IN_PLACE
-    if storage is RotationStorage.MEMORY and same_order(kept.own, maps):
+    if storage is RotationStorage.MEMORY and (
+        same_order(kept.own, maps) or (current.shuffled and same_maps(kept.own, maps))
+    ):
         return Standing.RETURNED
     return Standing.DIFFERENT
 

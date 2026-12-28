@@ -8,6 +8,14 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Map rotation: operators set which maps are played and in which order, and with "Play next" which one
+  comes after the running match. LANPilot keeps the list and compares it with the server: after a
+  restart it sets the list again; if somebody else changed it, for example a playbook, LANPilot
+  leaves it alone, shows both lists and asks. The list can be downloaded in the form of the game's
+  own configuration. Half-Life 1 games: LANPilot writes `mapcycle.txt` over RCON; UT99 and UT2004 save the
+  list in their ini file; the Source games and Quake 3 follow it only while LANPilot runs; UT3 takes it
+  only as a file. Not on TOXIKK, ElDewrito and Factorio. The database gets a new column (migration 0011).
+- For adapters: `Capability.ROTATION`; see [docs/adapters.md](docs/adapters.md).
 - "Change game type" is a tab of its own next to "Change map". The map list now shows only maps of the
   game type that is running, each once; the new tab first asks for the game type, then for a map
   that goes with it.

@@ -9,6 +9,7 @@ import pytest
 
 from lanpilot.core.adapters import CommandRejectedError, GameAdapter, MapRef, RotationStorage
 from lanpilot.core.adapters.registry import load_registry
+from lanpilot.games.quake3.common import rotation_entries
 from lanpilot.testing.gbxremote import GbxRemoteSimulator
 from lanpilot.testing.quake3 import Quake3Simulator
 from lanpilot.testing.source import SourceSimulator
@@ -99,6 +100,22 @@ async def test_quake_family_checks_what_goes_into_the_command(adapter_id: str, b
         assert not any("quit" in command for command in server.commands)
     finally:
         server.stop()
+
+
+@pytest.mark.parametrize(
+    ("value", "entries"),
+    [
+        ("gametype war map mp_crash map mp_vacant", [("war", "mp_crash"), ("war", "mp_vacant")]),
+        ("map mp_crash gametype SD map mp_bog", [(None, "mp_crash"), ("sd", "mp_bog")]),
+        ("\\ gametype sd exec x.cfg map mp_crash", [("sd", "mp_crash")]),  # a stray word
+        ("gametype war map", []),
+        ("map mp;quit map mp_bog", [(None, "mp_bog")]),
+    ],
+)
+def test_the_servers_own_rotation_is_read_like_the_game_does(
+    value: str, entries: list[tuple[str | None, str]]
+) -> None:
+    assert rotation_entries(value) == entries
 
 
 async def test_a_long_call_of_duty_list_names_each_game_type_once() -> None:
@@ -290,7 +307,9 @@ async def test_unreal_ini_sections(unreal: Unreal) -> None:
 
     if adapter.id == "ut99":
         assert file.text == (
-            "[Botpack.CTFmaplist]\nMaps[0]=CTF-Face.unr\nMaps[1]=CTF-B.unr\nMapNum=0\n"
+            "[Botpack.CTFmaplist]\nMaps[0]=CTF-Face.unr\nMaps[1]=CTF-B.unr\n"
+            + "".join(f"Maps[{n}]=\n" for n in range(2, 32))
+            + "MapNum=0\n"
         )
     else:
         assert file.text == (

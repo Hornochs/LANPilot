@@ -84,6 +84,7 @@
   <p class="help">
     {% if not kept %}
     {% if storage == "steered" %}{{ _("The server follows its own list, which LANPilot cannot read. Set up a rotation here to replace it.") }}{% elif entries %}{{ _("This is the server's own rotation. LANPilot does not keep it yet.") }}{% else %}{{ _("The server has no rotation yet.") }}{% endif %}
+    {% elif state.rotation_conflict %}
     {% elif storage == "steered" %}
     {{ _("LANPilot names the next map to the server after every map change. Without LANPilot the server follows its own list; LANPilot cannot see whether that one was changed.") }}
     {% elif storage == "memory" %}
@@ -123,9 +124,9 @@
       <div>
         <label for="add_map">{{ _("Map") }}</label>
         <select id="add_map" data-searchable data-placeholder="{{ _("Type to search…") }}"{% if state.rotation_scope.value == "mixed" %} data-filter-by="add_type"{% endif %}>
-          {% for group in offered|groupby("game_type", default="") %}
-          <optgroup label="{{ group.grouper or _("Maps") }}" data-group="{{ group.grouper or "" }}">
-            {% for item in group.list|sort(attribute="label") %}
+          {% for kind, items in offered_by_type.items() %}
+          <optgroup label="{{ kind or _("Maps") }}" data-group="{{ kind }}">
+            {% for item in items|sort(attribute="label") %}
             <option value="{{ entry_value(item) }}" data-label="{{ item.label }}" data-type="{{ item.game_type or "" }}" data-image="{{ map_image_url(state.adapter_id, item.key) or "" }}">{{ item.label }}{% if item.name and item.name not in item.key %} ({{ item.key }}){% endif %}</option>
             {% endfor %}
           </optgroup>

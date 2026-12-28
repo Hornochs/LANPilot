@@ -105,6 +105,22 @@ Measured on 2026-12-28 on TMNF and Sunrise eXtreme, without players.
 - `ChatSendServerMessage(<text>)` shows a message; umlauts arrive. `$` starts a formatting code, so
   LANPilot doubles it.
 
+### Order of the tracks
+
+Measured on 2026-12-28 on TMNF and Sunrise eXtreme, without players.
+
+- `RemoveChallengeList(<files>)` may empty the playlist; the running track goes on. After
+  `AddChallengeList(<files>)` the server plays the new list from its beginning, also if the running
+  track is in the middle of it. LANPilot sends both in one `system.multicall` and puts the next track
+  first. If the server refuses the new tracks, the old ones are put back.
+- `GetNextChallengeIndex` tells what comes next on Forever; Sunrise does not have it.
+- `ChooseNextChallenge` and `InsertChallenge` move a track inside the playlist, so LANPilot's own map
+  change mixes up the order; it sets the order again without asking.
+- A restart loads the match settings again. With `<random_map_order>1</random_map_order>` the server
+  then **mixes the list**, each time in another way; no method tells that setting. LANPilot
+  recognises the list by its tracks.
+- **As a file:** the `<challenge>` lines of the MatchSettings; TMNF was started with them.
+
 ### Tracks outside the playlist
 
 The Tracks directory of the test server held 275 track files, the playlist 60. Measured with

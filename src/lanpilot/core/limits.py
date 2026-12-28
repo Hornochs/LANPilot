@@ -76,9 +76,14 @@ def check(current: Limits, values: Mapping[str, int]) -> dict[str, int]:
         item = fields.get(key)
         if item is None:
             raise LimitError(M("This game type does not have that limit."))
-        if type(value) is not int or not 0 <= value <= item.most:
+        if type(value) is not int or not item.least <= value <= item.most:
             raise LimitError(
-                M("{limit}: enter a number between 0 and {most}.", limit=item.label, most=item.most)
+                M(
+                    "{limit}: enter a number between {least} and {most}.",
+                    limit=item.label,
+                    least=item.least,
+                    most=item.most,
+                )
             )
     return dict(values)
 

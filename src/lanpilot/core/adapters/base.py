@@ -147,11 +147,13 @@ class BotSettings:
 
 @dataclass(frozen=True)
 class LimitField:
-    """One limit that ends a match, a whole number; 0 means that there is no such limit."""
+    """One limit that ends a match, a whole number. 0 means that there is no such limit;
+    ``least`` is 1 where the game does not know that."""
 
     key: str
     label: str  # shown to users, made with M(), e.g. "Time limit"
     unit: str = ""  # made with M(), e.g. "minutes"
+    least: int = 0
     most: int = 999
 
 

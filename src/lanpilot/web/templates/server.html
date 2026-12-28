@@ -124,11 +124,11 @@
       {% set value = state.limits["values"][field.key] %}
       <div>
         <label for="limit_{{ field.key }}">{{ field.label | tr }}{% if field.unit %} ({{ field.unit | tr }}){% endif %}</label>
-        <input id="limit_{{ field.key }}" name="limit_{{ field.key }}" type="number" min="0" max="{{ field.most }}" value="{{ value if value is not none else "" }}">
+        <input id="limit_{{ field.key }}" name="limit_{{ field.key }}" type="number" min="{{ field.least }}" max="{{ field.most }}" value="{{ value if value is not none else "" }}">
       </div>
       {% endfor %}
     </div>
-    <p class="help">{{ _("0 means no limit. An empty field leaves the server's value as it is.") }}</p>
+    <p class="help">{% if state.limits.fields|map(attribute="least")|min == 0 %}{{ _("0 means no limit.") }} {% endif %}{{ _("An empty field leaves the server's value as it is.") }}</p>
     <button type="submit">{{ _("Set the limits") }}</button>
     <p class="help">{% if state.limits.game_type %}{{ _("LANPilot remembers the limits for this game type and sets them again when it runs. The server's configuration files stay as they are.") }}{% else %}{{ _("LANPilot remembers the limits and sets them again after a map change or a restart of the server. The server's configuration files stay as they are.") }}{% endif %}</p>
   </form>

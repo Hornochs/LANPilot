@@ -91,7 +91,7 @@ async def _check_limits(adapter: GameAdapter) -> None:
     assert all(LIMIT_KEY.fullmatch(key) for key in keys), "read_limits(): bad field key"
     assert set(before.values) == set(keys), "read_limits(): values and fields differ"
     for item in before.fields:
-        for value in (1, min(7, item.most), item.most, 0):
+        for value in (1, min(7, item.most), item.most, item.least):
             await adapter.set_limits({item.key: value})
             now = await adapter.read_limits()
             assert now.values[item.key] == value, (

@@ -510,3 +510,11 @@ def test_eldewrito_server_in_the_web_interface(
     assert (background_server.map, background_server.variant) == ("zanzibar", "Team Slayer")
     for path in (f"/servers/{server_id}", "/admin/servers", "/admin/audit"):
         assert PASSWORD not in client.get(path).text
+
+
+async def test_chat(server: ElDewritoSimulator) -> None:
+    game = adapter(server)
+    await game.say('Pizza "now"; Server.Name x // äöü')
+    await game.close()
+
+    assert server.messages == ["Pizza 'now'; Server.Name x // äöü"]

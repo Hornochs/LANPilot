@@ -365,6 +365,11 @@ class GameAdapter(ABC):
         For games that take limits only together with a map: ``change_map()`` and ``restart()``
         add those of the game type they load. Nothing is sent."""
 
+    def remember_maps(self, maps: Sequence[MapRef]) -> None:  # noqa: B027
+        """The maps of the rotations LANPilot keeps and of the ones they replaced, whenever they
+        change and once at the start. For games whose map list is, or depends on, the rotation:
+        ``list_maps()`` must go on listing them. Nothing is sent."""
+
     @classmethod
     def playable(cls, key: str) -> bool:
         """Whether a map from the server's list is one people play."""

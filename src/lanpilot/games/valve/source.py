@@ -28,6 +28,9 @@ from lanpilot.core.adapters import (
     Player,
     ProtocolError,
     RestartMode,
+    Rotation,
+    RotationFile,
+    RotationStorage,
     ServerStatus,
     UnsupportedError,
     answer_lines,
@@ -43,10 +46,12 @@ from lanpilot.games.valve.common import (
     RconCommands,
     RconLimits,
     RconPlayerControl,
+    checked_names,
     ip_of,
     one_command,
     parse_stats,
     query_status,
+    variable_value,
 )
 from lanpilot.i18n import M
 
@@ -60,6 +65,7 @@ SOURCE1_MAP_LINE = re.compile(r"\S+:\s+\(\w+\)\s+(\S+?)(?:\.bsp)?", re.IGNORECAS
 # Resources that "maps *" lists next to the playable maps (CS2; CS:GO has lobby_mapveto).
 NON_MAPS = frozenset({"error", "graphics_settings", "lobby_mapveto"})
 WORKSHOP = "workshop"
+NEXT_LEVEL = "nextlevel"
 # A player in the answer to "status":
 #   CS:Source  #      3 "Ada" STEAM_0:1:23 01:23 25 0 active 10.0.0.5:27005
 #   CS:GO      #  3 2 "Ada" STEAM_1:1:23 01:23 25 0 active 196608 10.0.0.5:27005
@@ -102,9 +108,11 @@ class SourceAdapter(DiscoverValve, RconLimits, RconChat, RconCommands, GameAdapt
             Capability.DISCOVER,
             Capability.LIMITS,
             Capability.CHAT,
+            Capability.ROTATION,
         }
     )
     unplayable_maps = UNPLAYABLE
+    rotation_storage = RotationStorage.STEERED
     #: Whether ``maps *`` answers in the CS2 format (bare names) instead of the Source 1 one.
     cs2_listing: ClassVar[bool] = False
     #: The command that restarts the round or match; ``None`` when the game has none.
@@ -183,6 +191,28 @@ class SourceAdapter(DiscoverValve, RconLimits, RconChat, RconCommands, GameAdapt
         if current is None:
             raise ProtocolError(M("The server did not report which map is running."))
         await self._change_level(current.key, workshop=await self._is_workshop_map(current.key))
+
+    # --- the order of the maps ----------------------------------------------------------
+
+    async def read_rotation(self) -> Rotation:
+        """``nextlevel`` wins over the server's map cycle, once: every map change empties it."""
+        value = variable_value(await self._execute(NEXT_LEVEL), NEXT_LEVEL)
+        coming = MapRef(value) if value and MAP_NAME.fullmatch(value) else None
+        return Rotation("", (), coming)
+
+    async def set_rotation(self, maps: Sequence[MapRef], first: int = 0, source: str = "") -> None:
+        names = checked_names(maps)
+        await self._execute(f"{NEXT_LEVEL} {names[first]}" if names else f'{NEXT_LEVEL} ""')
+
+    async def rotation_file(self, maps: Sequence[MapRef], game_type: str) -> RotationFile:
+        return RotationFile(
+            "mapcycle.txt",
+            "\n".join(checked_names(maps)) + "\n",
+            M(
+                "Put this file into the game's cfg folder on the server "
+                "(e.g. cstrike/cfg/mapcycle.txt)."
+            ),
+        )
 
     async def _is_workshop_map(self, name: str) -> bool:
         return False

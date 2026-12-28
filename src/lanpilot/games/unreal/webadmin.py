@@ -42,6 +42,9 @@ from lanpilot.core.adapters import (
     Player,
     ProtocolError,
     RestartMode,
+    Rotation,
+    RotationScope,
+    RotationStorage,
     ServerStatus,
     UnsupportedError,
 )
@@ -97,6 +100,7 @@ class WebAdminAdapter(UrlLimits, GameAdapter):
             Capability.BOTS,
             Capability.LIMITS,
             Capability.CHAT,
+            Capability.ROTATION,
         }
     )
     #: The extension the WebAdmin puts after map names (UT99: ".unr").
@@ -106,6 +110,10 @@ class WebAdminAdapter(UrlLimits, GameAdapter):
     ban_box: ClassVar[tuple[str, str]] = ("", "")
     #: The limits of each game type, by its class without the package. Others offer none.
     url_limits: ClassVar[Mapping[str, tuple[UrlLimit, ...]]] = {}
+    rotation_storage = RotationStorage.FILE
+    rotation_scope = RotationScope.PER_GAME_TYPE
+    # The game looks for the running map in the list and takes the one behind it.
+    rotation_takes_next = False
 
     def __init__(self, connection: ConnectionSettings) -> None:
         super().__init__(connection)
@@ -120,6 +128,7 @@ class WebAdminAdapter(UrlLimits, GameAdapter):
         )
         # "xdeathmatch" -> "DeathMatch", learnt from the WebAdmin's game type list.
         self._game_names: dict[str, str] = {}
+        self._game_classes: dict[str, str] = {}  # "DeathMatch" -> "XGame.xDeathMatch"
         self._level: tuple[str, str] | None = None  # the map and game type that run
         # The difficulty of the running level, once another one was set for the next ("" if
         # it is not known); None: nothing waits.
@@ -149,6 +158,7 @@ class WebAdminAdapter(UrlLimits, GameAdapter):
         for game_type in game_types:
             label = game_type.label[:100] or game_type.value
             self._game_names[game_type.value.rsplit(".", 1)[1].lower()] = label
+            self._game_classes[label] = game_type.value
             lists = await read_page(
                 await self._web.get(f"{ROOT}/defaults_maps", {"GameType": game_type.value})
             )
@@ -274,6 +284,68 @@ class WebAdminAdapter(UrlLimits, GameAdapter):
                 if match:
                     return match.group(1)
         return None
+
+    # --- the order of the maps ----------------------------------------------------------
+    #
+    # Every game type has a list, which the page "defaults_maps" shows and changes. A click
+    # moves a map to the end of the list or empties it, so a list is built map by map.
+
+    def remember_maps(self, maps: Sequence[MapRef]) -> None:
+        for item in maps:
+            game_class = item.extra.get(GAME_CLASS_KEY, "")
+            if item.game_type and GAME_CLASS.fullmatch(game_class):
+                self._game_classes[item.game_type] = game_class
+                self._game_names[game_class.rpartition(".")[2].lower()] = item.game_type
+
+    async def _map_page(self, game_class: str, fields: Mapping[str, str] | None = None) -> Page:
+        path = f"{ROOT}/defaults_maps"
+        if fields is None:
+            return await read_page(await self._web.get(path, {"GameType": game_class}))
+        return await read_page(await self._web.post(path, {"GameType": game_class, **fields}))
+
+    def _listed(self, page: Page, select: str) -> list[tuple[str, str]]:
+        """Name and value of the maps in one of the page's two lists."""
+        found = []
+        for option in page.options(select):
+            name, options = split_options(self._without_extension(option.value))
+            if MAP_NAME.fullmatch(name) and valid_options(options):
+                found.append((name, option.value))
+        return found
+
+    async def read_rotation(self) -> Rotation:
+        game_class = await self._current_class()
+        listed = self._listed(await self._map_page(game_class), "IncludeMapsSelect")
+        # A map may be there with options (?LinkSetup=...), which its name does not tell.
+        source = "\n".join(value for _, value in listed) if any("?" in v for _, v in listed) else ""
+        maps = tuple(MapRef(name) for name, _ in listed)
+        return Rotation(self._label_of(game_class), maps, None, source)
+
+    async def set_rotation(self, maps: Sequence[MapRef], first: int = 0, source: str = "") -> None:
+        game_class = await self._current_class()
+        page = await self._map_page(game_class)
+        offered = [
+            *self._listed(page, "IncludeMapsSelect"),
+            *self._listed(page, "ExcludeMapsSelect"),
+        ]
+        by_name = {name.lower(): value for name, value in reversed(offered)}
+        values = [by_name.get(item.key.lower(), "") for item in maps]
+        if source:
+            own = source.split("\n")
+            values = own if set(own) <= {value for _, value in offered} else values
+        # Nothing is taken out before it is clear that everything can be put in.
+        if not values or not all(values):
+            missing = next((item.key for item in maps if item.key.lower() not in by_name), "")
+            raise CommandRejectedError(M("The server does not have the map {key}.", key=missing))
+        await self._write_maps(game_class, page, values)
+
+    async def _write_maps(self, game_class: str, page: Page, values: Sequence[str]) -> None:
+        raise NotImplementedError
+
+    def _class_of(self, game_type: str) -> str:
+        game_class = self._game_classes.get(game_type, "")
+        if not GAME_CLASS.fullmatch(game_class):
+            raise CommandRejectedError(M("Read the map list again, then the file can be made."))
+        return game_class
 
     # --- limits and chat ---------------------------------------------------------------
 

@@ -434,3 +434,93 @@ def test_counter_strike_server_in_the_web_interface(
     assert background_server.restarts == ["soft"]
     for path in (f"/servers/{server_id}", "/admin/servers", "/admin/audit"):
         assert PASSWORD not in client.get(path).text
+
+
+# --- the order of the maps ----------------------------------------------------------------
+
+
+async def test_the_rotation_is_written_into_the_map_cycle_file(server: GoldSrcSimulator) -> None:
+    subject = adapter(server)
+
+    await subject.set_rotation([MapRef("cs_italy"), MapRef("de_nuke"), MapRef("cs_office")], 1)
+
+    assert server.files["mapcycle.txt"] == "de_nuke\ncs_office\ncs_italy"
+    assert server.files["motd.txt"] == "Welcome!\n"  # the message of the day is untouched
+    assert server.match.values["motdfile"] == "motd.txt"
+    played = []
+    for _ in range(4):
+        server.end_match()
+        played.append(server.current_map)
+    assert played == ["de_nuke", "cs_office", "cs_italy", "de_nuke"]
+
+
+async def test_every_new_rotation_is_read_by_the_game(server: GoldSrcSimulator) -> None:
+    # The game reads the file only under another name than before.
+    subject = adapter(server)
+    for name in ("cs_italy", "de_nuke", "cs_office"):
+        await subject.set_rotation([MapRef(name)])
+        server.end_match()
+        assert server.current_map == name
+
+
+async def test_after_a_restart_the_file_starts_with_its_first_map(server: GoldSrcSimulator) -> None:
+    subject = adapter(server)
+    maps = [MapRef("cs_italy"), MapRef("de_nuke")]
+    await subject.set_rotation(maps)
+    assert (await subject.read_rotation()).next is None  # the game keeps its place to itself
+
+    server.match.values["mapcyclefile"] = "mapcycle.txt"
+
+    now = await subject.read_rotation()
+    assert (list(now.maps), now.next) == (maps, maps[0])
+
+
+async def test_the_servers_own_file_comes_back_with_its_comments(server: GoldSrcSimulator) -> None:
+    own = "// Friday\nde_dust2\nde_nuke  mp_timelimit 20\n"
+    server.files["mapcycle.txt"] = own
+    subject = adapter(server)
+    before = await subject.read_rotation()
+    assert [item.key for item in before.maps] == ["de_dust2", "de_nuke"]
+    await subject.set_rotation([MapRef("cs_italy")])
+
+    await subject.set_rotation(before.maps, 0, before.source)
+
+    assert server.files["mapcycle.txt"] == own.rstrip("\n")
+
+
+@pytest.mark.parametrize("line", ['de_nuke "x"', "de_nuke; quit", "x" * 600])
+async def test_a_file_that_cannot_be_sent_is_reduced_to_its_maps(
+    server: GoldSrcSimulator, line: str
+) -> None:
+    subject = adapter(server)
+
+    await subject.set_rotation([MapRef("de_dust2"), MapRef("de_nuke")], 0, f"de_dust2\n{line}\n")
+
+    assert server.files["mapcycle.txt"] == "de_dust2\nde_nuke"
+    assert not any("quit" in command for command in server.commands)
+
+
+async def test_a_list_too_long_for_rcon_is_refused(server: GoldSrcSimulator) -> None:
+    before = dict(server.files)
+
+    with pytest.raises(CommandRejectedError, match="too long"):
+        await adapter(server).set_rotation([MapRef(f"de_a_long_name_{n}") for n in range(40)])
+
+    assert server.files == before
+    assert server.match.values["motdfile"] == "motd.txt"
+
+
+@pytest.mark.parametrize("name", ["../server.cfg", "server.cfg", "a/b.txt", ""])
+async def test_an_odd_map_cycle_file_is_not_touched(server: GoldSrcSimulator, name: str) -> None:
+    server.match.values["mapcyclefile"] = name
+
+    with pytest.raises(ProtocolError):
+        await adapter(server).set_rotation([MapRef("de_nuke")])
+
+    assert not any(command.startswith("motd") for command in server.commands)
+
+
+async def test_map_names_are_checked_before_they_are_written(server: GoldSrcSimulator) -> None:
+    with pytest.raises(CommandRejectedError):
+        await adapter(server).set_rotation([MapRef("de_nuke;quit")])
+    assert server.commands == []

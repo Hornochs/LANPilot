@@ -142,11 +142,11 @@ class SourceSimulator:
     def _match(self) -> MatchCommands:
         if self.cs2:
             chat = "[All Chat][Console (0)]: {text}\n"
-            return MatchCommands("{name} = {value}\n", chat, modes=True)
+            return MatchCommands("{name} = {value}\n", chat, modes=True, steered=True)
         if self.game == "csgo" and self.identity is None:
             printed = '"{name}" = "{value}" ( def. "5" ) game notify replicated - What it does.\n'
-            return MatchCommands(printed, modes=True)
-        return MatchCommands()
+            return MatchCommands(printed, modes=True, steered=True)
+        return MatchCommands(steered=True)
 
     @property
     def players(self) -> int:
@@ -401,6 +401,14 @@ class SourceSimulator:
         if csgo:
             lines.append("#end")
         return "\n".join(lines) + "\n"
+
+    def end_match(self) -> None:
+        """The time limit is over: ``nextlevel`` wins, unless the players vote (CS:GO, CS2)."""
+        chosen = self.match.values["nextlevel"]
+        if not chosen or self.match.values.get("mp_endmatch_votenextmap", "0") != "0":
+            position = self.maps.index(self.current_map) if self.current_map in self.maps else -1
+            chosen = self.maps[(position + 1) % len(self.maps)]
+        self._change(chosen)
 
     def _change(self, name: str) -> str:
         if name == self.current_map:

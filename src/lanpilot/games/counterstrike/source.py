@@ -22,9 +22,13 @@ from lanpilot.core.adapters import (
     ConnectionSettings,
     LimitField,
     MapRef,
+    Rotation,
+    RotationFile,
+    RotationScope,
     ServerStatus,
 )
 from lanpilot.games.counterstrike.modes import (
+    CONFIG_NAMES,
     CS2_MODES,
     CSGO_MODES,
     GameMode,
@@ -40,6 +44,7 @@ from lanpilot.games.valve.common import (
     TIME_LIMIT,
     WIN_LIMIT,
     RconBots,
+    checked_names,
     quota_options,
     variable_value,
 )
@@ -62,6 +67,10 @@ __all__ = [
     "parse_status",
     "parse_workshop_maps",
 ]
+
+
+VOTE = "mp_endmatch_votenextmap"
+MAP_GROUP = "mg_lanpilot"
 
 
 class CounterStrikeSourceAdapter(RconBots, Source1PlayerControl):
@@ -124,6 +133,59 @@ class GameModes(SourceAdapter):
                 await self._set_mode(before)
             raise
         self._mode_of = None
+
+    # --- the order of the maps ----------------------------------------------------------
+
+    rotation_scope = RotationScope.PER_GAME_TYPE
+    rotation_hint = M(
+        "While LANPilot sets the order, the players do not vote on the next map "
+        "(mp_endmatch_votenextmap): their vote would win."
+    )
+
+    @classmethod
+    def in_rotation(cls, item: MapRef) -> bool:
+        return item.extra.get(WORKSHOP) != "1"  # nextlevel finds the server's own maps only
+
+    async def read_rotation(self) -> Rotation:
+        current = await super().read_rotation()
+        vote = variable_value(await self._execute(VOTE), VOTE)
+        votes = vote is not None and vote.lower() not in ("0", "false")
+        # With a vote at the end of the match, nextlevel says nothing about what comes.
+        coming = None if votes else current.next
+        return Rotation(await self._game_type(), (), coming, "1" if votes else "0")
+
+    async def set_rotation(self, maps: Sequence[MapRef], first: int = 0, source: str = "") -> None:
+        # The configuration of the game mode switches the vote on again with every map.
+        await self._execute(f"{VOTE} {'1' if not maps and source == '1' else '0'}")
+        await super().set_rotation(maps, first)
+
+    async def rotation_file(self, maps: Sequence[MapRef], game_type: str) -> RotationFile:
+        mode = by_name(self.modes, game_type)
+        names = CONFIG_NAMES.get((mode.game_type, mode.game_mode)) if mode else None
+        listed = "".join(f'\t\t\t\t"{name}"\t\t""\n' for name in checked_names(maps))
+        modes = ""
+        if names is not None:
+            modes = (
+                '\t"gameTypes"\n\t{\n'
+                f'\t\t"{names[0]}"\n\t\t{{\n\t\t\t"gameModes"\n\t\t\t{{\n'
+                f'\t\t\t\t"{names[1]}"\n\t\t\t\t{{\n'
+                f'\t\t\t\t\t"mapgroupsMP"\n\t\t\t\t\t{{\n\t\t\t\t\t\t"{MAP_GROUP}"\t\t""\n'
+                "\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n"
+            )
+        text = (
+            f'"GameModes_Server.txt"\n{{\n{modes}\t"mapgroups"\n\t{{\n'
+            f'\t\t"{MAP_GROUP}"\n\t\t{{\n\t\t\t"name"\t\t"{MAP_GROUP}"\n'
+            f'\t\t\t"maps"\n\t\t\t{{\n{listed}\t\t\t}}\n\t\t}}\n\t}}\n}}\n'
+        )
+        return RotationFile(
+            "gamemodes_server.txt",
+            text,
+            M(
+                "Put this file into the csgo folder on the server and start the server with "
+                "'+mapgroup {group}'. If you have such a file already, add the map group to it.",
+                group=MAP_GROUP,
+            ),
+        )
 
     async def _set_mode(self, mode: GameMode) -> None:
         await self._execute(f"game_type {mode.game_type}")

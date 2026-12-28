@@ -47,6 +47,10 @@ from lanpilot.core.adapters import (
     Player,
     ProtocolError,
     RestartMode,
+    Rotation,
+    RotationFile,
+    RotationScope,
+    RotationStorage,
     ServerStatus,
     UnsupportedError,
 )
@@ -103,6 +107,8 @@ URL_LIMITS: Mapping[str, tuple[UrlLimit, ...]] = {
     "UTVehicleCTFGame_Content": (_TIME, _CAPTURES),
     "UTOnslaughtGame_Content": (_TIME, _SCORE),
 }
+# "(GameClassName="UTDeathmatch",Maps=("DM-Arsenal","DM-Deck"))" in GameSpecificMapCycles.
+MAP_CYCLE = re.compile(r'\(GameClassName="([A-Za-z0-9_]{1,64})",Maps=\(([^()]*)\)\)')
 MOST_PLAYERS = 32  # the game's limit for NumPlay
 BOTS_AT_ONCE = 9  # AddBots brings no more; the next one goes on
 CHANGING = "changing the current game"
@@ -153,9 +159,15 @@ class UT3Adapter(UrlLimits, GameAdapter):
             Capability.BOTS,
             Capability.LIMITS,
             Capability.CHAT,
+            Capability.ROTATION,
         }
     )
     limits_saved_by_game = True  # when the level ends
+    # The WebAdmin keeps its own map lists, but only a server with map voting set up for them
+    # uses those. The game's own cycle can be read, not written.
+    rotation_storage = RotationStorage.BY_HAND
+    rotation_scope = RotationScope.PER_GAME_TYPE
+    rotation_takes_next = False
     connection_schema = UT3Connection
     bot_options = BotOptions(
         modes=(BotMode.FILL,),
@@ -380,6 +392,45 @@ class UT3Adapter(UrlLimits, GameAdapter):
 
     def forget_bots(self) -> None:
         self._bots = None
+
+    # --- the order of the maps ----------------------------------------------------------
+
+    def remember_maps(self, maps: Sequence[MapRef]) -> None:
+        for item in maps:
+            game_class = item.extra.get(GAME_CLASS_KEY, "")
+            if item.game_type and GAME_CLASS.fullmatch(game_class):
+                self._game_names[game_class] = item.game_type
+            if item.name and "?" not in item.key:
+                self._titles[item.key.lower()] = item.name
+
+    async def read_rotation(self) -> Rotation:
+        page = await self._get(f"{ROOT}/current")
+        game = page.definitions.get("Game type")
+        if not game or not GAME_CLASS.fullmatch(game[-1]):
+            raise ProtocolError(M("The WebAdmin did not tell which game type is running."))
+        short = game[-1].rpartition(".")[2]
+        cycles = await self.console("get UTGame GameSpecificMapCycles")
+        maps: list[MapRef] = []
+        for name, listed in MAP_CYCLE.findall(cycles):
+            if name.lower() == short.lower():
+                keys = (item.strip().strip('"') for item in listed.split(","))
+                maps = [MapRef(key) for key in keys if MAP_NAME.fullmatch(split_options(key)[0])]
+        return Rotation(self._game_names.get(game[-1], game[0]), tuple(maps))
+
+    async def rotation_file(self, maps: Sequence[MapRef], game_type: str) -> RotationFile:
+        names = {label: game_class for game_class, label in self._game_names.items()}
+        if game_type not in names:
+            raise CommandRejectedError(M("Read the map list again, then the file can be made."))
+        short = names[game_type].rpartition(".")[2]
+        listed = ",".join(f'"{item.key}"' for item in maps)
+        return RotationFile(
+            "UTGame.ini",
+            f'[UTGame.UTGame]\nGameSpecificMapCycles=(GameClassName="{short}",Maps=({listed}))\n',
+            M(
+                "Replace the line with this GameClassName under [UTGame.UTGame] in the "
+                "server's UTGame.ini while the server is stopped."
+            ),
+        )
 
     # --- limits and chat ---------------------------------------------------------------
 

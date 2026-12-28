@@ -19,11 +19,11 @@ from enum import StrEnum
 
 from lanpilot.core.adapters import MapRef, Rotation, RotationScope, RotationStorage
 from lanpilot.core.maps import MAX_GAME_TYPE_LENGTH, MAX_KEY_LENGTH, MAX_NAME_LENGTH
+from lanpilot.core.maps import MAX_MAPS as MAX_LISTED
 from lanpilot.db.models import ServerMap
 from lanpilot.i18n import M
 
-MAX_MAPS = 300
-MAX_SOURCE_LENGTH = 64 * 1024
+MAX_MAPS = 300  # in a list an operator puts together; a server's own may be longer
 
 
 class RotationError(ValueError):
@@ -50,7 +50,7 @@ def cleaned(maps: Iterable[MapRef]) -> tuple[MapRef, ...]:
         if (
             not _text(item.key, MAX_KEY_LENGTH)
             or (game_type and not _text(game_type, MAX_GAME_TYPE_LENGTH))
-            or len(kept) >= MAX_MAPS
+            or len(kept) >= MAX_LISTED
         ):
             continue
         if name and not _text(name, MAX_NAME_LENGTH):
@@ -195,6 +195,15 @@ def offered(
         own_type = row.game_type if scope is RotationScope.MIXED else ""
         found.setdefault((row.key.lower(), own_type), MapRef(row.key, row.name, own_type or None))
     return sorted(found.values(), key=lambda item: (item.game_type or "", item.label.lower()))
+
+
+def all_maps(kept: KeptRotations) -> list[MapRef]:
+    """Every map of the lists LANPilot keeps and of the ones the server had before."""
+    found: dict[tuple[str, str], MapRef] = {}
+    for one in kept.values():
+        for item in (*one.own, *one.maps):
+            found.setdefault(identity(item), item)
+    return list(found.values())
 
 
 # --- storing ---------------------------------------------------------------------------

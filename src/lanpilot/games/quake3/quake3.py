@@ -17,7 +17,7 @@ server bring new ones afterwards.
 from __future__ import annotations
 
 import re
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Sequence
 from typing import ClassVar
 
 from lanpilot.core.adapters import (
@@ -28,7 +28,12 @@ from lanpilot.core.adapters import (
     CommandRejectedError,
     ConnectionSettings,
     LimitField,
+    MapRef,
     ProtocolError,
+    Rotation,
+    RotationFile,
+    RotationScope,
+    RotationStorage,
 )
 from lanpilot.core.transports.quake3 import get_status
 from lanpilot.games.quake3.common import (
@@ -52,6 +57,13 @@ TIME_LIMIT = LimitField("timelimit", M("Time limit"), M("minutes"))
 FRAG_LIMIT = LimitField("fraglimit", M("Frag limit"))
 CAPTURE_LIMIT = LimitField("capturelimit", M("Capture limit"))
 REMOVE_ALL_BOTS = "kick allbots"
+# What LANPilot puts into "nextmap", which the game runs when the players leave the scoreboard.
+# The bots go first, because the server can hang if it loads a map with them.
+NEXT_MAP = re.compile(
+    rf"{REMOVE_ALL_BOTS}; (?:g_gametype (?P<code>[A-Za-z0-9_]{{1,32}}); )?map (?P<map>\S{{1,64}})"
+)
+# A value of "nextmap" that can be put back: it travels between quotation marks.
+NEXT_COMMAND = re.compile(r'[^"\r\n\x00]{0,250}')
 
 
 class Quake3ArenaAdapter(IpBanAdapter):
@@ -67,7 +79,13 @@ class Quake3ArenaAdapter(IpBanAdapter):
     image_lookup: ClassVar[Mapping[str, str]] = {"gametracker": "q3"}
     unplayable_maps = re.compile(r"test_.*")
 
-    capabilities = IpBanAdapter.capabilities | {Capability.BOTS}
+    capabilities = IpBanAdapter.capabilities | {Capability.BOTS, Capability.ROTATION}
+    rotation_storage = RotationStorage.STEERED
+    rotation_scope = RotationScope.MIXED
+    rotation_hint = M(
+        "On a server without people the game stays on the scoreboard after a match and does not "
+        "change the map."
+    )
     bot_options = BotOptions(
         modes=(BotMode.FILL,),
         levels=BOT_LEVELS,
@@ -130,6 +148,37 @@ class Quake3ArenaAdapter(IpBanAdapter):
         finally:
             if fill.isascii() and fill.isdecimal() and len(fill) < 4 and int(fill):
                 await self._execute(f"bot_minplayers {int(fill):d}")
+
+    async def read_rotation(self) -> Rotation:
+        value = await self._cvar("nextmap")
+        found = NEXT_MAP.fullmatch(value)
+        coming = self._entry_refs([(found["code"], found["map"])])[0] if found else None
+        return Rotation("", (), coming, "" if found else value)
+
+    async def set_rotation(self, maps: Sequence[MapRef], first: int = 0, source: str = "") -> None:
+        if maps:
+            ((code, name),) = self._checked_entries([maps[first]])
+            game_type = f"g_gametype {code}; " if code is not None else ""
+            value = f"{REMOVE_ALL_BOTS}; {game_type}map {name}"
+        else:
+            value = source if NEXT_COMMAND.fullmatch(source) else ""
+        await self._execute(f'set nextmap "{value}"')
+
+    async def rotation_file(self, maps: Sequence[MapRef], game_type: str) -> RotationFile:
+        entries = self._checked_entries(maps)
+        lines = []
+        for number, (code, name) in enumerate(entries, 1):
+            following = number % len(entries) + 1
+            mode = f"g_gametype {code}; " if code is not None else ""
+            lines.append(f'set m{number} "{mode}map {name}; set nextmap vstr m{following}"')
+        return RotationFile(
+            "maprotation.cfg",
+            "\n".join([*lines, "vstr m1"]) + "\n",
+            M(
+                "Put this file next to server.cfg (in baseq3) and end server.cfg with "
+                "'exec maprotation.cfg' in place of its own map command."
+            ),
+        )
 
     # One timelimit for all game types: LANPilot remembers what the server had.
     limits_shared = True

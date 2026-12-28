@@ -103,6 +103,19 @@ CS2_MODES = (
 )
 
 
+# The numbers' names in the games' gamemodes.txt: (game type, game mode).
+CONFIG_NAMES = {
+    ("0", "0"): ("classic", "casual"),
+    ("0", "1"): ("classic", "competitive"),
+    ("0", "2"): ("classic", "scrimcomp2v2"),
+    ("0", "5"): ("classic", "retakes"),
+    ("1", "0"): ("gungame", "gungameprogressive"),
+    ("1", "1"): ("gungame", "gungametrbomb"),
+    ("1", "2"): ("gungame", "deathmatch"),
+    ("6", "0"): ("freeforall", "survival"),
+}
+
+
 def by_name(modes: Sequence[GameMode], name: str) -> GameMode | None:
     return next((mode for mode in modes if mode.name == name), None)
 

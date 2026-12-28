@@ -15,21 +15,35 @@ running match takes new ones over within a second.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from typing import ClassVar
 
 from pydantic import Field
 
 from lanpilot.core import catalog
-from lanpilot.core.adapters import LimitField, Limits
+from lanpilot.core.adapters import (
+    Capability,
+    CommandRejectedError,
+    ConnectionSettings,
+    LimitField,
+    Limits,
+    MapRef,
+    ProtocolError,
+    Rotation,
+    RotationFile,
+    RotationScope,
+    RotationStorage,
+)
 from lanpilot.games.quake3.common import (
     MAP_NAME,
     Quake3Connection,
     Quake3FamilyAdapter,
     cvar_value,
     directory_maps,
+    rotation_entries,
     rotation_maps,
+    rotation_text,
 )
 from lanpilot.i18n import M
 
@@ -42,9 +56,33 @@ WAR_SCORE_LIMIT = LimitField("scorelimit", M("Score limit"), most=5)  # the game
 ROUND_GAME_TYPES = frozenset({"sd", "re", "sab"})
 
 
+ROTATION, COMING = "sv_mapRotation", "sv_mapRotationCurrent"
+# Longer commands get no answer or are cut; the transport refuses more than 1000 characters.
+MAX_ROTATION_LENGTH = 950
+
+
+def _rotation_value(entries: Sequence[tuple[str | None, str]]) -> str:
+    value = rotation_text(entries)
+    if len(value) > MAX_ROTATION_LENGTH:
+        value = rotation_text(entries, short=True)
+    if len(value) > MAX_ROTATION_LENGTH:
+        raise CommandRejectedError(
+            M(
+                "The rotation is too long for this game's remote control ({length} of at most "
+                "{most} characters). Take out some maps, or sort the maps by game type.",
+                length=len(value),
+                most=MAX_ROTATION_LENGTH,
+            )
+        )
+    return value
+
+
 class CallOfDutyFamily(Quake3FamilyAdapter):
     """What all Call of Duty games share. Not registered itself."""
 
+    capabilities = Quake3FamilyAdapter.capabilities | {Capability.ROTATION}
+    rotation_storage = RotationStorage.MEMORY
+    rotation_scope = RotationScope.MIXED
     #: Whether the time limit is the one of a round in game types with rounds.
     time_per_round: ClassVar[bool] = False
 
@@ -53,6 +91,44 @@ class CallOfDutyFamily(Quake3FamilyAdapter):
         time = ROUND_TIME_LIMIT if rounds and self.time_per_round else TIME_LIMIT
         score = ROUND_WIN_LIMIT if rounds else SCORE_LIMIT
         return {f"scr_{code}_{field.key}": field for field in (time, score)}
+
+    def __init__(self, connection: ConnectionSettings) -> None:
+        super().__init__(connection)
+        self._rotation_maps: tuple[str, ...] = ()
+
+    def remember_maps(self, maps: Sequence[MapRef]) -> None:
+        self._rotation_maps = tuple(item.key for item in maps)
+
+    async def _rotation_value(self, name: str) -> list[tuple[str | None, str]]:
+        value = cvar_value(await self._execute(name), name)
+        if value is None:
+            raise ProtocolError(M("The server did not tell the value of {name}.", name=name))
+        return rotation_entries(value)
+
+    async def read_rotation(self) -> Rotation:
+        """``sv_mapRotation`` is the list; the game copies it to ``sv_mapRotationCurrent`` and
+        takes the maps from there one by one, then starts over."""
+        entries = await self._rotation_value(ROTATION)
+        coming = await self._rotation_value(COMING) or entries
+        maps = self._entry_refs(entries)
+        return Rotation("", maps, self._entry_refs(coming[:1])[0] if coming else None)
+
+    async def set_rotation(self, maps: Sequence[MapRef], first: int = 0, source: str = "") -> None:
+        entries = self._checked_entries(maps)
+        value = _rotation_value(entries)
+        coming = _rotation_value(entries[first:])
+        await self._execute(f'set {ROTATION} "{value}"')
+        await self._execute(f'set {COMING} "{coming}"')
+
+    async def rotation_file(self, maps: Sequence[MapRef], game_type: str) -> RotationFile:
+        return RotationFile(
+            "maprotation.cfg",
+            f'set {ROTATION} "{rotation_text(self._checked_entries(maps))}"\n',
+            M(
+                "Put this line into the server's configuration (e.g. server.cfg) in place of its "
+                "own sv_mapRotation line."
+            ),
+        )
 
 
 class CallOfDutyConnection(Quake3Connection):
@@ -149,11 +225,13 @@ class CallOfDuty2Adapter(CallOfDutyFamily):
         return info.get("gamename", "").lower() == "call of duty 2"
 
 
-async def stock_and_rotation_maps(adapter: Quake3FamilyAdapter) -> list[str]:
-    """The catalogue's stock maps of the game, then the maps of ``sv_mapRotation``."""
+async def stock_and_rotation_maps(adapter: CallOfDutyFamily) -> list[str]:
+    """The catalogue's stock maps of the game, then the maps of ``sv_mapRotation`` and of the
+    rotations LANPilot keeps or has replaced: custom maps are known from nowhere else."""
     names = dict.fromkeys(catalog.load().keys(adapter.id))
     rotation = cvar_value(await adapter._execute("sv_mapRotation"), "sv_mapRotation")
     names.update(dict.fromkeys(rotation_maps(rotation or "")))
+    names.update(dict.fromkeys(adapter._rotation_maps))
     return [name for name in names if MAP_NAME.fullmatch(name)]
 
 

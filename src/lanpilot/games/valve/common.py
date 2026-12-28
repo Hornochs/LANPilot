@@ -254,6 +254,24 @@ class RconLimits(RconCommands):
             await self._execute(f"{name} {value:d}")
 
 
+def mapcycle_maps(text: str) -> list[str]:
+    """The maps of a ``mapcycle.txt``: the first word of every line. Comments start with ``//``;
+    what follows the map's name are settings for it."""
+    names = []
+    for line in text.splitlines():
+        words = line.partition("//")[0].split()
+        name = words[0].strip('"') if words else ""
+        if MAP_NAME.fullmatch(name):
+            names.append(name)
+    return names
+
+
+def checked_names(maps: Sequence[MapRef]) -> list[str]:
+    if not all(MAP_NAME.fullmatch(item.key) for item in maps):
+        raise CommandRejectedError(M("This map name cannot be sent to the server."))
+    return [item.key for item in maps]
+
+
 class RconChat(RconCommands):
     """``say``: the message appears in the chat as one of the console."""
 

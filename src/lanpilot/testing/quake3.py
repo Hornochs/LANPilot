@@ -170,6 +170,10 @@ class Quake3Simulator(asyncio.DatagramProtocol):
     clients: list[SimulatedClient] = field(default_factory=default_clients)
     #: Map rotation (sv_mapRotation); custom maps of CoD4 are named here.
     rotation: str = ""
+    #: What is left of it (sv_mapRotationCurrent).
+    coming: str = ""
+    #: Quake 3: the command that runs when a match is over.
+    nextmap: str = ""
     port: int = 0
     #: Commands that passed the password check, in order.
     commands: list[str] = field(default_factory=list)
@@ -326,6 +330,22 @@ class Quake3Simulator(asyncio.DatagramProtocol):
             return self.flavour.cvar_format.format(
                 name="sv_mapRotation", value=self.rotation, default="", info="Map rotation"
             )
+        if name == "sv_maprotationcurrent" and not argument:
+            return self.flavour.cvar_format.format(
+                name="sv_mapRotationCurrent", value=self.coming, default="", info=""
+            )
+        if name == "nextmap" and not argument and self.flavour is QUAKE3:
+            return self.flavour.cvar_format.format(name="nextmap", value=self.nextmap, default="")
+        if name == "set":
+            variable, _, value = argument.partition(" ")
+            attribute = {
+                "sv_maprotation": "rotation",
+                "sv_maprotationcurrent": "coming",
+                "nextmap": "nextmap",
+            }.get(variable.lower())
+            if attribute is not None:
+                setattr(self, attribute, value.strip().strip('"'))
+            return ""
         if name == "map":
             return self._map(argument)
         if name == "map_restart":
@@ -398,6 +418,21 @@ class Quake3Simulator(asyncio.DatagramProtocol):
             return ""
         self.pending_game_type = value
         return "g_gametype will be changed upon restarting.\n"
+
+    def end_match(self) -> None:
+        """The time limit is over: the server loads what comes next."""
+        if self.flavour is QUAKE3:
+            commands, self.nextmap = self.nextmap, "map_restart 0"
+            for command in commands.split(";"):
+                self._run(command.strip())
+            return
+        words = (self.coming or self.rotation).split()
+        while words:
+            word, value, words = words[0], words[1], words[2:]
+            self._run(f"g_gametype {value}" if word == "gametype" else f"map {value}")
+            if word == "map":
+                break
+        self.coming = " ".join(words)
 
     def _apply_pending(self) -> None:
         self.match_limits = dict(self.limits)

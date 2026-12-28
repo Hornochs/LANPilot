@@ -482,6 +482,7 @@ class ServerManager:
             rotation_takes_next=adapter_class.rotation_takes_next,
         )
         runtime.adapter.keep_limits(runtime.state.limits_kept.by_game_type)
+        runtime.adapter.remember_maps(rotation.all_maps(runtime.state.rotations_kept))
         if server.enabled:
             runtime.task = asyncio.create_task(
                 self._poll_loop(runtime), name=f"poll-server-{server.id}"
@@ -640,6 +641,8 @@ class ServerManager:
         if runtime is None:
             return
         runtime.rotation.start(CHECKS)
+        if runtime.adapter is not None:
+            runtime.adapter.remember_maps(rotation.all_maps(kept))
         state = replace(
             runtime.state, rotations_kept=kept, rotation_error=None, rotation_disturbed=False
         )

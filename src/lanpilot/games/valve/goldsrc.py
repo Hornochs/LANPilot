@@ -9,10 +9,11 @@ docs/games/counter-strike.md (the engine) and docs/games/valve.md (the other gam
 
 from __future__ import annotations
 
+import contextlib
 import dataclasses
 import re
 import time
-from collections.abc import Sequence
+from collections.abc import AsyncIterator, Sequence
 from typing import ClassVar
 
 from pydantic import Field, SecretStr
@@ -25,7 +26,11 @@ from lanpilot.core.adapters import (
     GameAdapter,
     MapRef,
     Player,
+    ProtocolError,
     RestartMode,
+    Rotation,
+    RotationFile,
+    RotationStorage,
     ServerStatus,
     UnsupportedError,
     answer_lines,
@@ -41,9 +46,12 @@ from lanpilot.games.valve.common import (
     RconCommands,
     RconLimits,
     RconPlayerControl,
+    checked_names,
     ip_of,
+    mapcycle_maps,
     parse_stats,
     query_status,
+    variable_value,
 )
 from lanpilot.i18n import M
 
@@ -79,8 +87,18 @@ GOLDSRC_CAPABILITIES = frozenset(
         Capability.DISCOVER,
         Capability.LIMITS,
         Capability.CHAT,
+        Capability.ROTATION,
     }
 )
+
+
+MAPCYCLE = "mapcycle.txt"
+MOTD = "motd.txt"
+MOTD_PREFIX = "motd:"  # before the text in the answer to "motd"
+CYCLE_FILE = re.compile(r"(?P<dots>(?:\./)*)(?P<name>[A-Za-z0-9_][A-Za-z0-9_-]*\.txt)")
+# What may go back into a file as it was: nothing the console would take for a command's end.
+PLAIN_LINE = re.compile(r"[A-Za-z0-9 \t_.,:/()'!?+=*#&<>-]*")
+MAX_DOTS = 40
 
 
 class GoldSrcConnection(ConnectionSettings):
@@ -101,6 +119,7 @@ class GoldSrcAdapter(
     capabilities = GOLDSRC_CAPABILITIES
     unplayable_maps = UNPLAYABLE
     connection_schema = GoldSrcConnection
+    rotation_storage = RotationStorage.FILE
     #: The command that restarts the round or match; ``None`` when the game has none.
     soft_restart_command: ClassVar[str | None] = None
 
@@ -113,6 +132,7 @@ class GoldSrcAdapter(
         self._rcon_client: GoldSrcRcon | None = None
         self._load: dict[str, float] = {}
         self._load_checked_at: float | None = None
+        self._cycle_file: str | None = None  # mapcyclefile as LANPilot set it last
 
     def _rcon(self) -> GoldSrcRcon:
         # Created on first use: an unusable password must not keep the status from working.
@@ -154,6 +174,84 @@ class GoldSrcAdapter(
             await self._rcon().execute(self.soft_restart_command)
             return
         await self._rcon().execute("restart")
+
+    # --- the order of the maps ----------------------------------------------------------
+    #
+    # The rotation is the file that "mapcyclefile" names. The engine can write exactly one
+    # file over RCON, the message of the day (motd_write), and "motdfile" says which one that
+    # is; "motd" prints it. LANPilot points it at the map cycle for a moment.
+    #
+    # The game reads the map cycle only when "mapcyclefile" holds another name than before, and
+    # then starts with the first map. "./mapcycle.txt" is another name for the same file, and a
+    # restarted server is back at "mapcycle.txt".
+
+    async def _cycle(self) -> tuple[str, str]:
+        """``mapcyclefile`` as it is, and the name of the file."""
+        value = variable_value(await self._execute("mapcyclefile"), "mapcyclefile")
+        found = CYCLE_FILE.fullmatch(value or "")
+        if value is None or found is None:
+            raise ProtocolError(
+                M("The server's mapcyclefile is not a plain text file LANPilot can use.")
+            )
+        return value, found["name"]
+
+    @contextlib.asynccontextmanager
+    async def _motd_file(self, name: str) -> AsyncIterator[None]:
+        before = variable_value(await self._execute("motdfile"), "motdfile") or MOTD
+        if before == name or not CYCLE_FILE.fullmatch(before):
+            before = MOTD  # LANPilot was interrupted between the two commands
+        try:
+            await self._execute(f"motdfile {name}")
+            yield
+        finally:
+            await self._execute(f"motdfile {before}")
+
+    async def _read_file(self) -> str:
+        answer = await self._execute("motd")
+        if not answer.startswith(MOTD_PREFIX):
+            raise ProtocolError(M("The server did not show its map cycle file."))
+        return answer.removeprefix(MOTD_PREFIX).replace("\r\n", "\n")
+
+    async def _write_file(self, lines: Sequence[str], source: str) -> None:
+        """Write ``source``, the file as it was, or only the maps if that cannot be sent."""
+        original = source.rstrip("\n").split("\n") if source else []
+        if original and all(PLAIN_LINE.fullmatch(line) for line in original):
+            with contextlib.suppress(CommandRejectedError):  # too long: its comments are lost
+                await self._rcon().write_lines("motd_write", original)
+                return
+        await self._rcon().write_lines("motd_write", lines)
+
+    async def read_rotation(self) -> Rotation:
+        value, name = await self._cycle()
+        async with self._motd_file(name):
+            text = await self._read_file()
+        maps = tuple(MapRef(key) for key in mapcycle_maps(text))
+        # Another name than LANPilot gave it: the game reads the file anew when the match ends,
+        # and begins with its first map.
+        anew = self._cycle_file is not None and value != self._cycle_file
+        return Rotation("", maps, maps[0] if maps and anew else None, text)
+
+    async def set_rotation(self, maps: Sequence[MapRef], first: int = 0, source: str = "") -> None:
+        names = checked_names(maps)
+        lines = names[first:] + names[:first]
+        if not lines:
+            raise CommandRejectedError(M("The server needs at least one map."))
+        value, name = await self._cycle()
+        async with self._motd_file(name):
+            await self._write_file(lines, source)
+        dots = (value.count("./") % MAX_DOTS) + 1
+        self._cycle_file = "./" * dots + name
+        await self._execute(f"mapcyclefile {self._cycle_file}")
+
+    async def rotation_file(self, maps: Sequence[MapRef], game_type: str) -> RotationFile:
+        return RotationFile(
+            MAPCYCLE,
+            "\n".join(checked_names(maps)) + "\n",
+            M(
+                "Put this file into the game's folder on the server, next to server.cfg "
+                "(e.g. cstrike/mapcycle.txt)."
+            ),
+        )
 
     async def console(self, command: str) -> str:
         return await self._rcon().execute(command)

@@ -25,6 +25,7 @@ from lanpilot.testing.valve_match import MatchCommands
 HEADER = b"\xff\xff\xff\xff"
 PRINT_LIMIT = 1395  # the real server flushes its print buffer at about this size
 FRAGMENT_SIZE = 1391
+MAX_LINE = 509  # a longer RCON line gets no answer
 RCON_PATTERN = re.compile(rb'rcon (\S+) "([^"]*)" (.*)', re.S)
 
 DEFAULT_MAPS = ("de_dust2", "de_inferno", "de_nuke", "cs_office", "cs_italy", "as_oilrig")
@@ -57,6 +58,11 @@ class GoldSrcSimulator(asyncio.DatagramProtocol):
         self.match = MatchCommands(
             '"{name}" is "{value}"\n', 'L 12/28/2026 - 00:27:00: Server say "{text}"\n'
         )
+        #: The text files in the game's folder, and which ones the two variables name.
+        self.files = {"motd.txt": "Welcome!\n", "mapcycle.txt": "\n".join(self.maps[:3]) + "\n"}
+        self.match.values.update(mapcyclefile="mapcycle.txt", motdfile="motd.txt")
+        #: What the game has read: the name it did so with, the maps, and which one comes next.
+        self.cycle: tuple[str, list[str], int] = ("mapcycle.txt", self.maps[:3], 1)
         self.bot_commands = (
             BotCommands(
                 self.player_commands.roster, variable='"{name}" is "{value}"\n', modes=False
@@ -159,6 +165,8 @@ class GoldSrcSimulator(asyncio.DatagramProtocol):
             self._transport.sendto(HEADER + b"9No challenge for your address.\n\x00", addr)
             return
         # Otherwise the challenge value itself is not verified.
+        if len(body.rstrip(b"\x00")) > MAX_LINE:
+            return  # as measured: neither run nor answered
         if password != self.password:
             self.bad_passwords += 1
             self._print("Bad rcon_password.\n", addr)
@@ -169,6 +177,11 @@ class GoldSrcSimulator(asyncio.DatagramProtocol):
     def _run(self, command: str) -> str:
         name, _, argument = command.partition(" ")
         argument = argument.strip()
+        if name == "motd":
+            return f"motd:{self.files.get(self.match.values['motdfile'], '')}\n"
+        if name == "motd_write":
+            self.files[self.match.values["motdfile"]] = argument
+            return "Done.\n"
         if name == "status":
             return (
                 f"hostname:  {self.hostname}\n"
@@ -230,6 +243,21 @@ class GoldSrcSimulator(asyncio.DatagramProtocol):
         if name == "echo":
             return f"{argument} \n"
         return ""  # unknown commands print nothing
+
+    def end_match(self) -> None:
+        """The time limit is over: the game's own change to the next map."""
+        value = self.match.values["mapcyclefile"]
+        read, maps, coming = self.cycle
+        if value != read:  # only then the file is read
+            text = self.files.get(value.replace("./", ""), "")
+            maps, coming = [line.split()[0] for line in text.splitlines() if line.strip()], 0
+        self.current_map = maps[coming]
+        self.cycle = (value, maps, (coming + 1) % len(maps))
+
+    def restart_server(self) -> None:
+        self.match.values.update(mapcyclefile="mapcycle.txt", motdfile="motd.txt")
+        self.cycle = ("", [], 0)
+        self.end_match()
 
     def _loading_log(self) -> str:
         lines = [f'L 10/13/2026 - 22:59:38: Loading map "{self.current_map}"\n']

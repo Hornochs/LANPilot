@@ -32,13 +32,17 @@ class MatchCommands:
     chat: str = "Console: {text}\n"
     #: Whether the game has game modes (CS:GO, CS2).
     modes: bool = False
+    #: Whether ``nextlevel`` names the next map (the Source games).
+    steered: bool = False
     values: dict[str, str] = field(default_factory=lambda: dict.fromkeys(LIMITS, "0"))
     #: What the players have read.
     messages: list[str] = field(default_factory=list)
 
     def __post_init__(self) -> None:
+        if self.steered:
+            self.values["nextlevel"] = ""
         if self.modes:
-            self.values.update(game_type="0", game_mode="0")
+            self.values.update(game_type="0", game_mode="0", mp_endmatch_votenextmap="1")
             self.map_loaded()
 
     def run(self, name: str, argument: str) -> str | None:
@@ -49,7 +53,7 @@ class MatchCommands:
         if name not in self.values:
             return None
         if argument:
-            self.values[name] = argument
+            self.values[name] = argument.strip('"')
             return ""
         return self.variable.format(name=name, value=self.values[name])
 
@@ -58,6 +62,9 @@ class MatchCommands:
             mode = (self.values["game_type"], self.values["game_mode"])
             time, rounds = MODE_LIMITS.get(mode, ("0", "15"))
             self.values.update(mp_timelimit=time, mp_maxrounds=rounds)
+            self.values["mp_endmatch_votenextmap"] = "1"
+        if "nextlevel" in self.values:
+            self.values["nextlevel"] = ""
 
 
 def console_commands(line: str) -> list[str]:

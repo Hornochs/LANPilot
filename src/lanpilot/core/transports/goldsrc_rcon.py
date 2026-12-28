@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import asyncio
 import re
+from collections.abc import Sequence
 
 from lanpilot.core.adapters import (
     AuthenticationError,
@@ -37,6 +38,9 @@ MAX_RESPONSE_BYTES = 1024 * 1024
 REFUSED_TEXT = "Bad rcon_password."
 # After a restart the server knows no challenge any more: "No challenge for your address."
 CHALLENGE_REFUSALS = (b"Bad challenge", b"No challenge")
+# The longest "rcon ..." line a server runs. A longer one gets no answer (measured: 509 bytes
+# worked, 511 did not).
+MAX_LINE_BYTES = 509
 CHALLENGE_PATTERN = re.compile(rb"challenge rcon (\d{1,20})")
 
 
@@ -161,6 +165,31 @@ class GoldSrcRcon:
                 return match.group(1).decode()
         raise ProtocolError(M("The server did not send an RCON challenge."))
 
+    async def write_lines(self, command: str, lines: Sequence[str]) -> str:
+        """Run ``command`` with a text of several lines as its argument (``motd_write``). The
+        engine takes real line feeds inside a packet as part of the argument; its own ``\\n``
+        mixes up the letters around it. ``lines`` must not hold anything that ends the command:
+        the caller has checked them."""
+        if any(ch in line for line in lines for ch in '\r\n\x00;"'):
+            raise CommandRejectedError(M("The command is empty or contains a line break."))
+        text = "\n".join(lines)
+        challenge = self._challenge or await self._fetch_challenge()
+        self._challenge = challenge
+        room = MAX_LINE_BYTES - len(self._line(challenge, f"{command} "))
+        if len(text.encode()) > room:
+            raise CommandRejectedError(
+                M(
+                    "The list is too long for this game's remote control ({length} of at most "
+                    "{most} characters). Take out some maps.",
+                    length=len(text.encode()),
+                    most=room,
+                )
+            )
+        return await self._execute(f"{command} {text}")
+
+    def _line(self, challenge: str, command: str) -> bytes:
+        return f'rcon {challenge} "{self._password}" {command}\n'.encode()
+
     async def execute(self, command: str) -> str:
         """Run a console command and return what the server printed.
 
@@ -169,6 +198,9 @@ class GoldSrcRcon:
         """
         if not command.strip() or any(ch in command for ch in "\r\n\x00"):
             raise CommandRejectedError(M("The command is empty or contains a line break."))
+        return await self._execute(command)
+
+    async def _execute(self, command: str) -> str:
         if self._refused:
             # Do not try again: the server bans addresses that keep sending wrong passwords.
             raise AuthenticationError(
@@ -178,8 +210,7 @@ class GoldSrcRcon:
         for attempt in range(2):
             if self._challenge is None:
                 self._challenge = await self._fetch_challenge()
-            line = f'rcon {self._challenge} "{self._password}" {command}\n'
-            packets = await self._exchange(line.encode())
+            packets = await self._exchange(self._line(self._challenge, command))
             text = printed_text(packets)
             if challenge_refused(packets) and attempt == 0:
                 self._challenge = None  # challenges expire; get a new one and retry once

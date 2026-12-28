@@ -33,7 +33,7 @@
 {% endif %}
 {% if maps %}
 <div class="map-list">
-  {% for map in maps %}
+  {% for map, game_types in maps %}
   {% set image = map_image_url(game, map.key) %}
   <section class="map-entry">
     <div class="map-art{% if image %} has-image{% else %} tone-{{ map.key|tone }}{% endif %}">
@@ -41,7 +41,8 @@
       <span>{{ map.label }}</span>
     </div>
     {% set lower = map.key|lower %}
-    <p class="muted">{{ map.key }}{% if map.game_type %} · {{ map.game_type }}{% endif %}
+    <p class="muted">{{ map.key }}{% if game_types|length > 5 %} · {{ _("%(count)s game types", count=game_types|length) }}{% elif game_types %} · {{ game_types|join(", ") }}{% endif %}
+      {%- if not playable(map.key) %} · {{ _("not offered for a map change") }}{% endif %}
       {%- if map.source == manual_source %} · {{ _("added by hand") }}{% endif %}
       {%- if image and providers.get(lower) %} · {{ _("image from %(provider)s", provider=providers[lower]) }}
       {%- elif image and lower not in providers %} · {{ _("image supplied with LANPilot") }}

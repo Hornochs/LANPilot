@@ -101,12 +101,12 @@ def test_new_server_is_polled_and_its_maps_are_stored(site: TestClient, query: Q
     assert "online" in home
     assert "Foundry" in home
     assert "3/6" in home
-    assert query("SELECT count(*), min(source) FROM server_maps") == [(6, "protocol")]
+    assert query("SELECT count(*), min(source) FROM server_maps") == [(9, "protocol")]
 
     page = site.get(f"/servers/{server_id}").text
     assert "Demo server demo.lan:27015" in page
     assert "Deathmatch" in page
-    assert '<optgroup label="Capture the Flag">' in page
+    assert '<optgroup label="Capture the Flag"' in page
     assert "Twin Forts" in page
 
 
@@ -283,7 +283,7 @@ def test_refresh_maps(site: TestClient, query: Query) -> None:
     status, _ = post(site, f"/servers/{server_id}/maps/refresh")
 
     assert status == 303
-    assert query("SELECT count(*) FROM server_maps") == [(6,)]
+    assert query("SELECT count(*) FROM server_maps") == [(9,)]
     assert audit_rows(query, "server.refresh_maps") == [("root", 1, {"server": "Arena"})]
 
 
@@ -323,7 +323,7 @@ def test_action_on_disabled_server_is_refused(site: TestClient, query: Query) ->
 
 def test_viewer_sees_status_but_cannot_act(site: TestClient, query: Query) -> None:
     server_id = add_server(site, query)
-    foundry = map_id(query, server_id, "dm_reactor")
+    foundry = map_id(query, server_id, "dm_foundry")
     switch_user(site, "vera")
 
     page = site.get(f"/servers/{server_id}").text

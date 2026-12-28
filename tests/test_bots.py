@@ -28,7 +28,7 @@ from lanpilot.core.adapters import (
 )
 from lanpilot.core.adapters.registry import AdapterRegistry
 from lanpilot.core.events import EventBus
-from lanpilot.core.runtime import BOT_ERRORS, ServerManager, ServerState
+from lanpilot.core.runtime import ERRORS, ServerManager, ServerState
 from lanpilot.db.engine import create_engine, create_sessionmaker
 from lanpilot.games.demo import DEFAULT_BOTS, DemoAdapter
 from tests.conftest import (
@@ -156,7 +156,7 @@ class Rounds:
         assert runtime is not None
         for _ in range(count):
             await self.manager._poll_once(runtime)
-            await self.manager._check_bots(runtime)
+            await self.manager._check_settings(runtime)
         return list(BotGame.calls)
 
     @property
@@ -292,14 +292,14 @@ async def test_a_server_that_does_not_keep_the_settings_is_left_alone(rounds: Ro
 async def test_errors_end_the_attempts(rounds: Rounds) -> None:
     BotGame.error = CommandRejectedError("not now")
 
-    assert await rounds(BOT_ERRORS + 3) == ["read"] * BOT_ERRORS
+    assert await rounds(ERRORS + 3) == ["read"] * ERRORS
     assert rounds.state.bots_error == "LANPilot could not set the bots: not now"
     assert rounds.state.online  # the status is not affected
 
 
 async def test_a_passing_error_does_no_harm(rounds: Rounds) -> None:
     BotGame.error = ServerUnreachableError("still loading")
-    await rounds(BOT_ERRORS - 1)
+    await rounds(ERRORS - 1)
     BotGame.error = None
 
     assert await rounds(3) == ["read", "set", "read"]
@@ -329,7 +329,7 @@ async def test_a_database_problem_does_not_end_the_polling(
     async def fail(*_: object) -> None:
         raise RuntimeError("database is locked")
 
-    monkeypatch.setattr(rounds.manager, "_record_bots", fail)
+    monkeypatch.setattr(rounds.manager, "_record_check", fail)
 
     assert await rounds(3) == ["read", "set", "read"]
     assert BotGame.bots == WANTED

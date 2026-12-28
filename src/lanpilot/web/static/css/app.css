@@ -262,6 +262,34 @@ table.compact th, table.compact td { padding: 0.3rem 0.5rem; font-size: 0.85rem;
   .server-facts { grid-template-columns: 1fr; }
 }
 
+/* The controls on a server's page: two columns where there is room. */
+.controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.5rem; }
+.controls form + form, .controls form.below { margin-top: 1rem; }
+.controls .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0 1rem; align-items: end; }
+
+@media (max-width: 52rem) {
+  .controls { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Tabs; app.js builds the list. Without JavaScript the panels stand below each other. */
+.tab-list { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; margin-bottom: 0.75rem; border-bottom: 1px solid var(--border); }
+
+.tab-list button {
+  margin: 0 0 -1px;
+  padding: 0.25rem 0 0.5rem;
+  background: none;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  font-size: 1.1rem;
+}
+
+.tab-list button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
+.tab-panel + .tab-panel { margin-top: 1.5rem; }
+[data-tabs-ready] > .tab-panel { margin-top: 0; }
+[data-tabs-ready] > .tab-panel > h2 { display: none; }
+[hidden] { display: none; }
+
 /* Tom Select in the dark theme. The selectors repeat the library's own ones, because its
    stylesheet sets the light colours with that specificity. */
 .ts-wrapper .ts-control,

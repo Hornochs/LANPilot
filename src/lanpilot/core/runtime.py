@@ -11,7 +11,8 @@ import asyncio
 import contextlib
 import logging
 import random
-from collections.abc import Awaitable, Callable
+from abc import ABC, abstractmethod
+from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 from typing import TypeVar
@@ -19,7 +20,7 @@ from typing import TypeVar
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from lanpilot import audit, i18n
-from lanpilot.core import bots, catalog, maps, secrets, servers
+from lanpilot.core import bots, catalog, limits, maps, secrets, servers
 from lanpilot.core.adapters import (
     AdapterError,
     AuthenticationError,
@@ -27,11 +28,13 @@ from lanpilot.core.adapters import (
     BotSettings,
     Capability,
     GameAdapter,
+    Limits,
     MapRef,
     ServerStatus,
 )
 from lanpilot.core.adapters.registry import AdapterRegistry
 from lanpilot.core.events import SERVER_CHANGED, SERVERS_CHANGED, Event, EventBus
+from lanpilot.core.limits import NOTHING_KEPT, KeptLimits
 from lanpilot.core.secrets import SecretBox, SecretError
 from lanpilot.db.base import utcnow
 from lanpilot.db.models import Server
@@ -46,15 +49,15 @@ FIRST_POLL_WAIT_SECONDS = 2.0
 # How long an action waits for the server's lock (held by the poll loop or other actions,
 # each bounded by its own timeout) before it gives up.
 LOCK_WAIT_SECONDS = 30.0
-# Bots. A server may load its own bot settings with a map, so LANPilot looks at them after a
-# map change or restart: with that status and with the next one, because some games (CS:GO)
-# run their configuration while the map loads. It never looks at them with every status:
-# game servers log remote commands, and on some games looking means joining.
-BOT_CHECKS = 2
-OWN_CHANGE_BOT_CHECKS = 3  # the first comes before the server has begun to load
-BOT_ATTEMPTS = 2  # how often settings are set after one occasion before LANPilot gives up
-BOT_ERRORS = 3
-BOTS_TIMEOUT_SECONDS = 15.0
+# Settings LANPilot keeps in place: bots and limits. A server may load its own with a map, so
+# LANPilot looks at them after a map change or restart: with that status and with the next one,
+# because some games (CS:GO) run their configuration while the map loads. It never looks at them
+# with every status: game servers log remote commands, and on some games looking means joining.
+CHECKS = 2
+OWN_CHANGE_CHECKS = 3  # the first comes before the server has begun to load
+ATTEMPTS = 2  # how often settings are set after one occasion before LANPilot gives up
+ERRORS = 3
+SETTINGS_TIMEOUT_SECONDS = 15.0
 INTERNAL_ERROR = M("Internal error while talking to the server; see the LANPilot log.")
 
 
@@ -89,6 +92,14 @@ class ServerState:
     bots_wanted: BotSettings | None = None
     # Why the settings LANPilot keeps are not in place.
     bots_error: str | None = None
+    # The limits the server had when LANPilot last looked, the ones LANPilot keeps in place, and
+    # why those are not in place.
+    limits: Limits | None = None
+    limits_kept: KeptLimits = NOTHING_KEPT
+    limits_error: str | None = None
+    # See the attributes of the same name in GameAdapter.
+    common_game_types: tuple[str, ...] = ()
+    chat_max_length: int = 0
     checked_at: datetime | None = None
     last_seen_at: datetime | None = None
 
@@ -99,6 +110,115 @@ class ServerState:
 
     def can(self, capability: Capability) -> bool:
         return capability in self.capabilities
+
+    @property
+    def keeps_limits(self) -> bool:
+        """Whether an operator set the limits of the game type that runs."""
+        return self.limits is not None and self.limits_kept.keeps(self.limits.game_type)
+
+
+class _KeptSettings(ABC):
+    """One kind of settings LANPilot sets again when the server has others. The state holds what
+    the server has and what it should have."""
+
+    capability: Capability
+    audit_action: str
+    not_kept: str
+
+    @abstractmethod
+    async def read(self, adapter: GameAdapter, state: ServerState) -> ServerState: ...
+
+    @abstractmethod
+    def wanted(self, state: ServerState) -> dict[str, object]:
+        """What should be in place, for the audit log; empty: LANPilot leaves it alone."""
+
+    @abstractmethod
+    def in_place(self, state: ServerState) -> bool: ...
+
+    @abstractmethod
+    async def set_again(self, adapter: GameAdapter, state: ServerState) -> None: ...
+
+    @abstractmethod
+    def failed(self, reason: str) -> str: ...
+
+    @abstractmethod
+    def with_error(self, state: ServerState, error: str | None) -> ServerState: ...
+
+
+class _KeptBots(_KeptSettings):
+    capability = Capability.BOTS
+    audit_action = "server.restore_bots"
+    not_kept = M(
+        "The server does not keep the bot settings. LANPilot tries again after the next map change."
+    )
+
+    async def read(self, adapter: GameAdapter, state: ServerState) -> ServerState:
+        return replace(state, bots=await adapter.read_bots())
+
+    def wanted(self, state: ServerState) -> dict[str, object]:
+        return bots.describe(state.bots_wanted) if state.bots_wanted is not None else {}
+
+    def in_place(self, state: ServerState) -> bool:
+        return state.bots == state.bots_wanted
+
+    async def set_again(self, adapter: GameAdapter, state: ServerState) -> None:
+        if state.bots_wanted is not None:
+            await adapter.set_bots(state.bots_wanted)
+
+    def failed(self, reason: str) -> str:
+        return M("LANPilot could not set the bots: {reason}", reason=reason)
+
+    def with_error(self, state: ServerState, error: str | None) -> ServerState:
+        return replace(state, bots_error=error)
+
+
+class _KeptLimitValues(_KeptSettings):
+    capability = Capability.LIMITS
+    audit_action = "server.restore_limits"
+    not_kept = M(
+        "The server does not keep the limits. LANPilot tries again after the next map change."
+    )
+
+    async def read(self, adapter: GameAdapter, state: ServerState) -> ServerState:
+        return replace(state, limits=await adapter.read_limits())
+
+    @staticmethod
+    def _values(state: ServerState) -> dict[str, int]:
+        return state.limits_kept.wanted(state.limits) if state.limits is not None else {}
+
+    def wanted(self, state: ServerState) -> dict[str, object]:
+        values = self._values(state)
+        if state.limits is None or not values:
+            return {}
+        return {"game_type": state.limits.game_type, **values}
+
+    def in_place(self, state: ServerState) -> bool:
+        return state.limits is not None and limits.in_place(state.limits, self._values(state))
+
+    async def set_again(self, adapter: GameAdapter, state: ServerState) -> None:
+        await adapter.set_limits(self._values(state))
+
+    def failed(self, reason: str) -> str:
+        return M("LANPilot could not set the limits: {reason}", reason=reason)
+
+    def with_error(self, state: ServerState, error: str | None) -> ServerState:
+        return replace(state, limits_error=error)
+
+
+@dataclass
+class Watch:
+    """With how many more statuses to look at one kind of settings, and what happened since the
+    occasion."""
+
+    settings: _KeptSettings
+    checks: int = 0
+    attempts: int = 0
+    errors: int = 0
+
+    def start(self, checks: int) -> None:
+        self.checks = checks
+        self.attempts = 0
+        self.errors = 0
 
 
 @dataclass
@@ -114,16 +234,13 @@ class ServerRuntime:
     maps_loaded: bool = False
     #: The current map that was last checked for an image lookup.
     announced_map: str | None = None
-    #: With how many more statuses to look at the bots, and what happened since the occasion.
-    bot_checks: int = 0
-    bot_attempts: int = 0
-    bot_errors: int = 0
+    bots: Watch = field(default_factory=lambda: Watch(_KeptBots()))
+    limits: Watch = field(default_factory=lambda: Watch(_KeptLimitValues()))
 
-    def look_at_bots(self, checks: int = BOT_CHECKS) -> None:
-        """A map was loaded, or the server is back: the bot settings may have changed."""
-        self.bot_checks = checks
-        self.bot_attempts = 0
-        self.bot_errors = 0
+    def look_at_settings(self, checks: int = CHECKS) -> None:
+        """A map was loaded, or the server is back: its settings may have changed."""
+        self.bots.start(checks)
+        self.limits.start(checks)
 
 
 class ServerManager:
@@ -146,6 +263,8 @@ class ServerManager:
         self._runtimes: dict[int, ServerRuntime] = {}
         #: Called with (adapter id, map) for the current map after every successful poll.
         self.on_map: Callable[[str, MapRef], object] | None = None
+        #: Called with (adapter id, maps) for every map list that was read from a server.
+        self.on_maps: Callable[[str, Sequence[MapRef]], object] | None = None
 
     # --- lifecycle ---------------------------------------------------------------------
 
@@ -201,9 +320,17 @@ class ServerManager:
         runtime.state = replace(
             state,
             capabilities=adapter_class.capabilities,
+            common_game_types=adapter_class.common_game_types,
+            chat_max_length=adapter_class.chat_max_length,
             bot_options=adapter_class.bot_options,
             bots_wanted=bots.load(server.bots, adapter_class.bot_options),
+            limits_kept=(
+                limits.load(server.limits)
+                if Capability.LIMITS in adapter_class.capabilities
+                else NOTHING_KEPT
+            ),
         )
+        runtime.adapter.keep_limits(runtime.state.limits_kept.by_game_type)
         if server.enabled:
             runtime.task = asyncio.create_task(
                 self._poll_loop(runtime), name=f"poll-server-{server.id}"
@@ -305,7 +432,7 @@ class ServerManager:
             runtime.state = replace(runtime.state, control_error=message)
             self._bus.publish(Event(SERVER_CHANGED, server_id))
 
-    # --- bots --------------------------------------------------------------------------
+    # --- bots and limits ----------------------------------------------------------------
 
     def bots_set(self, server_id: int, wanted: BotSettings, current: BotSettings) -> None:
         """An operator set the bots, and the server took it. Called inside the operation, so
@@ -323,87 +450,101 @@ class ServerManager:
         if runtime is None:
             return
         if wanted is not None:
-            runtime.look_at_bots()  # a map may have been loading when they were set
+            runtime.bots.start(CHECKS)  # a map may have been loading when they were set
         state = replace(runtime.state, bots_wanted=wanted, bots_error=None)
         runtime.state = replace(state, bots=current) if current is not None else state
+        self._bus.publish(Event(SERVER_CHANGED, server_id))
+
+    def limits_decided(self, server_id: int, kept: KeptLimits, current: Limits | None) -> None:
+        """An operator set the limits of a game type, or left them to the server again. Called
+        inside the operation, like :meth:`bots_set`."""
+        runtime = self._runtimes.get(server_id)
+        if runtime is None:
+            return
+        runtime.limits.start(CHECKS)
+        if runtime.adapter is not None:
+            runtime.adapter.keep_limits(kept.by_game_type)
+        state = replace(runtime.state, limits_kept=kept, limits_error=None)
+        runtime.state = replace(state, limits=current) if current is not None else state
         self._bus.publish(Event(SERVER_CHANGED, server_id))
 
     def map_loads(self, server_id: int) -> None:
         """LANPilot has made the server load a map, maybe the same one again."""
         runtime = self._runtimes.get(server_id)
         if runtime is not None:
-            runtime.look_at_bots(OWN_CHANGE_BOT_CHECKS)
+            runtime.look_at_settings(OWN_CHANGE_CHECKS)
 
-    async def _check_bots(self, runtime: ServerRuntime) -> None:
-        """After an occasion: read the bot settings, and set the ones LANPilot keeps in place
-        again if the server has others."""
-        adapter = runtime.adapter
+    async def _check_settings(self, runtime: ServerRuntime) -> None:
+        for watch in (runtime.bots, runtime.limits):
+            await self._check(runtime, watch)
+
+    async def _check(self, runtime: ServerRuntime, watch: Watch) -> None:
+        """After an occasion: read one kind of settings, and set the ones LANPilot keeps in
+        place again if the server has others."""
+        adapter, settings = runtime.adapter, watch.settings
         if (
-            not runtime.bot_checks
+            not watch.checks
             or not runtime.state.online
             or adapter is None
-            or not adapter.supports(Capability.BOTS)
+            or not adapter.supports(settings.capability)
         ):
             return
         before = runtime.state
         set_again = False
         error: str | None = None
         try:
-            async with runtime.lock, asyncio.timeout(BOTS_TIMEOUT_SECONDS):
-                wanted = runtime.state.bots_wanted  # an operator may just have changed it
-                current = await adapter.read_bots()
-                runtime.state = replace(runtime.state, bots=current)
-                if wanted is None or current == wanted:
-                    runtime.bot_checks -= 1
-                    runtime.state = replace(runtime.state, bots_error=None)
-                elif runtime.bot_attempts < BOT_ATTEMPTS:
-                    runtime.bot_attempts += 1
-                    runtime.bot_checks = max(1, runtime.bot_checks - 1)
-                    await adapter.set_bots(wanted)
+            async with runtime.lock, asyncio.timeout(SETTINGS_TIMEOUT_SECONDS):
+                # What is wanted comes from the state now: an operator may just have changed it.
+                runtime.state = await settings.read(adapter, runtime.state)
+                if not settings.wanted(runtime.state) or settings.in_place(runtime.state):
+                    watch.checks -= 1
+                    runtime.state = settings.with_error(runtime.state, None)
+                elif watch.attempts < ATTEMPTS:
+                    watch.attempts += 1
+                    watch.checks = max(1, watch.checks - 1)
+                    await settings.set_again(adapter, runtime.state)
                     set_again = True
                 else:
-                    error = M(
-                        "The server does not keep the bot settings. LANPilot tries again after "
-                        "the next map change."
-                    )
+                    error = settings.not_kept
         except AuthenticationError as exc:
             # The transports do not send a refused password again, and this does not ask twice.
-            runtime.bot_checks = 0
+            watch.checks = 0
             runtime.state = replace(runtime.state, control_error=i18n.message_of(exc))
         except (AdapterError, TimeoutError) as exc:
-            runtime.bot_errors += 1
-            if runtime.bot_errors >= BOT_ERRORS:
-                reason = (
+            watch.errors += 1
+            if watch.errors >= ERRORS:
+                error = settings.failed(
                     M("The server did not answer in time.")
                     if isinstance(exc, TimeoutError)
                     else i18n.message_of(exc)
                 )
-                error = M("LANPilot could not set the bots: {reason}", reason=reason)
         except Exception:
-            logger.exception("checking the bots of server %s failed", before.server_id)
+            logger.exception(
+                "checking the %s of server %s failed", settings.capability, before.server_id
+            )
             error = INTERNAL_ERROR
-        wanted = runtime.state.bots_wanted
+        wanted = settings.wanted(runtime.state)
         if error is not None:
-            runtime.bot_checks = 0  # until the next occasion
+            watch.checks = 0  # until the next occasion
             # No word about it if LANPilot only looked.
-            runtime.state = replace(runtime.state, bots_error=error if wanted else None)
+            runtime.state = settings.with_error(runtime.state, error if wanted else None)
         self._publish_if_changed(before, runtime.state)
-        if wanted is not None and (set_again or error is not None):
+        if wanted and (set_again or error is not None):
             try:
-                await self._record_bots(runtime, wanted, error)
+                await self._record_check(runtime, settings.audit_action, wanted, error)
             except Exception:  # e.g. a locked database; it must not end the polling
                 logger.exception("the audit entry for server %s was not written", before.server_id)
 
-    async def _record_bots(
-        self, runtime: ServerRuntime, wanted: BotSettings, error: str | None
+    async def _record_check(
+        self, runtime: ServerRuntime, action: str, wanted: dict[str, object], error: str | None
     ) -> None:
-        detail: dict[str, object] = {"server": runtime.state.name, **bots.describe(wanted)}
+        detail: dict[str, object] = {"server": runtime.state.name, **wanted}
         if error is not None:
             detail["error"] = str(error)
         async with self._sessionmaker() as db:
             audit.record(
                 db,
-                action="server.restore_bots",
+                action=action,
                 actor_name=audit.AUTOMATIC_ACTOR,
                 target_type="server",
                 target_id=runtime.state.server_id,
@@ -419,7 +560,7 @@ class ServerManager:
             await self._poll_once(runtime)
             runtime.first_poll_done.set()
             runtime.polled.set()
-            await self._check_bots(runtime)
+            await self._check_settings(runtime)
             # Back off while a server is down, and spread the polls of many servers out.
             factor = min(2**runtime.failures, MAX_BACKOFF_FACTOR) if runtime.failures else 1
             delay = self._interval * factor * random.uniform(0.9, 1.1)  # noqa: S311 - jitter
@@ -453,7 +594,7 @@ class ServerManager:
             if status.map is not None:
                 status = replace(status, map=catalog.load().named(previous.adapter_id, status.map))
             if not previous.online or _level(previous.status) != _level(status):
-                runtime.look_at_bots()
+                runtime.look_at_settings()
             # Not based on ``previous``: an action may have changed the state meanwhile.
             runtime.state = replace(
                 runtime.state,
@@ -486,9 +627,17 @@ class ServerManager:
         adapter_id = runtime.state.adapter_id
         if catalog.load().name(adapter_id, current.key) is None:
             async with self._sessionmaker() as db:
-                if await maps.find_map(db, runtime.state.server_id, current.key) is None:
+                if (
+                    await maps.find_map(db, runtime.state.server_id, current.key, any_case=True)
+                    is None
+                ):
                     return
         self.on_map(adapter_id, current)
+
+    def maps_read(self, adapter_id: str, reported: Sequence[MapRef]) -> None:
+        """A server's map list was read and stored: images for its maps are welcome."""
+        if self.on_maps is not None:
+            self.on_maps(adapter_id, reported)
 
     async def _load_maps(self, runtime: ServerRuntime) -> None:
         """Fetch the map list once after a server first answers. This also reveals whether
@@ -518,6 +667,7 @@ class ServerManager:
         else:
             runtime.state = replace(runtime.state, control_error=None)
             runtime.announced_map = None  # the list changed: check the current map again
+            self.maps_read(runtime.state.adapter_id, reported)
             # Adapters may learn from the map list (e.g. the names of game types); ask for
             # the status again right away, so pages do not wait a whole interval for that.
             runtime.wake.set()

@@ -557,15 +557,21 @@ async def test_old_misses_are_asked_again(lookups: Any) -> None:
     assert len(source.asked) == 2
 
 
-async def test_not_found_is_forgotten_at_start_up(lookups: Any) -> None:
+async def test_not_found_is_forgotten_once_there_are_new_ways_to_look(lookups: Any) -> None:
     factory, sessionmaker, _ = lookups
     lookup = factory({"a": FixedSource("a", None)})
     await lookup.lookup(FakeFetcher(), wanted("aim_one"))
     async with sessionmaker() as db:
         await image_lookup.remember_miss(db, "cs16", "aim_two", "removed")
         await db.commit()
-        assert await image_lookup.forget_not_found(db) == 1
+        registry = load_registry()
+        assert await image_lookup.forget_not_found(db, registry, ["a"]) == 1
         assert list(await image_lookup.misses(db, "cs16")) == ["aim_two"]
+
+        await image_lookup.remember_miss(db, "cs16", "aim_one", "not_found")
+        await db.commit()
+        assert await image_lookup.forget_not_found(db, registry, ["a"]) == 0  # a mere restart
+        assert await image_lookup.forget_not_found(db, registry, ["a", "b"]) == 1
 
 
 async def test_unreachable_sources_are_not_remembered_as_misses(lookups: Any) -> None:
@@ -599,6 +605,28 @@ async def test_queue_finds_images_in_the_background(lookups: Any) -> None:
 
     assert index.filename("cs16", "aim_one") is not None
     assert not lookup.want("cs16", MapRef("aim_one"))  # has an image now
+
+
+async def test_the_current_map_goes_before_the_maps_of_a_list(lookups: Any) -> None:
+    factory, _, _ = lookups
+    source = FixedSource("a", None)
+    lookup = factory({"a": source})
+    lookup._fetcher = lambda hosts: FakeFetcher()
+    maps = [MapRef(name) for name in ("aim_1", "aim_2", "aim_3", "c1a0d", "test_box")]
+
+    assert lookup.want_listed("hldm", maps) == 3  # not the campaign and test maps
+    assert lookup.want_listed("nosuchgame", maps) == 0
+    assert lookup.want("hldm", MapRef("aim_3"))  # moves to the front
+    assert not lookup.want("hldm", MapRef("aim_3"), Reach.BACKGROUND)
+    lookup.start()
+    try:
+        async with asyncio.timeout(5):
+            while lookup._queued:  # noqa: ASYNC110 - nothing signals "not found"
+                await asyncio.sleep(0.01)
+    finally:
+        await lookup.stop()
+
+    assert source.asked == ["aim_3", "aim_1", "aim_2"]
 
 
 async def test_poll_does_not_queue_a_map_without_image_again_and_again(lookups: Any) -> None:
@@ -672,8 +700,46 @@ def test_current_map_gets_an_image_automatically(
     assert query("SELECT map_key, provider, width FROM map_images") == [
         ("de_dust2", "gametracker", 160)
     ]
-    # Stock map: GameBanana was not asked, only GameTracker.
-    assert [url for fetcher in fetchers for url in fetcher.requests] == [gametracker]
+    # Before the other maps of the list. Stock map: GameBanana was not asked, only GameTracker.
+    assert next(url for fetcher in fetchers for url in fetcher.requests) == gametracker
+
+
+def test_the_other_maps_of_the_list_follow(
+    background_server: GoldSrcSimulator,  # noqa: F811 - fixture
+    make_client: ClientFactory,
+    make_user: UserFactory,
+    query: Query,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    base = "https://image.gametracker.com/images/maps/160x120/cs"
+    background_server.maps += ["test_hardware", "c1a0"]  # nobody plays these
+    fetchers: list[FakeFetcher] = []
+
+    def fake_fetcher(hosts: frozenset[str]) -> FakeFetcher:
+        fetchers.append(FakeFetcher({f"{base}/de_inferno.jpg": png(160, 120)}))
+        return fetchers[-1]
+
+    monkeypatch.setattr(image_sources, "Fetcher", fake_fetcher)
+    monkeypatch.setattr(image_lookup, "PAUSE_SECONDS", 0)
+    make_user("root", Role.ADMIN)
+    client: TestClient = make_client(LANPILOT_IMAGES__ONLINE="true")
+    sign_in(client, "root")
+    client.post(
+        "/admin/servers/new",
+        data={
+            "adapter": "cs16",
+            "name": "CS Arena",
+            "enabled": "1",
+            "c_host": "127.0.0.1",
+            "c_port": str(background_server.port),
+            "c_rcon_password": PASSWORD,
+            "csrf_token": csrf_token(client),
+        },
+    )
+    deadline = time.monotonic() + 15
+    while not query("SELECT 1 FROM map_images WHERE map_key = 'de_inferno'"):
+        assert time.monotonic() < deadline, "no image appeared"
+        time.sleep(0.1)
 
 
 def test_a_current_map_the_server_does_not_list_is_not_looked_up(
@@ -723,8 +789,9 @@ def test_a_current_map_the_server_does_not_list_is_not_looked_up(
         time.sleep(0.1)
     time.sleep(0.5)
 
-    assert [url for fetcher in fetchers for url in fetcher.requests] == []
-    assert query("SELECT map_key FROM map_image_misses") == []
+    # Only the maps of the server's list were asked for.
+    assert not [url for item in fetchers for url in item.requests if "fy_invented" in url]
+    assert query("SELECT 1 FROM map_image_misses WHERE map_key LIKE 'fy_invented%'") == []
 
 
 def test_admin_page_offers_online_lookup(
@@ -846,7 +913,10 @@ def test_prefetch_command(
     while not query("SELECT id FROM server_maps"):
         assert time.monotonic() < deadline
         time.sleep(0.1)
-    [(map_count,)] = query("SELECT count(*) FROM server_maps")
+    # Every map once, whatever its game types, and none that nobody plays.
+    [(map_count,)] = query(
+        "SELECT count(DISTINCT key) FROM server_maps WHERE key NOT LIKE 'test_%'"
+    )
 
     for name, value in base_env.items():
         monkeypatch.setenv(name, value)

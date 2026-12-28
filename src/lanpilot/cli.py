@@ -256,23 +256,24 @@ def _cmd_images_prefetch(args: argparse.Namespace) -> int:
         try:
             async with sessionmaker() as db:
                 await index.load(db)
-                work = []
+                work: dict[tuple[str, str], image_lookup.Wanted] = {}
                 for server in await servers.list_servers(db):
                     adapter = registry.get(server.adapter_id)
                     if adapter is None or (args.server is not None and server.id != args.server):
                         continue
                     for row in await maps.list_maps(db, server.id):
-                        ref = maps.to_ref(row)
-                        work.append(
-                            image_lookup.Wanted(
-                                adapter.id,
-                                adapter.image_lookup,
-                                ref,
-                                image_lookup.Reach.MISSING,
-                            )
+                        if not adapter.playable(row.key):
+                            continue
+                        wanted = image_lookup.Wanted(
+                            adapter.id,
+                            adapter.image_lookup,
+                            maps.to_ref(row),
+                            image_lookup.Reach.MISSING,
                         )
+                        # Once per map, however many servers and game types have it.
+                        work.setdefault(wanted.key, wanted)
             async with lookup.open_fetcher() as fetcher:
-                for number, wanted in enumerate(work, start=1):
+                for number, wanted in enumerate(work.values(), start=1):
                     outcome = await lookup.lookup(fetcher, wanted)
                     outcomes[outcome] += 1
                     if outcome is not image_lookup.Outcome.SKIPPED:

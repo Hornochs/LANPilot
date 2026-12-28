@@ -73,7 +73,8 @@ async def _page(
     context = {
         "server": server,
         "game": adapter.id,
-        "maps": await maps.list_maps(db, server.id),
+        "maps": maps.merged(await maps.list_maps(db, server.id)),
+        "playable": adapter.playable,
         # Where each stored image came from, by lower-case map key, as a name to show. A map
         # with an image that is not in here shows the one LANPilot brings along.
         "providers": {

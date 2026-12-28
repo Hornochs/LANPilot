@@ -945,7 +945,7 @@ def test_a_toxikk_server_in_the_web_interface(
     [(server_id,)] = query("SELECT id FROM servers")
     assert query("SELECT count(*) FROM server_maps") == [(5,)]
     page = client.get(f"/servers/{server_id}").text
-    assert '<optgroup label="Squad Assault">' in page and "Foundation" in page
+    assert '<optgroup label="Squad Assault"' in page and "Foundation" in page
     assert "Anna" in client.get(f"/servers/{server_id}/players").text
 
     [(target,)] = query("SELECT id FROM server_maps WHERE key = 'CC-Citadel'")

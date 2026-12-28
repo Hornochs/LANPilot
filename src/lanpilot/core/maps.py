@@ -8,9 +8,10 @@ entries are bounded and filtered before they are stored.
 from __future__ import annotations
 
 import json
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
+from dataclasses import dataclass, field
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from lanpilot.core import catalog
@@ -26,6 +27,50 @@ MAX_NAME_LENGTH = 200
 MAX_GAME_TYPE_LENGTH = 100
 MAX_EXTRA_ITEMS = 8
 MAX_EXTRA_VALUE_LENGTH = 200
+
+
+@dataclass
+class Choice:
+    """The maps of a server, sorted for the two ways of choosing one."""
+
+    #: The game types to choose from; empty: this game has none.
+    game_types: list[str] = field(default_factory=list)
+    #: The one that runs, if it is among them.
+    current: str | None = None
+    #: What can be loaded without changing the game type, every map once.
+    here: list[ServerMap] = field(default_factory=list)
+    #: Game type -> its own maps; "": the maps that go with each of ``common_game_types``.
+    by_game_type: dict[str, list[ServerMap]] = field(default_factory=dict)
+
+    @property
+    def any(self) -> bool:
+        return bool(self.here or self.by_game_type)
+
+
+def choose(
+    rows: Iterable[ServerMap],
+    running: str | None,
+    common_game_types: Sequence[str] = (),
+    playable: Callable[[str], bool] = lambda key: True,
+) -> Choice:
+    """Sort the maps by game type. Maps nobody plays are left out."""
+    choice = Choice()
+    for row in rows:
+        if playable(row.key):
+            choice.by_game_type.setdefault(row.game_type, []).append(row)
+    own = [name for name in choice.by_game_type if name]
+    if own or common_game_types:
+        choice.game_types = [*common_game_types, *(n for n in own if n not in common_game_types)]
+    if running in choice.game_types:
+        choice.current = running
+    if choice.current is not None or not choice.game_types:
+        here = [
+            *choice.by_game_type.get(choice.current or "", []),
+            *choice.by_game_type.get("", []),
+        ]
+        choice.here = list({row.key: row for row in reversed(here)}.values())
+        choice.here.sort(key=lambda row: row.label.lower())
+    return choice
 
 
 def _printable(text: str) -> bool:
@@ -101,8 +146,13 @@ async def replace_reported(
     return len(maps)
 
 
-async def find_map(db: AsyncSession, server_id: int, key: str) -> ServerMap | None:
-    query = select(ServerMap).where(ServerMap.server_id == server_id, ServerMap.key == key)
+async def find_map(
+    db: AsyncSession, server_id: int, key: str, *, any_case: bool = False
+) -> ServerMap | None:
+    """A map of the server by its key. ``any_case``: some servers report the running map in
+    another spelling than they list it (Day of Defeat: Source: ``dod_Anzio``, ``dod_anzio``)."""
+    matches = func.lower(ServerMap.key) == key.lower() if any_case else ServerMap.key == key
+    query = select(ServerMap).where(ServerMap.server_id == server_id, matches)
     return (await db.execute(query)).scalars().first()
 
 
@@ -135,6 +185,16 @@ async def list_maps(db: AsyncSession, server_id: int) -> Sequence[ServerMap]:
         .order_by(ServerMap.game_type, ServerMap.name, ServerMap.key)
     )
     return (await db.execute(query)).scalars().all()
+
+
+def merged(rows: Iterable[ServerMap]) -> list[tuple[ServerMap, list[str]]]:
+    """Every map once, whatever its spelling, with the game types it is listed for."""
+    found: dict[str, tuple[ServerMap, list[str]]] = {}
+    for row in rows:
+        _, game_types = found.setdefault(row.key.lower(), (row, []))
+        if row.game_type:
+            game_types.append(row.game_type)
+    return sorted(found.values(), key=lambda item: item[0].label.lower())
 
 
 async def count_maps(db: AsyncSession, server_id: int) -> int:

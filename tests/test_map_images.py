@@ -183,7 +183,8 @@ def test_images_are_listed_on_the_management_page(site: TestClient, query: Query
     page = site.get(f"/admin/servers/{server_id}/maps").text
 
     assert page.count("<img") == 1
-    assert page.count("Upload image") == 5
+    assert page.count("Upload image") == 6
+    assert "Deathmatch, Team Deathmatch" in page  # one entry per map
     assert page.count("Replace image") == 1
     assert "Twin Forts" in page
 

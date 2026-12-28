@@ -501,7 +501,7 @@ def test_eldewrito_server_in_the_web_interface(
     card = client.get(f"/servers/{server_id}/card").text
     assert "ElDewrito" in card and "Guardian" in card
     page = client.get(f"/servers/{server_id}").text
-    assert '<optgroup label="Team Slayer">' in page and "Last Resort" in page
+    assert '<optgroup label="Team Slayer"' in page and "Last Resort" in page
 
     [(target,)] = query(
         "SELECT id FROM server_maps WHERE key = 'zanzibar' AND game_type = 'Team Slayer'"

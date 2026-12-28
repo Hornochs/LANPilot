@@ -18,26 +18,10 @@ from pydantic import Field, SecretStr
 
 from lanpilot.core.adapters import BotMode, BotOptions, Capability, DiscoveredServer
 from lanpilot.core.transports.uweb import read_page
-from lanpilot.games.unreal.common import (
-    BOT_LEVELS,
-    bot_level,
-    query_info,
-    query_status,
-    whole_number,
-)
+from lanpilot.games.unreal.common import BOT_LEVELS, bot_level
 from lanpilot.games.unreal.discovery import discover_ut99
-from lanpilot.games.unreal.limits import (
-    CAPTURE_LIMIT,
-    FRAG_LIMIT,
-    LIVES,
-    SCORE_LIMIT,
-    TIME_LIMIT,
-    UrlLimit,
-)
 from lanpilot.games.unreal.webadmin import ROOT, WebAdminAdapter, WebAdminConnection
 from lanpilot.i18n import M
-
-_TIME = UrlLimit(TIME_LIMIT, "TimeLimit")
 
 
 class UT99Connection(WebAdminConnection):
@@ -82,15 +66,6 @@ class UT99Adapter(WebAdminAdapter):
     }
     map_extension = ".unr"
     # Bots have neither box: UT99's WebAdmin cannot remove them. A ban is by IP address.
-    url_limits: ClassVar[Mapping[str, tuple[UrlLimit, ...]]] = {
-        "DeathMatchPlus": (_TIME, UrlLimit(FRAG_LIMIT, "FragLimit")),
-        "LastManStanding": (_TIME, UrlLimit(LIVES, "FragLimit")),
-        "TeamGamePlus": (_TIME, UrlLimit(SCORE_LIMIT, "GoalTeamScore")),
-        "CTFGame": (_TIME, UrlLimit(CAPTURE_LIMIT, "GoalTeamScore")),
-        "Domination": (_TIME, UrlLimit(SCORE_LIMIT, "GoalTeamScore")),
-        # Assault takes its time from the map.
-    }
-    limit_option_names = ("TimeLimit",)
     kick_box = ("KickPlayer", "kick")
     ban_box = ("BanPlayer", "ban")
     bot_options = BotOptions(
@@ -108,26 +83,6 @@ class UT99Adapter(WebAdminAdapter):
         cls, networks: Sequence[IPv4Network], wait: float
     ) -> Sequence[DiscoveredServer]:
         return await discover_ut99(cls.id, networks, wait)
-
-    async def _url_limits(self) -> tuple[str, Sequence[UrlLimit], Mapping[str, int | None]]:
-        info = await query_info(self._host, self._query_port)
-        game_class = info.get("gametype", "")
-        limits = self.url_limits.get(game_class, ())
-        running = {item.field.key: whole_number(info.get(item.option.lower())) for item in limits}
-        return self._label_of(game_class), limits, running
-
-    async def _complete(self, game_class: str, options: dict[str, str]) -> dict[str, str]:
-        # UT99 takes an empty option for none, so the last value would stay. The server's own
-        # one is the default of the class, which comes from its ini file.
-        complete = {}
-        for name, value in options.items():
-            own = whole_number(await self._default(game_class, name)) if not value else None
-            if value or own is not None:
-                complete[name] = value or f"{own:d}"
-        return complete
-
-    async def _default(self, game_class: str, name: str) -> str:
-        return (await self.console(f"get {game_class} {name}")).strip()
 
     async def _travel(self, game_class: str, name: str, options: str) -> None:
         self._expect_wait(
@@ -157,11 +112,5 @@ class UT99Adapter(WebAdminAdapter):
         await self._run(f"set Botpack.ChallengeBotInfo Difficulty {level}")
 
     async def _reload(self) -> None:
-        game_class = await self._current_class()
-        if limits := await self._limits_for(game_class):
-            current = (await query_status(self._host, self._query_port)).map
-            if current is not None:
-                await self._travel(game_class, current.key, limits)
-                return
         # Requesting this page restarts the current map; it is a link, not a form.
         self._expect_wait(await self._web.get(f"{ROOT}/current_restart"))

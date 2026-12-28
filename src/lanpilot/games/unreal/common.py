@@ -50,8 +50,14 @@ def valid_options(options: str) -> bool:
     return all(key in ALLOWED_OPTIONS for key in keys)
 
 
-async def query_info(host: str, port: int) -> dict[str, str]:
-    """The answer of the GameSpy query, which needs no password; keys in lower case."""
+async def query_status(
+    host: str, port: int, game_names: Mapping[str, str] | None = None
+) -> ServerStatus:
+    """Status from the GameSpy query, which needs no password.
+
+    ``game_names`` maps the lower-case short class name the query reports ("xdeathmatch")
+    to the name users know ("DeathMatch").
+    """
     try:
         # opengsq's timeout is per packet; a server that keeps sending would extend it.
         async with asyncio.timeout(QUERY_TIMEOUT_SECONDS):
@@ -60,18 +66,8 @@ async def query_info(host: str, port: int) -> dict[str, str]:
         raise ServerUnreachableError(M("The server did not answer the status query.")) from exc
     except Exception as exc:
         raise ProtocolError(M("The server's status answer could not be read.")) from exc
-    return {str(key).lower(): str(value) for key, value in dict(status.info).items()}
+    info = {str(key).lower(): str(value) for key, value in dict(status.info).items()}
 
-
-async def query_status(
-    host: str, port: int, game_names: Mapping[str, str] | None = None
-) -> ServerStatus:
-    """Status from the GameSpy query.
-
-    ``game_names`` maps the lower-case short class name the query reports ("xdeathmatch")
-    to the name users know ("DeathMatch").
-    """
-    info = await query_info(host, port)
     current = info.get("mapname", "")
     title = info.get("maptitle", "").strip()
     game = info.get("gametype", "")

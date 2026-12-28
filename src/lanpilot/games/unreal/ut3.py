@@ -69,15 +69,6 @@ from lanpilot.games.unreal.common import (
     valid_options,
 )
 from lanpilot.games.unreal.discovery import discover_ut3
-from lanpilot.games.unreal.limits import (
-    CAPTURE_LIMIT,
-    FRAG_LIMIT,
-    SCORE_LIMIT,
-    TIME_LIMIT,
-    UrlLimit,
-    UrlLimits,
-    as_url,
-)
 from lanpilot.i18n import M
 
 ROOT = "/ServerAdmin"
@@ -88,20 +79,6 @@ LABEL_TITLE = re.compile(r".*\(([^()]{1,100})\)\s*")
 PLAYERS = re.compile(r"(\d{1,4})\s*\((\d{1,4})\)")
 LINK_SETUP = re.compile(r"\?LinkSetup=[^?]*", re.IGNORECASE)
 BOT_URL_OPTIONS = re.compile(r"\?(?:NumPlay|Difficulty)=[^?]*", re.IGNORECASE)
-LIMIT_URL_OPTIONS = re.compile(r"\?(?:TimeLimit|GoalScore)=[^?]*", re.IGNORECASE)
-_TIME = UrlLimit(TIME_LIMIT, "TimeLimit")
-_FRAGS = UrlLimit(FRAG_LIMIT, "GoalScore")
-_CAPTURES = UrlLimit(CAPTURE_LIMIT, "GoalScore")
-_SCORE = UrlLimit(SCORE_LIMIT, "GoalScore")
-# The limits of each game type, by its class without the package.
-URL_LIMITS: Mapping[str, tuple[UrlLimit, ...]] = {
-    "UTDeathmatch": (_TIME, _FRAGS),
-    "UTDuelGame": (_TIME, _FRAGS),
-    "UTTeamGame": (_TIME, _SCORE),
-    "UTCTFGame_Content": (_TIME, _CAPTURES),
-    "UTVehicleCTFGame_Content": (_TIME, _CAPTURES),
-    "UTOnslaughtGame_Content": (_TIME, _SCORE),
-}
 MOST_PLAYERS = 32  # the game's limit for NumPlay
 BOTS_AT_ONCE = 9  # AddBots brings no more; the next one goes on
 CHANGING = "changing the current game"
@@ -134,7 +111,7 @@ class UT3Connection(ConnectionSettings):
     )
 
 
-class UT3Adapter(UrlLimits, GameAdapter):
+class UT3Adapter(GameAdapter):
     id = "ut3"
     name = "Unreal Tournament 3"
     family = "unreal"
@@ -150,7 +127,6 @@ class UT3Adapter(UrlLimits, GameAdapter):
             Capability.CONSOLE,
             Capability.DISCOVER,
             Capability.BOTS,
-            Capability.LIMITS,
             Capability.CHAT,
         }
     )
@@ -379,18 +355,7 @@ class UT3Adapter(UrlLimits, GameAdapter):
     def forget_bots(self) -> None:
         self._bots = None
 
-    # --- limits and chat ---------------------------------------------------------------
-
-    async def _url_limits(self) -> tuple[str, Sequence[UrlLimit], Mapping[str, int | None]]:
-        page = await self._get(f"{ROOT}/current")
-        game = page.definitions.get("Game type")
-        if not game:
-            raise ProtocolError(M("The WebAdmin did not tell which game type is running."))
-        limits = URL_LIMITS.get(game[-1].rpartition(".")[2], ())
-        running = {
-            item.field.key: parse_count(await self._game_value(item.option)) for item in limits
-        }
-        return self._game_names.get(game[-1], game[0]), limits, running
+    # --- chat --------------------------------------------------------------------------
 
     async def say(self, message: str) -> None:
         await self.console(f"say {message}")
@@ -473,14 +438,6 @@ class UT3Adapter(UrlLimits, GameAdapter):
         if self._bots is not None:
             bots = f"?NumPlay={max(1, self._bots.count)}?Difficulty={self._bots.level}"
             extra = BOT_URL_OPTIONS.sub("", extra) + bots
-        short = game_class.rpartition(".")[2]
-        limits = self._limit_options(
-            self._game_names.get(game_class, short), URL_LIMITS.get(short, ())
-        )
-        if limits:
-            # The new address starts from what is here, so a left out option is gone.
-            extra = LIMIT_URL_OPTIONS.sub("", extra)
-            extra += as_url({name: value for name, value in limits.items() if value})
         fields = {
             "gametype": game_class,
             "map": name + options,

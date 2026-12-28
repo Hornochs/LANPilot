@@ -37,6 +37,8 @@ from lanpilot.games.unreal.limits import (
     SCORE_LIMIT,
     TIME_LIMIT,
     UrlLimit,
+    UrlLimits,
+    as_url,
 )
 from lanpilot.games.unreal.webadmin import ROOT, WebAdminAdapter, WebAdminConnection
 from lanpilot.i18n import M
@@ -92,15 +94,16 @@ class UT2004Connection(WebAdminConnection):
     )
 
 
-class UT2004Adapter(WebAdminAdapter):
+class UT2004Adapter(UrlLimits, WebAdminAdapter):
     id = "ut2004"
     name = "Unreal Tournament 2004"
     connection_schema = UT2004Connection
-    capabilities = WebAdminAdapter.capabilities | {Capability.DISCOVER}
+    capabilities = WebAdminAdapter.capabilities | {Capability.DISCOVER, Capability.LIMITS}
     image_lookup: ClassVar[Mapping[str, str]] = {
         "unreal_archive": "Unreal Tournament 2004",
         "liandri": "Unreal Tournament 2004",
     }
+    #: The limits of each game type, by its class without the package. Others offer none.
     url_limits: ClassVar[Mapping[str, tuple[UrlLimit, ...]]] = {
         "xDeathMatch": (_TIME, UrlLimit(FRAG_LIMIT, "GoalScore")),
         "xTeamGame": (_TIME, _SCORE),
@@ -141,7 +144,14 @@ class UT2004Adapter(WebAdminAdapter):
             running[item.field.key] = whole_number(running_value(answer, item.option))
         return self._label_of(game_class), limits, running
 
+    def _label_of(self, game_class: str) -> str:
+        """The name of a game type as the status reports it."""
+        short = game_class.rpartition(".")[2]
+        return self._game_names.get(short.lower(), short)
+
     async def _travel(self, game_class: str, name: str, options: str) -> None:
+        limits = self.url_limits.get(game_class.rpartition(".")[2], ())
+        options += as_url(self._limit_options(self._label_of(game_class), limits))
         # The restart page's form loads the map with this game type. The rule overrides it
         # may offer as checkboxes ("Restart Conflicts") are left out, so the running values
         # stay as they are.
@@ -184,4 +194,4 @@ class UT2004Adapter(WebAdminAdapter):
             raise ProtocolError(M("The WebAdmin did not tell which game is running."))
         name, options = split_options(current)
         self._check(game_class, name, options)
-        await self._travel(game_class, name, options + await self._limits_for(game_class))
+        await self._travel(game_class, name, options)

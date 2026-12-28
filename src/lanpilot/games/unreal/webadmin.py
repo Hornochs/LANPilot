@@ -25,7 +25,7 @@ from __future__ import annotations
 
 import re
 from collections import Counter
-from collections.abc import Mapping, Sequence
+from collections.abc import Sequence
 from typing import ClassVar
 
 from pydantic import Field, SecretStr
@@ -64,7 +64,6 @@ from lanpilot.games.unreal.common import (
     split_options,
     valid_options,
 )
-from lanpilot.games.unreal.limits import UrlLimit, UrlLimits, as_url
 from lanpilot.i18n import M
 
 ROOT = "/ServerAdmin"
@@ -80,7 +79,7 @@ class WebAdminConnection(ConnectionSettings):
     password: SecretStr = Field(title=M("WebAdmin password"))
 
 
-class WebAdminAdapter(UrlLimits, GameAdapter):
+class WebAdminAdapter(GameAdapter):
     """Not registered itself."""
 
     family = "unreal"
@@ -95,7 +94,6 @@ class WebAdminAdapter(UrlLimits, GameAdapter):
             Capability.BAN,
             Capability.CONSOLE,
             Capability.BOTS,
-            Capability.LIMITS,
             Capability.CHAT,
         }
     )
@@ -104,8 +102,6 @@ class WebAdminAdapter(UrlLimits, GameAdapter):
     #: The player page's checkboxes: name prefix (followed by the player id) and value.
     kick_box: ClassVar[tuple[str, str]] = ("", "")
     ban_box: ClassVar[tuple[str, str]] = ("", "")
-    #: The limits of each game type, by its class without the package. Others offer none.
-    url_limits: ClassVar[Mapping[str, tuple[UrlLimit, ...]]] = {}
 
     def __init__(self, connection: ConnectionSettings) -> None:
         super().__init__(connection)
@@ -174,7 +170,7 @@ class WebAdminAdapter(UrlLimits, GameAdapter):
         game_class = target.extra.get(GAME_CLASS_KEY) or await self._current_class()
         options = target.extra.get(OPTIONS_KEY, "")
         self._check(game_class, target.key, options)
-        await self._travel(game_class, target.key, options + await self._limits_for(game_class))
+        await self._travel(game_class, target.key, options)
         self._old_difficulty = None
 
     async def restart(self, mode: RestartMode) -> None:
@@ -275,22 +271,7 @@ class WebAdminAdapter(UrlLimits, GameAdapter):
                     return match.group(1)
         return None
 
-    # --- limits and chat ---------------------------------------------------------------
-
-    def _label_of(self, game_class: str) -> str:
-        """The name of a game type as the status reports it."""
-        short = game_class.rpartition(".")[2]
-        return self._game_names.get(short.lower(), short)
-
-    async def _limits_for(self, game_class: str) -> str:
-        """What to add to the address of a level of this game type."""
-        limits = self.url_limits.get(game_class.rpartition(".")[2], ())
-        options = self._limit_options(self._label_of(game_class), limits)
-        return as_url(await self._complete(game_class, options))
-
-    async def _complete(self, game_class: str, options: dict[str, str]) -> dict[str, str]:
-        """An empty option brings back the server's own value."""
-        return options
+    # --- chat --------------------------------------------------------------------------
 
     async def say(self, message: str) -> None:
         await self._run(f"say {message}")

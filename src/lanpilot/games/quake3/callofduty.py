@@ -8,16 +8,21 @@ their list is the stock maps from the catalogue plus every map named in ``sv_map
 (where custom maps are configured). None offers a ban: they ban by player id, which LAN
 players without a key share (measured on CoD4X: bots all have id 0). Facts:
 docs/games/quake3.md.
+
+Every game type has limits of its own (``scr_<game type>_timelimit`` and ``_scorelimit``); the
+running match takes new ones over within a second.
 """
 
 from __future__ import annotations
 
 from collections.abc import Mapping
+from dataclasses import replace
 from typing import ClassVar
 
 from pydantic import Field
 
 from lanpilot.core import catalog
+from lanpilot.core.adapters import LimitField, Limits
 from lanpilot.games.quake3.common import (
     MAP_NAME,
     Quake3Connection,
@@ -27,6 +32,27 @@ from lanpilot.games.quake3.common import (
     rotation_maps,
 )
 from lanpilot.i18n import M
+
+TIME_LIMIT = LimitField("timelimit", M("Time limit"), M("minutes"))
+ROUND_TIME_LIMIT = LimitField("timelimit", M("Time limit per round"), M("minutes"))
+SCORE_LIMIT = LimitField("scorelimit", M("Score limit"), most=10_000)
+ROUND_WIN_LIMIT = LimitField("scorelimit", M("Rounds to win"))
+WAR_SCORE_LIMIT = LimitField("scorelimit", M("Score limit"), most=5)  # the game takes no more
+# Game types that are played in rounds: a team scores one point per round it wins.
+ROUND_GAME_TYPES = frozenset({"sd", "re", "sab"})
+
+
+class CallOfDutyFamily(Quake3FamilyAdapter):
+    """What all Call of Duty games share. Not registered itself."""
+
+    #: Whether the time limit is the one of a round in game types with rounds.
+    time_per_round: ClassVar[bool] = False
+
+    def _limit_fields(self, code: str) -> dict[str, LimitField]:
+        rounds = code in ROUND_GAME_TYPES
+        time = ROUND_TIME_LIMIT if rounds and self.time_per_round else TIME_LIMIT
+        score = ROUND_WIN_LIMIT if rounds else SCORE_LIMIT
+        return {f"scr_{code}_{field.key}": field for field in (time, score)}
 
 
 class CallOfDutyConnection(Quake3Connection):
@@ -39,7 +65,7 @@ class CallOfDutyConnection(Quake3Connection):
     )
 
 
-class CallOfDutyAdapter(Quake3FamilyAdapter):
+class CallOfDutyAdapter(CallOfDutyFamily):
     id = "cod"
     name = "Call of Duty"
     connection_schema = CallOfDutyConnection
@@ -75,13 +101,29 @@ class CallOfDutyUnitedOffensiveAdapter(CallOfDutyAdapter):
         "dom": "Domination",
     }
     image_lookup: ClassVar[Mapping[str, str]] = {"gametracker": "uo"}
+    #: Its own game types read the score limit only when a match starts.
+    late_game_types: ClassVar[Mapping[str, str]] = {
+        "Base Assault": "bas",
+        "Capture the Flag": "ctf",
+        "Domination": "dom",
+    }
+
+    async def read_limits(self) -> Limits:
+        limits = await super().read_limits()
+        code = self.late_game_types.get(limits.game_type)
+        if code is None:
+            return limits
+        name = f"ui_{code}_scorelimit"  # what the running match uses
+        running = cvar_value(await self._execute(name), name)
+        waits = running is not None and running != str(limits.values[SCORE_LIMIT.key])
+        return replace(limits, pending=waits)
 
     @classmethod
     def _is_mine(cls, info: Mapping[str, str]) -> bool:
         return info.get("gamename", "").lower() == "cod:united offensive"
 
 
-class CallOfDuty2Adapter(Quake3FamilyAdapter):
+class CallOfDuty2Adapter(CallOfDutyFamily):
     """Call of Duty 2 (1.3): maps are ``.d3dbsp`` files in ``maps/mp``; restarts as on
     CoD4; the kick takes the slot only."""
 
@@ -115,7 +157,8 @@ async def stock_and_rotation_maps(adapter: Quake3FamilyAdapter) -> list[str]:
     return [name for name in names if MAP_NAME.fullmatch(name)]
 
 
-class CallOfDuty4Adapter(Quake3FamilyAdapter):
+class CallOfDuty4Adapter(CallOfDutyFamily):
+    time_per_round = True
     id = "cod4"
     name = "Call of Duty 4: Modern Warfare"
     connection_schema = CallOfDutyConnection
@@ -142,7 +185,8 @@ class CallOfDuty4Adapter(Quake3FamilyAdapter):
         return info.get("gamename", "").lower() == "call of duty 4"
 
 
-class CallOfDutyWorldAtWarAdapter(Quake3FamilyAdapter):
+class CallOfDutyWorldAtWarAdapter(CallOfDutyFamily):
+    time_per_round = True
     id = "codwaw"
     name = "Call of Duty: World at War"
     connection_schema = CallOfDutyConnection
@@ -159,6 +203,13 @@ class CallOfDutyWorldAtWarAdapter(Quake3FamilyAdapter):
     image_lookup: ClassVar[Mapping[str, str]] = {"gametracker": "codww"}
     soft_restart = "fast_restart"
     hard_restart = "map_restart"  # reloads the level and keeps the game type
+
+    def _limit_fields(self, code: str) -> dict[str, LimitField]:
+        fields = super()._limit_fields(code)
+        if code == "twar":
+            fields["scr_twar_scorelimit"] = WAR_SCORE_LIMIT
+        return fields
+
     # clientkick takes the slot only; with a reason it prints its usage and kicks nobody.
 
     async def _reported_maps(self) -> list[str]:

@@ -627,6 +627,98 @@ async def test_wrong_password_keeps_status_working(game: tuple[str, Quake3Simula
     assert server.bad_passwords == 1
 
 
+# --- limits and chat -------------------------------------------------------------------
+
+
+async def test_quake3_limits_come_with_the_status(q3: Quake3Simulator) -> None:
+    game = adapter("q3a", q3)
+
+    limits = await game.read_limits()
+    assert (limits.game_type, dict(limits.values)) == (
+        "Free For All",
+        {"timelimit": 20, "fraglimit": 50},
+    )
+    assert q3.commands == []  # no RCON needed
+
+    await game.change_map(MapRef("q3ctf1", None, None, {GAME_TYPE_KEY: "4"}))
+    await game.set_limits({"timelimit": 10, "capturelimit": 3})
+    limits = await game.read_limits()
+    assert (limits.game_type, dict(limits.values)) == (
+        "Capture the Flag",
+        {"timelimit": 10, "capturelimit": 3},
+    )
+    assert game.limits_shared  # the next game type has the same timelimit
+    with pytest.raises(CommandRejectedError, match="limits cannot be sent"):
+        await game.set_limits({"fraglimit": 3})  # not a limit of this game type
+
+
+async def test_call_of_duty_has_limits_per_game_type() -> None:
+    async with Quake3Simulator(WORLD_AT_WAR, password=PASSWORD, rate_limit_seconds=0) as server:
+        game = adapter("codwaw", server)
+        await game.set_limits({"timelimit": 12, "scorelimit": 100})
+        assert server.limits["scr_dm_timelimit"] == "12"
+        assert server.limits["scr_tdm_timelimit"] == "30"
+
+        await game.change_map(MapRef("mp_dome", None, None, {GAME_TYPE_KEY: "sd"}))
+        server.limits["scr_sd_timelimit"] = "2.5"
+        limits = await game.read_limits()
+        assert [str(item.label) for item in limits.fields] == [
+            "Time limit per round",
+            "Rounds to win",
+        ]
+        assert limits.values == {"timelimit": None, "scorelimit": 50}  # 2.5 is no whole number
+
+        await game.change_map(MapRef("mp_dome", None, None, {GAME_TYPE_KEY: "twar"}))
+        assert (await game.read_limits()).fields[1].most == 5
+
+
+async def test_united_offensive_reads_some_limits_only_when_a_match_starts() -> None:
+    async with Quake3Simulator(UNITED_OFFENSIVE, password=PASSWORD, rate_limit_seconds=0) as server:
+        game = adapter("coduo", server)
+        await game.set_limits({"scorelimit": 7})
+        assert not (await game.read_limits()).pending
+
+        await game.change_map(MapRef("mp_foy", None, None, {GAME_TYPE_KEY: "ctf"}))
+        await game.set_limits({"scorelimit": 7})
+        assert (await game.read_limits()).pending
+        await game.restart(RestartMode.SOFT)
+        assert not (await game.read_limits()).pending
+
+
+async def test_an_unknown_game_type_has_no_limits(q3: Quake3Simulator) -> None:
+    q3.game_type = "7"
+    game = adapter("q3a", q3)
+
+    limits = await game.read_limits()
+    assert (limits.game_type, limits.fields) == ("7", ())
+    with pytest.raises(CommandRejectedError):
+        await game.set_limits({"timelimit": 3})
+
+
+@pytest.mark.parametrize(
+    ("message", "shown"),
+    [
+        ("Pizza is ready!", "Pizza is ready!"),
+        ("Grüße an Łódź, 5 €", "Gruesse an odz, 5 EUR"),
+        ('say "x"; quit', "say 'x', quit"),
+        ("https://lan.party//menu /* hidden */", "lan.party/menu / hidden */"),
+        ("a\\b 100% %s", "a/b 100 s"),
+        ("//", "/"),
+    ],
+)
+async def test_chat(q3: Quake3Simulator, message: str, shown: str) -> None:
+    await adapter("q3a", q3).say(message)
+
+    assert q3.commands == [f"say {shown}"]
+    assert q3.messages == [shown]
+
+
+async def test_a_message_without_a_printable_character_is_not_sent(q3: Quake3Simulator) -> None:
+    with pytest.raises(CommandRejectedError, match="cannot show"):
+        await adapter("q3a", q3).say("日本語")
+    assert q3.commands == []
+
+
 async def test_unreachable_server(q3: Quake3Simulator) -> None:
     game_adapter = adapter("q3a", q3)
     q3.stop()
@@ -725,7 +817,7 @@ def test_quake3_server_in_the_web_interface(
     card = client.get(f"/servers/{server_id}/card").text
     assert "Quake III Arena" in card and "Arena Gate" in card and "Free For All" in card
     page = client.get(f"/servers/{server_id}").text
-    assert '<optgroup label="Capture the Flag">' in page and "The Longest Yard" in page
+    assert '<optgroup label="Capture the Flag"' in page and "The Longest Yard" in page
 
     [(ctf,)] = query(
         "SELECT id FROM server_maps WHERE key = 'q3ctf1' AND game_type = 'Capture the Flag'"

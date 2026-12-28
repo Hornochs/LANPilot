@@ -12,7 +12,8 @@ bots that play, and the server brings others.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+import re
+from collections.abc import Iterable, Mapping
 from typing import ClassVar
 
 from lanpilot.core.adapters import (
@@ -22,6 +23,7 @@ from lanpilot.core.adapters import (
     Capability,
     CommandRejectedError,
     ConnectionSettings,
+    LimitField,
     ProtocolError,
 )
 from lanpilot.core.transports.quake3 import get_status
@@ -42,6 +44,9 @@ BOT_LEVELS = {
     "4": "Hardcore",
     "5": "Nightmare!",
 }
+TIME_LIMIT = LimitField("timelimit", M("Time limit"), M("minutes"))
+FRAG_LIMIT = LimitField("fraglimit", M("Frag limit"))
+CAPTURE_LIMIT = LimitField("capturelimit", M("Capture limit"))
 REMOVE_ALL_BOTS = "kick allbots"
 
 
@@ -56,6 +61,7 @@ class Quake3ArenaAdapter(IpBanAdapter):
         "4": "Capture the Flag",
     }
     image_lookup: ClassVar[Mapping[str, str]] = {"gametracker": "q3"}
+    unplayable_maps = re.compile(r"test_.*")
 
     capabilities = IpBanAdapter.capabilities | {Capability.BOTS}
     bot_options = BotOptions(
@@ -107,6 +113,18 @@ class Quake3ArenaAdapter(IpBanAdapter):
         if new_level or not settings.count:  # with 0 the server leaves the bots alone
             await self._execute(REMOVE_ALL_BOTS)
         self._bots_count = settings.count
+
+    # One timelimit for all game types: LANPilot remembers what the server had.
+    limits_shared = True
+
+    def _limit_fields(self, code: str) -> dict[str, LimitField]:
+        score = CAPTURE_LIMIT if code == "4" else FRAG_LIMIT
+        return {field.key: field for field in (TIME_LIMIT, score)}
+
+    async def _limit_values(
+        self, cvars: Iterable[str], info: Mapping[str, str]
+    ) -> dict[str, str | None]:
+        return {cvar: info.get(cvar) for cvar in cvars}  # the status has them, without RCON
 
     async def _reported_maps(self) -> list[str]:
         return directory_maps(await self._execute("dir maps bsp"))

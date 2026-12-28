@@ -401,7 +401,10 @@ class LiandriArchives(ImageSource):
         if not game:
             return None
         base, games = liandri_index()
-        path = games.get(game, {}).get(ref.key.split("?")[0].lower())
+        known = games.get(game, {})
+        key = ref.key.split("?")[0].lower()
+        # UT3's Necris variants are the same maps with other vehicles; most have one article.
+        path = known.get(key) or known.get(key.removesuffix("_necris"))
         if not isinstance(path, str) or not re.fullmatch(r"w/images/[A-Za-z0-9_.\-]+", path):
             return None
         url = base + path

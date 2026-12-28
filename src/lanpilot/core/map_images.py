@@ -5,8 +5,8 @@ shown to every user, so nothing is stored as received. Every image is decoded, s
 and encoded again, which removes metadata and anything else hidden in the file. Files get
 random names chosen by LANPilot; no path is ever built from external text.
 
-For a few games LANPilot brings pictures of the stock maps along (``bundled_image``). They are
-shown for maps that have no stored image.
+For maps whose picture no online source has, LANPilot brings one along (``bundled_image``). It
+is shown for maps that have no stored image.
 """
 
 from __future__ import annotations
@@ -40,10 +40,12 @@ OUTPUT_MEDIA_TYPE = "image/webp"
 FILENAME_PATTERN = re.compile(r"[A-Za-z0-9_-]{20,40}\.webp")
 PROVIDER_UPLOAD = "upload"
 DIRECTORY_NAME = "map-images"
-# Pictures that are part of LANPilot: <adapter id>/<lower-case map key>.webp. Their origin is
-# listed in NOTICE.md. They are served with the other static files.
+# Pictures that are part of LANPilot: <adapter id>/<lower-case map key>.webp, with "_" for every
+# character that is not safe in a file name and a URL ("DM-Deck16][" is dm-deck16__.webp). Their
+# origin is listed in NOTICE.md. They are served with the other static files.
 BUNDLED_DIRECTORY = Path(__file__).parent.parent / "web" / "static" / "maps"
 BUNDLED_URL = "/static/maps"
+UNSAFE_IN_FILENAME = re.compile(r"[^a-z0-9_.-]")
 
 
 class ImageError(Exception):
@@ -63,7 +65,8 @@ def normalise_key(map_key: str) -> str:
 
 @functools.cache
 def _bundled() -> dict[tuple[str, str], str]:
-    """(game, map key) -> URL path of every bundled picture. Read once per process."""
+    """(game, file name without extension) -> URL path of every bundled picture. Read once per
+    process."""
     return {
         (path.parent.name, path.stem): f"{BUNDLED_URL}/{path.parent.name}/{path.name}"
         for path in BUNDLED_DIRECTORY.glob("*/*.webp")
@@ -73,7 +76,7 @@ def _bundled() -> dict[tuple[str, str], str]:
 def bundled_image(game: str, map_key: str) -> str | None:
     """URL path (without the root path) of the picture LANPilot brings along for a map. Only
     looked up among the files that exist, so a map key never becomes part of a path."""
-    return _bundled().get((game, normalise_key(map_key)))
+    return _bundled().get((game, UNSAFE_IN_FILENAME.sub("_", normalise_key(map_key))))
 
 
 def process(data: bytes, *, formats: frozenset[str] = ALLOWED_FORMATS) -> ProcessedImage:

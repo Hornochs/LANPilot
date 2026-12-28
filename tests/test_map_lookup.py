@@ -986,7 +986,6 @@ async def test_unreal_archive_looks_up_the_bundled_index(monkeypatch: pytest.Mon
 
     assert await source.find(fetcher, lookup, MapRef("DM-Zizeh")) == image
     assert await source.find(fetcher, lookup, MapRef("DM-Zizeh?LinkSetup=Default")) == image
-    assert await source.find(fetcher, lookup, MapRef("DM-Deck17_Necris")) == expected  # a variant
     assert await source.find(fetcher, lookup, MapRef("DM-Evil")) is None  # host not allowed
     assert await source.find(fetcher, lookup, MapRef("DM-Missing")) is None
     assert await source.find(fetcher, {}, MapRef("DM-Zizeh")) is None
@@ -1017,6 +1016,7 @@ async def test_liandri_looks_up_the_bundled_index(monkeypatch: pytest.MonkeyPatc
 
     assert await source.find(fetcher, lookup, MapRef("DM-Deck17")) == expected
     assert await source.find(fetcher, lookup, MapRef("DM-Deck17?LinkSetup=Default")) == expected
+    assert await source.find(fetcher, lookup, MapRef("DM-Deck17_Necris")) == expected  # a variant
     assert await source.find(fetcher, lookup, MapRef("DM-Evil")) is None  # not a plain file path
     assert await source.find(fetcher, lookup, MapRef("DM-Missing")) is None
     assert await source.find(fetcher, {}, MapRef("DM-Deck17")) is None

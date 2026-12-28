@@ -90,7 +90,8 @@ src/lanpilot/
     runtime.py ✔            ServerManager: adapter instances, polling, serialised calls
     actions.py ✔            Actions: the only path that changes a game server; audit
     bots.py ✔               bot settings: checking what was entered, storing them as JSON
-    maps.py ✔               stored map lists (names filled in from the catalogue)
+    limits.py ✔             time and score limits per game type: checking and storing them
+    maps.py ✔               stored map lists (names filled in from the catalogue), choose()
     catalog.py ✔            stock map catalogue: display names per game
     map_images.py ✔         image processing, cache directory, MapImageIndex
     image_sources.py ✔      Fetcher (the only outbound HTTP), Steam Workshop, GameBanana,
@@ -119,6 +120,7 @@ src/lanpilot/
   testing/lan.py ✔          simulators of the LAN discovery answers of Trackmania and Unreal
   testing/rcon_players.py ✔ players, kicks and bans for the RCON simulators
   testing/valve_bots.py ✔   bots of the RCON simulators (bot_quota and so on)
+  testing/valve_match.py ✔  limits, game modes and chat of the RCON simulators
   testing/quake3.py ✔       simulator of Quake 3 and the Call of Duty servers
   testing/eldewrito.py ✔    simulator of an ElDewrito server (status server and RCON WebSocket)
   testing/ue3net.py ✔       server side of the Unreal Engine 3 game connection, with a bad network
@@ -137,13 +139,15 @@ src/lanpilot/
     migrations/ ✔  Alembic environment and versions/ (shipped inside the package)
   games/valve/common.py ✔           GoldSrc and Source: status query, LAN scan (classify()),
                                     map name pattern, stats parser, RconPlayerControl,
-                                    RconBots
+                                    RconBots, RconLimits, RconChat
   games/valve/goldsrc.py ✔          GoldSrcAdapter: what every GoldSrc game shares
   games/valve/source.py ✔           SourceAdapter, Source1PlayerControl: what Source games share
   games/valve/halflife.py ✔         Half-Life DM, TFC, Day of Defeat, Opposing Force, CS: CZ
   games/valve/sourcegames.py ✔      Day of Defeat: Source, HL2: Deathmatch, Team Fortress 2
   games/counterstrike/goldsrc.py ✔  Counter-Strike 1.6
-  games/counterstrike/source.py ✔   CS:Source, CS:GO, CS2 (CS2's workshop maps)
+  games/counterstrike/source.py ✔   CS:Source, CS:GO, CS2 (game modes, CS2's workshop maps)
+  games/counterstrike/modes.py ✔    the game modes of CS:GO and CS2 and their stock maps
+  games/unreal/limits.py ✔          UrlLimits: limits as options of the next level
   games/trackmania/common.py ✔      ChallengeAdapter: what the "challenge" generation shares
   games/trackmania/forever.py ✔     TrackMania Nations/United Forever
   games/trackmania/sunrise.py ✔     TrackMania Original, Sunrise (eXtreme), Nations ESWC
@@ -188,6 +192,10 @@ releases it.
 | `capabilities` | `frozenset[Capability]`; the user interface shows controls only for these |
 | `connection_schema` | subclass of `ConnectionSettings` describing how to reach the server |
 | `bot_options` | `BotOptions`: what can be set about bots; required with `BOTS`, else `None` |
+| `common_game_types` | game types every listed map without a `game_type` can be loaded with |
+| `unplayable_maps` | pattern of maps the server lists although nobody plays them (campaign, tests) |
+| `limits_shared` | whether one set of variables holds the limits of all game types (Quake 3) |
+| `chat_max_length` | the longest message `say()` takes |
 
 | Capability | Method |
 |---|---|
@@ -201,6 +209,8 @@ releases it.
 | `MANUAL_MAPS` | `look_up_map(key) -> MapRef`: confirm a map the server has but does not list |
 | `LOAD_STATS` | no method: promises that `query()` fills `ServerStatus.load` |
 | `BOTS` | `read_bots() -> BotSettings` and `set_bots(settings)`; optional hook `forget_bots()` |
+| `LIMITS` | `read_limits() -> Limits` and `set_limits(values)`; optional hook `keep_limits(kept)` |
+| `CHAT` | `say(message)`: a message of the server to everybody |
 | `DISCOVER` | classmethod `discover(networks, wait) -> Sequence[DiscoveredServer]` |
 
 Methods of undeclared capabilities raise `UnsupportedError` (the base class does this).
@@ -223,6 +233,9 @@ up to `count` players and make room for people) or `FIXED` (`count` bots) and `l
 `BotOptions.levels`; what `read_bots()` returns may have `None` for a mode or level LANPilot does
 not offer, and `pending` when part of it waits for the next map (left out of comparisons);
 `BotOptions(modes, levels, max_count, hint)`;
+`Limits(game_type, fields, values, pending)`: what can be limited in the game type that runs, as
+`LimitField(key, label, unit, least, most)`, and the values (0: no limit; `None`: something
+LANPilot does not offer);
 `DiscoveredServer(adapter_id, host, port, name, game_type, values)` where `port` is `None`
 when the scan cannot learn the remote-control port and `values` pre-fills further public
 connection fields (a query port).
@@ -251,8 +264,8 @@ adapter's tests call it.
 
 **Demo adapter** (`games/demo.py`, id `demo`): a simulated server with every capability
 except ban and discover, and switchable behaviour (`normal`, `slow`, `offline`; wrong
-password → `AuthenticationError`). Its bots are forgotten with every map, which shows how LANPilot
-sets them again. It is offered in the user interface only when
+password → `AuthenticationError`). Its bots and limits are forgotten with every map, which shows how
+LANPilot sets them again. It is offered in the user interface only when
 `enable_demo_adapter` is set.
 
 Games without remote control get no adapter (decision of 2026-10-22): LANPilot is for
@@ -279,10 +292,12 @@ Number and difficulty are set together. What an operator chose is stored with th
 nothing is sent then, and the running values stay until the server's configuration changes them.
 
 LANPilot does not watch the settings all the time, because game servers log remote commands and
-looking means joining on TOXIKK. `ServerRuntime.look_at_bots()` marks an **occasion**: the first
+looking means joining on TOXIKK. `ServerRuntime.look_at_settings()` marks an **occasion**: the first
 status, a server that is back, another map or game type, and a map change or reload LANPilot
-sent itself. After an occasion the poll loop calls `_check_bots()` with that status and the next
-one (three with its own changes, whose first comes too early):
+sent itself. After an occasion the poll loop calls `_check_settings()` with that status and the
+next one (three with its own changes, whose first comes too early). It goes through the kinds of
+settings LANPilot keeps, bots and limits; each has a `Watch` that counts its attempts and a
+`_KeptSettings` that knows how to read, compare and set it. For the bots:
 
 - `read_bots()` equals the stored settings: nothing to do.
 - It does not: `set_bots()`, audited as `server.restore_bots` by "(LANPilot)", and another look
@@ -292,7 +307,7 @@ one (three with its own changes, whose first comes too early):
   once.
 - Without stored settings it only reads, so the page can show what the server has.
 
-`_check_bots()` runs after the status was published, under the server's lock and with a limit
+`_check_settings()` runs after the status was published, under the server's lock and with a limit
 of its own (15 s), so it delays neither the status nor a waiting page.
 
 | Game | Number | Difficulty | A new difficulty takes effect |
@@ -310,6 +325,55 @@ UT3 and TOXIKK know the difficulty only as an option of the level, so their adap
 the settings and add `?NumPlay=…?Difficulty=…` when LANPilot changes the map or reloads the
 level; `forget_bots()` drops them when an operator lets the server decide. The level is never
 loaded just for the bots.
+
+A Quake 3 server with bots can hang for good while it loads another map, so its adapter sends the
+bots away before a change and gives the server the number back afterwards.
+
+### Limits
+
+_State: implemented (step 7.9) in `core/limits.py`, `core/runtime.py`, `core/actions.py` and the
+adapters._
+
+Operators set when a match ends: by time and by frags, captures, points or rounds. The numbers
+belong to a **game type**, because 25 frags mean something else than 25 flags. `servers.limits`
+keeps them as JSON, `{"game_types": {name: {key: value}}, "own": {…}}`, and LANPilot sets them
+again on the same occasions as the bots, if the server runs that game type. In a game type nobody
+has set limits for, the server's own values count. **No configuration file changes**: values are
+console variables or options of the next level.
+
+- An operator sees and sets the limits of the game type that runs. The form carries its name; if
+  the server runs another one by then, nothing is set. An empty field leaves a value alone.
+- Where all game types share the variables (`limits_shared`, Quake 3), LANPilot remembers in `own`
+  what the server had before the first change. It sets those values in the other game types and
+  when the operator lets the server decide.
+- Games that take limits only with a level get all kept ones through `keep_limits()`
+  (`UrlLimits`, UT2004 and TOXIKK): they add `?TimeLimit=…?GoalScore=…` to every level LANPilot
+  loads, or empty options in a game type without kept limits, because options stay in the address.
+  `read_limits()` then answers with the values that were set and `pending`.
+
+| Game | Limits | Take effect |
+|---|---|---|
+| CS 1.6, Condition Zero, CS:Source, TF2 | `mp_timelimit`, `mp_maxrounds`, `mp_winlimit` | at once |
+| CS:GO, CS2 | `mp_timelimit`, `mp_maxrounds` (not in Arms Race and Deathmatch; none in Danger Zone) | at once |
+| Half-Life DM, Opposing Force, TFC, HL2:DM | `mp_timelimit`, `mp_fraglimit` | at once |
+| Day of Defeat, DoD:S | `mp_timelimit` | at once |
+| Quake III Arena | `timelimit`, `fraglimit` or `capturelimit` | at once |
+| Call of Duty (all) | `scr_<type>_timelimit`, `scr_<type>_scorelimit` | at once; the score of United Offensive's own game types with the next match |
+| UT2004 (stock game types except Assault, Invasion, Last Man Standing) | `?TimeLimit=`, `?GoalScore=` | with the next map LANPilot loads |
+| TOXIKK | `?TimeLimit=`, `?GoalScore=` | with the next map LANPilot loads |
+| Trackmania | `Set…Limit` and `SetNbLaps` of the mode | with the next track |
+
+UT99 and UT3 have none: they know the same options, but write their values into the ini file
+themselves. ElDewrito keeps its limits in the files of the game variants, Factorio has no match.
+
+### Chat
+
+_State: implemented (step 7.9)._ `Actions.say()` reduces what an operator typed to one line of
+printable text of at most `chat_max_length` characters and audits it. What could end the command
+or start another one differs per engine, so each adapter makes the text harmless itself: Source
+and CS2 read `;` as the next command and `//` as a comment, Quake 3 and Call of Duty show ASCII
+only, TOXIKK chains commands with `|`, in Trackmania `$` starts a formatting code, and on Factorio
+a line that starts with `/` is a command. The contract test sends all of these.
 
 ### Map lists
 
@@ -482,6 +546,11 @@ which differ in the prefix of the variables, the command that removes the bots a
 is a quota mode. CS 1.6 has no bots: its server registers none of the variables. On CS:GO and CS2
 the game changes the difficulty of single bots after every round (`sv_auto_adjust_bot_difficulty`);
 setting a difficulty switches that off, and while it is on `read_bots()` returns no level.
+
+Game modes: `GameModes` (`csgo`, `cs2`) reads `game_type` and `game_mode` over RCON when another
+map runs and once a minute, because the status query does not tell them, and sets them before
+`changelevel`; the server needs no restart for it. `modes.py` lists the modes with their stock maps;
+other maps (workshop) go with every mode.
 
 **Quake 3 engine family** (`core/transports/quake3.py`, `games/quake3/`). The transport
 sends `getstatus` (one datagram, info string and player lines, parsed by its own bounded
@@ -703,13 +772,13 @@ Derived behaviour (implemented in `web/middleware.py` and `auth/sessions.py`):
 
 ## Data model
 
-_State: all tables below are implemented (migrations 0001–0009)._
+_State: all tables below are implemented (migrations 0001–0010)._
 
 | Table | Content |
 |---|---|
 | `users` | username (lower-case, unique), Argon2id hash, role, active flag, last login, chosen language (NULL: the browser's) |
 | `sessions` | SHA-256 of the session token, user, CSRF token, created/last seen/expires, client IP and user agent |
-| `servers` | name (unique), adapter id, host, port, `settings` (JSON of the other non-secret connection values), `credentials` (encrypted secrets or NULL), `enabled`, `bots` (JSON: the count, mode and level of bots LANPilot keeps in place; NULL: the server decides) |
+| `servers` | name (unique), adapter id, host, port, `settings` (JSON of the other non-secret connection values), `credentials` (encrypted secrets or NULL), `enabled`, `bots` (JSON: the count, mode and level of bots LANPilot keeps in place; NULL: the server decides), `limits` (JSON: the limits LANPilot keeps in place, by game type; NULL: the server decides) |
 | `server_maps` | server (cascade delete), `key`, `name`, `game_type` ("" if none), `source`, `extra` (JSON: track UId, workshop id); unique per server, key and game type |
 | `map_images` | `game` (adapter id), `map_key` (lower-case; unique together), `filename` (random, unique), `provider` (`upload` or a source id), `source_url`, `width`, `height` |
 | `map_image_misses` | `game`, `map_key` (unique together), `reason` (`not_found`, `removed`), `checked_at` |
@@ -890,8 +959,8 @@ path that changes a game server:
 
 Failures become `ActionError(message, status)`; adapter error texts are passed on because
 adapters guarantee they contain no secrets. `change_map()` takes the id of a `server_maps`
-row and verifies it belongs to that server, so no client-supplied text ever reaches a
-console command. Actions use their own database session; a failure can be rolled back
+row and verifies it belongs to that server, and a game type only from the lists LANPilot has, so
+no client-supplied text ever reaches a console command. Actions use their own database session; a failure can be rolled back
 without invalidating the objects the web request holds. `Actor` carries plain values for the
 same reason.
 
@@ -900,6 +969,10 @@ server's player limit, sets them, reads them back, and stores them only if the s
 them. `release_bots()` (operator) clears what is stored; it sends nothing, so it says nothing about
 the password either. Both change the runtime state inside the operation, under the server's lock,
 so the poll loop cannot bring old settings back in between.
+
+Limits: `set_limits()` and `release_limits()` (operator, `LIMITS`) work the same way, for the game
+type the operator saw. `say()` (operator, `CHAT`) sends a chat message; the audit entry has its
+text.
 
 Players: `list_players()` reads the list under the server's lock (not audited, as it changes
 nothing). The answer is shared for 3 s, and concurrent requests for the same server share one
@@ -914,8 +987,8 @@ printable line of at most 500 characters, audits the command (first 200 characte
 returns at most 64 KB of the answer.
 
 **Routes** (`web/routes_servers.py`): `GET /servers/{id}` (any signed-in user),
-`POST /servers/{id}/map`, `/restart`, `/bots`, `/bots/release`, `/maps/refresh` (operator,
-CSRF-protected). The bot form is prefilled with the stored or last read settings; opening the
+`POST /servers/{id}/map`, `/restart`, `/bots`, `/bots/release`, `/limits`, `/limits/release`, `/say`,
+`/maps/refresh` (operator, CSRF-protected). The forms for bots and limits are prefilled with the stored or last read settings; opening the
 page asks the server nothing. On
 success they redirect back with a notice; on failure they re-render the page with the
 message and the fitting status code. `GET /servers/{id}/players` is the player list fragment
@@ -986,6 +1059,12 @@ post followed by a redirect. JavaScript adds two things for signed-in users only
   state-dependent part of a server's page (`_server_live.html`, `GET /servers/{id}/live`).
   Forms are deliberately outside the refreshed parts, so an update never disturbs a
   half-made selection. The fragments are rendered by the same templates as the full pages.
+- **Controls.** `server.html` shows them in two columns: maps and restart on the left; limits, chat
+  and bots on the right. The map card has two tabs. "Change map" offers every map of the game type
+  that runs, once; "Change game type" first the game type, then a map that goes with it
+  (`maps.choose()`). `app.js` builds the tabs (`data-tabs`) and filters the second picker
+  (`data-filter-by`); without JavaScript both forms stand below each other and the server checks
+  the combination. If the server does not tell its game type, the second tab opens.
 - **Searchable map picker.** `static/js/app.js` turns every `<select data-searchable>` into
   a Tom Select control. The picker must keep its height when focused (see the comment in
   `app.css`): if it grows, the submit button below moves and the first click on it is lost.
@@ -1074,19 +1153,24 @@ exactly that UId, because TMX answers unknown ids with a placeholder picture); m
 the sources in the configured order and stores the first image that can be fetched and
 processed, through `MapImageIndex.store()` with the source's id as `provider` and the image
 URL as `source_url`. A lookup without result is remembered in `map_image_misses`
-(`not_found`); removing an image remembers `removed`. "Not found" is forgotten whenever
-LANPilot starts, so an update that brings a new source gets its chance at once. How hard to try depends on who asks:
+(`not_found`); removing an image remembers `removed`. "Not found" is forgotten when LANPilot starts
+with another version, other sources or other image identifiers than before
+(`forget_not_found()`), so an update that brings a new source gets its chance at once. How hard to try depends on who asks:
 
 | Who asks (`Reach`) | `not_found` | `removed` | after a network error |
 |---|---|---|---|
 | the poll, for each server's current map (`AUTOMATIC`) | skip for `retry_days` (and not queued again for an hour) | skip | skip for 10 min |
+| LANPilot itself, for the other maps of a server's list (`BACKGROUND`) | skip for `retry_days` | skip | skip for 10 min |
 | "look for all missing images", `lanpilot images prefetch` (`MISSING`) | ask again | skip | ask |
 | "look online" for one map (`ONE`) | ask again | ask again | ask |
 
 `ServerManager.on_map` reports the current map when it changes, and only a map the catalogue
 knows or the server lists (the name comes from the server's status; a server inventing names
 must not cause a lookup for each); `want()` queues a lookup
-unless there is an image or one is queued already. One background task works through the
+unless there is an image or one is queued already. `ServerManager.on_maps` reports every map list
+that was read, and `want_listed()` queues its playable maps. Current maps and single requests go
+first (a priority queue). Some servers report the running map in another spelling than they list it
+(`dod_Anzio`, `dod_anzio`), so maps are compared without regard to case. One background task works through the
 queue with a pause of 0.5 s between maps, and calls `manager.announce()` after a find, so
 open pages show the image. While idle it reads the index again every minute, which picks
 up images stored by `lanpilot images prefetch` in another process. With `images.online`
@@ -1104,10 +1188,11 @@ metadata (one YAML file per upload, from a sparse clone of `unreal-archive-data`
 game → lower-case map file name → first screenshot URL and title, gzip-compressed JSON (about
 0.7 MB for 16 000 UT99, 5 000 UT2004 and 1 200 UT3 maps). An original upload wins over a
 variation, then the earliest; map packs are left out because their screenshots are not tied
-to a map. The index is regenerated by hand and committed; its revision is stored inside.
+to a map (their order was compared with the maps: it does not match). The index is regenerated by hand and committed; its revision is stored inside.
 
-**Bundled pictures.** `web/static/maps/<adapter id>/<lower-case map key>.webp` holds pictures
-that are part of LANPilot, today only the 12 stock maps of TOXIKK (origin and rights:
+**Bundled pictures.** `web/static/maps/<adapter id>/<lower-case map key>.webp` (`_` for characters
+that are not safe in a file name) holds pictures that are part of LANPilot: the stock maps of
+TOXIKK and maps of other games none of the online sources has a picture of (origin and rights:
 `NOTICE.md`). `map_images.bundled_image()` finds them in a list read once from that directory,
 so a map key never becomes part of a path. `map_image_url()` falls back to them when a map has
 no stored image; they need neither the database nor `images.online`, and as static files no

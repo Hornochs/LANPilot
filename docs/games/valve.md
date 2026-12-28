@@ -69,7 +69,9 @@ anonymous gameserver Steam ID`.
 
 - `maps *` lists every map twice (once per search path), names with `.bsp`, as on CS 1.6.
   Half-Life Deathmatch lists the single-player maps of the game (`c1a0` and so on) too:
-  they are on the server and could be loaded.
+  they are on the server and could be loaded. TFC and Day of Defeat list them and the maps of
+  Half-Life Deathmatch as well, which have no starting places for their teams. LANPilot does not
+  offer any of these for a map change (`UNPLAYABLE` in `games/valve/common.py`).
 - `changelevel <map>` answers with the `…_unload.cfg`/`…_load.cfg` lines and changes at
   once; an unknown map answers `changelevel failed: '<map>' not found on server.`
 - `restart` reloads the level; `stats` and `status` print the engine formats of CS 1.6.
@@ -115,7 +117,7 @@ uniqueid connected ping loss state  adr`, as on CS:Source.
 - RCON answers like the other Source games; `status` has an extra `account :` line (`not
   logged in  (No account specified)`) and `tags`, which the parser skips.
 - `maps *` lists 238 maps, among them `background01` (the menu background) and
-  `itemtest`; they are maps on the server and stay in the list.
+  `itemtest`; they stay in the stored list, but LANPilot does not offer them.
 - **A map change takes 25 seconds and more** (about 40 s with four bots): the server
   answers neither the status query nor RCON while it loads, so LANPilot shows it as
   "offline" for that time. `changelevel` itself answers at once (empty).
@@ -135,6 +137,25 @@ uniqueid connected ping loss state  adr`, as on CS:Source.
   joins. With both switched off for the test, bots came once the map was loaded with a quota or one
   bot was there; a quota set on a server that had been empty since the map was loaded brought
   none within 20 seconds. The values stay over a map change.
+
+## Limits and chat
+
+Measured on 2026-12-28 without people on the servers.
+
+| Game | Limits | Seen |
+|---|---|---|
+| Half-Life DM, Opposing Force, TFC | `mp_timelimit`, `mp_fraglimit` | the map changes when the time is over; `mp_fragsleft` follows the frag limit |
+| Day of Defeat | `mp_timelimit` | the map changes; the game has no `mp_fraglimit` |
+| DoD:S | `mp_timelimit` | the map changes after 60 s with `1`. `mp_winlimit` and `mp_fraglimit` exist, but their effect was not seen |
+| HL2:DM | `mp_timelimit`, `mp_fraglimit` | `timeleft` follows the time limit; the map changed as soon as the only bot had reached the frag limit |
+| TF2 | `mp_timelimit`, `mp_maxrounds`, `mp_winlimit` | the server's log: "Reached Win Limit", "Reached Round Limit"; the map changes when the time is over |
+
+They count at once. Opposing Force, DoD:S and HL2:DM load the values of their configuration with the next
+map, the others keep them. Opposing Force also has `mp_ctf_capture` for its CTF maps; it needs
+players to be tried, so LANPilot leaves it alone.
+
+Chat: `say <text>`, on GoldSrc as on CS 1.6, on Source as on CS:Source
+([counter-strike.md](counter-strike.md#limits-and-chat)).
 
 ## Open
 

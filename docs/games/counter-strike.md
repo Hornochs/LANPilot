@@ -31,8 +31,11 @@ A wrong RCON password therefore never makes a server look offline.
 
 - UDP on the game port. Every datagram starts with `FF FF FF FF`.
 - `challenge rcon\n` → `challenge rcon 283211007\n\0`. The number stayed the same for the
-  whole session. This server also executed commands sent with a **wrong** challenge number,
-  so the challenge is no protection worth relying on.
+  whole session. On 2026-10-13 the server executed commands sent with a wrong challenge number,
+  too; on 2026-12-28 (same build) it did not. It answers `Bad challenge.` or, **after a restart of
+  the server, when it knows no challenge any more, `No challenge for your address.`** These come as
+  packets of type `9` (`FF FF FF FF 39` + text), not as print packets, and the command is not run.
+  LANPilot then asks for a new challenge once.
 - A command is `rcon <challenge> "<password>" <command>\n`. The password is sent in clear
   text with every command, and the server writes every RCON command into its log.
 - Output arrives as print packets: `FF FF FF FF 6C` + text + `00 00`.
@@ -392,6 +395,52 @@ bots that play are removed first, because they would keep theirs. On CS:GO and C
 round, and what an operator picked would only be where the bots start.
 
 Not verified: how the bots make room for people, and their skill in a game.
+
+## Game modes of CS:GO and CS2
+
+Measured on 2026-12-28 with CS:GO 1.38.8.1 and CS2 1.42.0.2.
+
+- `game_type` and `game_mode` can be set over RCON. They count for the next map that is loaded:
+  after `game_type 1`, `game_mode 0`, `changelevel ar_shoots` the server plays Arms Race, with the
+  time limit, rounds and bots of `gamemode_armsrace.cfg`. **No restart of the server is needed**, and
+  the mode stays for the maps after it.
+- After a restart of the server the mode of its command line runs again (LinuxGSM: `+game_type 0
+  +game_mode 0`, Casual). LANPilot does not change it back.
+- The status query does not tell the mode; `game_type` and `game_mode` do over RCON.
+
+| Mode | `game_type` / `game_mode` | CS:GO | CS2 |
+|---|---|---|---|
+| Casual | 0 / 0 | ✔ 15 rounds | ✔ 15 rounds |
+| Competitive | 0 / 1 | ✔ 30 rounds | ✔ 24 rounds |
+| Wingman | 0 / 2 | ✔ 16 rounds | ✔ 16 rounds |
+| Arms Race | 1 / 0 | ✔ 30 min | ✔ 10 min |
+| Demolition | 1 / 1 | ✔ 10 rounds | runs, but the game brings no map for it |
+| Deathmatch | 1 / 2 | ✔ 10 min | ✔ 10 min |
+| Danger Zone | 6 / 0 | ✔ `dz_*` maps | – |
+| Retakes | 0 / 5 | – | ✔ 15 rounds |
+| Rush | 0 / 6 | – | ✔ `rush_001`, 15 rounds |
+
+Which maps go with a mode is taken from the games' `gamemodes.txt` (`games/counterstrike/modes.py`).
+Maps LANPilot does not know, such as workshop maps, are offered in every mode. CS:GO's "skirmish"
+modes (`game_type 5`), training and the cooperative modes are left out. Leaving Danger Zone took
+the server more than 15 seconds.
+
+## Limits and chat
+
+Measured on 2026-12-28 without people on the servers, partly with bots.
+
+- `mp_timelimit`, `mp_maxrounds` and `mp_winlimit` count at once. CS 1.6, Condition Zero and CS:Source
+  change the map when the time is over; `mp_maxrounds 2` and `mp_winlimit 1` ended the map on
+  Condition Zero and CS:Source, `mp_maxrounds` also the match on CS:GO and CS2. CS:GO and CS2 have no
+  `mp_winlimit`; there `timeleft` shows that the new time limit counts ("No Time Limit" during the
+  warm-up).
+- CS 1.6 and Condition Zero keep the values over a map change. CS:Source and, with every map, CS:GO
+  and CS2 load those of their configuration again.
+- `say <text>` shows the text in the chat as one of the console. On **CS 1.6** everything after `say`
+  is text. On **Source and CS2** `;` starts another command and `//` a comment, also inside a chat
+  message: `say a; say b` sent two messages. Quotation marks around the text prevent that but are
+  shown. LANPilot sends `,` for `;`, removes `http://` and shortens `//` to `/`. Umlauts and `€`
+  arrive (UTF-8).
 
 ## Source RCON simulator
 

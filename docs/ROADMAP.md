@@ -6,7 +6,7 @@ as done, and [architecture.md](architecture.md) describes any structural change 
 
 ## Current status
 
-_Last updated: 2026-12-27_
+_Last updated: 2026-12-28_
 
 | Phase | State |
 |---|---|
@@ -20,7 +20,7 @@ _Last updated: 2026-12-27_
 | 7 – More games | in progress |
 | 8 – Hardening and 1.0 | done |
 
-**Done:** 0.1–0.5, 1.1–1.9, 2.1–2.4, 4.1–4.5, 5.1–5.2, 6.1–6.2, 7.1, 7.4–7.8 and 8.1–8.5, which completes
+**Done:** 0.1–0.5, 1.1–1.9, 2.1–2.4, 4.1–4.5, 5.1–5.2, 6.1–6.2, 7.1, 7.4–7.9 and 8.1–8.5, which completes
 phases 0, 1, 2, 4, 5, 6 and 8; 3.1, 3.2, 3.4 and 3.5; of 7.2 ElDewrito. Version 1.0.0 is released.
 
 **Verified:** lint, type check and tests pass locally and in CI. The package workflow built
@@ -104,6 +104,12 @@ Number and difficulty of bots (7.8) were set, read back and kept over map change
 servers: CS:Source, CS:GO 1.38.8.1, CS2 1.42.0.2, TF2, Condition Zero, Quake III Arena 1.32c, UT99
 v469, UT2004 3369, UT3 and TOXIKK 1.2, without people on them (2026-12-27/28). CS 1.6 turned out to
 have no bots. What each game does is in its document under "Bots".
+
+Game modes, limits, chat and the lookup of all map images (7.9) were tried on real servers of all 26
+games, without people on them (2026-12-28): a map change in every game type LANPilot offers, limits
+set and read back, kept over changes of map and game type, and restored after a restart of
+CS 1.6, CS:Source, CoD 4, Quake 3, UT2004, TrackMania Forever and TOXIKK. What each game does is in its
+document. How messages look to players still has to be seen.
 
 **In progress:** release 1.0.1 (with 7.1, 7.4, 7.5 and ElDewrito of 7.2), prepared on its own branch; releases are
 published by the maintainer.
@@ -289,6 +295,10 @@ Player management should be checked with real players at the next LAN party (see
   CS:GO, CS2, TF2, Condition Zero, Quake 3, UT99, UT2004, UT3 and TOXIKK, plus the demo server.
   LANPilot stores the setting (migration 0009) and sets it again after a map change or a restart of
   the server, until an operator lets the server decide.
+- **7.9** ✔ Match controls: "Change game type" as a tab of its own, with the game modes of CS:GO, CS2 and
+  Trackmania; time and score limits per game type (`Capability.LIMITS`, migration 0010); a message to
+  everybody (`Capability.CHAT`); images for all maps of a server, looked up in the background or
+  brought along.
 
 ### Phase 8 – Hardening and 1.0
 

@@ -170,6 +170,25 @@ What to take from it:
   the two must agree: return the number that was set where the server stores it rounded, and set
   `pending=True` when a part waits for the next map. Use `None` for a mode or level you do not
   offer. If you keep settings for the next map, drop them in `forget_bots()`.
+- **Limits** (`Capability.LIMITS`): when a match ends. `read_limits()` returns
+  `Limits(game_type, fields, values, pending)` for the game type that runs now: its name as in
+  `ServerStatus.game_type` ("" without game types), what can be set
+  (`LimitField(key, label, unit, least, most)`) and the values, `None` for one that is no whole
+  number. Offer a field only if you have seen the server act on it. `set_limits(values)` gets
+  checked numbers for those fields; use console variables or the like, and **never change a
+  configuration file**, not even through the game (UT99 and UT3 save the options of a level, so
+  they have no limits). LANPilot reads the values back, keeps them per game type and sets them
+  again as it does with bots. If the game takes limits only with a map, implement
+  `keep_limits(kept)`: you get everything operators have set, by game type, and add it when you
+  load a map. Set `limits_shared = True` if all game types use the same variables.
+- **Chat** (`Capability.CHAT`): `say(message)` gets one line of printable text of at most
+  `chat_max_length` characters, typed by an operator. Replace what your engine takes for the end
+  of the command, a comment or another command; test it with a simulator that behaves the same.
+- **Game types.** If maps belong to game types, return one `MapRef` per map and game type. If any
+  map goes with any type, leave `game_type` empty and list the types in `common_game_types`; the
+  chosen one is in `target.game_type` when `change_map()` is called.
+- **Maps nobody plays** (single-player chapters, test maps) that the server lists nevertheless go
+  into the pattern `unplayable_maps`; LANPilot then does not offer them.
 - **Console** (`Capability.CONSOLE`): `console(command)` sends one line as it is and returns
   the server's answer. Only administrators can use it, and only when the console is switched
   on in the configuration.

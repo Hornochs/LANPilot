@@ -8,6 +8,24 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- "Change game type" is a tab of its own next to "Change map". The map list now shows only maps of the
+  game type that is running, each once; the new tab first asks for the game type, then for a map
+  that goes with it.
+- Game modes of CS:GO and CS2 (Casual, Competitive, Wingman, Arms Race, Demolition, Deathmatch; CS:GO
+  also Danger Zone, CS2 also Retakes and Rush) and of Trackmania (Time Attack, Rounds, Team, Laps, Cup).
+  No restart of the server is needed.
+- Limits: operators set how long a match takes and how many frags, points, captures or rounds win it.
+  LANPilot keeps the values per game type and sets them again when it runs; the server's
+  configuration files stay as they are. Not on UT99 and UT3, which would write them into theirs, nor
+  on ElDewrito and Factorio. The database gets a new column (migration 0010).
+- "Message to everyone": operators write into the chat of every game.
+- LANPilot looks for the images of all maps of a server by itself, not only for the current one.
+  Opposing Force maps are looked up on GameTracker.
+- Pictures for about 125 maps no online source has, among them all maps of ElDewrito, the community
+  bonus packs of UT2004 and maps of Half-Life, Opposing Force and Team Fortress 2. They are not covered
+  by the MIT license; see [NOTICE.md](NOTICE.md).
+- For adapters: `Capability.LIMITS`, `Capability.CHAT`, `common_game_types` and `unplayable_maps`; see
+  [docs/adapters.md](docs/adapters.md).
 - Bots: operators set how many bots play and how strong they are, on CS:Source, CS:GO, CS2, Team
   Fortress 2, Condition Zero, Quake III Arena, UT99, UT2004, UT3 and TOXIKK. On CS:Source, CS:GO, CS2 and
   Team Fortress 2 the number either fills the server up or is fixed. LANPilot keeps the setting and
@@ -25,8 +43,23 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `core/transports/ue3net.py` and `core/transports/udk_beacon.py`: the game connection and the
   LAN beacon of Unreal Engine 3 servers, without knowledge of a game.
 
+### Changed
+
+- A server's page shows its controls in two columns.
+- Single-player chapters and test maps (`c1a0`, `of1a1`, `background01`, …) are no longer offered for a
+  map change. "Maps and images" still lists them, and every map only once.
+- Maps nothing was found for are no longer looked up again with every start of LANPilot, only after an
+  update or a change of the image sources.
+
 ### Fixed
 
+- Remote control of GoldSrc servers (CS 1.6, Half-Life and its mods) works again after the game server
+  was restarted. Before, LANPilot had to be restarted, too.
+- Quake III Arena servers with bots no longer hang when LANPilot changes the map: the bots leave before
+  and come back afterwards.
+- The current map of Day of Defeat: Source got no image, because the server spells it differently than
+  in its map list.
+- Umlauts sent to the WebAdmins of the Unreal Tournament games arrive.
 - Stopping or restarting LANPilot no longer hangs while a page is open in a browser. The live
   updates of open pages kept the process waiting until systemd killed it after 90 seconds, so
   it did not leave the game servers properly either. Open pages connect again by themselves.

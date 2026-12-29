@@ -22,8 +22,10 @@ from lanpilot.core.adapters import (
     BotOptions,
     BotSettings,
     Capability,
+    CommandList,
     CommandRejectedError,
     ConnectionSettings,
+    ConsoleCommand,
     GameAdapter,
     LimitField,
     Limits,
@@ -103,6 +105,7 @@ class DemoAdapter(GameAdapter):
             Capability.PLAYERS,
             Capability.KICK,
             Capability.CONSOLE,
+            Capability.COMMAND_LIST,
             Capability.LOAD_STATS,
             Capability.BOTS,
             Capability.LIMITS,
@@ -264,6 +267,17 @@ class DemoAdapter(GameAdapter):
         self.rotation, self.rotation_next = self.configured_rotation, 1
         self._map = self.rotation[0]
         self._load_configuration()
+
+    async def list_commands(self) -> CommandList:
+        await self._connect()
+        return CommandList(
+            [
+                ConsoleCommand("echo", M("<text>"), M("Print a text")),
+                ConsoleCommand("endmatch", "", M("End the match and load the next map")),
+                ConsoleCommand("reboot", "", M("Restart the simulated server")),
+                ConsoleCommand("status", "", M("Show the map and the number of players")),
+            ]
+        )
 
     async def console(self, command: str) -> str:
         await self._connect()

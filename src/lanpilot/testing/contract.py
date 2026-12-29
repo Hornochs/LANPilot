@@ -19,6 +19,7 @@ from lanpilot.core.adapters import (
     BotMode,
     BotSettings,
     Capability,
+    CommandList,
     GameAdapter,
     Limits,
     MapRef,
@@ -32,6 +33,7 @@ from lanpilot.core.adapters import (
     validate_adapter_class,
 )
 from lanpilot.core.adapters.base import LIMIT_KEY
+from lanpilot.core.commands import COMMAND_NAME
 from lanpilot.core.rotation import cleaned, same_map, same_order
 
 
@@ -44,6 +46,7 @@ async def _refuses(adapter: GameAdapter, capability: Capability) -> None:
         Capability.KICK: (lambda: adapter.kick(nobody),),
         Capability.BAN: (lambda: adapter.ban(nobody),),
         Capability.CONSOLE: (lambda: adapter.console("status"),),
+        Capability.COMMAND_LIST: (adapter.list_commands,),
         Capability.MANUAL_MAPS: (lambda: adapter.look_up_map("no_such_map"),),
         Capability.DISCOVER: (lambda: type(adapter).discover([IPv4Network("127.0.0.1/32")], 0.1),),
         Capability.BOTS: (
@@ -157,6 +160,16 @@ async def _check_rotation(adapter: GameAdapter, maps: Sequence[MapRef]) -> None:
         )
 
 
+async def _check_command_list(adapter: GameAdapter) -> None:
+    assert adapter.supports(Capability.CONSOLE), "COMMAND_LIST is of no use without CONSOLE"
+    found = await adapter.list_commands()
+    assert isinstance(found, CommandList), "list_commands() must return a CommandList"
+    assert found.commands, "list_commands() returned no commands"
+    names = [item.name for item in found.commands]
+    assert all(COMMAND_NAME.fullmatch(name) for name in names), "list_commands(): bad name"
+    assert len(names) == len(set(names)), "list_commands() returned duplicate commands"
+
+
 async def check_adapter(adapter: GameAdapter) -> None:
     """Run the contract checks; raises ``AssertionError`` describing the first violation.
 
@@ -218,6 +231,8 @@ async def check_adapter(adapter: GameAdapter) -> None:
         await _check_limits(adapter)
     if adapter.supports(Capability.ROTATION):
         await _check_rotation(adapter, maps)
+    if adapter.supports(Capability.COMMAND_LIST):
+        await _check_command_list(adapter)
     if adapter.supports(Capability.CHAT):
         # Everything an operator can type; the adapter has to make it harmless.
         for message in (

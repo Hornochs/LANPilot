@@ -181,6 +181,9 @@ log.
   map or leave the game (`open`, `servertravel`, `demoplay`, …) and commands that run others
   (`admin`, `exec`).
 
+**Command list.** The engine has no command that lists the others. LANPilot suggests those it uses itself
+(`say`, `AddBots`, `KillBots`) and `get`, `getall` and `set`.
+
 ## Bots
 
 Measured on 2026-12-27 without people on the server; the values were read in the server's log with

@@ -166,11 +166,15 @@ async def get_status(host: str, port: int, seconds: float = 3.0) -> StatusRespon
     return parse_status_response(datagrams[0])
 
 
+def printed_parts(datagrams: list[bytes]) -> list[bytes]:
+    """What each print packet holds, in the order they arrived."""
+    prefix = HEADER + PRINT
+    return [data[len(prefix) :] for data in datagrams if data.startswith(prefix)]
+
+
 def printed_text(datagrams: list[bytes]) -> str:
     """The text of all print packets, in the order they arrived."""
-    prefix = HEADER + PRINT
-    chunks = [data[len(prefix) :] for data in datagrams if data.startswith(prefix)]
-    return b"".join(chunks).decode("utf-8", errors="replace")
+    return b"".join(printed_parts(datagrams)).decode("utf-8", errors="replace")
 
 
 class Quake3Rcon:
@@ -214,6 +218,15 @@ class Quake3Rcon:
         ``command`` is sent as one line. Callers that build it from parts must validate the
         parts; this method only rejects what would break the line itself.
         """
+        return printed_text(await self._send(command, first_answer_seconds))
+
+    async def execute_packets(self, command: str) -> list[str]:
+        """As ``execute()``, packet by packet: Call of Duty 2 and World at War lose a letter
+        at every border between two."""
+        parts = printed_parts(await self._send(command, None))
+        return [part.decode("utf-8", errors="replace") for part in parts]
+
+    async def _send(self, command: str, first_answer_seconds: float | None) -> list[bytes]:
         if (
             not command.strip()
             or len(command) > MAX_COMMAND_LENGTH
@@ -233,16 +246,14 @@ class Quake3Rcon:
             if wait > 0:
                 await asyncio.sleep(wait)
         self._last_sent = time.monotonic()
-        text = printed_text(
-            await exchange(
-                self._host,
-                self._port,
-                line.encode(),
-                first_answer_seconds=first_answer_seconds or self._first_answer_seconds,
-                quiet_seconds=self._quiet_seconds,
-            )
+        datagrams = await exchange(
+            self._host,
+            self._port,
+            line.encode(),
+            first_answer_seconds=first_answer_seconds or self._first_answer_seconds,
+            quiet_seconds=self._quiet_seconds,
         )
-        if text.lstrip().startswith(REFUSED_PREFIXES):
+        if printed_text(datagrams).lstrip().startswith(REFUSED_PREFIXES):
             self._refused = True
             raise AuthenticationError(M("The server refused the RCON password."))
-        return text
+        return datagrams

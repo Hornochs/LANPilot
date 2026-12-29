@@ -165,9 +165,10 @@ language of the interface (English, German, or as the browser prefers) on the "A
 page.
 
 **Console.** With `enable_console = true` (and a restart), administrators find a "Console"
-link on the page of every server whose game has one (all Counter-Strike games, Unreal
-Tournament 99, 2004 and 3). Commands go to the server as they are and are recorded in the
+link on the page of every server whose game has one (all but the Trackmania games). Commands go to the server as they are and are recorded in the
 audit log; a command that sets a password is recorded without its arguments.
+While you type, LANPilot suggests commands with a short description; the arrow keys and Enter, or Tab,
+take one. "All commands" below the field shows everything the server's console knows, with a search.
 
 ## Game servers and their passwords
 

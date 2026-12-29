@@ -6,6 +6,24 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-29
+
+### Added
+
+- Console: suggestions while typing a command, with what the command does, and "All commands", an
+  overview of everything the server's console knows, with a search. Arrow keys and Enter or Tab take a
+  suggestion. The list comes from the server itself on the Valve games, Quake 3, Call of Duty,
+  ElDewrito and Factorio; UT99, UT2004, UT3 and TOXIKK cannot list their commands, so LANPilot brings
+  a list of the known ones. Values of settings are never shown there, as passwords are among them.
+- For adapters: `Capability.COMMAND_LIST` with `list_commands()`; see [docs/adapters.md](docs/adapters.md).
+
+### Fixed
+
+- CS2: long console answers such as `cvarlist` are shown instead of "malformed RCON packet": CS2 sends
+  them in one packet, however long they are.
+
+## [1.3.0] - 2026-12-28
+
 ### Added
 
 - Map rotation: operators set which maps are played and in which order, and with "Play next" which one

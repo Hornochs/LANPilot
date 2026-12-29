@@ -92,6 +92,7 @@ src/lanpilot/
     actions.py ✔            Actions: the only path that changes a game server; audit
     bots.py ✔               bot settings: checking what was entered, storing them as JSON
     limits.py ✔             time and score limits per game type: checking and storing them
+    commands.py ✔           console commands: cleaning lists, what ends the server
     rotation.py ✔           order of the maps: checking, comparing and storing it
     maps.py ✔               stored map lists (names filled in from the catalogue), choose()
     catalog.py ✔            stock map catalogue: display names per game
@@ -122,6 +123,7 @@ src/lanpilot/
   testing/lan.py ✔          simulators of the LAN discovery answers of Trackmania and Unreal
   testing/rcon_players.py ✔ players, kicks and bans for the RCON simulators
   testing/valve_bots.py ✔   bots of the RCON simulators (bot_quota and so on)
+  testing/command_lists.py ✔  answers to cvarlist, cmdlist and /help for the simulators
   testing/valve_match.py ✔  limits, game modes, chat and nextlevel of the RCON simulators
   testing/quake3.py ✔       simulator of Quake 3 and the Call of Duty servers
   testing/eldewrito.py ✔    simulator of an ElDewrito server (status server and RCON WebSocket)
@@ -142,6 +144,7 @@ src/lanpilot/
   games/valve/common.py ✔           GoldSrc and Source: status query, LAN scan (classify()),
                                     map name pattern, stats parser, RconPlayerControl,
                                     RconBots, RconLimits, RconChat
+  games/valve/commands.py ✔         cvarlist and cmdlist, texts for GoldSrc commands
   games/valve/goldsrc.py ✔          GoldSrcAdapter: what every GoldSrc game shares
   games/valve/source.py ✔           SourceAdapter, Source1PlayerControl: what Source games share
   games/valve/halflife.py ✔         Half-Life DM, TFC, Day of Defeat, Opposing Force, CS: CZ
@@ -155,12 +158,14 @@ src/lanpilot/
   games/trackmania/forever.py ✔     TrackMania Nations/United Forever
   games/trackmania/sunrise.py ✔     TrackMania Original, Sunrise (eXtreme), Nations ESWC
   games/trackmania/discovery.py ✔   finding Forever and Sunrise (UDP session query)
+  games/unreal/commands.py ✔        the known console commands of UT99, UT2004, UT3, TOXIKK
   games/unreal/common.py ✔          GameSpy status, map name, game class and URL option rules
   games/unreal/webadmin.py ✔        WebAdminAdapter: what UT99 and UT2004 share
   games/unreal/ut2004.py ✔, ut99.py ✔   Unreal Tournament 2004 and UT99
   games/unreal/ut3.py ✔             Unreal Tournament 3 (status and control over its WebAdmin)
   games/unreal/discovery.py ✔       LAN beacons of UT99, UT2004 and UT3 (and TOXIKK: find_beacons())
   games/quake3/common.py ✔          Quake3FamilyAdapter, IpBanAdapter, status parsing, LAN scan
+  games/quake3/commands.py ✔        cmdlist and cvarlist (dvarlist), texts for the commands
   games/quake3/quake3.py ✔          Quake III Arena
   games/quake3/callofduty.py ✔      Call of Duty 1, UO, 2, 4, World at War
   games/eldewrito.py ✔              ElDewrito (Halo Online)
@@ -214,6 +219,7 @@ releases it.
 | `PLAYERS` | `list_players() -> Sequence[Player]` |
 | `KICK`, `BAN` | `kick(player, reason)`, `ban(player, reason)` |
 | `CONSOLE` | `console(command) -> str` |
+| `COMMAND_LIST` | `list_commands() -> CommandList`: what can be typed into the console |
 | `MANUAL_MAPS` | `look_up_map(key) -> MapRef`: confirm a map the server has but does not list |
 | `LOAD_STATS` | no method: promises that `query()` fills `ServerStatus.load` |
 | `BOTS` | `read_bots() -> BotSettings` and `set_bots(settings)`; optional hook `forget_bots()` |
@@ -245,6 +251,9 @@ not offer, and `pending` when part of it waits for the next map (left out of com
 `Limits(game_type, fields, values, pending)`: what can be limited in the game type that runs, as
 `LimitField(key, label, unit, least, most)`, and the values (0: no limit; `None`: something
 LANPilot does not offer);
+`CommandList(commands, complete)` of `ConsoleCommand(name, arguments, description, variable, cheat)`:
+without the values of settings, because passwords are among them; `complete` is false if the game
+cannot name all its commands;
 `DiscoveredServer(adapter_id, host, port, name, game_type, values)` where `port` is `None`
 when the scan cannot learn the remote-control port and `values` pre-fills further public
 connection fields (a query port).
@@ -1050,7 +1059,10 @@ the lock they list the players again and act only on someone who is there now an
 allows it, because ids can be reused. The audit entry records id, name and reason. `console()`
 (administrator, `CONSOLE`) refuses with 403 unless `enable_console` is set, accepts one
 printable line of at most 500 characters, audits the command (first 200 characters) and
-returns at most 64 KB of the answer.
+returns at most 64 KB of the answer. `list_commands()` (`COMMAND_LIST`) needs `enable_console`, too;
+it changes nothing, so it is not audited. `clean_commands()` (`core/commands.py`) keeps at most 6000
+entries with a name that is one word, each name once whatever its case, and cuts the texts; the
+result is kept for ten minutes per adapter object, so a changed server is asked again.
 
 **Routes** for the rotation (`web/routes_rotation.py`, operator): `GET /servers/{id}/rotation` asks the
 server for its list; `POST` to it and to `/next`, `/adopt` and `/release`; `GET …/file` is the download,
@@ -1066,7 +1078,11 @@ message and the fitting status code. `GET /servers/{id}/players` is the player l
 (operator) and `/players/ban` (administrator) act on it; the list shows only the buttons the
 user's role, the adapter and the player's entry allow. `GET`/`POST /servers/{id}/console`
 (administrator) is the console page (`console.html`); the answer is shown escaped in a
-`<pre>`. `GET /admin/audit` shows the newest 200 audit entries.
+`<pre>`. The page loads `GET /servers/{id}/console/commands` (`_commands.html`) afterwards, because the
+server has to be asked: the overview of all commands. `commandConsole()` in `app.js` takes the
+suggestions for the command field from the rows of that table, so there is no second list, and a
+failure to read it leaves the console usable. Commands that end the server carry a badge
+(`ENDS_SERVER`). `GET /admin/audit` shows the newest 200 audit entries.
 
 **Events** (`core/events.py`, `web/routes_events.py`). `EventBus` fans out `Event(kind,
 server_id)` to subscribers through bounded queues; a subscriber that falls behind gets one

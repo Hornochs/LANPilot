@@ -23,6 +23,7 @@ from dataclasses import dataclass, field
 from types import TracebackType
 
 from lanpilot.core import catalog
+from lanpilot.testing.command_lists import QUAKE3_CMDLIST, quake3_variable_list
 
 HEADER = b"\xff\xff\xff\xff"
 PRINT_LIMIT = 1000  # the real servers flush their output buffer at about this size
@@ -316,6 +317,10 @@ class Quake3Simulator(asyncio.DatagramProtocol):
         name, _, argument = command.partition(" ")
         argument = argument.strip()
         name = name.lower()
+        if name == "cmdlist":
+            return QUAKE3_CMDLIST
+        if name in ("cvarlist", "dvarlist"):
+            return quake3_variable_list(name.removesuffix("list"), argument)
         if name == "status":
             return self._status()
         if name == "dir" and self.flavour.map_folder is not None:

@@ -21,6 +21,7 @@ from pydantic import Field, SecretStr
 from lanpilot.core.adapters import (
     AdapterError,
     Capability,
+    CommandList,
     CommandRejectedError,
     ConnectionSettings,
     GameAdapter,
@@ -36,6 +37,7 @@ from lanpilot.core.adapters import (
     answer_lines,
 )
 from lanpilot.core.transports.goldsrc_rcon import GoldSrcRcon
+from lanpilot.games.valve.commands import parse_goldsrc_lists
 from lanpilot.games.valve.common import (
     MAP_NAME,
     MAX_NAME_LENGTH,
@@ -85,6 +87,7 @@ GOLDSRC_CAPABILITIES = frozenset(
         Capability.KICK,
         Capability.BAN,
         Capability.CONSOLE,
+        Capability.COMMAND_LIST,
         Capability.DISCOVER,
         Capability.LIMITS,
         Capability.CHAT,
@@ -276,6 +279,10 @@ class GoldSrcAdapter(
 
     async def console(self, command: str) -> str:
         return await self._rcon().execute(command)
+
+    async def list_commands(self) -> CommandList:
+        commands = await self._rcon().execute("cmdlist")
+        return CommandList(parse_goldsrc_lists(commands, await self._rcon().execute("cvarlist")))
 
     async def _execute(self, command: str) -> str:
         return await self._rcon().execute(command)

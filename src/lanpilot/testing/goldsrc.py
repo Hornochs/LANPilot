@@ -18,6 +18,7 @@ import re
 import struct
 from types import TracebackType
 
+from lanpilot.testing.command_lists import GOLDSRC_CMDLIST, GOLDSRC_CVARLIST
 from lanpilot.testing.rcon_players import PlayerCommands, default_roster
 from lanpilot.testing.valve_bots import BotCommands
 from lanpilot.testing.valve_match import MatchCommands
@@ -177,6 +178,10 @@ class GoldSrcSimulator(asyncio.DatagramProtocol):
     def _run(self, command: str) -> str:
         name, _, argument = command.partition(" ")
         argument = argument.strip()
+        if name == "cmdlist":
+            return GOLDSRC_CMDLIST
+        if name == "cvarlist":
+            return GOLDSRC_CVARLIST
         if name == "motd":
             return f"motd:{self.files.get(self.match.values['motdfile'], '')}\n"
         if name == "motd_write":

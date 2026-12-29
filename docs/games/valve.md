@@ -171,6 +171,19 @@ As on Counter-Strike ([counter-strike.md](counter-strike.md#map-rotation)): the 
 set, TF2 changed the map after the first round that was won; without it the round ended and the match
 went on. All three took the next map from the file when the time was over (2026-12-28, with bots).
 
+## Command lists
+
+Measured on 2026-12-29 on all twelve servers.
+
+- **Source and Source 2** print commands and variables in one list with `cvarlist`: name, value (`cmd` for a
+  command), flags, help text. 1219 (DoD:S) to 2033 (TF2) entries; the flag `cheat` marks what needs
+  `sv_cheats 1`. CS2 has longer columns and writes the flags without quotes.
+- **CS2 sends the whole answer in one RCON packet**: 361 KB for `cvarlist`, 730 KB for `find a`.
+- **GoldSrc** has `cmdlist` and `cvarlist`, both without help texts; LANPilot brings texts for the common
+  ones. **`cmdlist` cuts names off after 16 characters** (`richpresence_gam`). LANPilot completes the
+  names known from the games' libraries and marks others, for example those of plugins.
+- `cvarlist` prints the value of `rcon_password`. LANPilot keeps no values.
+
 ## Open
 
 - Bots with people on the server: that they make room, and their skill in a game.

@@ -39,6 +39,7 @@ from lanpilot.core.adapters import (
     BotOptions,
     BotSettings,
     Capability,
+    CommandList,
     CommandRejectedError,
     ConnectionSettings,
     DiscoveredServer,
@@ -63,6 +64,7 @@ from lanpilot.core.transports.uweb import (
     read_page,
     table,
 )
+from lanpilot.games.unreal.commands import UT3_COMMANDS
 from lanpilot.games.unreal.common import (
     BOT_LEVELS,
     GAME_CLASS,
@@ -161,6 +163,7 @@ class UT3Adapter(UrlLimits, GameAdapter):
             Capability.KICK,
             Capability.BAN,
             Capability.CONSOLE,
+            Capability.COMMAND_LIST,
             Capability.DISCOVER,
             Capability.BOTS,
             Capability.LIMITS,
@@ -456,6 +459,9 @@ class UT3Adapter(UrlLimits, GameAdapter):
         await self.console(f"say {one_command(message)}")
 
     # --- console -----------------------------------------------------------------------
+
+    async def list_commands(self) -> CommandList:
+        return UT3_COMMANDS
 
     async def console(self, command: str) -> str:
         try:

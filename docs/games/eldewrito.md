@@ -135,6 +135,9 @@ password in every answer with `[redacted]`.
 - `Server.KickUid` removes every player with that UID. Players on a LAN often share one: the
   UID comes from a key in the player's preferences, which a copied game folder copies too.
 
+`help` lists all 401 commands and variables as `Name value - description`, a command without a value. LANPilot
+makes the console's overview of it, without the values. `Game.Exit` ends the server.
+
 ## How the adapter uses it
 
 | Capability | How |

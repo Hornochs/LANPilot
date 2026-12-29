@@ -71,6 +71,11 @@ differences that matter:
 | save | `/server-save` | `Saving the map` at once; the save runs in the background |
 | stop | `/quit` | empty; the server waits for a running save, saves the map again (blocking) and exits |
 
+**Command list** (measured on 2026-12-29 on 2.1): `/help <name>` answers with the two server commands and then
+`/kick <player> <reason> - Kicks the specified player.`, several names in one line (`/w /whisper …`), or
+`Unknown command`. LANPilot asks for each of the 42 commands it knows, which takes about a second, and
+leaves out the refused ones. Commands of mods are not listed.
+
 ## What the adapter does with it
 
 - **Status:** name, players online, maximum players (0, no limit: LANPilot then shows only

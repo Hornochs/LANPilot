@@ -27,8 +27,10 @@ from pydantic import Field, SecretStr
 from lanpilot.core import discovery
 from lanpilot.core.adapters import (
     Capability,
+    CommandList,
     CommandRejectedError,
     ConnectionSettings,
+    ConsoleCommand,
     DiscoveredServer,
     GameAdapter,
     MapRef,
@@ -88,6 +90,69 @@ FORBIDDEN_COMMANDS = frozenset(
         "/delete-blueprint-library",
     }
 )
+
+# What "/help <name>" knows on 2.1, without the refused ones and other names of the same.
+CONSOLE_COMMANDS = [
+    "admin",
+    "admins",
+    "alerts",
+    "ban",
+    "banlist",
+    "bans",
+    "clear",
+    "color",
+    "config",
+    "demote",
+    "evolution",
+    "help",
+    "ignore",
+    "ignores",
+    "kick",
+    "large-blueprint-size",
+    "mute",
+    "mute-programmable-speaker",
+    "mutes",
+    "open",
+    "perf-avg-frames",
+    "permissions",
+    "players",
+    "promote",
+    "purge",
+    "reply",
+    "reset-tips",
+    "screenshot",
+    "seed",
+    "server-save",
+    "shout",
+    "swap-players",
+    "time",
+    "toggle-action-logging",
+    "unban",
+    "unignore",
+    "unlock-shortcut-bar",
+    "unlock-tips",
+    "unmute",
+    "version",
+    "whisper",
+    "whitelist",
+]
+# "/w /whisper <player> <message> - Sends a message to the specified player."
+HELP_LINE = re.compile(
+    r"^(?P<names>/[a-z-]+(?: /[a-z-]+)*)(?P<arguments>(?: <[^<>]*>)*)(?: -)? (?P<text>.+)$"
+)
+
+
+def parse_help(answer: str) -> list[ConsoleCommand]:
+    """The commands an answer to ``/help`` describes, under each of their names."""
+    found = []
+    for line in answer_lines(answer):
+        match = HELP_LINE.match(line)
+        if match:
+            found += [
+                ConsoleCommand(name, match["arguments"].strip(), match["text"])
+                for name in match["names"].split()
+            ]
+    return found
 
 
 class FactorioConnection(ConnectionSettings):
@@ -181,6 +246,7 @@ class FactorioAdapter(GameAdapter):
             Capability.KICK,
             Capability.BAN,
             Capability.CONSOLE,
+            Capability.COMMAND_LIST,
             Capability.RESTART_HARD,
             Capability.DISCOVER,
             Capability.CHAT,
@@ -387,3 +453,13 @@ class FactorioAdapter(GameAdapter):
 
     async def console(self, command: str) -> str:
         return await self._execute(check_console_command(command))
+
+    async def list_commands(self) -> CommandList:
+        """``/help`` names only two commands over RCON, but describes every one it is asked
+        about. Commands that mods bring are not known here."""
+        found: dict[str, ConsoleCommand] = {}
+        for name in CONSOLE_COMMANDS:
+            for item in parse_help(await self._execute(f"/help {name}")):
+                if item.name not in FORBIDDEN_COMMANDS and item.name != "/quit":
+                    found[item.name] = item
+        return CommandList(list(found.values()), complete=False)

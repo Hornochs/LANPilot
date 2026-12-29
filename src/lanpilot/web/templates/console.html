@@ -10,8 +10,12 @@
 <form method="post" action="{{ root }}/servers/{{ state.server_id }}/console" class="card">
   <input type="hidden" name="csrf_token" value="{{ auth.session.csrf_token }}">
   <label for="command">{{ _("Command") }}</label>
-  <input id="command" name="command" type="text" maxlength="500" required autocomplete="off"
-         value="{{ command }}">
+  <div class="command-field">
+    <input id="command" name="command" type="text" maxlength="500" required autocomplete="off"
+           autocapitalize="off" spellcheck="false" value="{{ command }}">
+    <ul id="command-suggestions" role="listbox" aria-label="{{ _("Suggestions") }}" hidden></ul>
+  </div>
+  <p id="command-hint" class="help" aria-live="polite" hidden></p>
   <button type="submit">{{ _("Send") }}</button>
 </form>
 {% if output is not none %}
@@ -19,6 +23,11 @@
   <h2>{{ _("Answer") }}</h2>
   <pre class="console-output">{{ output or _("(no output)") }}</pre>
 </section>
+{% endif %}
+{% if has_commands %}
+<div id="console-commands" hx-get="{{ root }}/servers/{{ state.server_id }}/console/commands" hx-trigger="load">
+  <p class="help">{{ _("Reading the list of commands …") }}</p>
+</div>
 {% endif %}
 {% else %}
 <section class="card">

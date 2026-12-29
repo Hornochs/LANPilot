@@ -293,7 +293,18 @@ above; what differs:
 
 ## Console
 
-The raw console sends the command as it is, one per packet. Long answers arrive complete.
+The raw console sends the command as it is, one per packet. Long answers arrive complete, except on
+Call of Duty 2 and World at War.
+
+**Command lists** (measured on 2026-12-29): `cmdlist` prints bare names (41 to 73), `cvarlist` flags, name
+and value of every variable (191 on Quake 3, 640 on CoD4). Call of Duty 2 and World at War call it
+`dvarlist`. The flag `C` marks cheats. `cvarlist sv_*` lists only names that begin so.
+
+**Call of Duty 2 and World at War lose one character at every border between two packets**: `dvarlist` gave
+`scr_dm_timeliit`, `dvarlist scr_*` the right `scr_dm_timelimit`. LANPilot leaves out the lines at the
+borders and asks again for `g_*`, `scr_*` and `sv_*`, whose borders fall elsewhere. That found 258 of 260
+and 1087 of 1111 variables; the overview says that there may be more. Other long answers of these two
+games have the same gaps.
 
 ## LAN discovery
 

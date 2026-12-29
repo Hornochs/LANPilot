@@ -394,6 +394,21 @@ and the player must be gone from the answer.
 - A server that is not a LAN match (online advertisement); the LAN beacon from another
   machine.
 
+## Command list
+
+None of the three games can list its console commands, so LANPilot brings a list
+(`games/unreal/commands.py`) and says that it is not complete.
+
+- **Tried on 2026-12-29 with an answer:** `get`, `obj list`, `obj linkers`, `obj hash`, `sockets` and
+  `getmaxtickrate` on all three; `obj classes` and `getcurrenttickrate` on UT99 and UT2004;
+  `getall` on UT2004 and UT3; `confighash` on UT99; `dumpcache` on UT2004; `getallstate`, `mem` and
+  `configmem` on UT3. `obj classes` on UT3 did not answer within eight seconds and is not suggested.
+- **From earlier measurements:** `say`, `set`, UT2004's `killbots`, UT3's `AddBots` and `KillBots`.
+- **From the games' files, not tried:** `servertravel`, `exec`, `exit`, `quit`, UT99's `demorec` and
+  `stopdemo`; UT2004's `AddBots`, `AddNamedBot`, `AdminSay` and `pause` (scripts of the game and its WebAdmin).
+- `playerlist` and `admin playerlist` answered nothing on any of them, `kicklist` and `listbots` nothing on
+  UT99: the console belongs to the level, not to a player.
+
 ## Map images
 
 All three adapters look their maps up in two indexes shipped with LANPilot (see

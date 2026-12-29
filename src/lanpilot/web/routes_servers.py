@@ -15,6 +15,7 @@ from lanpilot.core import bots, limits, maps
 from lanpilot.core.actions import ActionError, Actions, Actor
 from lanpilot.core.adapters import BotMode, Capability, Player, RestartMode
 from lanpilot.core.adapters.base import LIMIT_KEY
+from lanpilot.core.commands import ends_server
 from lanpilot.core.runtime import ServerManager, ServerState
 from lanpilot.web.deps import Auth, CsrfProtected, DbSession, RequireAuth, client_ip, require_role
 from lanpilot.web.templating import render
@@ -300,6 +301,7 @@ async def _console_page(
         "command": command,
         "output": output,
         "error": error,
+        "has_commands": state.can(Capability.COMMAND_LIST),
     }
     return render(request, "console.html", context, status_code=status_code)
 
@@ -307,6 +309,21 @@ async def _console_page(
 @router.get("/{server_id}/console", name="server_console")
 async def console_page(request: Request, auth: RequireAdmin, server_id: int) -> Response:
     return await _console_page(request, server_id)
+
+
+@router.get("/{server_id}/console/commands", name="server_console_commands")
+async def console_commands(request: Request, auth: RequireAdmin, server_id: int) -> Response:
+    """The commands of the server as a fragment: the overview, which also feeds the
+    suggestions. Loaded after the page, because the server has to be asked."""
+    state = _state(request, server_id)
+    if not state.can(Capability.COMMAND_LIST) or not _actions(request).console_enabled:
+        raise HTTPException(status_code=404)
+    context: dict[str, object] = {"state": state, "found": None, "ends_server": ends_server}
+    try:
+        context["found"] = await _actions(request).list_commands(server_id)
+    except ActionError as exc:
+        context["error"] = i18n.message_of(exc)
+    return render(request, "_commands.html", context)
 
 
 @router.post("/{server_id}/console", dependencies=[CsrfProtected])

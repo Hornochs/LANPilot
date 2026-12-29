@@ -42,6 +42,7 @@ from lanpilot.core.adapters import (
     BotOptions,
     BotSettings,
     Capability,
+    CommandList,
     CommandRejectedError,
     ConnectionSettings,
     DiscoveredServer,
@@ -56,6 +57,7 @@ from lanpilot.core.adapters import (
 )
 from lanpilot.core.transports.udk_beacon import query_beacon
 from lanpilot.games.toxikk.session import Entry, Session, visit
+from lanpilot.games.unreal.commands import TOXIKK_COMMANDS
 from lanpilot.games.unreal.common import GAME_CLASS, MAP_NAME, one_command
 from lanpilot.games.unreal.discovery import find_beacons
 from lanpilot.games.unreal.limits import SCORE_LIMIT, TIME_LIMIT, UrlLimit, UrlLimits, as_url
@@ -179,6 +181,7 @@ class ToxikkAdapter(UrlLimits, GameAdapter):
             Capability.PLAYERS,
             Capability.KICK,
             Capability.CONSOLE,
+            Capability.COMMAND_LIST,
             Capability.DISCOVER,
             Capability.BOTS,
             Capability.LIMITS,
@@ -513,6 +516,9 @@ class ToxikkAdapter(UrlLimits, GameAdapter):
             await session.command(f"say {one_command(message)}")
 
     # --- console -----------------------------------------------------------------------
+
+    async def list_commands(self) -> CommandList:
+        return TOXIKK_COMMANDS
 
     async def console(self, command: str) -> str:
         if (

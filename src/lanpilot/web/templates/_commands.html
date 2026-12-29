@@ -1,0 +1,43 @@
+{# The commands of a server's console. app.js takes the suggestions from the table's rows. #}
+{% if found is none %}
+<p class="help">{{ _("The list of commands could not be read: %(reason)s", reason=error | tr) }}</p>
+{% else %}
+<details class="card" data-command-list>
+  <summary>{{ _("All commands (%(count)s)", count=found.commands | length) }}</summary>
+  {% if not found.complete %}
+  <p class="help">{{ _("This game cannot list all of its commands. There may be more than the ones below.") }}</p>
+  {% endif %}
+  <div class="command-filter">
+    <div>
+      <label for="command-search">{{ _("Search") }}</label>
+      <input id="command-search" type="search" autocomplete="off" data-command-search>
+    </div>
+    <div>
+      <label for="command-kind">{{ _("Show") }}</label>
+      <select id="command-kind" data-command-kind>
+        <option value="">{{ _("Commands and settings") }}</option>
+        <option value="command">{{ _("Commands only") }}</option>
+        <option value="setting">{{ _("Settings only") }}</option>
+      </select>
+    </div>
+  </div>
+  <p class="help">{{ _("Click a name to put it into the command field. A setting without a value shows its current one.") }}</p>
+  <div class="command-table">
+    <table class="compact">
+      <thead><tr><th>{{ _("Command") }}</th><th>{{ _("Description") }}</th></tr></thead>
+      <tbody>
+        {% for item in found.commands %}
+        <tr data-name="{{ item.name }}" data-kind="{{ 'setting' if item.variable else 'command' }}">
+          <td><button type="button" class="link">{{ item.name }}</button>
+            {%- if item.arguments %} <span class="muted">{{ item.arguments | tr }}</span>{% endif %}</td>
+          <td>{% if item.description %}{{ item.description | tr }}{% endif %}
+            {%- if item.cheat %} <span class="badge off">{{ _("only with cheats") }}</span>{% endif %}
+            {%- if ends_server(item.name) %} <span class="badge bad">{{ _("ends the server") }}</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="muted" data-command-none hidden>{{ _("Nothing found.") }}</p>
+</details>
+{% endif %}

@@ -34,8 +34,10 @@ from lanpilot.core import discovery
 from lanpilot.core.adapters import (
     AdapterError,
     Capability,
+    CommandList,
     CommandRejectedError,
     ConnectionSettings,
+    ConsoleCommand,
     DiscoveredServer,
     GameAdapter,
     MapRef,
@@ -147,6 +149,25 @@ class PlayerRow:
     ip: str | None  # without the port; None when the server printed none
 
 
+# "Server.Name My server - The name of the server"; commands have no value.
+HELP_LINE = re.compile(r"^(?P<name>[A-Za-z][\w.]{0,99})(?P<value>.*?) - ?(?P<text>.*)$")
+
+
+def parse_help(answer: str) -> list[ConsoleCommand]:
+    """The answer to ``help``. The values are left out, passwords being among them."""
+    found = {}
+    for line in answer_lines(answer):
+        match = HELP_LINE.match(line)
+        if match is None:
+            continue
+        name, text = match["name"], match["text"]
+        if "password" in name.lower():
+            text = text.rpartition(" - ")[2]  # a password may contain a dash, too
+        variable = bool(match["value"].strip())
+        found[name] = ConsoleCommand(name, "", text.strip(), variable)
+    return list(found.values())
+
+
 def parse_list_players(answer: str) -> list[PlayerRow]:
     rows: list[PlayerRow] = []
     for line in answer_lines(answer)[:MAX_PLAYERS]:
@@ -186,6 +207,7 @@ class ElDewritoAdapter(GameAdapter):
             Capability.KICK,
             Capability.BAN,
             Capability.CONSOLE,
+            Capability.COMMAND_LIST,
             Capability.DISCOVER,
             Capability.CHAT,
         }
@@ -399,6 +421,9 @@ class ElDewritoAdapter(GameAdapter):
     async def console(self, command: str) -> str:
         # "help" lists every variable with its value, the RCON password included.
         return (await self._execute(command)).replace(self._password, REDACTED)
+
+    async def list_commands(self) -> CommandList:
+        return CommandList(parse_help(await self._execute("help")))
 
     # --- LAN scan ----------------------------------------------------------------------
 

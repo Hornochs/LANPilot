@@ -18,6 +18,8 @@ import contextlib
 import struct
 from types import TracebackType
 
+from lanpilot.testing.command_lists import factorio_help
+
 AUTH = 3
 AUTH_RESPONSE = 2
 EXECCOMMAND = 2
@@ -160,6 +162,8 @@ class FactorioRconSimulator:
         words = command.split(" ", 2)
         name = words[1] if len(words) > 1 else ""
         match words[0]:
+            case "/help":
+                return factorio_help(name)
             case "/config" if command == "/config get name":
                 return f"Server name: {self.server_name}\n"
             case "/config" if command == "/config get max-players":

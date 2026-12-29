@@ -53,7 +53,8 @@ RESPONSE_VALUE = 0
 
 HEADER = struct.Struct("<iii")
 MIN_PACKET_SIZE = 10  # id, type and the two null bytes
-MAX_PACKET_SIZE = 64 * 1024
+# CS2 sends an answer in one packet however long it is: "cvarlist" takes 360 KB.
+MAX_PACKET_SIZE = 1024 * 1024
 MAX_RESPONSE_BYTES = 1024 * 1024
 # Packets one exchange may read, whatever their id: a long answer on CS:Source comes in
 # packets of about 4 KB, so this is far above what a real answer needs.

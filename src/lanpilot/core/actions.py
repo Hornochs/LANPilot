@@ -17,6 +17,7 @@ import re
 import time
 from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
+from weakref import WeakKeyDictionary
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -28,6 +29,7 @@ from lanpilot.core.adapters import (
     BotMode,
     BotSettings,
     Capability,
+    CommandList,
     CommandRejectedError,
     GameAdapter,
     Limits,
@@ -38,6 +40,7 @@ from lanpilot.core.adapters import (
     RotationFile,
     RotationStorage,
 )
+from lanpilot.core.commands import clean_commands
 from lanpilot.core.limits import KeptLimits
 from lanpilot.core.rotation import KeptRotation, KeptRotations, Standing
 from lanpilot.core.runtime import (
@@ -62,6 +65,9 @@ MAX_PLAYER_TEXT = 64
 MAX_REASON_LENGTH = 100
 MAX_COMMAND_LENGTH = 500
 MAX_CONSOLE_OUTPUT = 64 * 1024
+CONSOLE_OFF = M("The console is switched off (enable_console in the configuration).")
+# The commands of a server change only with its version or its plugins.
+COMMAND_LIST_MAX_AGE_SECONDS = 600.0
 
 Operation = Callable[[GameAdapter, AsyncSession], Awaitable[str]]
 
@@ -112,6 +118,9 @@ class Actions:
         self._console_enabled = console_enabled
         self._player_lists: dict[int, tuple[float, list[Player]]] = {}
         self._player_queries: dict[int, asyncio.Task[list[Player]]] = {}
+        self._command_lists: WeakKeyDictionary[GameAdapter, tuple[float, CommandList]] = (
+            WeakKeyDictionary()
+        )
 
     @property
     def console_enabled(self) -> bool:
@@ -875,13 +884,42 @@ class Actions:
             finally:
                 self.forget_players(server_id)
 
+    async def list_commands(self, server_id: int) -> CommandList:
+        """What can be typed into the server's console, cleaned and sorted. For the console
+        page only: the route checks the role. Reading changes nothing, so no audit entry."""
+        if not self._console_enabled:
+            raise ActionError(CONSOLE_OFF, status=403)
+        runtime = self._manager.get(server_id)
+        if runtime is None or runtime.adapter is None:
+            raise ActionError(M("This server does not exist."), status=404)
+        if not runtime.adapter.supports(Capability.COMMAND_LIST):
+            raise ActionError(M("This game does not support this."), status=400)
+        # Kept per adapter object, which a changed server gets anew.
+        known = self._command_lists.get(runtime.adapter)
+        if known is not None and time.monotonic() - known[0] < COMMAND_LIST_MAX_AGE_SECONDS:
+            return known[1]
+
+        async def operation(adapter: GameAdapter) -> CommandList:
+            found = clean_commands(await adapter.list_commands())
+            self._command_lists[adapter] = (time.monotonic(), found)
+            return found
+
+        try:
+            return await self._manager.call(server_id, operation, seconds=ACTION_TIMEOUT_SECONDS)
+        except ServerBusyError:
+            raise ActionError(BUSY, status=503) from None
+        except TimeoutError:
+            raise ActionError(M("The server did not answer in time."), status=504) from None
+        except AdapterError as exc:
+            raise ActionError(i18n.message_of(exc) or type(exc).__name__, status=502) from exc
+        except LookupError:
+            raise ActionError(M("This server does not exist."), status=404) from None
+
     async def console(self, actor: Actor, server_id: int, command: str) -> str:
         """Run a raw console command and return what the server answered. Administrators
         only, and only when the console is switched on in the configuration."""
         if not self._console_enabled:
-            raise ActionError(
-                M("The console is switched off (enable_console in the configuration)."), status=403
-            )
+            raise ActionError(CONSOLE_OFF, status=403)
         command = command.strip()
         if not command or len(command) > MAX_COMMAND_LENGTH or not command.isprintable():
             raise ActionError(M("Enter one line of at most 500 printable characters."), status=400)

@@ -35,6 +35,7 @@ from lanpilot.core.adapters import (
     BotMode,
     BotSettings,
     Capability,
+    CommandList,
     CommandRejectedError,
     ConnectionSettings,
     GameAdapter,
@@ -97,12 +98,15 @@ class WebAdminAdapter(UrlLimits, GameAdapter):
             Capability.KICK,
             Capability.BAN,
             Capability.CONSOLE,
+            Capability.COMMAND_LIST,
             Capability.BOTS,
             Capability.LIMITS,
             Capability.CHAT,
             Capability.ROTATION,
         }
     )
+    #: What can be typed into the console.
+    console_commands: ClassVar[CommandList]
     #: The extension the WebAdmin puts after map names (UT99: ".unr").
     map_extension: ClassVar[str] = ""
     #: The player page's checkboxes: name prefix (followed by the player id) and value.
@@ -404,6 +408,9 @@ class WebAdminAdapter(UrlLimits, GameAdapter):
 
     async def _run(self, command: str) -> None:
         await self._web.post(f"{ROOT}/current_console", {"SendText": command, "Send": "Send"})
+
+    async def list_commands(self) -> CommandList:
+        return self.console_commands
 
     async def console(self, command: str) -> str:
         before = await self._console_log()

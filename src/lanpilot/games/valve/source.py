@@ -22,6 +22,7 @@ from pydantic import Field, SecretStr
 from lanpilot.core.adapters import (
     AdapterError,
     Capability,
+    CommandList,
     CommandRejectedError,
     ConnectionSettings,
     GameAdapter,
@@ -37,6 +38,7 @@ from lanpilot.core.adapters import (
     answer_lines,
 )
 from lanpilot.core.transports.source_rcon import SourceRcon
+from lanpilot.games.valve.commands import parse_source_list
 from lanpilot.games.valve.common import (
     MAP_NAME,
     MAX_NAME_LENGTH,
@@ -126,6 +128,7 @@ class SourceAdapter(DiscoverValve, RconLimits, RconChat, RconCommands, GameAdapt
             Capability.RESTART_SOFT,
             Capability.RESTART_HARD,
             Capability.CONSOLE,
+            Capability.COMMAND_LIST,
             Capability.DISCOVER,
             Capability.LIMITS,
             Capability.CHAT,
@@ -244,6 +247,9 @@ class SourceAdapter(DiscoverValve, RconLimits, RconChat, RconCommands, GameAdapt
 
     async def console(self, command: str) -> str:
         return await self._rcon().execute(command)
+
+    async def list_commands(self) -> CommandList:
+        return CommandList(parse_source_list(await self._rcon().execute("cvarlist")))
 
     async def _execute(self, command: str) -> str:
         return await self._rcon().execute(command)

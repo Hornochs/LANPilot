@@ -32,6 +32,7 @@ import struct
 from types import TracebackType
 from typing import Literal, cast
 
+from lanpilot.testing.command_lists import CS2_CVARLIST, SOURCE_CVARLIST
 from lanpilot.testing.rcon_players import PlayerCommands, default_roster
 from lanpilot.testing.valve_bots import GAME_MODE, BotCommands
 from lanpilot.testing.valve_match import MatchCommands, console_commands
@@ -316,6 +317,8 @@ class SourceSimulator:
         answer = self.match.run(name, argument)
         if answer is not None:
             return answer
+        if name == "cvarlist":
+            return CS2_CVARLIST if self.cs2 else SOURCE_CVARLIST
         if name == "maps":
             if self.cs2:
                 # Downloaded workshop maps are listed here as well.

@@ -170,6 +170,7 @@ offers; the server page then shows the controls for it, and nothing for what is 
 | `ROTATION` | `read_rotation()`, `rotation_file()`, `rotation_storage`, and `set_rotation()` unless it is `BY_HAND`; optional `rotation_scope`, `rotation_takes_next`, `rotation_hint`, `in_rotation()`, `remember_maps()` | the "Map rotation" page: order, "Play next", comparison with the server, download as a file |
 | `CHAT` | `say()`; optional `chat_max_length` | "Message to everyone" |
 | `CONSOLE` | `console()` | raw console for administrators |
+| `COMMAND_LIST` | `list_commands()` | suggestions in the console and an overview of all commands |
 | `DISCOVER` | `discover()` | LAN scan |
 
 Bots, limits and the rotation work alike: your adapter **reads** what the server has now and
@@ -389,6 +390,14 @@ or another command; test it with a simulator that behaves the same.
 - **Console** (`Capability.CONSOLE`): `console(command)` sends one line as it is and returns
   the server's answer. Only administrators can use it, and only when the console is switched
   on in the configuration.
+- **Commands of the console** (`Capability.COMMAND_LIST`): `list_commands()` returns a
+  `CommandList` of `ConsoleCommand(name, arguments, description, variable, cheat)`. LANPilot
+  suggests them while an administrator types and shows them all in an overview. Ask the server if
+  it can tell (`cvarlist`, `help`); if it cannot, return a list of your own with
+  `complete=False`, and LANPilot says that there may be more. `variable` marks settings, `cheat`
+  what works only with cheats. **Never put the value of a setting into the description**: such
+  lists contain passwords. Leave out what `console()` refuses. LANPilot removes duplicates and
+  unprintable text, sorts the list and keeps it for ten minutes.
 
 ## Testing it
 

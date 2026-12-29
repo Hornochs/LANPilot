@@ -205,6 +205,8 @@ class CallOfDuty2Adapter(CallOfDutyFamily):
 
     id = "cod2"
     name = "Call of Duty 2"
+    variable_list = "dvarlist"
+    loses_letters = True
     connection_schema = CallOfDutyConnection
     game_types: ClassVar[Mapping[str, str]] = {
         "dm": "Deathmatch",
@@ -267,6 +269,8 @@ class CallOfDutyWorldAtWarAdapter(CallOfDutyFamily):
     time_per_round = True
     id = "codwaw"
     name = "Call of Duty: World at War"
+    variable_list = "dvarlist"
+    loses_letters = True
     connection_schema = CallOfDutyConnection
     game_types: ClassVar[Mapping[str, str]] = {
         "dm": "Free-for-all",

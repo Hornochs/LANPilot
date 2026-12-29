@@ -40,6 +40,7 @@ class Capability(StrEnum):
     KICK = "kick"  # kick()
     BAN = "ban"  # ban()
     CONSOLE = "console"  # console()
+    COMMAND_LIST = "command_list"  # list_commands(): what can be typed into the console
     MANUAL_MAPS = "manual_maps"  # look_up_map(): maps the server has but does not list
     LOAD_STATS = "load_stats"  # query() fills ServerStatus.load
     DISCOVER = "discover"  # discover()
@@ -237,6 +238,32 @@ class ServerStatus:
 
 
 @dataclass(frozen=True)
+class ConsoleCommand:
+    """Something that can be typed into the server's console.
+
+    ``variable`` marks a setting that shows its value when it is typed alone and takes a new
+    one behind its name; ``cheat`` one the game takes only while cheats are allowed. There is
+    deliberately no field for the current value: the lists of many games contain passwords.
+    ``description`` is the server's own text, or one made with M().
+    """
+
+    name: str
+    arguments: str = ""
+    description: str = ""
+    variable: bool = False
+    cheat: bool = False
+
+
+@dataclass(frozen=True)
+class CommandList:
+    """What ``list_commands()`` found. ``complete`` is false if the game cannot name all its
+    commands, e.g. because the list comes with the adapter; the user interface says so."""
+
+    commands: Sequence[ConsoleCommand]
+    complete: bool = True
+
+
+@dataclass(frozen=True)
 class DiscoveredServer:
     """A server found by a LAN scan.
 
@@ -293,6 +320,7 @@ _CAPABILITY_METHODS: dict[Capability, tuple[str, ...]] = {
     Capability.KICK: ("kick",),
     Capability.BAN: ("ban",),
     Capability.CONSOLE: ("console",),
+    Capability.COMMAND_LIST: ("list_commands",),
     Capability.MANUAL_MAPS: ("look_up_map",),
     Capability.DISCOVER: ("discover",),
     Capability.BOTS: ("read_bots", "set_bots"),
@@ -410,6 +438,14 @@ class GameAdapter(ABC):
     async def console(self, command: str) -> str:
         """Run a raw console command and return the server's answer. Administrators only."""
         raise UnsupportedError(M("{game} has no console", game=self.name))
+
+    async def list_commands(self) -> CommandList:
+        """Return what can be typed into the console, for suggestions and an overview.
+
+        Asked when an administrator opens the console; LANPilot keeps the answer for a while.
+        Ask the server if it can tell, and leave out what ``console()`` refuses. Never return
+        values of settings: they may be passwords."""
+        raise UnsupportedError(M("{game} cannot list its console commands", game=self.name))
 
     async def read_bots(self) -> BotSettings:
         """Return the bot settings the server has now.

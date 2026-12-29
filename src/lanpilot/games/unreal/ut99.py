@@ -26,6 +26,7 @@ from lanpilot.core.adapters import (
     RotationFile,
 )
 from lanpilot.core.transports.uweb import Page, read_page
+from lanpilot.games.unreal.commands import UT99_COMMANDS
 from lanpilot.games.unreal.common import (
     BOT_LEVELS,
     bot_level,
@@ -99,6 +100,7 @@ class UT99Adapter(WebAdminAdapter):
     name = "Unreal Tournament (UT99)"
     connection_schema = UT99Connection
     capabilities = WebAdminAdapter.capabilities | {Capability.DISCOVER}
+    console_commands = UT99_COMMANDS
     image_lookup: ClassVar[Mapping[str, str]] = {
         "unreal_archive": "Unreal Tournament",
         "liandri": "Unreal Tournament",

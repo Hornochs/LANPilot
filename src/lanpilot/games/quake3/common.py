@@ -30,6 +30,7 @@ from pydantic import Field, SecretStr
 from lanpilot.core import discovery
 from lanpilot.core.adapters import (
     Capability,
+    CommandList,
     CommandRejectedError,
     ConnectionSettings,
     DiscoveredServer,
@@ -50,6 +51,7 @@ from lanpilot.core.transports.quake3 import (
     parse_status_response,
     strip_colors,
 )
+from lanpilot.games.quake3.commands import parse_commands, parse_variables, reported_total
 from lanpilot.i18n import M
 
 # Map names as they occur in practice ("q3dm17", "pro-q3dm6", "mp_crash_snow"). Everything
@@ -68,6 +70,8 @@ MAX_STATUS_COLUMNS = 8  # fields on either side of the name in a status row (CoD
 UNSAFE_IN_MESSAGE = re.compile(r"[^A-Za-z0-9 .,!?()_-]")
 MAX_MESSAGE_LENGTH = 64
 # "Can't find map maps/nosuchmap.bsp" (Quake 3, CoD 1); "^1Error: Can't find map x" (CoD4X).
+# Where Call of Duty 2 and World at War keep the settings people look for.
+LETTER_LOSS_PATTERNS = ("g_*", "scr_*", "sv_*")
 MISSING_MAP = "Can't find map"
 # A cvar as the console prints it: "name" is:"value^7" default:"..." (Quake 3, CoD 1) or
 # "name" is: "value^7" default: "..." (CoD4X).
@@ -246,6 +250,7 @@ class Quake3FamilyAdapter(GameAdapter):
             Capability.PLAYERS,
             Capability.KICK,
             Capability.CONSOLE,
+            Capability.COMMAND_LIST,
             Capability.DISCOVER,
             Capability.LIMITS,
             Capability.CHAT,
@@ -257,6 +262,10 @@ class Quake3FamilyAdapter(GameAdapter):
     #: Restarts: the console command, or None for "load the current map again".
     soft_restart: ClassVar[str | None] = "map_restart"
     hard_restart: ClassVar[str | None] = None
+    #: The command that lists the variables.
+    variable_list: ClassVar[str] = "cvarlist"
+    #: Whether an answer in several packets lacks a letter at every border between them.
+    loses_letters: ClassVar[bool] = False
     #: Whether the kick command takes a reason after the slot (CoD4X).
     kick_takes_reason: ClassVar[bool] = False
     #: The password flag when getstatus names none: CoD4X sends "pswrd" only when it is 1.
@@ -493,6 +502,20 @@ class Quake3FamilyAdapter(GameAdapter):
 
     async def console(self, command: str) -> str:
         return await self._execute(command)
+
+    async def list_commands(self) -> CommandList:
+        found = {item.name.lower(): item for item in parse_commands(await self._execute("cmdlist"))}
+        total = 0
+        # What was cut in two in the long answer is whole in one of the shorter ones.
+        for pattern in ("", *(LETTER_LOSS_PATTERNS if self.loses_letters else ())):
+            packets = await self._rcon().execute_packets(f"{self.variable_list} {pattern}".strip())
+            total = max(total, reported_total(packets))
+            for item in parse_variables(packets, loses_letters=self.loses_letters):
+                found.setdefault(item.name.lower(), item)
+        variables = sum(item.variable for item in found.values())
+        return CommandList(
+            list(found.values()), complete=not self.loses_letters or variables >= total
+        )
 
     # --- LAN scan ----------------------------------------------------------------------
 

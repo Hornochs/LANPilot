@@ -6,7 +6,7 @@ as done, and [architecture.md](architecture.md) describes any structural change 
 
 ## Current status
 
-_Last updated: 2026-12-28_
+_Last updated: 2026-12-29_
 
 | Phase | State |
 |---|---|
@@ -20,7 +20,7 @@ _Last updated: 2026-12-28_
 | 7 – More games | in progress |
 | 8 – Hardening and 1.0 | done |
 
-**Done:** 0.1–0.5, 1.1–1.9, 2.1–2.4, 4.1–4.5, 5.1–5.2, 6.1–6.2, 7.1, 7.4–7.10 and 8.1–8.5, which completes
+**Done:** 0.1–0.5, 1.1–1.9, 2.1–2.4, 4.1–4.5, 5.1–5.2, 6.1–6.2, 7.1, 7.4–7.11 and 8.1–8.5, which completes
 phases 0, 1, 2, 4, 5, 6 and 8; 3.1, 3.2, 3.4 and 3.5; of 7.2 ElDewrito. Version 1.0.0 is released.
 
 **Verified:** lint, type check and tests pass locally and in CI. The package workflow built
@@ -316,6 +316,8 @@ Player management should be checked with real players at the next LAN party (see
 - **7.10** ✔ Map rotation (`Capability.ROTATION`): which maps are played and in which order, kept in the
   database, compared with the server and available as a file for its configuration. All games but
   TOXIKK, ElDewrito and Factorio; on UT3 only as a file.
+- **7.11** ✔ Suggestions in the console and an overview of all commands (`Capability.COMMAND_LIST`), read from
+  the server where the game can list them. Tried on real servers of all 24 games with a console.
 
 ### Phase 8 – Hardening and 1.0
 

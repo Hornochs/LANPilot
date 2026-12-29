@@ -93,6 +93,7 @@ label { display: block; margin: 0.75rem 0 0.25rem; }
 
 input[type="text"],
 input[type="password"],
+input[type="search"],
 select {
   width: 100%;
   padding: 0.5rem 0.6rem;
@@ -380,6 +381,32 @@ pre.console-output {
   font-size: 0.85rem; background: var(--bg); border: 1px solid var(--border); padding: 0.75rem;
   border-radius: 6px;
 }
+
+/* The command field with its suggestions, and the overview of all commands. */
+.command-field { position: relative; }
+#command, #command-suggestions, .command-table button, #command-hint strong {
+  font-family: ui-monospace, monospace;
+}
+#command-suggestions {
+  position: absolute; z-index: 10; left: 0; right: 0; top: 100%;
+  margin: 0.2rem 0 0; padding: 0.25rem; list-style: none;
+  max-height: 20rem; overflow-y: auto; background: var(--surface);
+  border: 1px solid var(--accent); border-radius: 6px; box-shadow: 0 8px 24px rgb(0 0 0 / 50%);
+}
+#command-suggestions li {
+  display: flex; flex-wrap: wrap; gap: 0 1rem; padding: 0.35rem 0.6rem; border-radius: 4px;
+  cursor: pointer; font-size: 0.9rem;
+}
+#command-suggestions li[aria-selected="true"] { background: var(--border); }
+#command-suggestions li .muted { font-family: system-ui, sans-serif; overflow-wrap: anywhere; }
+#command-suggestions, .command-table { color-scheme: dark; }
+#command-suggestions mark { background: none; color: var(--accent); font-weight: 700; }
+.command-filter { display: flex; flex-wrap: wrap; gap: 0 1rem; margin-top: 0.75rem; }
+.command-filter > div:first-child { flex: 1 1 16rem; }
+.command-table { max-height: 32rem; overflow: auto; margin-top: 0.75rem; }
+.command-table td { overflow-wrap: anywhere; }
+.command-table td:first-child { width: 45%; }
+.command-table button { text-align: left; }
 
 /* Text details on the server page: lists come one item per line. */
 .text-detail {

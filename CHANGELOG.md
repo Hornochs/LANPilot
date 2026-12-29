@@ -14,6 +14,16 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   ElDewrito and Factorio; UT99, UT2004, UT3 and TOXIKK cannot list their commands, so LANPilot brings
   a list of the known ones. Values of settings are never shown there, as passwords are among them.
 - For adapters: `Capability.COMMAND_LIST` with `list_commands()`; see [docs/adapters.md](docs/adapters.md).
+
+### Fixed
+
+- CS2: long console answers such as `cvarlist` are shown instead of "malformed RCON packet": CS2 sends
+  them in one packet, however long they are.
+
+## [1.3.0] - 2026-12-28
+
+### Added
+
 - Map rotation: operators set which maps are played and in which order, and with "Play next" which one
   comes after the running match. LANPilot keeps the list and compares it with the server: after a
   restart it sets the list again; if somebody else changed it, for example a playbook, LANPilot
@@ -72,8 +82,6 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
-- CS2: long console answers such as `cvarlist` are shown instead of "malformed RCON packet": CS2 sends
-  them in one packet, however long they are.
 - Remote control of GoldSrc servers (CS 1.6, Half-Life and its mods) works again after the game server
   was restarted. Before, LANPilot had to be restarted, too.
 - Quake III Arena servers with bots no longer hang when LANPilot changes the map: the bots leave before

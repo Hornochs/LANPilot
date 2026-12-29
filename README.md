@@ -26,7 +26,8 @@ and manage players without logging into each machine.
 - **Limits**: how long a match takes and how many frags, points or rounds win it.
 - **Message to everyone** in the game's chat.
 - **Restart** the round or match, or reload the level.
-- **Players**: a list with kick and ban, and a raw console for administrators.
+- **Players**: a list with kick and ban.
+- **Console** for administrators, with suggestions while typing and an overview of all commands.
 - **LAN scan** on request: finds the game servers in the configured networks without
   passwords and adds them with a pre-filled form.
 - **Map images** fetched from community sources, cached locally and pre-loadable for LAN
@@ -63,6 +64,20 @@ LANPilot compares its list with the one on the server. If somebody else changed 
 an Ansible playbook, LANPilot leaves it alone and asks:
 
 ![The server has another rotation: LANPilot's list and the server's side by side](docs/images/map-rotation-changed.png)
+
+### Console
+
+Administrators can send commands to the server directly, once `enable_console = true` is set in the
+[configuration](docs/configuration.md). LANPilot suggests commands while they type; the arrow keys and
+Enter, or Tab, take one:
+
+![The console of a Counter-Strike: Source server with suggestions for "bot_"](docs/images/console.png)
+
+"All commands" shows everything the server's console knows, with a search. Most games provide this list
+themselves; for Unreal Tournament and TOXIKK, LANPilot brings the commands it knows. Trackmania has no
+console.
+
+![The overview of all commands, searched for "restart"](docs/images/console-commands.png)
 
 ## Design principles
 

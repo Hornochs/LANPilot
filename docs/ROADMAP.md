@@ -6,7 +6,7 @@ as done, and [architecture.md](architecture.md) describes any structural change 
 
 ## Current status
 
-_Last updated: 2026-12-29_
+_Last updated: 2026-12-30_
 
 | Phase | State |
 |---|---|
@@ -125,7 +125,13 @@ set and read back, kept over changes of map and game type, and restored after a 
 CS 1.6, CS:Source, CoD 4, Quake 3, UT2004, TrackMania Forever and TOXIKK. What each game does is in its
 document. How messages look to players still has to be seen.
 
-**In progress:** release 1.0.1 (with 7.1, 7.4, 7.5 and ElDewrito of 7.2), prepared on its own branch; releases are
+Ricochet, Deathmatch Classic, Sven Co-op, Natural Selection, The Specialists, Action Half-Life, BrainBread,
+Base Defense and Vampire Slayer (7.12) were run against real servers installed with LinuxGSM (2026-12-30):
+status, map list and change, restart, limits, map rotation, console, LAN scan and a wrong password, without
+people on them. What each does is in [games/valve.md](games/valve.md#half-life-mods). Vampire Slayer's server
+crashes now and then when it loads a map, whoever asks for it.
+
+**In progress:** 7.12, the games LinuxGSM can install. Release 1.0.1 (with 7.1, 7.4, 7.5 and ElDewrito of 7.2), prepared on its own branch; releases are
 published by the maintainer.
 
 **Dropped (2026-10-22):** Renegade X gets no adapter. It switches RCON off on LAN servers, the
@@ -318,6 +324,10 @@ Player management should be checked with real players at the next LAN party (see
   TOXIKK, ElDewrito and Factorio; on UT3 only as a file.
 - **7.11** ✔ Suggestions in the console and an overview of all commands (`Capability.COMMAND_LIST`), read from
   the server where the game can list them. Tried on real servers of all 24 games with a console.
+- **7.12** The games [LinuxGSM](https://linuxgsm.com/servers/) can install, as far as their servers can be
+  controlled remotely, family by family; notes for other projects in [protocols/](protocols/README.md).
+  Done: the GoldSrc games Ricochet, Deathmatch Classic, Sven Co-op, Natural Selection, The Specialists, Action
+  Half-Life, BrainBread, Base Defense and Vampire Slayer.
 
 ### Phase 8 – Hardening and 1.0
 

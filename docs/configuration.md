@@ -114,7 +114,8 @@ Administrators start a scan under "Server setup" → "Scan the network" (or with
 `lanpilot scan`); it runs once, never in the background, and takes a few seconds. It
 finds Counter-Strike 1.6, CS:Source, CS:GO, CS2, the other GoldSrc and Source games
 (Half-Life DM, TFC, Day of Defeat, Opposing Force, Condition Zero, DoD: Source, HL2:
-Deathmatch, TF2), TrackMania Forever, TrackMania
+Deathmatch, TF2; Ricochet, Deathmatch Classic, Sven Co-op, Natural Selection, The Specialists, Action
+Half-Life, BrainBread, Base Defense, Vampire Slayer), TrackMania Forever, TrackMania
 Original/Sunrise/Nations ESWC, UT99, UT2004, UT3, Quake III Arena and Call of Duty (1, United
 Offensive, 2, 4, World at War), ElDewrito and TOXIKK servers without a password and lists
 name, game, game type and address; "Add" opens the server form with these values, and the

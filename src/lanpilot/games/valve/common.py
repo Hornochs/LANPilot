@@ -65,11 +65,25 @@ GOLDSRC_GAMES = {
     10: ("cstrike", "cs16"),
     20: ("tfc", "tfc"),
     30: ("dod", "dod"),
+    40: ("dmc", "dmc"),
     50: ("gearbox", "opfor"),
+    60: ("ricochet", "ricochet"),
     70: ("valve", "hldm"),
     80: ("czero", "czero"),
 }
-GOLDSRC_FOLDERS = dict(GOLDSRC_GAMES.values())
+# Mods by game folder. They answer with Half-Life's app id, or with 0 where they have an app id of
+# their own, which is too long for the answer (Sven Co-op, Base Defense).
+GOLDSRC_MODS = {
+    "action": "ahl",
+    "bdef": "bdef",
+    "brainbread": "brainbread",
+    "ns": "ns",
+    "svencoop": "svencoop",
+    "ts": "ts",
+    "vs": "vs",
+}
+GOLDSRC_FOLDERS = dict(GOLDSRC_GAMES.values()) | GOLDSRC_MODS
+APPS_OF_MODS = (0, 70)
 # Source games by app id. CS2 kept CS:GO's app id (730) and is told apart by version.
 SOURCE_GAMES = {240: "css", 300: "dods", 320: "hl2dm", 440: "tf2"}
 APP_CSGO = 730
@@ -82,6 +96,8 @@ def classify(info: ServerInfo) -> str | None:
     folder = info.folder.lower()
     if info.app_id is None:
         return GOLDSRC_FOLDERS.get(folder)
+    if info.app_id in APPS_OF_MODS and folder in GOLDSRC_MODS:
+        return GOLDSRC_MODS[folder]
     if info.app_id in GOLDSRC_GAMES:
         expected_folder, adapter_id = GOLDSRC_GAMES[info.app_id]
         return adapter_id if folder == expected_folder else None

@@ -63,6 +63,8 @@ def test_games_with_bots() -> None:
     }
     assert set(WITH_BOTS) <= with_bots
     assert with_bots.isdisjoint({"cs16", "hldm", "tfc", "dod", "opfor", "dods", "hl2dm"})
+    # The Specialists, Action Half-Life and Vampire Slayer have bots, but none ever joined.
+    assert with_bots.isdisjoint({"ts", "ahl", "vs"})
 
 
 @pytest.mark.parametrize(

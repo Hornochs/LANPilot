@@ -2,7 +2,8 @@
 
 Half-Life Deathmatch, Team Fortress Classic, Day of Defeat, Opposing Force and
 Counter-Strike: Condition Zero (GoldSrc), Day of Defeat: Source, Half-Life 2: Deathmatch
-and Team Fortress 2 (Source).
+and Team Fortress 2 (Source). Ricochet, Deathmatch Classic, Sven Co-op and six free mods have a
+section of their own: [Half-Life mods](#half-life-mods).
 
 These games run on the same engines as Counter-Strike and speak the same protocols: the
 A2S status query, GoldSrc RCON over UDP or Source RCON over TCP, and the engine commands
@@ -98,6 +99,61 @@ Measured on 2026-12-27 (build 10211), without people, with `bot_join_after_playe
 - The values stay over a map change (`"bot_quota" is "3"` is how the console prints them).
 - `status` lists the bots as on CS 1.6: `"Waldo" 7 BOT …`.
 
+## Half-Life mods
+
+Measured on 2026-12-30 with the servers LinuxGSM installs, `sv_lan 1`, without players. The contract test
+of LANPilot (`lanpilot.testing.contract`) passed on all nine.
+
+| Adapter id | Game | Folder, app id | Server | GameBanana id | Limits | Map rotation |
+|---|---|---|---|---|---|---|
+| `ricochet` | Ricochet | `ricochet`, 60 | HLDS 10211 | 270 | time, frags | ✔ |
+| `dmc` | Deathmatch Classic | `dmc`, 40 | HLDS 10211 | 558 | time, frags | ✔ |
+| `svencoop` | Sven Co-op 5.26 | `svencoop`, 0 | own engine, 10269 | 54 | time | ✔ |
+| `ns` | Natural Selection 3.2 | `ns`, 70 | HLDS 10211 | 152 | time | ✔ |
+| `ts` | The Specialists 3.0 | `ts`, 70 | HLDS 10211 | 62 | time, frags | ✔ |
+| `ahl` | Action Half-Life | `action`, 70 | ReHLDS 3.15 | 1218 | time, frags | ✔ |
+| `brainbread` | BrainBread 1.3.37 | `brainbread`, 70 | HLDS 8684 | 39 | time, frags | one map late |
+| `bdef` | Base Defense | `bdef`, 0 | HLDS 6153 | 6368 | – | – |
+| `vs` | Vampire Slayer VI | `vs`, 70 | HLDS 8684 | 5345 | time | ✔ |
+
+GameTracker files the maps of all of them under `hl`, but knows none of the ones tried from Action Half-Life
+and BrainBread. The status answers and what they mean for telling the games apart are in
+[../protocols/goldsrc.md](../protocols/goldsrc.md), as well as the fragments of Sven Co-op and the
+half second between two parts of `maps *`, for which LANPilot waits longer (`MAP_LIST_QUIET_SECONDS`).
+
+- Status, map list, map change, `restart`, `stats`, `say`, `addip`, `listip`, `writeip`, `cmdlist`, `cvarlist`
+  and the refusal of a wrong password are those of the engine, as on Half-Life. The format strings of the
+  player list in the engine libraries are the same on all builds; no player was seen.
+- **Time limit:** with `mp_timelimit 1` the map changed after one minute, on Ricochet, The Specialists and
+  Vampire Slayer after two. On Base Defense nothing happened within four minutes: the game ends with a win or
+  a defeat. There LANPilot offers neither limits nor the order of the maps.
+- **Frag limit:** `mp_fragsleft` follows `mp_fraglimit` as on Half-Life (9999 without players, 7 on Action
+  Half-Life). Natural Selection, Vampire Slayer and Base Defense do not use it; on the co-op game Sven Co-op LANPilot
+  leaves it out. Vampire Slayer has `mp_roundlimit`, whose effect needs players.
+- **Which map comes next** is decided by Sven Co-op and BrainBread when a map *begins*, by the others when it
+  ends. On Sven Co-op `mp_nextmap_cycle` holds the name and can be set, so LANPilot does that with a new
+  order, and the game then goes on behind that map. `mp_nextmap` was ignored when the time was over.
+  BrainBread has no such variable: a new order counts from the map after the next one.
+- **Every map of Sven Co-op sets its own time limit** when it loads (0 on campaign maps, 30 to 99 on others).
+  LANPilot sets kept limits again after a map change.
+- **Map cycle on ReHLDS** (Action Half-Life, also common for Counter-Strike 1.6): `motd` refuses a plain file
+  name, LANPilot then reads the file as `/mapcycle.txt`.
+- Natural Selection and Action Half-Life allow settings such as `"\minplayers\4"` behind a map. They hold
+  characters LANPilot does not send, so writing a new order leaves only the names of the maps.
+- **Round restart:** The Specialists have `restartround`, Vampire Slayer `sv_restart` and `sv_restartround`. On an
+  empty server nothing showed whether they work, so LANPilot offers only the hard restart; the
+  console takes them.
+- **Bots:** The Specialists (`addbot`), Action Half-Life (`mp_bots`) and Vampire Slayer (`mp_minbots`, `mp_maxbots`)
+  have some. None joined the empty dedicated servers, so LANPilot does not offer them.
+
+Running the servers:
+
+- BrainBread 1.3.37 does not start with the library that comes along (`undefined symbol:
+  __cxa_throw_bad_array_new_length`): remove `libstdc++.so.6` from the server's folder and start it with
+  `LD_PRELOAD` on the 32-bit `libstdc++.so.6` of the system.
+- Vampire Slayer crashed about once in twenty map changes ("Segmentation fault"), after `changelevel` as well
+  as after `restart`. Let a service manager start it again.
+
 ## Source games
 
 DoD:S and HL2:DM answer RCON exactly like CS:Source (the same engine build 11003710 for
@@ -181,7 +237,8 @@ Measured on 2026-12-29 on all twelve servers.
 - **CS2 sends the whole answer in one RCON packet**: 361 KB for `cvarlist`, 730 KB for `find a`.
 - **GoldSrc** has `cmdlist` and `cvarlist`, both without help texts; LANPilot brings texts for the common
   ones. **`cmdlist` cuts names off after 16 characters** (`richpresence_gam`). LANPilot completes the
-  names known from the games' libraries and marks others, for example those of plugins.
+  names known from the games' libraries and marks others, for example those of plugins. Sven Co-op prints
+  the full names.
 - `cvarlist` prints the value of `rcon_password`. LANPilot keeps no values.
 
 ## Open

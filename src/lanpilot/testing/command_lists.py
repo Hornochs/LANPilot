@@ -42,6 +42,18 @@ richpresence_gam
  8 Total Commands
 CmdList ? for syntax
 """
+SVENCOOP_CMDLIST = """Command List
+-------------
+as_fs_validate_file_usage
+rebuildsoundcachefile
+toggle_classic_mode
+changelevel
+changelevel2
+quit
+-------------
+ 6 Total Commands
+cmdlist ? for syntax
+"""
 GOLDSRC_CVARLIST = """CVar List
 --------------
 clockwindow     :    0.500

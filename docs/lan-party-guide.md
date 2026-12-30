@@ -34,7 +34,7 @@ text):
 
 | Game | Switch on | LANPilot reaches |
 |---|---|---|
-| Counter-Strike 1.6, CS: Condition Zero, Half-Life DM, TFC, Day of Defeat, Opposing Force | `rcon_password` in `server.cfg` | UDP game port (27015) |
+| Counter-Strike 1.6, CS: Condition Zero, Half-Life DM, TFC, Day of Defeat, Opposing Force, Ricochet, Deathmatch Classic, Sven Co-op, Natural Selection, The Specialists, Action Half-Life, BrainBread, Base Defense, Vampire Slayer | `rcon_password` in `server.cfg` | UDP game port (27015) |
 | CS:Source, CS:GO, CS2, DoD: Source, HL2: Deathmatch, TF2 | `rcon_password` | game port, UDP (status) and TCP (RCON); a server on the LANPilot host by its LAN address, not 127.0.0.1 |
 | TrackMania Forever, Sunrise | `<authorization_levels>` in `dedicated_cfg.txt`; `xmlrpc_allowremote` for LANPilot's address | TCP XML-RPC port (5000) |
 | UT99, UT2004 | WebAdmin (`UWeb.WebServer`, `ListenPort`), `AdminPassword` | TCP WebAdmin port, UDP GameSpy query port (UT99: game port + 1, UT2004: + 10) |

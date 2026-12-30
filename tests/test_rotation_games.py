@@ -49,6 +49,7 @@ def test_which_games_can_do_it() -> None:
         kinds.setdefault(adapter_class.rotation_storage, set()).add(adapter_class.id)
     assert kinds[RotationStorage.FILE] == {
         *("cs16", "czero", "hldm", "opfor", "tfc", "dod"),
+        *("ricochet", "dmc", "svencoop", "ns", "ts", "ahl", "brainbread", "vs"),
         *("ut99", "ut2004"),
     }
     assert kinds[RotationStorage.STEERED] == {
@@ -58,7 +59,7 @@ def test_which_games_can_do_it() -> None:
     assert {"cod", "coduo", "cod2", "cod4", "codwaw"} <= kinds[RotationStorage.MEMORY]
     assert {"tmforever", "tmsunrise"} <= kinds[RotationStorage.MEMORY]
     assert kinds[RotationStorage.BY_HAND] == {"ut3"}
-    assert {"toxikk", "eldewrito", "factorio"} <= kinds[None]
+    assert {"toxikk", "eldewrito", "factorio", "bdef"} <= kinds[None]
 
 
 # --- Call of Duty and Quake 3 --------------------------------------------------------------

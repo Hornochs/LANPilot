@@ -49,11 +49,19 @@ async def modern(request: pytest.FixtureRequest) -> AsyncIterator[tuple[GameAdap
         ("tfc", [TIME, FRAGS]),
         ("hl2dm", [TIME, FRAGS]),
         ("dod", [TIME]),
+        ("ricochet", [TIME, FRAGS]),
+        ("dmc", [TIME, FRAGS]),
+        ("svencoop", [TIME]),
+        ("ns", [TIME]),
+        ("ts", [TIME, FRAGS]),
+        ("ahl", [TIME, FRAGS]),
+        ("brainbread", [TIME, FRAGS]),
+        ("vs", [TIME]),
         ("dods", [TIME]),
     ],
 )
 async def test_only_limits_that_were_measured_are_offered(game: str, keys: list[str]) -> None:
-    goldsrc = game in ("cs16", "czero", "hldm", "opfor", "tfc", "dod")
+    goldsrc = game not in ("css", "tf2", "hl2dm", "dods")
     server: Any = (
         GoldSrcSimulator(password=PASSWORD)
         if goldsrc
@@ -201,6 +209,10 @@ def test_one_command() -> None:
         ("tfc", "c0a0e crossfire boot_camp", "2fort cz2 well"),
         ("dod", "c5a1 stalkyard", "dod_anzio"),
         ("opfor", "of1a4b of7a0 ofboot4", "op4_datacore op4ctf_dam op4cp_park"),
+        ("ricochet", "crossfire c4a1", "rc_arena rc_deathmatch2"),
+        ("svencoop", "_server_start c1a0", "-sp_campaign_portal hl_c01_a1 svencoop1"),
+        ("ns", "undertow t0a0", "ns_hera co_core"),
+        ("ahl", "c0a0e c4a1", "ahl_hydro"),
         ("css", "test_hardware test_speakers", "de_dust2 cs_assault"),
         ("tf2", "background01 itemtest tr_target", "cp_5gorge mvm_decoy tow_dynamite"),
         ("csgo", "training1 gd_cbble lobby_mapveto", "de_train ar_dizzy"),

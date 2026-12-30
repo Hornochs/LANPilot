@@ -6,6 +6,25 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Ricochet, Deathmatch Classic, Sven Co-op, Natural Selection, The Specialists, Action Half-Life, BrainBread, Base
+  Defense and Vampire Slayer: status, map change, restart, players, kick, ban, message, console, LAN scan, and
+  except on Base Defense limits and map rotation. Tried on real servers without players; see
+  [docs/games/valve.md](docs/games/valve.md#half-life-mods).
+- [docs/protocols/](docs/protocols/README.md): what the servers send, for other projects.
+
+### Changed
+
+- For adapters: `GoldSrcEngine` holds what every GoldSrc game can do; `GoldSrcAdapter` adds limits and map
+  rotation.
+
+### Fixed
+
+- GoldSrc: on a busy server LANPilot could take the first part of the map list for the whole list.
+- Map rotation on servers with ReHLDS (common for Counter-Strike 1.6): LANPilot could not read the server's list.
+- The LAN scan showed at most 8 servers of one host; now it is 32.
+
 ## [1.3.1] - 2026-12-29
 
 ### Added

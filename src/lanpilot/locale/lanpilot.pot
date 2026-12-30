@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: LANPilot VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-29 08:50+0100\n"
+"POT-Creation-Date: 2026-12-30 23:30+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -244,7 +244,7 @@ msgstr ""
 #: src/lanpilot/core/adapters/base.py:300 src/lanpilot/games/demo.py:78
 #: src/lanpilot/games/quake3/callofduty.py:137
 #: src/lanpilot/games/quake3/common.py:84
-#: src/lanpilot/games/valve/goldsrc.py:117
+#: src/lanpilot/games/valve/goldsrc.py:121
 #: src/lanpilot/games/valve/source.py:107
 msgid "Port"
 msgstr ""
@@ -574,13 +574,13 @@ msgid "The server's status answer could not be read."
 msgstr ""
 
 #: src/lanpilot/core/transports/a2s.py:167
-#: src/lanpilot/core/transports/goldsrc_rcon.py:137
+#: src/lanpilot/core/transports/goldsrc_rcon.py:157
 #: src/lanpilot/core/transports/quake3.py:135
 msgid "The server's address cannot be reached."
 msgstr ""
 
 #: src/lanpilot/core/transports/a2s.py:175
-#: src/lanpilot/core/transports/goldsrc_rcon.py:150
+#: src/lanpilot/core/transports/goldsrc_rcon.py:170
 #: src/lanpilot/core/transports/quake3.py:148
 msgid "Nothing answers on the server's port."
 msgstr ""
@@ -605,7 +605,7 @@ msgstr ""
 
 #: src/lanpilot/core/transports/dewrito.py:97
 #: src/lanpilot/core/transports/dewrito.py:146
-#: src/lanpilot/core/transports/goldsrc_rcon.py:222
+#: src/lanpilot/core/transports/goldsrc_rcon.py:245
 #: src/lanpilot/core/transports/quake3.py:258
 #: src/lanpilot/core/transports/source_rcon.py:153
 msgid "The server refused the RCON password."
@@ -638,7 +638,7 @@ msgid "The command is empty, too long or contains a line break."
 msgstr ""
 
 #: src/lanpilot/core/transports/dewrito.py:180
-#: src/lanpilot/core/transports/goldsrc_rcon.py:207
+#: src/lanpilot/core/transports/goldsrc_rcon.py:230
 #: src/lanpilot/core/transports/quake3.py:241
 #: src/lanpilot/core/transports/source_rcon.py:176
 msgid "The server refused the RCON password. Edit the server to enter another one."
@@ -704,30 +704,30 @@ msgstr ""
 msgid "The server's answer is not valid XML-RPC."
 msgstr ""
 
-#: src/lanpilot/core/transports/goldsrc_rcon.py:119
+#: src/lanpilot/core/transports/goldsrc_rcon.py:138
 msgid "The RCON password is empty or contains a quote or line break, which the protocol cannot carry."
 msgstr ""
 
-#: src/lanpilot/core/transports/goldsrc_rcon.py:157
+#: src/lanpilot/core/transports/goldsrc_rcon.py:177
 #: src/lanpilot/core/transports/quake3.py:157 src/lanpilot/games/demo.py:154
 msgid "The server did not answer."
 msgstr ""
 
-#: src/lanpilot/core/transports/goldsrc_rcon.py:166
+#: src/lanpilot/core/transports/goldsrc_rcon.py:186
 msgid "The server did not send an RCON challenge."
 msgstr ""
 
-#: src/lanpilot/core/transports/goldsrc_rcon.py:174
-#: src/lanpilot/core/transports/goldsrc_rcon.py:200
+#: src/lanpilot/core/transports/goldsrc_rcon.py:194
+#: src/lanpilot/core/transports/goldsrc_rcon.py:223
 msgid "The command is empty or contains a line break."
 msgstr ""
 
-#: src/lanpilot/core/transports/goldsrc_rcon.py:182
+#: src/lanpilot/core/transports/goldsrc_rcon.py:202
 #, python-brace-format
 msgid "The list is too long for this game's remote control ({length} of at most {most} characters). Take out some maps."
 msgstr ""
 
-#: src/lanpilot/core/transports/goldsrc_rcon.py:224
+#: src/lanpilot/core/transports/goldsrc_rcon.py:247
 msgid "The server keeps rejecting the RCON challenge."
 msgstr ""
 
@@ -858,7 +858,7 @@ msgstr ""
 #: src/lanpilot/games/quake3/callofduty.py:51
 #: src/lanpilot/games/quake3/quake3.py:56
 #: src/lanpilot/games/unreal/limits.py:22
-#: src/lanpilot/games/valve/common.py:220
+#: src/lanpilot/games/valve/common.py:236
 msgid "minutes"
 msgstr ""
 
@@ -866,14 +866,14 @@ msgstr ""
 #: src/lanpilot/games/quake3/quake3.py:56
 #: src/lanpilot/games/trackmania/common.py:59
 #: src/lanpilot/games/unreal/limits.py:22
-#: src/lanpilot/games/valve/common.py:220
+#: src/lanpilot/games/valve/common.py:236
 msgid "Time limit"
 msgstr ""
 
 #: src/lanpilot/games/demo.py:62 src/lanpilot/games/demo.py:63
 #: src/lanpilot/games/quake3/quake3.py:57
 #: src/lanpilot/games/unreal/limits.py:24
-#: src/lanpilot/games/valve/common.py:221
+#: src/lanpilot/games/valve/common.py:237
 msgid "Frag limit"
 msgstr ""
 
@@ -907,19 +907,19 @@ msgstr ""
 msgid "Simulated players"
 msgstr ""
 
-#: src/lanpilot/games/demo.py:122 src/lanpilot/games/valve/common.py:314
+#: src/lanpilot/games/demo.py:122 src/lanpilot/games/valve/common.py:330
 msgid "Easy"
 msgstr ""
 
-#: src/lanpilot/games/demo.py:122 src/lanpilot/games/valve/common.py:314
+#: src/lanpilot/games/demo.py:122 src/lanpilot/games/valve/common.py:330
 msgid "Normal"
 msgstr ""
 
-#: src/lanpilot/games/demo.py:122 src/lanpilot/games/valve/common.py:314
+#: src/lanpilot/games/demo.py:122 src/lanpilot/games/valve/common.py:330
 msgid "Hard"
 msgstr ""
 
-#: src/lanpilot/games/demo.py:122 src/lanpilot/games/valve/common.py:314
+#: src/lanpilot/games/demo.py:122 src/lanpilot/games/valve/common.py:330
 msgid "Expert"
 msgstr ""
 
@@ -948,13 +948,13 @@ msgstr ""
 #: src/lanpilot/games/quake3/commands.py:65
 #: src/lanpilot/games/unreal/commands.py:13
 #: src/lanpilot/games/unreal/commands.py:63
-#: src/lanpilot/games/valve/commands.py:77
-#: src/lanpilot/games/valve/commands.py:117
+#: src/lanpilot/games/valve/commands.py:78
+#: src/lanpilot/games/valve/commands.py:118
 msgid "<text>"
 msgstr ""
 
 #: src/lanpilot/games/demo.py:275 src/lanpilot/games/quake3/commands.py:39
-#: src/lanpilot/games/valve/commands.py:77
+#: src/lanpilot/games/valve/commands.py:78
 msgid "Print a text"
 msgstr ""
 
@@ -990,7 +990,7 @@ msgstr ""
 #: src/lanpilot/games/eldewrito.py:137
 #: src/lanpilot/games/factorio/adapter.py:161
 #: src/lanpilot/games/quake3/common.py:90
-#: src/lanpilot/games/valve/goldsrc.py:119
+#: src/lanpilot/games/valve/goldsrc.py:123
 #: src/lanpilot/games/valve/source.py:113
 msgid "RCON password"
 msgstr ""
@@ -1015,7 +1015,7 @@ msgstr ""
 
 #: src/lanpilot/games/eldewrito.py:293 src/lanpilot/games/quake3/common.py:380
 #: src/lanpilot/games/unreal/webadmin.py:342
-#: src/lanpilot/games/valve/goldsrc.py:181
+#: src/lanpilot/games/valve/goldsrc.py:182
 #, python-brace-format
 msgid "The server does not have the map {key}."
 msgstr ""
@@ -1029,7 +1029,7 @@ msgid "The server could not start the game."
 msgstr ""
 
 #: src/lanpilot/games/eldewrito.py:388 src/lanpilot/games/quake3/common.py:415
-#: src/lanpilot/games/valve/common.py:403
+#: src/lanpilot/games/valve/common.py:419
 msgid "This player cannot be named in a command."
 msgstr ""
 
@@ -1045,7 +1045,7 @@ msgid "The server did not remove the player."
 msgstr ""
 
 #: src/lanpilot/games/eldewrito.py:405 src/lanpilot/games/quake3/common.py:558
-#: src/lanpilot/games/valve/common.py:212
+#: src/lanpilot/games/valve/common.py:228
 msgid "The server did not report this player's IP address, so it cannot ban it."
 msgstr ""
 
@@ -1162,7 +1162,7 @@ msgid "Score limit"
 msgstr ""
 
 #: src/lanpilot/games/quake3/callofduty.py:53
-#: src/lanpilot/games/valve/common.py:223
+#: src/lanpilot/games/valve/common.py:239
 msgid "Rounds to win"
 msgstr ""
 
@@ -1173,8 +1173,8 @@ msgstr ""
 
 #: src/lanpilot/games/quake3/callofduty.py:105
 #: src/lanpilot/games/quake3/quake3.py:106 src/lanpilot/games/unreal/ut3.py:361
-#: src/lanpilot/games/valve/common.py:247
-#: src/lanpilot/games/valve/common.py:366
+#: src/lanpilot/games/valve/common.py:263
+#: src/lanpilot/games/valve/common.py:382
 #, python-brace-format
 msgid "The server did not tell the value of {name}."
 msgstr ""
@@ -1189,12 +1189,12 @@ msgid "The game port; status and RCON use it too."
 msgstr ""
 
 #: src/lanpilot/games/quake3/commands.py:26
-#: src/lanpilot/games/valve/commands.py:60
+#: src/lanpilot/games/valve/commands.py:61
 msgid "<name> <commands>"
 msgstr ""
 
 #: src/lanpilot/games/quake3/commands.py:26
-#: src/lanpilot/games/valve/commands.py:60
+#: src/lanpilot/games/valve/commands.py:61
 msgid "Make a new command out of others"
 msgstr ""
 
@@ -1212,18 +1212,18 @@ msgstr ""
 #: src/lanpilot/games/quake3/commands.py:86
 #: src/lanpilot/games/quake3/commands.py:92
 #: src/lanpilot/games/unreal/commands.py:39
-#: src/lanpilot/games/valve/commands.py:72
-#: src/lanpilot/games/valve/commands.py:80
-#: src/lanpilot/games/valve/commands.py:100
-#: src/lanpilot/games/valve/commands.py:103
+#: src/lanpilot/games/valve/commands.py:73
+#: src/lanpilot/games/valve/commands.py:81
+#: src/lanpilot/games/valve/commands.py:101
 #: src/lanpilot/games/valve/commands.py:104
-#: src/lanpilot/games/valve/commands.py:107
-#: src/lanpilot/games/valve/commands.py:110
-#: src/lanpilot/games/valve/commands.py:122
+#: src/lanpilot/games/valve/commands.py:105
+#: src/lanpilot/games/valve/commands.py:108
+#: src/lanpilot/games/valve/commands.py:111
 #: src/lanpilot/games/valve/commands.py:123
-#: src/lanpilot/games/valve/commands.py:130
-#: src/lanpilot/games/valve/commands.py:133
+#: src/lanpilot/games/valve/commands.py:124
+#: src/lanpilot/games/valve/commands.py:131
 #: src/lanpilot/games/valve/commands.py:134
+#: src/lanpilot/games/valve/commands.py:135
 msgid "<number>"
 msgstr ""
 
@@ -1244,7 +1244,7 @@ msgstr ""
 #: src/lanpilot/games/quake3/commands.py:93
 #: src/lanpilot/games/quake3/commands.py:96
 #: src/lanpilot/games/unreal/commands.py:62
-#: src/lanpilot/games/valve/commands.py:82
+#: src/lanpilot/games/valve/commands.py:83
 msgid "<name>"
 msgstr ""
 
@@ -1267,19 +1267,19 @@ msgstr ""
 #: src/lanpilot/games/quake3/commands.py:33
 #: src/lanpilot/games/quake3/commands.py:34
 #: src/lanpilot/games/quake3/commands.py:38
-#: src/lanpilot/games/valve/commands.py:75
 #: src/lanpilot/games/valve/commands.py:76
+#: src/lanpilot/games/valve/commands.py:77
 msgid "[beginning]"
 msgstr ""
 
 #: src/lanpilot/games/quake3/commands.py:33
-#: src/lanpilot/games/valve/commands.py:75
+#: src/lanpilot/games/valve/commands.py:76
 msgid "List the commands"
 msgstr ""
 
 #: src/lanpilot/games/quake3/commands.py:34
 #: src/lanpilot/games/quake3/commands.py:38
-#: src/lanpilot/games/valve/commands.py:76
+#: src/lanpilot/games/valve/commands.py:77
 msgid "List the settings with their values"
 msgstr ""
 
@@ -1289,8 +1289,8 @@ msgstr ""
 
 #: src/lanpilot/games/quake3/commands.py:35
 #: src/lanpilot/games/quake3/commands.py:54
-#: src/lanpilot/games/valve/commands.py:74
-#: src/lanpilot/games/valve/commands.py:89
+#: src/lanpilot/games/valve/commands.py:75
+#: src/lanpilot/games/valve/commands.py:90
 msgid "<map>"
 msgstr ""
 
@@ -1308,12 +1308,12 @@ msgstr ""
 
 #: src/lanpilot/games/quake3/commands.py:40
 #: src/lanpilot/games/quake3/commands.py:98
-#: src/lanpilot/games/valve/commands.py:78
+#: src/lanpilot/games/valve/commands.py:79
 msgid "<file.cfg>"
 msgstr ""
 
 #: src/lanpilot/games/quake3/commands.py:40
-#: src/lanpilot/games/valve/commands.py:78
+#: src/lanpilot/games/valve/commands.py:79
 msgid "Run the commands in a configuration file"
 msgstr ""
 
@@ -1339,7 +1339,7 @@ msgstr ""
 
 #: src/lanpilot/games/quake3/commands.py:45
 #: src/lanpilot/games/quake3/commands.py:67
-#: src/lanpilot/games/valve/commands.py:102
+#: src/lanpilot/games/valve/commands.py:103
 msgid "Whether players can hurt their team"
 msgstr ""
 
@@ -1352,7 +1352,7 @@ msgid "Game type; counts from the next map"
 msgstr ""
 
 #: src/lanpilot/games/quake3/commands.py:47
-#: src/lanpilot/games/valve/commands.py:130
+#: src/lanpilot/games/valve/commands.py:131
 msgid "Gravity; 800 is normal"
 msgstr ""
 
@@ -1361,11 +1361,11 @@ msgid "Remove players who do nothing for so long; 0: never"
 msgstr ""
 
 #: src/lanpilot/games/quake3/commands.py:48
-#: src/lanpilot/games/valve/commands.py:95
 #: src/lanpilot/games/valve/commands.py:96
-#: src/lanpilot/games/valve/commands.py:101
-#: src/lanpilot/games/valve/commands.py:137
+#: src/lanpilot/games/valve/commands.py:97
+#: src/lanpilot/games/valve/commands.py:102
 #: src/lanpilot/games/valve/commands.py:138
+#: src/lanpilot/games/valve/commands.py:139
 msgid "<seconds>"
 msgstr ""
 
@@ -1373,13 +1373,13 @@ msgstr ""
 #: src/lanpilot/games/quake3/commands.py:62
 #: src/lanpilot/games/quake3/commands.py:63
 #: src/lanpilot/games/quake3/commands.py:87
-#: src/lanpilot/games/valve/commands.py:113
-#: src/lanpilot/games/valve/commands.py:136
+#: src/lanpilot/games/valve/commands.py:114
+#: src/lanpilot/games/valve/commands.py:137
 msgid "<password>"
 msgstr ""
 
 #: src/lanpilot/games/quake3/commands.py:49
-#: src/lanpilot/games/valve/commands.py:136
+#: src/lanpilot/games/valve/commands.py:137
 msgid "Password for joining; empty: none"
 msgstr ""
 
@@ -1388,18 +1388,18 @@ msgid "Speed of the players"
 msgstr ""
 
 #: src/lanpilot/games/quake3/commands.py:51
-#: src/lanpilot/games/valve/commands.py:81
+#: src/lanpilot/games/valve/commands.py:82
 msgid "Report to the master server at once"
 msgstr ""
 
 #: src/lanpilot/games/quake3/commands.py:52
 #: src/lanpilot/games/quake3/commands.py:57
-#: src/lanpilot/games/valve/commands.py:83
+#: src/lanpilot/games/valve/commands.py:84
 msgid "Remove a player from the server"
 msgstr ""
 
 #: src/lanpilot/games/quake3/commands.py:53
-#: src/lanpilot/games/valve/commands.py:119
+#: src/lanpilot/games/valve/commands.py:120
 msgid "End the running game"
 msgstr ""
 
@@ -1430,14 +1430,14 @@ msgstr ""
 #: src/lanpilot/games/quake3/commands.py:61
 #: src/lanpilot/games/unreal/commands.py:36
 #: src/lanpilot/games/unreal/commands.py:37
-#: src/lanpilot/games/valve/commands.py:79
-#: src/lanpilot/games/valve/commands.py:112
+#: src/lanpilot/games/valve/commands.py:80
+#: src/lanpilot/games/valve/commands.py:113
 msgid "End the server"
 msgstr ""
 
 #: src/lanpilot/games/quake3/commands.py:62
 #: src/lanpilot/games/quake3/commands.py:63
-#: src/lanpilot/games/valve/commands.py:113
+#: src/lanpilot/games/valve/commands.py:114
 msgid "Password for the remote console"
 msgstr ""
 
@@ -1453,7 +1453,7 @@ msgstr ""
 
 #: src/lanpilot/games/quake3/commands.py:65
 #: src/lanpilot/games/unreal/commands.py:13
-#: src/lanpilot/games/valve/commands.py:117
+#: src/lanpilot/games/valve/commands.py:118
 msgid "Write a message into the chat"
 msgstr ""
 
@@ -1470,7 +1470,7 @@ msgid "Show players how they were killed"
 msgstr ""
 
 #: src/lanpilot/games/quake3/commands.py:70
-#: src/lanpilot/games/valve/commands.py:118
+#: src/lanpilot/games/valve/commands.py:119
 msgid "Show what the server tells about itself"
 msgstr ""
 
@@ -1497,7 +1497,7 @@ msgid "Show the map and the players with their numbers"
 msgstr ""
 
 #: src/lanpilot/games/quake3/commands.py:75
-#: src/lanpilot/games/valve/commands.py:127
+#: src/lanpilot/games/valve/commands.py:128
 msgid "Allow cheats"
 msgstr ""
 
@@ -1506,7 +1506,7 @@ msgid "Steps the server computes per second"
 msgstr ""
 
 #: src/lanpilot/games/quake3/commands.py:77
-#: src/lanpilot/games/valve/commands.py:82
+#: src/lanpilot/games/valve/commands.py:83
 msgid "Name of the server"
 msgstr ""
 
@@ -1524,13 +1524,13 @@ msgid "Highest ping for joining; 0: no limit"
 msgstr ""
 
 #: src/lanpilot/games/quake3/commands.py:84
-#: src/lanpilot/games/valve/commands.py:132
+#: src/lanpilot/games/valve/commands.py:133
 msgid "Most data a player may receive; 0: no limit"
 msgstr ""
 
 #: src/lanpilot/games/quake3/commands.py:84
-#: src/lanpilot/games/valve/commands.py:132
-#: src/lanpilot/games/valve/commands.py:135
+#: src/lanpilot/games/valve/commands.py:133
+#: src/lanpilot/games/valve/commands.py:136
 msgid "<bytes per second>"
 msgstr ""
 
@@ -1583,9 +1583,9 @@ msgid "Time that ends the match; 0: no limit"
 msgstr ""
 
 #: src/lanpilot/games/quake3/commands.py:94
-#: src/lanpilot/games/valve/commands.py:94
-#: src/lanpilot/games/valve/commands.py:105
-#: src/lanpilot/games/valve/commands.py:108
+#: src/lanpilot/games/valve/commands.py:95
+#: src/lanpilot/games/valve/commands.py:106
+#: src/lanpilot/games/valve/commands.py:109
 msgid "<minutes>"
 msgstr ""
 
@@ -1594,7 +1594,7 @@ msgid "Switch a setting between 0 and 1"
 msgstr ""
 
 #: src/lanpilot/games/quake3/commands.py:96
-#: src/lanpilot/games/valve/commands.py:114
+#: src/lanpilot/games/valve/commands.py:115
 msgid "Lift the ban of a player"
 msgstr ""
 
@@ -1612,8 +1612,8 @@ msgstr ""
 
 #: src/lanpilot/games/quake3/common.py:343
 #: src/lanpilot/games/quake3/common.py:492
-#: src/lanpilot/games/valve/common.py:275
-#: src/lanpilot/games/valve/goldsrc.py:178
+#: src/lanpilot/games/valve/common.py:291
+#: src/lanpilot/games/valve/goldsrc.py:179
 #: src/lanpilot/games/valve/source.py:192
 msgid "This map name cannot be sent to the server."
 msgstr ""
@@ -1634,7 +1634,7 @@ msgstr ""
 #: src/lanpilot/games/quake3/common.py:465
 #: src/lanpilot/games/trackmania/common.py:390
 #: src/lanpilot/games/unreal/limits.py:68
-#: src/lanpilot/games/valve/common.py:256
+#: src/lanpilot/games/valve/common.py:272
 msgid "These limits cannot be sent to the server."
 msgstr ""
 
@@ -1654,7 +1654,7 @@ msgstr ""
 #: src/lanpilot/games/toxikk/adapter.py:473
 #: src/lanpilot/games/unreal/ut2004.py:217 src/lanpilot/games/unreal/ut3.py:382
 #: src/lanpilot/games/unreal/webadmin.py:387
-#: src/lanpilot/games/valve/common.py:389
+#: src/lanpilot/games/valve/common.py:405
 msgid "These bot settings cannot be sent to the server."
 msgstr ""
 
@@ -1707,7 +1707,7 @@ msgstr ""
 #: src/lanpilot/games/toxikk/adapter.py:372
 #: src/lanpilot/games/unreal/ut3.py:294
 #: src/lanpilot/games/unreal/webadmin.py:196
-#: src/lanpilot/games/valve/goldsrc.py:187
+#: src/lanpilot/games/valve/goldsrc.py:188
 #: src/lanpilot/games/valve/source.py:210
 #, python-brace-format
 msgid "{game} cannot restart only the round"
@@ -1947,7 +1947,7 @@ msgstr ""
 
 #: src/lanpilot/games/unreal/commands.py:35
 #: src/lanpilot/games/unreal/commands.py:49
-#: src/lanpilot/games/valve/commands.py:90
+#: src/lanpilot/games/valve/commands.py:91
 msgid "<file>"
 msgstr ""
 
@@ -2161,347 +2161,347 @@ msgstr ""
 msgid "The server shortens this name to 16 characters; the full name is not known."
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:59
+#: src/lanpilot/games/valve/commands.py:60
 msgid "<minutes> <IP address>"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:59
+#: src/lanpilot/games/valve/commands.py:60
 msgid "Ban an IP address; 0 minutes: for good"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:61
+#: src/lanpilot/games/valve/commands.py:62
 msgid "Whether people may watch"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:62
+#: src/lanpilot/games/valve/commands.py:63
 msgid "<minutes> <player id> [kick]"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:62
+#: src/lanpilot/games/valve/commands.py:63
 msgid "Ban a player; 0 minutes: for good"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:63
+#: src/lanpilot/games/valve/commands.py:64
 msgid "Add a bot"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:64
+#: src/lanpilot/games/valve/commands.py:65
 msgid "Add a bot to the Counter-Terrorists"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:65
+#: src/lanpilot/games/valve/commands.py:66
 msgid "Add a bot to the Terrorists"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:66
+#: src/lanpilot/games/valve/commands.py:67
 msgid "Remove one bot, or all of them"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:66
 #: src/lanpilot/games/valve/commands.py:67
+#: src/lanpilot/games/valve/commands.py:68
 msgid "[name]"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:67
+#: src/lanpilot/games/valve/commands.py:68
 msgid "Kill one bot, or all of them"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:68
+#: src/lanpilot/games/valve/commands.py:69
 msgid "Bots use knives only"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:69
+#: src/lanpilot/games/valve/commands.py:70
 msgid "Bots use pistols only"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:70
+#: src/lanpilot/games/valve/commands.py:71
 msgid "Bots use sniper rifles only"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:71
+#: src/lanpilot/games/valve/commands.py:72
 msgid "Bots use all weapons"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:72
+#: src/lanpilot/games/valve/commands.py:73
 msgid "How many bots play"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:73
+#: src/lanpilot/games/valve/commands.py:74
 msgid "How strong the bots are"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:74
+#: src/lanpilot/games/valve/commands.py:75
 msgid "Load another map; players stay connected"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:80
+#: src/lanpilot/games/valve/commands.py:81
 msgid "Highest frame rate of the server"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:83
+#: src/lanpilot/games/valve/commands.py:84
 msgid "<name or #user id> [reason]"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:84
+#: src/lanpilot/games/valve/commands.py:85
 msgid "List the banned players"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:85
+#: src/lanpilot/games/valve/commands.py:86
 msgid "List the banned IP addresses"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:86
+#: src/lanpilot/games/valve/commands.py:87
 msgid "Switch the server's log file on or off"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:87
+#: src/lanpilot/games/valve/commands.py:88
 msgid "Send the log to another address as well"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:87
 #: src/lanpilot/games/valve/commands.py:88
+#: src/lanpilot/games/valve/commands.py:89
 msgid "<IP address> <port>"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:88
+#: src/lanpilot/games/valve/commands.py:89
 msgid "No longer send the log to this address"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:89
+#: src/lanpilot/games/valve/commands.py:90
 msgid "Start a map from scratch; players are disconnected"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:90
+#: src/lanpilot/games/valve/commands.py:91
 msgid "File with the order of the maps"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:91
+#: src/lanpilot/games/valve/commands.py:92
 msgid "<* or part of a name>"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:91
+#: src/lanpilot/games/valve/commands.py:92
 msgid "List the maps on the server"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:92
+#: src/lanpilot/games/valve/commands.py:93
 msgid "Show the message of the day"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:93
+#: src/lanpilot/games/valve/commands.py:94
 msgid "Keep the teams at the same size"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:94
+#: src/lanpilot/games/valve/commands.py:95
 msgid "How long players can buy at the start of a round"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:95
+#: src/lanpilot/games/valve/commands.py:96
 msgid "Time until the bomb goes off"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:96
+#: src/lanpilot/games/valve/commands.py:97
 msgid "Pause for chatting before the next map"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:97
+#: src/lanpilot/games/valve/commands.py:98
 msgid "Whether falling hurts more from a greater height"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:98
+#: src/lanpilot/games/valve/commands.py:99
 msgid "Whether players may use the flashlight"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:99
+#: src/lanpilot/games/valve/commands.py:100
 msgid "Bring dead players back without a key press"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:100
+#: src/lanpilot/games/valve/commands.py:101
 msgid "Frags that end the map; 0: no limit"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:101
+#: src/lanpilot/games/valve/commands.py:102
 msgid "Time players stand still at the start of a round"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:103
+#: src/lanpilot/games/valve/commands.py:104
 msgid "By how many players the teams may differ"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:104
+#: src/lanpilot/games/valve/commands.py:105
 msgid "Rounds until the map changes; 0: no limit"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:105
+#: src/lanpilot/games/valve/commands.py:106
 msgid "How long a round takes"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:106
+#: src/lanpilot/games/valve/commands.py:107
 msgid "<amount>"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:106
+#: src/lanpilot/games/valve/commands.py:107
 msgid "Money players start with"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:107
+#: src/lanpilot/games/valve/commands.py:108
 msgid "Team game; the number sets its rules"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:108
+#: src/lanpilot/games/valve/commands.py:109
 msgid "Time until the map changes; 0: no limit"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:109
+#: src/lanpilot/games/valve/commands.py:110
 msgid "Weapons stay when somebody picks them up"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:110
+#: src/lanpilot/games/valve/commands.py:111
 msgid "Rounds a team has to win; 0: no limit"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:111
+#: src/lanpilot/games/valve/commands.py:112
 msgid "Whether players may pause the game"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:114
+#: src/lanpilot/games/valve/commands.py:115
 msgid "<player id>"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:115
+#: src/lanpilot/games/valve/commands.py:116
 msgid "<IP address>"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:115
+#: src/lanpilot/games/valve/commands.py:116
 msgid "Lift the ban of an IP address"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:116
+#: src/lanpilot/games/valve/commands.py:117
 msgid "Load the running map again"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:120
+#: src/lanpilot/games/valve/commands.py:121
 msgid "Show the load of the server"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:121
+#: src/lanpilot/games/valve/commands.py:122
 msgid "Show the map and the players with their ids"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:122
+#: src/lanpilot/games/valve/commands.py:123
 msgid "How quickly players reach their speed"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:123
+#: src/lanpilot/games/valve/commands.py:124
 msgid "How well players can steer in the air"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:124
+#: src/lanpilot/games/valve/commands.py:125
 msgid "Whether players may download files from the server"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:125
+#: src/lanpilot/games/valve/commands.py:126
 msgid "Whether players may upload their spray"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:126
+#: src/lanpilot/games/valve/commands.py:127
 msgid "Whether everybody hears both teams"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:128
+#: src/lanpilot/games/valve/commands.py:129
 msgid "<e-mail address>"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:128
+#: src/lanpilot/games/valve/commands.py:129
 msgid "How to reach the administrator"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:129
+#: src/lanpilot/games/valve/commands.py:130
 msgid "<address>"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:129
+#: src/lanpilot/games/valve/commands.py:130
 msgid "Web server players download maps from"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:131
+#: src/lanpilot/games/valve/commands.py:132
 msgid "LAN server: not listed on the internet"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:133
+#: src/lanpilot/games/valve/commands.py:134
 msgid "Highest speed of the players"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:134
+#: src/lanpilot/games/valve/commands.py:135
 msgid "Most updates a player gets per second"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:135
+#: src/lanpilot/games/valve/commands.py:136
 msgid "Least data a player receives"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:137
 #: src/lanpilot/games/valve/commands.py:138
+#: src/lanpilot/games/valve/commands.py:139
 msgid "Restart the match after this time"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:139
+#: src/lanpilot/games/valve/commands.py:140
 msgid "Whether players can talk to each other"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:140
+#: src/lanpilot/games/valve/commands.py:141
 msgid "List the players with their user ids"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:141
+#: src/lanpilot/games/valve/commands.py:142
 msgid "Show the version of the server"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:142
+#: src/lanpilot/games/valve/commands.py:143
 msgid "Save the banned players to a file"
 msgstr ""
 
-#: src/lanpilot/games/valve/commands.py:143
+#: src/lanpilot/games/valve/commands.py:144
 msgid "Save the banned IP addresses to a file"
 msgstr ""
 
-#: src/lanpilot/games/valve/common.py:207
+#: src/lanpilot/games/valve/common.py:223
 msgid "The server reported this player more than once, so it cannot ban it."
 msgstr ""
 
-#: src/lanpilot/games/valve/common.py:222
+#: src/lanpilot/games/valve/common.py:238
 msgid "Rounds per match"
 msgstr ""
 
-#: src/lanpilot/games/valve/common.py:315
+#: src/lanpilot/games/valve/common.py:331
 msgid "The game's bots wait until a person joins (bot_join_after_player)."
 msgstr ""
 
-#: src/lanpilot/games/valve/common.py:317
+#: src/lanpilot/games/valve/common.py:333
 msgid "The game's bots wait until a person joins (bot_join_after_player). With a difficulty set here, the game no longer adapts them to the players after every round (sv_auto_adjust_bot_difficulty)."
 msgstr ""
 
-#: src/lanpilot/games/valve/goldsrc.py:120
+#: src/lanpilot/games/valve/goldsrc.py:124
 #: src/lanpilot/games/valve/source.py:114
 msgid "The value of rcon_password in the server's configuration (server.cfg)."
 msgstr ""
 
-#: src/lanpilot/games/valve/goldsrc.py:208
+#: src/lanpilot/games/valve/goldsrc.py:252
 msgid "The server's mapcyclefile is not a plain text file LANPilot can use."
 msgstr ""
 
-#: src/lanpilot/games/valve/goldsrc.py:228
+#: src/lanpilot/games/valve/goldsrc.py:272
 msgid "Somebody else is using the server's console right now. Please try again."
 msgstr ""
 
-#: src/lanpilot/games/valve/goldsrc.py:235
+#: src/lanpilot/games/valve/goldsrc.py:286
 msgid "The server did not show its map cycle file."
 msgstr ""
 
-#: src/lanpilot/games/valve/goldsrc.py:261
+#: src/lanpilot/games/valve/goldsrc.py:312
 msgid "The server needs at least one map."
 msgstr ""
 
-#: src/lanpilot/games/valve/goldsrc.py:275
+#: src/lanpilot/games/valve/goldsrc.py:326
 msgid "Put this file into the game's folder on the server, next to server.cfg (e.g. cstrike/mapcycle.txt)."
 msgstr ""
 

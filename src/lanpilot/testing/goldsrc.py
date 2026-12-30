@@ -3,7 +3,9 @@
 Speaks the two things LANPilot uses: the status query (A2S_INFO) and RCON. Its answers,
 including the way long output is cut into packets, follow what a real Counter-Strike 1.6
 server sent when it was measured (docs/games/counter-strike.md). ``folder``, ``game`` and
-``app_id`` make it answer the status query as another GoldSrc game (docs/games/valve.md).
+``app_id`` make it answer the status query as another GoldSrc game (docs/games/valve.md), and
+``engine`` as another version of the engine: ``rehlds`` shows a text file only under a name with a
+slash, ``svencoop`` numbers fragments with two bytes and does not shorten the names of commands.
 
     async with GoldSrcSimulator(password="secret") as server:
         adapter = CounterStrike16Adapter(
@@ -17,8 +19,9 @@ import asyncio
 import re
 import struct
 from types import TracebackType
+from typing import Literal
 
-from lanpilot.testing.command_lists import GOLDSRC_CMDLIST, GOLDSRC_CVARLIST
+from lanpilot.testing.command_lists import GOLDSRC_CMDLIST, GOLDSRC_CVARLIST, SVENCOOP_CMDLIST
 from lanpilot.testing.rcon_players import PlayerCommands, default_roster
 from lanpilot.testing.valve_bots import BotCommands
 from lanpilot.testing.valve_match import MatchCommands
@@ -44,7 +47,9 @@ class GoldSrcSimulator(asyncio.DatagramProtocol):
         folder: str = "cstrike",
         game: str = "Counter-Strike",
         app_id: int = 10,
+        engine: Literal["hlds", "rehlds", "svencoop"] = "hlds",
     ) -> None:
+        self.engine = engine
         self.password = password
         self.folder = folder
         self.game = game
@@ -64,6 +69,11 @@ class GoldSrcSimulator(asyncio.DatagramProtocol):
         self.match.values.update(mapcyclefile="mapcycle.txt", motdfile="motd.txt")
         #: What the game has read: the name it did so with, the maps, and which one comes next.
         self.cycle: tuple[str, list[str], int] = ("mapcycle.txt", self.maps[:3], 1)
+        #: Sven Co-op and BrainBread pick the next map when a map begins; the others when it ends.
+        self.picks_early = folder in ("svencoop", "brainbread")
+        self.picked = self.maps[1 % len(self.maps)]
+        if folder == "svencoop":
+            self.match.values["mp_nextmap_cycle"] = self.picked
         self.bot_commands = (
             BotCommands(
                 self.player_commands.roster, variable='"{name}" is "{value}"\n', modes=False
@@ -82,6 +92,8 @@ class GoldSrcSimulator(asyncio.DatagramProtocol):
         self.bad_passwords = 0
         #: Send long output as one fragmented packet instead of several print packets.
         self.fragment_long_output = False
+        #: Seconds between the print packets of a long answer.
+        self.pause_seconds = 0.0
         #: Answer nothing at all, like a server that is down.
         self.silent = False
         self.restarts: list[str] = []
@@ -179,11 +191,14 @@ class GoldSrcSimulator(asyncio.DatagramProtocol):
         name, _, argument = command.partition(" ")
         argument = argument.strip()
         if name == "cmdlist":
-            return GOLDSRC_CMDLIST
+            return SVENCOOP_CMDLIST if self.engine == "svencoop" else GOLDSRC_CMDLIST
         if name == "cvarlist":
             return GOLDSRC_CVARLIST
         if name == "motd":
-            return f"motd:{self.files.get(self.match.values['motdfile'], '')}\n"
+            file = self.match.values["motdfile"]
+            if self.engine == "rehlds" and not file.startswith("/"):
+                return f"Unable to open {file} (contains illegal characters)\n"
+            return f"motd:{self.files.get(file.lstrip('/'), '')}\n"
         if name == "motd_write":
             self.files[self.match.values["motdfile"]] = argument
             return "Done.\n"
@@ -258,13 +273,24 @@ class GoldSrcSimulator(asyncio.DatagramProtocol):
 
     def end_match(self) -> None:
         """The time limit is over: the game's own change to the next map."""
+        if self.picks_early:
+            self.current_map = self.match.values.get("mp_nextmap_cycle", self.picked)
+            self.picked = self._pick()
+            if self.current_map == self.picked and len(self.cycle[1]) > 1:
+                self.picked = self._pick()  # goes on behind the map that runs
+            if "mp_nextmap_cycle" in self.match.values:
+                self.match.values["mp_nextmap_cycle"] = self.picked
+            return
+        self.current_map = self._pick()
+
+    def _pick(self) -> str:
         value = self.match.values["mapcyclefile"]
         read, maps, coming = self.cycle
         if value != read:  # only then the file is read
             text = self.files.get(value.replace("./", ""), "")
             maps, coming = [line.split()[0] for line in text.splitlines() if line.strip()], 0
-        self.current_map = maps[coming]
         self.cycle = (value, maps, (coming + 1) % len(maps))
+        return maps[coming]
 
     def restart_server(self) -> None:
         self.match.values.update(mapcyclefile="mapcycle.txt", motdfile="motd.txt")
@@ -283,11 +309,17 @@ class GoldSrcSimulator(asyncio.DatagramProtocol):
             packet = HEADER + b"l" + data + b"\x00\x00"
             parts = [packet[i : i + FRAGMENT_SIZE] for i in range(0, len(packet), FRAGMENT_SIZE)]
             for index, part in enumerate(parts):
-                numbering = bytes([(index << 4) | len(parts)])
+                wide = self.engine == "svencoop"
+                numbering = bytes([len(parts), index] if wide else [(index << 4) | len(parts)])
                 self._transport.sendto(
                     b"\xfe\xff\xff\xff" + b"\x02\x00\x00\x00" + numbering + part, addr
                 )
             return
         chunks = [data[i : i + PRINT_LIMIT] for i in range(0, len(data), PRINT_LIMIT)] or [b""]
-        for chunk in chunks:
-            self._transport.sendto(HEADER + b"l" + chunk + b"\x00\x00", addr)
+        for index, chunk in enumerate(chunks):
+            packet = HEADER + b"l" + chunk + b"\x00\x00"
+            if index and self.pause_seconds:
+                loop = asyncio.get_running_loop()
+                loop.call_later(index * self.pause_seconds, self._transport.sendto, packet, addr)
+            else:
+                self._transport.sendto(packet, addr)

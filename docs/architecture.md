@@ -146,6 +146,7 @@ src/lanpilot/
                                     RconBots, RconLimits, RconChat
   games/valve/commands.py ✔         cvarlist and cmdlist, texts for GoldSrc commands
   games/valve/goldsrc.py ✔          GoldSrcAdapter: what every GoldSrc game shares
+  games/valve/goldsrcmods.py ✔      Ricochet, Deathmatch Classic, Sven Co-op and the Half-Life mods
   games/valve/source.py ✔           SourceAdapter, Source1PlayerControl: what Source games share
   games/valve/halflife.py ✔         Half-Life DM, TFC, Day of Defeat, Opposing Force, CS: CZ
   games/valve/scripted.py ✔         ScriptedRotation: the map cycle file of the Source 1 games
@@ -375,8 +376,8 @@ operator lets the server decide.
 |---|---|---|
 | CS 1.6, Condition Zero, CS:Source, TF2 | `mp_timelimit`, `mp_maxrounds`, `mp_winlimit` | at once |
 | CS:GO, CS2 | `mp_timelimit`, `mp_maxrounds` (not in Arms Race and Deathmatch; none in Danger Zone) | at once |
-| Half-Life DM, Opposing Force, TFC, HL2:DM | `mp_timelimit`, `mp_fraglimit` | at once |
-| Day of Defeat, DoD:S | `mp_timelimit` | at once |
+| Half-Life DM, Opposing Force, TFC, HL2:DM, Ricochet, Deathmatch Classic, The Specialists, Action Half-Life, BrainBread | `mp_timelimit`, `mp_fraglimit` | at once |
+| Day of Defeat, DoD:S, Sven Co-op, Natural Selection, Vampire Slayer | `mp_timelimit` | at once |
 | Quake III Arena | `timelimit`, `fraglimit` or `capturelimit` | at once |
 | Call of Duty (all) | `scr_<type>_timelimit`, `scr_<type>_scorelimit` | at once; the score of United Offensive's own game types with the next match |
 | UT2004 (stock game types except Assault, Invasion, Last Man Standing) | `?TimeLimit=`, `?GoalScore=` | with the next map LANPilot loads |
@@ -385,7 +386,8 @@ operator lets the server decide.
 | TOXIKK | `?TimeLimit=`, `?GoalScore=` | with the next map LANPilot loads |
 | Trackmania | `Set…Limit` and `SetNbLaps` of the mode | with the next track |
 
-ElDewrito keeps its limits in the files of the game variants, Factorio has no match.
+ElDewrito keeps its limits in the files of the game variants, Factorio has no match, and on Base Defense
+a win or a defeat ends the map.
 
 ### Map rotation
 
@@ -403,7 +405,7 @@ How the list gets to the server (`RotationStorage`):
 
 | Storage | Games | Way | Without LANPilot |
 |---|---|---|---|
-| `FILE` | CS 1.6, Condition Zero, Half-Life DM, TFC, Day of Defeat, Opposing Force | `motd_write` into `mapcycle.txt` | stays |
+| `FILE` | CS 1.6, Condition Zero, Half-Life DM, TFC, Day of Defeat, Opposing Force, Ricochet, Deathmatch Classic, Sven Co-op, Natural Selection, The Specialists, Action Half-Life, BrainBread, Vampire Slayer | `motd_write` into `mapcycle.txt` | stays |
 | `FILE` | UT99, UT2004 | map lists of the WebAdmin, per game type; the game writes its ini file | stays |
 | `MEMORY` | Call of Duty (all) | `sv_mapRotation`, `sv_mapRotationCurrent` | until the server restarts |
 | `MEMORY` | TrackMania Forever and Sunrise | `RemoveChallengeList`, `AddChallengeList` | until the server restarts |
@@ -412,8 +414,8 @@ How the list gets to the server (`RotationStorage`):
 | `STEERED` | Quake III Arena | `nextmap`, named again after every map change | the server follows its own list |
 | `BY_HAND` | UT3 | LANPilot reads the list and gives out the file | – |
 
-TOXIKK and ElDewrito have no fixed order (the players vote), Factorio has no matches; the server
-page says so.
+TOXIKK and ElDewrito have no fixed order (the players vote), Factorio has no matches, and Base Defense
+does not change the map by the clock; the server page says so.
 
 Another tool, for example a playbook, may change the list. LANPilot reads it on the same occasions
 as bots and limits and when an operator opens the page, and compares (`rotation.standing()`):
@@ -484,7 +486,7 @@ measured._
 | Protocol | Games | Implementation | State |
 |---|---|---|---|
 | Status query | all | `opengsq`; A2S_INFO: `core/transports/a2s.py` | A2S used by every GoldSrc and Source adapter (`games/valve/`, `games/counterstrike/`) |
-| GoldSrc RCON (UDP) | Counter-Strike 1.6, Condition Zero, Half-Life DM, TFC, Day of Defeat, Opposing Force | `core/transports/goldsrc_rcon.py` | ✔ |
+| GoldSrc RCON (UDP) | Counter-Strike 1.6, Condition Zero, Half-Life DM, TFC, Day of Defeat, Opposing Force, Sven Co-op and eight more mods | `core/transports/goldsrc_rcon.py` | ✔ |
 | Source RCON (TCP) | CS:Source, CS:GO, CS2, Day of Defeat: Source, HL2: Deathmatch, Team Fortress 2, Factorio | `core/transports/source_rcon.py` | ✔ |
 | GBXRemote / XML-RPC (TCP 5000) | Trackmania | `core/transports/gbxremote.py`, encoding via `xmlrpc.client` | ✔ (TMNF measured) |
 | UWeb WebAdmin (HTTP) | UT99, UT2004, UT3 | `core/transports/uweb.py` (aiohttp, `html.parser`) | ✔ |
@@ -587,12 +589,14 @@ the same page.
 
 **GoldSrc and Source games** (`games/valve/`, step 7.5). The engine code that came with
 Counter-Strike is shared by every game on these engines. `GoldSrcAdapter`
-(`goldsrc.py`) and `SourceAdapter` (`source.py`) hold everything; a game is a subclass that
+(`goldsrc.py`) and `SourceAdapter` (`source.py`) hold everything (`GoldSrcEngine`, its base class, all but
+limits and map rotation, for games without matches); a game is a subclass that
 sets `id`, `name`, `family`, `image_lookup` and its round restart (`soft_restart_command`,
 with `Capability.RESTART_SOFT`; `None` and no capability for Half-Life, TFC and Opposing
-Force, which have none). `halflife.py` holds `hldm`, `tfc`, `dod`, `opfor` and `czero`,
+Force, which have none). `halflife.py` holds `hldm`, `tfc`, `dod`, `opfor` and `czero`, `goldsrcmods.py` `ricochet`, `dmc`,
+`svencoop`, `ns`, `ts`, `ahl`, `brainbread`, `bdef` and `vs`,
 `sourcegames.py` `dods`, `hl2dm` and `tf2`, `games/counterstrike/` the four Counter-Strike
-games. The LAN scan classifies A2S answers by app id (GoldSrc also by folder) in
+games. The LAN scan classifies A2S answers by app id (GoldSrc also by folder; free mods answer with Half-Life's app id) in
 `common.classify()`, one broadcast for all of them; see [games/valve.md](games/valve.md).
 
 **Counter-Strike on Source** (`games/counterstrike/source.py`). `SourceAdapter` holds

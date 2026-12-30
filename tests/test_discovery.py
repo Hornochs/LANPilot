@@ -115,6 +115,12 @@ async def test_counter_strike_adapters_of_one_scan_share_one_broadcast(
         ({"app_id": 20, "folder": "valve"}, None),
         ({"app_id": None, "folder": "dod"}, "dod"),
         ({"app_id": 4000, "folder": "garrysmod"}, None),
+        ({"app_id": 60, "folder": "ricochet"}, "ricochet"),
+        ({"app_id": 0, "folder": "svencoop"}, "svencoop"),
+        ({"app_id": 70, "folder": "BrainBread"}, "brainbread"),
+        ({"app_id": None, "folder": "ns"}, "ns"),
+        ({"app_id": 218, "folder": "vs"}, None),  # some other game's folder of the same name
+        ({"app_id": 70, "folder": "some_mod"}, None),
     ],
 )
 def test_classify(fields: dict[str, object], expected: str | None) -> None:

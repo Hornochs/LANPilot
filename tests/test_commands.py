@@ -70,6 +70,13 @@ def test_goldsrc_lists() -> None:
     assert not {"--------------", "Command", "CVar"} & set(found)
 
 
+def test_sven_coop_does_not_shorten_names() -> None:
+    found = by_name(parse_goldsrc_lists(lists.SVENCOOP_CMDLIST, lists.GOLDSRC_CVARLIST))
+
+    assert {"as_fs_validate_file_usage", "rebuildsoundcachefile", "changelevel"} <= set(found)
+    assert not any("16 characters" in str(command.description) for command in found.values())
+
+
 def test_quake3_lists() -> None:
     commands = by_name(parse_commands(lists.QUAKE3_CMDLIST))
     variables = by_name(parse_variables([lists.quake3_variable_list("cvar")]))

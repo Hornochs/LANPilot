@@ -5,6 +5,7 @@ checks what each further game sets: its id, its round restart, its images and it
 """
 
 from ipaddress import IPv4Network
+from typing import Literal
 
 import pytest
 from pydantic import SecretStr
@@ -12,12 +13,24 @@ from pydantic import SecretStr
 from lanpilot.core.adapters import (
     Capability,
     DiscoveredServer,
+    MapRef,
     RestartMode,
     UnsupportedError,
 )
 from lanpilot.core.adapters.registry import load_registry
 from lanpilot.games.valve import common
-from lanpilot.games.valve.goldsrc import GoldSrcAdapter, GoldSrcConnection
+from lanpilot.games.valve.goldsrc import GoldSrcConnection, GoldSrcEngine
+from lanpilot.games.valve.goldsrcmods import (
+    ActionHalfLifeAdapter,
+    BaseDefenseAdapter,
+    BrainBreadAdapter,
+    DeathmatchClassicAdapter,
+    NaturalSelectionAdapter,
+    RicochetAdapter,
+    SvenCoopAdapter,
+    TheSpecialistsAdapter,
+    VampireSlayerAdapter,
+)
 from lanpilot.games.valve.halflife import (
     ConditionZeroAdapter,
     DayOfDefeatAdapter,
@@ -46,16 +59,33 @@ GOLDSRC_GAMES = [
     (DayOfDefeatAdapter, "dod", "Day of Defeat", 30, "mp_clan_restartround 1"),
     (OpposingForceAdapter, "gearbox", "Opposing Force", 50, None),
     (ConditionZeroAdapter, "czero", "Condition Zero", 80, "sv_restart 1"),
+    (RicochetAdapter, "ricochet", "Ricochet", 60, None),
+    (DeathmatchClassicAdapter, "dmc", "DMC", 40, None),
+    (SvenCoopAdapter, "svencoop", "Sven Co-op 5.26", 0, None),
+    (NaturalSelectionAdapter, "ns", "NS v3.2.0", 70, None),
+    (TheSpecialistsAdapter, "ts", "The Specialists (DM)", 70, None),
+    (ActionHalfLifeAdapter, "action", "Action Teamplay w/o rounds", 70, None),
+    (BrainBreadAdapter, "brainbread", "BrainBread", 70, None),
+    (BaseDefenseAdapter, "bdef", "Base Defense", 0, None),
+    (VampireSlayerAdapter, "vs", "Vampire Slayer", 70, None),
 ]
+
+
+ENGINES: dict[str, Literal["rehlds", "svencoop"]] = {"action": "rehlds", "svencoop": "svencoop"}
 
 
 def goldsrc_simulator(folder: str, game: str, app_id: int) -> GoldSrcSimulator:
     return GoldSrcSimulator(
-        password=PASSWORD, folder=folder, game=game, app_id=app_id, hostname=f"{game} server"
+        password=PASSWORD,
+        folder=folder,
+        game=game,
+        app_id=app_id,
+        hostname=f"{game} server",
+        engine=ENGINES.get(folder, "hlds"),
     )
 
 
-def goldsrc_adapter(cls: type[GoldSrcAdapter], server: GoldSrcSimulator) -> GoldSrcAdapter:
+def goldsrc_adapter(cls: type[GoldSrcEngine], server: GoldSrcSimulator) -> GoldSrcEngine:
     return cls(
         GoldSrcConnection(host="127.0.0.1", port=server.port, rcon_password=SecretStr(PASSWORD))
     )
@@ -63,7 +93,7 @@ def goldsrc_adapter(cls: type[GoldSrcAdapter], server: GoldSrcSimulator) -> Gold
 
 @pytest.mark.parametrize(("cls", "folder", "game", "app_id", "soft"), GOLDSRC_GAMES)
 async def test_goldsrc_game_fulfils_the_contract(
-    cls: type[GoldSrcAdapter], folder: str, game: str, app_id: int, soft: str | None
+    cls: type[GoldSrcEngine], folder: str, game: str, app_id: int, soft: str | None
 ) -> None:
     async with goldsrc_simulator(folder, game, app_id) as server:
         await check_adapter(goldsrc_adapter(cls, server))
@@ -71,7 +101,7 @@ async def test_goldsrc_game_fulfils_the_contract(
 
 @pytest.mark.parametrize(("cls", "folder", "game", "app_id", "soft"), GOLDSRC_GAMES)
 def test_goldsrc_game_is_registered(
-    cls: type[GoldSrcAdapter], folder: str, game: str, app_id: int, soft: str | None
+    cls: type[GoldSrcEngine], folder: str, game: str, app_id: int, soft: str | None
 ) -> None:
     assert load_registry().get(cls.id) is cls
     assert (Capability.RESTART_SOFT in cls.capabilities) == (soft is not None)
@@ -80,7 +110,7 @@ def test_goldsrc_game_is_registered(
 
 @pytest.mark.parametrize(("cls", "folder", "game", "app_id", "soft"), GOLDSRC_GAMES)
 async def test_goldsrc_restarts(
-    cls: type[GoldSrcAdapter], folder: str, game: str, app_id: int, soft: str | None
+    cls: type[GoldSrcEngine], folder: str, game: str, app_id: int, soft: str | None
 ) -> None:
     async with goldsrc_simulator(folder, game, app_id) as server:
         adapter = goldsrc_adapter(cls, server)
@@ -120,7 +150,55 @@ def test_image_sources_name_each_game() -> None:
         "dod": {"gametracker": "dod", "gamebanana": "11"},
         "opfor": {"gametracker": "hl", "gamebanana": "262"},
         "czero": {"gametracker": "czero", "gamebanana": "7"},
+        "ricochet": {"gametracker": "hl", "gamebanana": "270"},
+        "dmc": {"gametracker": "hl", "gamebanana": "558"},
+        "svencoop": {"gametracker": "hl", "gamebanana": "54"},
+        "ns": {"gametracker": "hl", "gamebanana": "152"},
+        "ts": {"gametracker": "hl", "gamebanana": "62"},
+        "ahl": {"gametracker": "hl", "gamebanana": "1218"},
+        "brainbread": {"gametracker": "hl", "gamebanana": "39"},
+        "bdef": {"gametracker": "hl", "gamebanana": "6368"},
+        "vs": {"gametracker": "hl", "gamebanana": "5345"},
     }
+
+
+async def test_a_new_order_on_sven_coop_counts_for_the_next_map() -> None:
+    async with goldsrc_simulator("svencoop", "Sven Co-op 5.26", 0) as server:
+        adapter = goldsrc_adapter(SvenCoopAdapter, server)
+        maps = [MapRef(name) for name in ("cs_italy", "de_nuke", "cs_office")]
+
+        await adapter.set_rotation(maps, 1)
+
+        played = []
+        for _ in range(4):
+            server.end_match()
+            played.append(server.current_map)
+        assert played == ["de_nuke", "cs_office", "cs_italy", "de_nuke"]
+
+
+async def test_a_new_order_on_brainbread_counts_one_map_later() -> None:
+    async with goldsrc_simulator("brainbread", "BrainBread", 70) as server:
+        picked = server.picked
+
+        await goldsrc_adapter(BrainBreadAdapter, server).set_rotation([MapRef("cs_italy")])
+
+        server.end_match()
+        assert server.current_map == picked
+        server.end_match()
+        assert server.current_map == "cs_italy"
+
+
+async def test_rehlds_shows_the_map_cycle_file() -> None:
+    async with goldsrc_simulator("cstrike", "Counter-Strike", 10) as server:
+        server.engine = "rehlds"
+        server.files["mapcycle.txt"] = "// Friday\nde_nuke\nde_dust2\n"
+
+        found = await goldsrc_adapter(RicochetAdapter, server).read_rotation()
+
+        assert [item.key for item in found.maps] == ["de_nuke", "de_dust2"]
+        assert found.source.startswith("// Friday\n")
+        assert server.match.values["motdfile"] == "motd.txt"
+        assert server.files["motd.txt"] == "Welcome!\n"
 
 
 # --- Source --------------------------------------------------------------------------------

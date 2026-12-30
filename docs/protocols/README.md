@@ -1,0 +1,12 @@
+# Protocol notes
+
+What game servers send and expect, byte for byte, written so that other projects can use it, for
+example [opengsq-python](https://github.com/opengsq/opengsq-python) or a Discord notifier. Each file
+stands on its own: ports, the search in the LAN, requests and answers with real examples, pitfalls, and
+what opengsq already knows. Addresses in the examples are `192.0.2.x`, names and Steam ids are changed.
+
+How LANPilot uses a protocol is described in [../games/](../games/README.md).
+
+| File | Protocol | Games |
+|---|---|---|
+| [`goldsrc.md`](goldsrc.md) | A2S_INFO and RCON on the GoldSrc engine: telling mods apart, two kinds of fragments, ReHLDS | Half-Life, its mods, Sven Co-op |

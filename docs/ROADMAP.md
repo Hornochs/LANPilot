@@ -139,6 +139,10 @@ No More Room in Hell, Zombie Panic! Source, Fistful of Frags, Team Fortress 2 Cl
 Empires (7.12) followed on the same day; every map of theirs was loaded once. Where an empty server sleeps, the end
 of a match has not been seen ([games/valve.md](games/valve.md#source-mods)). Double Action: Boogaloo has no server for Linux.
 
+IOSoccer, Jabroni Brawl: Episode 3, Military Conflict: Vietnam, Pirates, Vikings and Knights II, SourceForts Classic,
+Zombie Master: Reborn and BrainBread 2 (7.12) were run the same way (2026-12-31), every map and every game mode once.
+The server of Military Conflict: Vietnam for Linux answers no command, so LANPilot offers only what works without.
+
 **In progress:** 7.12, the games LinuxGSM can install. Release 1.0.1 (with 7.1, 7.4, 7.5 and ElDewrito of 7.2), prepared on its own branch; releases are
 published by the maintainer.
 
@@ -337,7 +341,8 @@ Player management should be checked with real players at the next LAN party (see
   Done: the GoldSrc games Ricochet, Deathmatch Classic, Sven Co-op, Natural Selection, The Specialists, Action
   Half-Life, BrainBread, Base Defense and Vampire Slayer; the Source games Garry's Mod, Left 4 Dead 1 and 2,
   Insurgency, Day of Infamy, Black Mesa, Half-Life Deathmatch: Source, No More Room in Hell, Zombie Panic! Source,
-  Fistful of Frags, Team Fortress 2 Classified, Codename CURE, Dystopia and Empires.
+  Fistful of Frags, Team Fortress 2 Classified, Codename CURE, Dystopia, Empires, IOSoccer, Jabroni Brawl: Episode 3,
+  Military Conflict: Vietnam, Pirates, Vikings and Knights II, SourceForts Classic, Zombie Master: Reborn and BrainBread 2.
 
 ### Phase 8 – Hardening and 1.0
 

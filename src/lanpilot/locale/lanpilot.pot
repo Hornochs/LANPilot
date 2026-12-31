@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: LANPilot VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-31 03:04+0100\n"
+"POT-Creation-Date: 2026-12-31 03:59+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -858,7 +858,8 @@ msgstr ""
 #: src/lanpilot/games/quake3/callofduty.py:51
 #: src/lanpilot/games/quake3/quake3.py:56
 #: src/lanpilot/games/unreal/limits.py:22
-#: src/lanpilot/games/valve/common.py:263
+#: src/lanpilot/games/valve/common.py:272
+#: src/lanpilot/games/valve/sourcemods.py:208
 msgid "minutes"
 msgstr ""
 
@@ -866,15 +867,16 @@ msgstr ""
 #: src/lanpilot/games/quake3/quake3.py:56
 #: src/lanpilot/games/trackmania/common.py:59
 #: src/lanpilot/games/unreal/limits.py:22
-#: src/lanpilot/games/valve/common.py:263
+#: src/lanpilot/games/valve/common.py:272
 #: src/lanpilot/games/valve/sourcegames.py:84
+#: src/lanpilot/games/valve/sourcemods.py:208
 msgid "Time limit"
 msgstr ""
 
 #: src/lanpilot/games/demo.py:62 src/lanpilot/games/demo.py:63
 #: src/lanpilot/games/quake3/quake3.py:57
 #: src/lanpilot/games/unreal/limits.py:24
-#: src/lanpilot/games/valve/common.py:264
+#: src/lanpilot/games/valve/common.py:273
 msgid "Frag limit"
 msgstr ""
 
@@ -908,19 +910,19 @@ msgstr ""
 msgid "Simulated players"
 msgstr ""
 
-#: src/lanpilot/games/demo.py:122 src/lanpilot/games/valve/common.py:357
+#: src/lanpilot/games/demo.py:122 src/lanpilot/games/valve/common.py:366
 msgid "Easy"
 msgstr ""
 
-#: src/lanpilot/games/demo.py:122 src/lanpilot/games/valve/common.py:357
+#: src/lanpilot/games/demo.py:122 src/lanpilot/games/valve/common.py:366
 msgid "Normal"
 msgstr ""
 
-#: src/lanpilot/games/demo.py:122 src/lanpilot/games/valve/common.py:357
+#: src/lanpilot/games/demo.py:122 src/lanpilot/games/valve/common.py:366
 msgid "Hard"
 msgstr ""
 
-#: src/lanpilot/games/demo.py:122 src/lanpilot/games/valve/common.py:357
+#: src/lanpilot/games/demo.py:122 src/lanpilot/games/valve/common.py:366
 msgid "Expert"
 msgstr ""
 
@@ -1032,7 +1034,7 @@ msgid "The server could not start the game."
 msgstr ""
 
 #: src/lanpilot/games/eldewrito.py:388 src/lanpilot/games/quake3/common.py:415
-#: src/lanpilot/games/valve/common.py:446
+#: src/lanpilot/games/valve/common.py:458
 msgid "This player cannot be named in a command."
 msgstr ""
 
@@ -1048,7 +1050,7 @@ msgid "The server did not remove the player."
 msgstr ""
 
 #: src/lanpilot/games/eldewrito.py:405 src/lanpilot/games/quake3/common.py:558
-#: src/lanpilot/games/valve/common.py:255
+#: src/lanpilot/games/valve/common.py:264
 msgid "The server did not report this player's IP address, so it cannot ban it."
 msgstr ""
 
@@ -1165,7 +1167,7 @@ msgid "Score limit"
 msgstr ""
 
 #: src/lanpilot/games/quake3/callofduty.py:53
-#: src/lanpilot/games/valve/common.py:266
+#: src/lanpilot/games/valve/common.py:275
 msgid "Rounds to win"
 msgstr ""
 
@@ -1176,9 +1178,9 @@ msgstr ""
 
 #: src/lanpilot/games/quake3/callofduty.py:105
 #: src/lanpilot/games/quake3/quake3.py:106 src/lanpilot/games/unreal/ut3.py:361
-#: src/lanpilot/games/valve/common.py:290
-#: src/lanpilot/games/valve/common.py:409
-#: src/lanpilot/games/valve/sourcemods.py:174
+#: src/lanpilot/games/valve/common.py:299
+#: src/lanpilot/games/valve/common.py:418
+#: src/lanpilot/games/valve/sourcemods.py:188
 #, python-brace-format
 msgid "The server did not tell the value of {name}."
 msgstr ""
@@ -1295,6 +1297,7 @@ msgstr ""
 #: src/lanpilot/games/quake3/commands.py:54
 #: src/lanpilot/games/valve/commands.py:75
 #: src/lanpilot/games/valve/commands.py:90
+#: src/lanpilot/games/valve/conflictvietnam.py:74
 msgid "<map>"
 msgstr ""
 
@@ -1370,6 +1373,7 @@ msgstr ""
 #: src/lanpilot/games/valve/commands.py:102
 #: src/lanpilot/games/valve/commands.py:138
 #: src/lanpilot/games/valve/commands.py:139
+#: src/lanpilot/games/valve/conflictvietnam.py:73
 msgid "<seconds>"
 msgstr ""
 
@@ -1616,11 +1620,11 @@ msgstr ""
 
 #: src/lanpilot/games/quake3/common.py:343
 #: src/lanpilot/games/quake3/common.py:492
-#: src/lanpilot/games/valve/common.py:318
+#: src/lanpilot/games/valve/common.py:327
 #: src/lanpilot/games/valve/gametypes.py:62
 #: src/lanpilot/games/valve/garrysmod.py:123
 #: src/lanpilot/games/valve/goldsrc.py:179
-#: src/lanpilot/games/valve/source.py:205
+#: src/lanpilot/games/valve/source.py:204
 msgid "This map name cannot be sent to the server."
 msgstr ""
 
@@ -1640,7 +1644,7 @@ msgstr ""
 #: src/lanpilot/games/quake3/common.py:465
 #: src/lanpilot/games/trackmania/common.py:390
 #: src/lanpilot/games/unreal/limits.py:68
-#: src/lanpilot/games/valve/common.py:299
+#: src/lanpilot/games/valve/common.py:308
 msgid "These limits cannot be sent to the server."
 msgstr ""
 
@@ -1660,8 +1664,8 @@ msgstr ""
 #: src/lanpilot/games/toxikk/adapter.py:473
 #: src/lanpilot/games/unreal/ut2004.py:217 src/lanpilot/games/unreal/ut3.py:382
 #: src/lanpilot/games/unreal/webadmin.py:387
-#: src/lanpilot/games/valve/common.py:432
-#: src/lanpilot/games/valve/sourcemods.py:180
+#: src/lanpilot/games/valve/common.py:444
+#: src/lanpilot/games/valve/sourcemods.py:194
 msgid "These bot settings cannot be sent to the server."
 msgstr ""
 
@@ -1715,7 +1719,7 @@ msgstr ""
 #: src/lanpilot/games/unreal/ut3.py:294
 #: src/lanpilot/games/unreal/webadmin.py:196
 #: src/lanpilot/games/valve/goldsrc.py:188
-#: src/lanpilot/games/valve/source.py:224
+#: src/lanpilot/games/valve/source.py:223
 #, python-brace-format
 msgid "{game} cannot restart only the round"
 msgstr ""
@@ -2449,6 +2453,7 @@ msgstr ""
 
 #: src/lanpilot/games/valve/commands.py:138
 #: src/lanpilot/games/valve/commands.py:139
+#: src/lanpilot/games/valve/conflictvietnam.py:73
 msgid "Restart the match after this time"
 msgstr ""
 
@@ -2472,20 +2477,24 @@ msgstr ""
 msgid "Save the banned IP addresses to a file"
 msgstr ""
 
-#: src/lanpilot/games/valve/common.py:250
+#: src/lanpilot/games/valve/common.py:259
 msgid "The server reported this player more than once, so it cannot ban it."
 msgstr ""
 
-#: src/lanpilot/games/valve/common.py:265
+#: src/lanpilot/games/valve/common.py:274
 msgid "Rounds per match"
 msgstr ""
 
-#: src/lanpilot/games/valve/common.py:358
+#: src/lanpilot/games/valve/common.py:367
 msgid "The game's bots wait until a person joins (bot_join_after_player)."
 msgstr ""
 
-#: src/lanpilot/games/valve/common.py:360
+#: src/lanpilot/games/valve/common.py:369
 msgid "The game's bots wait until a person joins (bot_join_after_player). With a difficulty set here, the game no longer adapts them to the players after every round (sv_auto_adjust_bot_difficulty)."
+msgstr ""
+
+#: src/lanpilot/games/valve/conflictvietnam.py:74
+msgid "Map that is played next"
 msgstr ""
 
 #: src/lanpilot/games/valve/goldsrc.py:124
@@ -2514,12 +2523,20 @@ msgid "Put this file into the game's folder on the server, next to server.cfg (e
 msgstr ""
 
 #: src/lanpilot/games/valve/insurgency.py:96
-#: src/lanpilot/games/valve/source.py:230
+#: src/lanpilot/games/valve/source.py:229
 msgid "The server did not report which map is running."
 msgstr ""
 
 #: src/lanpilot/games/valve/insurgency.py:142
 msgid "Put this file into the game's folder on the server (insurgency or doi) and leave sv_playlist empty in server.cfg: a playlist lets only its own maps through."
+msgstr ""
+
+#: src/lanpilot/games/valve/jabroni.py:157
+msgid "Bots play only on maps with a navigation mesh, and a server without people sleeps."
+msgstr ""
+
+#: src/lanpilot/games/valve/jabroni.py:162
+msgid "Players can vote on the next game mode and map (jb_sv_voting_enabled); their vote may win."
 msgstr ""
 
 #: src/lanpilot/games/valve/scripted.py:96
@@ -2530,16 +2547,16 @@ msgstr ""
 msgid "The game port. RCON uses the same port over TCP."
 msgstr ""
 
-#: src/lanpilot/games/valve/source.py:210
+#: src/lanpilot/games/valve/source.py:209
 #, python-brace-format
 msgid "The server does not have the map {name}."
 msgstr ""
 
-#: src/lanpilot/games/valve/source.py:214
+#: src/lanpilot/games/valve/source.py:213
 msgid "The server is still loading a map and ignored the change. Try again in a few seconds."
 msgstr ""
 
-#: src/lanpilot/games/valve/source.py:272
+#: src/lanpilot/games/valve/source.py:278
 msgid "Put this file into the game's cfg folder on the server (e.g. cstrike/cfg/mapcycle.txt)."
 msgstr ""
 
@@ -2547,11 +2564,11 @@ msgstr ""
 msgid "The game's bots wait until a person joins (tf_bot_join_after_player), and play only on maps with a navigation mesh."
 msgstr ""
 
-#: src/lanpilot/games/valve/sourcemods.py:163
+#: src/lanpilot/games/valve/sourcemods.py:177
 msgid "As configured on the server"
 msgstr ""
 
-#: src/lanpilot/games/valve/sourcemods.py:166
+#: src/lanpilot/games/valve/sourcemods.py:180
 msgid "The game's bots wait until a person joins (bot_quota_nohuman). Their skill is set on the server (bot_skill_min, bot_skill_max)."
 msgstr ""
 

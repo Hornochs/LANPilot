@@ -50,17 +50,22 @@ from lanpilot.games.valve.sourcegames import (
     TeamFortress2Adapter,
 )
 from lanpilot.games.valve.sourcemods import (
+    BrainBread2Adapter,
     CodenameCureAdapter,
     DystopiaAdapter,
     EmpiresAdapter,
     FistfulOfFragsAdapter,
+    IOSoccerAdapter,
     NoMoreRoomInHellAdapter,
+    PiratesVikingsKnightsAdapter,
+    SourceFortsClassicAdapter,
     TeamFortress2ClassifiedAdapter,
+    ZombieMasterRebornAdapter,
     ZombiePanicAdapter,
 )
 from lanpilot.testing.contract import check_adapter
 from lanpilot.testing.goldsrc import GoldSrcSimulator
-from lanpilot.testing.source import SourceSimulator
+from lanpilot.testing.source import DEFAULT_MAPS, SourceSimulator
 
 PASSWORD = "rcon-s3cret"
 LOCAL = [IPv4Network("127.0.0.1/32")]
@@ -234,17 +239,36 @@ SOURCE_GAMES = [
     (CodenameCureAdapter, ("cure", "Codename CURE", 0, "5000002")),
     (DystopiaAdapter, ("dystopia", "Dystopia", 17580, "1.5.9.117")),
     (EmpiresAdapter, ("empires", "Empires", 17740, "2.39.4.3522")),
+    (IOSoccerAdapter, ("iosoccer", "IOSoccer", 0, "1.0.1.02")),
+    (PiratesVikingsKnightsAdapter, ("pvkii", "PVKII: Booty", 17570, "1.0.1.1")),
+    (SourceFortsClassicAdapter, ("sfclassic", "SourceForts Classic V1.0", 0, "4630212")),
+    (
+        ZombieMasterRebornAdapter,
+        ("zombie_master_reborn", "Zombie Master: Reborn b6", 0, "6630498"),
+    ),
+    (BrainBread2Adapter, ("brainbread2", "BrainBread 2", 0, "1.0.5.1")),
 ]
 #: The command for the round restart, where it is another one than mp_restartgame 1.
 SOFT_RESTARTS = {
     "dystopia": "map_restart",
+    "iosoccer": "sv_restart 0",
+    "zmr": "roundrestart",
     **dict.fromkeys(["hldms", "blackmesa", "nmrih", "zps", "fof", "cure", "empires"]),
+    **dict.fromkeys(["pvkii", "sfclassic", "brainbread2"]),
 }
 
 
 def source_simulator(identity: tuple[str, str, int, str]) -> SourceSimulator:
+    # What is played on BrainBread 2 stands in the map's name.
+    maps = (
+        ("bba_ambit", "bbc_farm", "bbe_rooftop") if identity[0] == "brainbread2" else DEFAULT_MAPS
+    )
     return SourceSimulator(
-        password=PASSWORD, game="css", identity=identity, hostname=f"{identity[1]} server"
+        password=PASSWORD,
+        game="css",
+        maps=maps,
+        identity=identity,
+        hostname=f"{identity[1]} server",
     )
 
 
@@ -318,6 +342,11 @@ def test_source_image_sources_name_each_game() -> None:
         "cure": {"gamebanana": "5483"},
         "dystopia": {"gamebanana": "143"},
         "empires": {"gamebanana": "231"},
+        "iosoccer": {"gamebanana": "6705"},
+        "pvkii": {"gamebanana": "236"},
+        "sfclassic": {"gametracker": "hl2dm", "gamebanana": "142"},
+        "zmr": {"gametracker": "hl2dm", "gamebanana": "353"},
+        "brainbread2": {"gamebanana": "5681"},
     }
 
 
@@ -364,5 +393,54 @@ async def test_classified_names_its_four_teams() -> None:
         adapter = source_adapter(TeamFortress2ClassifiedAdapter, server)
         try:
             assert [item.team for item in await adapter.list_players()] == ["Green", "Yellow"]
+        finally:
+            await adapter.close()
+
+
+@pytest.mark.parametrize(
+    ("cls", "identity", "numbers", "names"),
+    [
+        (IOSoccerAdapter, ("iosoccer", "IOSoccer", 0, "1.0.1.02"), (2, 3), ["Home", "Away"]),
+        (
+            PiratesVikingsKnightsAdapter,
+            ("pvkii", "PVKII: Booty", 17570, "1.0.1.1"),
+            (4, 2),
+            ["Knights", "Pirates"],
+        ),
+    ],
+)
+async def test_games_with_scripts_name_their_teams(
+    cls: type[SourceEngine],
+    identity: tuple[str, str, int, str],
+    numbers: tuple[int, int],
+    names: list[str],
+) -> None:
+    async with source_simulator(identity) as server:
+        for player, team in zip(server.player_commands.roster, numbers, strict=True):
+            player.team = team
+        adapter = source_adapter(cls, server)
+        try:
+            assert [item.team for item in await adapter.list_players()] == names
+        finally:
+            await adapter.close()
+
+
+async def test_brainbread_2_has_a_time_limit_for_every_kind_of_map() -> None:
+    async with source_simulator(("brainbread2", "BrainBread 2", 0, "1.0.5.1")) as server:
+        server.maps.append("example_map")
+        adapter = source_adapter(BrainBread2Adapter, server)
+        try:
+            found = {item.key: item.game_type for item in await adapter.list_maps()}
+            assert found["bbc_farm"] == "Objective" and found["example_map"] is None
+            for item, field in (
+                ("bba_ambit", "mp_timelimit_arena"),
+                ("bbe_rooftop", "mp_timelimit_elimination"),
+            ):
+                await adapter.change_map(MapRef(item))
+                limits = await adapter.read_limits()
+                assert limits.game_type == found[item] == (await adapter.query()).game_type
+                assert [(entry.key, entry.least) for entry in limits.fields] == [(field, 10)]
+            await adapter.change_map(MapRef("example_map"))
+            assert (await adapter.read_limits()).fields == ()
         finally:
             await adapter.close()

@@ -37,7 +37,7 @@ from lanpilot.games.valve.common import (
     variable_value,
 )
 from lanpilot.games.valve.gametypes import GameTypesInStatus, game_type
-from lanpilot.games.valve.source import NEXT_LEVEL, SourceAdapter
+from lanpilot.games.valve.source import NEXT_LEVEL, Source1Players, SourceAdapter
 from lanpilot.i18n import M
 
 __all__ = ["DayOfInfamyAdapter", "InsurgencyAdapter"]
@@ -47,10 +47,10 @@ PLAYLIST_NAME = re.compile(r"[A-Za-z0-9_./-]{1,100}")
 NEXT_MAP = re.compile(r"([A-Za-z0-9_-]{1,64})(?:\s+([A-Za-z0-9_]{1,40}))?")
 
 
-class PlaylistGame(GameTypesInStatus, SourceAdapter):
+class PlaylistGame(GameTypesInStatus, Source1Players, SourceAdapter):
     """Not registered itself."""
 
-    capabilities = GameTypesInStatus.capabilities | SourceAdapter.capabilities
+    capabilities = Source1Players.capabilities | SourceAdapter.capabilities
     rotation_scope = RotationScope.MIXED
     # The game types set the number of rounds with every map; the other limits stay.
     limits_shared = True

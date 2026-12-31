@@ -20,13 +20,18 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   Empires: status, map change, restart, limits, players, kick, message, console and LAN scan; map rotation on all but
   Dystopia, ban on all but Zombie Panic! Source, bots on Team Fortress 2 Classified and Dystopia. Tried on real
   servers without players; see [docs/games/valve.md](docs/games/valve.md#source-mods).
+- IOSoccer, Jabroni Brawl: Episode 3, Pirates, Vikings and Knights II, SourceForts Classic, Zombie Master: Reborn and
+  BrainBread 2: status, map change, restart, limits, map rotation, players, kick, ban, message, console and LAN scan;
+  on Jabroni Brawl also game modes and bots. Military Conflict: Vietnam: status, map change with game modes, restart,
+  message and LAN scan, because its server for Linux answers no command. Tried on real servers without players; see
+  [docs/games/valve.md](docs/games/valve.md#source-mods).
 - [docs/protocols/](docs/protocols/README.md): what the servers send, for other projects.
 
 ### Changed
 
 - For adapters: `GoldSrcEngine` holds what every GoldSrc game can do; `GoldSrcAdapter` adds limits and map
   rotation. The same on Source: `SourceEngine` and `SourceAdapter`; `Source1Players` has the players without the
-  scripts that tell teams and scores.
+  scripts that tell teams and scores, and `SourceBase` what works without answers from the console.
 
 ### Fixed
 

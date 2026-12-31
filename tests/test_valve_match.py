@@ -66,10 +66,12 @@ async def modern(request: pytest.FixtureRequest) -> AsyncIterator[tuple[GameAdap
         ("tf2c", [TIME, ROUNDS, WINS]),
         ("cure", [TIME]),
         ("empires", [TIME]),
+        ("pvkii", [TIME]),
+        ("sfclassic", [TIME]),
     ],
 )
 async def test_only_limits_that_were_measured_are_offered(game: str, keys: list[str]) -> None:
-    source = "css tf2 hl2dm dods hldms blackmesa nmrih zps fof tf2c cure empires"
+    source = "css tf2 hl2dm dods hldms blackmesa nmrih zps fof tf2c cure empires pvkii sfclassic"
     goldsrc = game not in source.split()
     server: Any = (
         GoldSrcSimulator(password=PASSWORD)
@@ -230,6 +232,9 @@ def test_one_command() -> None:
         ("tf2c", "itemtest itemtest_4team", "4koth_frigid vip_harbor"),
         ("fof", "cm_movement_tutorial cm_weapon_course", "fof_depot cm_forest tp_snowy"),
         ("empires", "emp_tutorial_2015_fix", "con_district402 emp_canyon"),
+        ("iosoccer", "background01 tutorial", "8v8_vienna 4v4_arena"),
+        ("zmr", "zmr_example zmr_testmap zmr_tutorial", "zm_deathball zmr_debunked_b5"),
+        ("brainbread2", "example_map tutorial", "bba_ambit bbs_forgotten_mansion"),
         ("csgo", "training1 gd_cbble lobby_mapveto", "de_train ar_dizzy"),
     ],
 )

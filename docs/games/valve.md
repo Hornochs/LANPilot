@@ -5,7 +5,7 @@ Counter-Strike: Condition Zero (GoldSrc), Day of Defeat: Source, Half-Life 2: De
 and Team Fortress 2 (Source). Ricochet, Deathmatch Classic, Sven Co-op and six free mods have a
 section of their own: [Half-Life mods](#half-life-mods), and so have
 [Garry's Mod, Left 4 Dead, Insurgency, Black Mesa and more](#garrys-mod-left-4-dead-insurgency-black-mesa-and-more)
-and seven free games and mods on the Source engine: [Source mods](#source-mods).
+and fourteen free games and mods on the Source engine: [Source mods](#source-mods).
 
 These games run on the same engines as Counter-Strike and speak the same protocols: the
 A2S status query, GoldSrc RCON over UDP or Source RCON over TCP, and the engine commands
@@ -294,7 +294,7 @@ them. Maps LANPilot does not know are offered with every game type.
 ## Source mods
 
 Measured on 2026-12-31 with the servers LinuxGSM installs, `sv_lan 1`, without people. The contract test of
-LANPilot passed on all seven, and every map they list was loaded once.
+LANPilot passed on all fourteen, and every map they list was loaded once.
 
 | Adapter id | Game | Folder, app id | Server | GameTracker, GameBanana id | Limits | Map rotation | Soft restart | Teams, scores |
 |---|---|---|---|---|---|---|---|---|
@@ -305,9 +305,16 @@ LANPilot passed on all seven, and every map they list was loaded once.
 | `cure` | Codename CURE | `cure`, 0 | 5000002 | –, 5483 | time | `nextlevel` | – | – |
 | `dystopia` | Dystopia | `dystopia`, 17580 | 1.5.9.117 | –, 143 | time, rounds | – | `map_restart` | – |
 | `empires` | Empires | `empires`, 17740 | 2.39.4.3522 | –, 231 | time | `nextlevel` | – | – |
+| `iosoccer` | IOSoccer | `iosoccer`, 0 | 1.0.1.02 | –, 6705 | length of a match | `nextlevel` | `sv_restart 0` | yes |
+| `jbep3` | Jabroni Brawl: Episode 3 | `jbep3`, 0 | 180 | –, 6716 | time | `nextlevel` | `mp_restartgame 1` | – |
+| `mcv` | Military Conflict: Vietnam | `vietnam`, 29070 | 1.38.0.0 | –, 17687 | – | – | `mp_restartgame 1` | – |
+| `pvkii` | Pirates, Vikings and Knights II | `pvkii`, 17570 | 1.0.1.1 | –, 236 | time | `nextlevel` | – | yes |
+| `sfclassic` | SourceForts Classic 1.0 RC7 | `sfclassic`, 0 | 4630212 | `hl2dm`, 142 | time | `nextlevel` | – | – |
+| `zmr` | Zombie Master: Reborn b6 | `zombie_master_reborn`, 0 | 6630498 | `hl2dm`, 353 | time, rounds | `nextlevel` | `roundrestart` | – |
+| `brainbread2` | BrainBread 2 | `brainbread2`, 0 | 1.0.5.1 | –, 5681 | time per kind of map | `nextlevel` | – | – |
 
 `maps *`, `changelevel`, `stats`, `say`, `cvarlist`, `kickid` and the refusal of a wrong password are those of
-the engine. A map change takes 2 to 15 seconds, at most 50.
+the engine (but not on Military Conflict: Vietnam). A map change takes 2 to 15 seconds, at most 50.
 
 - **An empty server sleeps**: the clock of the game stands still and bots are thrown out again. On No More Room in
   Hell, Fistful of Frags, Codename CURE and Empires no way was found to keep it awake, so the end of a match, bots
@@ -315,6 +322,11 @@ the engine. A map change takes 2 to 15 seconds, at most 50.
 - `nextlevel` was tried with `changelevel_next` and with `mp_mapcycle_empty_timeout_seconds`: No More Room in Hell,
   Zombie Panic!, Codename CURE, Empires and Team Fortress 2 Classified take the map it names, once.
   **Fistful of Frags and Dystopia ignore it** and go on in their map cycle file.
+
+  So do IOSoccer, Jabroni Brawl, Pirates, Vikings and Knights II, SourceForts Classic, Zombie Master: Reborn and
+  BrainBread 2.
+- Pirates, Vikings and Knights II and SourceForts Classic sleep as well: the end of a match and a round restart were not
+  seen, the latter is not offered. `mp_mapcycle_empty_timeout_seconds` took the map named in `nextlevel`.
 
 ### Zombie Panic! Source
 
@@ -373,6 +385,67 @@ the engine. A map change takes 2 to 15 seconds, at most 50.
   not offer it. The difficulty is `sv_difficulty` (0 to 3) in the console.
 - Empires: `emp_tutorial_2015_fix` is a tutorial and left out. `emp_coast` took over two minutes to load the
   first time.
+
+### IOSoccer
+
+- A match has a length, `mp_timelimit_match` (0.1 to 90 minutes, breaks and extra time not counted), and no
+  `mp_timelimit`. With 1 and a goal scored, the match ended after 90 seconds and the map from `nextlevel` followed;
+  a draw went on into a penalty shoot-out that bots never finish.
+- `sv_restart 0` starts the match again, with 0:0 on the clock and the score. `mp_restartgame` does nothing.
+- Teams: 2 Home, 3 Away. Two goalkeepers of the server are always there and count as players and bots.
+- `sv_matchinfojson` prints the state of the match in the console.
+
+### Jabroni Brawl: Episode 3
+
+- `jb_sv_gamemode <mode>` names the game mode for the next map that is loaded, and stays. An unknown one becomes
+  `battleroyale`.
+  The status answer has it as a short tag, `gm:br`; every mode was run once and its tag noted.
+- The map cycle the game ships with says for every map the modes it is meant for; LANPilot's table is made from it.
+  The server loads any map with any mode. Modes without a map there that the server has (`test`,
+  `survival`, `scihunt`, `hazardcourse`, `cooperative`) are left to the console.
+- `maps *` prints `PENDING: crossfire.bsp`, without the `(fs)` of the other games. There is neither `users` nor
+  `script`, so no teams and scores. `status` has the slot behind the user id, as CS:GO.
+- Bots: `jb_bot_quota`, `jb_bot_quota_mode`, `jb_bot_difficulty` (0 Easy to 3 Jabroni). `bot_kick` is for bots of another
+  kind and does not touch them, and a quota of 0 removes them one after another. LANPilot therefore kicks each of them
+  for a new difficulty; the server fills up again. An empty server sleeps until `sv_hibernate_when_empty 0`.
+- With bots, `mp_timelimit 1` and Deathmatch, the map changed to the one in `nextlevel` after four minutes: the game first
+  finishes its round. Players may vote on the next mode and map (`jb_sv_voting_enabled`); how a vote and `nextlevel`
+  get on was not seen.
+
+### Military Conflict: Vietnam
+
+- **The server for Linux answers no command.** RCON takes the password, every command runs, but the output only goes to the
+  server's own console; the answer packets are empty. Starting it with `-usercon`, as LinuxGSM does, changes nothing.
+  The server for Windows was not tried.
+- So LANPilot offers what needs no answer: map change with game mode, restart, messages and the console, without
+  output and with a bundled list of commands. There are neither players, limits, bots, load values nor a map rotation,
+  although the commands would work. A server that does not have a map says nothing either; the status then shows the
+  old map.
+- The maps are a table from the game's `gamemodes.txt`. If a server does answer `maps *`, its list counts.
+- `game_type` and `game_mode` count for the next map, as on CS:GO, and stay. The status names both: `Classic | Conquest`.
+  Every mode of the table was loaded once. "Classic | Skirmish(unused)", "Training" and "Fun" are left out.
+- `mp_restartgame 1` restarts the match (seen in the server's console). With `mp_timelimit 1` the map changed after 104
+  seconds to the one in `nextlevel`, but LANPilot could not tell whether a name was taken.
+- Bots play also without people (`sv_hibernate_zombie_mode`), and the status counts them.
+
+### Pirates, Vikings and Knights II
+
+- When a map begins, the server writes the next map of its own cycle into `nextlevel`. A name set afterwards counts.
+- Teams: 2 Pirates, 3 Vikings, 4 Knights, 5 Lord, as the server's scripts name them. What is played follows from the
+  map's name (`bt_` Booty, `te_` Territory, `lts_` Last Team Standing); the status answer names it.
+- `bot_quota` brought no bot on the empty server, so LANPilot does not offer it.
+
+### Zombie Master: Reborn, SourceForts Classic and BrainBread 2
+
+- Zombie Master: `bot` adds a bot, which keeps the server awake. `mp_timelimit 1` then changed the map after one minute,
+  and `zm_mp_roundlimit 1` when the round was over. `roundrestart` restarts the round (and counts as one), `mp_restartgame` does nothing.
+- SourceForts Classic: the server knows `map_restart` and `mp_restartround`; nothing showed whether they work.
+  The status shows the server's own name, `Sourceforts Classic 1.0 [BUILD]`, whatever `hostname` in the configuration says.
+- BrainBread 2: the first letters of a map decide what is played: `bba_` Arena, `bbc_` Objective, `bbd_`
+  Deathmatch, `bbe_` Elimination, `bbs_` Story. Each kind has its own time limit (`mp_timelimit_arena`,
+  `…_objective`, also for Story, `…_deathmatch`, `…_elimination`) of at least 10 minutes; a smaller number is not taken. With bots
+  (`bot_add_human`, needs `sv_cheats 1`) the map changed after 10 minutes to the one in `nextlevel`.
+  `changelevel_next` did nothing.
 
 ### Not possible: Double Action: Boogaloo
 

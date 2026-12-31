@@ -98,19 +98,28 @@ SOURCE_GAMES = {
     550: "l4d2",
     4000: "gmod",
     17500: "zps",
+    17570: "pvkii",
     17580: "dystopia",
     17740: "empires",
 }
-# Source games whose app id is too long for the answer, which then says 0, by game folder.
+# Source games whose app id is too long for the answer, by game folder. The answer then says 0, or
+# the last 16 bits of it (Military Conflict: Vietnam).
 SOURCE_FOLDERS = {
     "bms": "blackmesa",
+    "brainbread2": "brainbread2",
     "cure": "cure",
     "doi": "doi",
     "fof": "fof",
     "insurgency": "insurgency",
+    "iosoccer": "iosoccer",
+    "jbep3": "jbep3",
     "nmrih": "nmrih",
+    "sfclassic": "sfclassic",
     "tf2classified": "tf2c",
+    "vietnam": "mcv",
+    "zombie_master_reborn": "zmr",
 }
+APPS_BY_FOLDER = (0, 1012110 & 0xFFFF)
 APP_CSGO = 730
 FIRST_CS2_VERSION = (1, 39)  # CS:GO ended with 1.38.x
 _scans: dict[tuple[tuple[IPv4Network, ...], float], asyncio.Task[list[DiscoveredServer]]] = {}
@@ -123,7 +132,7 @@ def classify(info: ServerInfo) -> str | None:
         return GOLDSRC_FOLDERS.get(folder)
     if info.app_id in APPS_OF_MODS and folder in GOLDSRC_MODS:
         return GOLDSRC_MODS[folder]
-    if info.app_id == 0:
+    if info.app_id in APPS_BY_FOLDER:
         return SOURCE_FOLDERS.get(folder)
     if info.app_id in GOLDSRC_GAMES:
         expected_folder, adapter_id = GOLDSRC_GAMES[info.app_id]
@@ -427,13 +436,16 @@ class RconBots(RconCommands):
             level=level if level in BOT_LEVELS else None,
         )
 
+    async def _remove_bots(self) -> None:
+        await self._execute(self.bot_kick_command)
+
     async def set_bots(self, settings: BotSettings) -> None:
         if settings.mode is None or settings.level not in BOT_LEVELS:
             raise CommandRejectedError(M("These bot settings cannot be sent to the server."))
         # Unknown while the game adapts it: then the bots that play may have any difficulty.
         if (await self.read_bots()).level != settings.level:
             await self._execute(f"{self.bot_prefix}difficulty {settings.level}")
-            await self._execute(self.bot_kick_command)
+            await self._remove_bots()
         if self.bots_adapt:
             await self._execute(f"{ADAPT} 0")
         if self.bot_quota_modes:

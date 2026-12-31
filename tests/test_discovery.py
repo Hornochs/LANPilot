@@ -122,6 +122,11 @@ async def test_counter_strike_adapters_of_one_scan_share_one_broadcast(
         ({"app_id": 0, "folder": "nmrih"}, "nmrih"),
         ({"app_id": 0, "folder": "tf2classified"}, "tf2c"),
         ({"app_id": 17500, "folder": "zps"}, "zps"),
+        ({"app_id": 0, "folder": "iosoccer"}, "iosoccer"),
+        ({"app_id": 0, "folder": "sfclassic"}, "sfclassic"),
+        ({"app_id": 17570, "folder": "pvkii"}, "pvkii"),
+        ({"app_id": 29070, "folder": "vietnam"}, "mcv"),  # cut off: 1012110
+        ({"app_id": 29070, "folder": "some_game"}, None),
         ({"app_id": 17510, "folder": "ageofchivalry"}, None),
         ({"app_id": 0, "folder": "some_game"}, None),
         ({"app_id": 60, "folder": "ricochet"}, "ricochet"),

@@ -1,5 +1,5 @@
-"""Insurgency, Day of Infamy, Left 4 Dead 1 and 2 and Garry's Mod, whose maps are loaded with a
-game type, against the simulators."""
+"""Insurgency, Day of Infamy, Left 4 Dead 1 and 2, Garry's Mod, Jabroni Brawl and Military Conflict:
+Vietnam, whose maps are loaded with a game type, against the simulators."""
 
 from collections.abc import AsyncIterator
 from ipaddress import IPv4Network
@@ -19,15 +19,19 @@ from lanpilot.core.adapters import (
 from lanpilot.core.transports import a2s
 from lanpilot.core.transports.source_rcon import encode
 from lanpilot.games.valve import common
+from lanpilot.games.valve.conflictvietnam import MilitaryConflictVietnamAdapter
 from lanpilot.games.valve.gametypes import GameTypesInStatus
 from lanpilot.games.valve.insurgency import DayOfInfamyAdapter, InsurgencyAdapter
+from lanpilot.games.valve.jabroni import JabroniBrawlAdapter
 from lanpilot.games.valve.left4dead import Left4Dead2Adapter, Left4DeadAdapter
 from lanpilot.testing.contract import check_adapter
 from lanpilot.testing.source import SourceSimulator
 from lanpilot.testing.source_modes import (
     DAY_OF_INFAMY,
+    ConflictVietnamSimulator,
     GarrysModSimulator,
     InsurgencySimulator,
+    JabroniBrawlSimulator,
     Left4DeadSimulator,
 )
 from tests.test_valve_match import PASSWORD, adapter_for
@@ -40,10 +44,14 @@ def simulator(game: str) -> SourceSimulator:
         return InsurgencySimulator(password=PASSWORD, identity=DAY_OF_INFAMY)
     if game == "gmod":
         return GarrysModSimulator(password=PASSWORD)
+    if game == "jbep3":
+        return JabroniBrawlSimulator(password=PASSWORD)
+    if game == "mcv":
+        return ConflictVietnamSimulator(password=PASSWORD)
     return Left4DeadSimulator(password=PASSWORD, second=game == "l4d2")
 
 
-GAMES = ("insurgency", "doi", "l4d", "l4d2", "gmod")
+GAMES = ("insurgency", "doi", "l4d", "l4d2", "gmod", "jbep3", "mcv")
 
 
 @pytest.fixture
@@ -84,7 +92,15 @@ async def test_the_scan_tells_the_games_apart(monkeypatch: pytest.MonkeyPatch) -
 
 
 @pytest.mark.parametrize(
-    "cls", [InsurgencyAdapter, DayOfInfamyAdapter, Left4DeadAdapter, Left4Dead2Adapter]
+    "cls",
+    [
+        InsurgencyAdapter,
+        DayOfInfamyAdapter,
+        Left4DeadAdapter,
+        Left4Dead2Adapter,
+        JabroniBrawlAdapter,
+        MilitaryConflictVietnamAdapter,
+    ],
 )
 def test_the_tables_are_consistent(cls: type[GameTypesInStatus]) -> None:
     assert cls.common_game_types == tuple(item.name for item in cls.game_types)
@@ -360,3 +376,62 @@ def test_the_answer_may_end_inside_the_tags() -> None:
     for cut in (1, 20, len(server.tags) + 5):
         info = a2s.parse_info(whole[:-cut])
         assert (info.map, info.keywords) == ("embassy", "")
+
+
+# --- Jabroni Brawl ---------------------------------------------------------------------
+
+
+async def test_jabroni_brawl_sets_the_game_mode_before_the_map() -> None:
+    async with JabroniBrawlSimulator(password=PASSWORD) as server:
+        adapter = adapter_for("jbep3", server)
+        found = {(item.key, item.game_type) for item in await adapter.list_maps()}
+        assert {
+            ("crossfire", "Deathmatch"),
+            ("jb_well", "Team Mission"),
+            ("my_arena", None),
+        } < found
+        assert ("jb_well", "Deathmatch") not in found
+        assert not adapter.playable("test_jbgo")
+        assert (await adapter.query()).game_type == "Battle Royale"
+
+        await adapter.change_map(MapRef("jb_well", game_type="Team Mission"))
+        assert (await adapter.query()).game_type == "Team Mission"
+        assert (await adapter.read_rotation()).game_type == "Team Mission"
+        with pytest.raises(CommandRejectedError, match="does not have"):
+            await adapter.change_map(MapRef("jb_lost", game_type="Deathmatch"))
+        assert server.chosen == "teammission"  # the next map keeps the game mode
+
+        server.chosen = "hazardcourse"  # one LANPilot does not offer
+        await adapter.restart(RestartMode.HARD)
+        assert (await adapter.query()).game_type == "hz"
+        await adapter.close()
+
+
+# --- Military Conflict: Vietnam --------------------------------------------------------
+
+
+async def test_a_server_without_answers_gets_what_works_without_them() -> None:
+    async with ConflictVietnamSimulator(password=PASSWORD) as server:
+        adapter = adapter_for("mcv", server)
+        found = {(item.key, item.game_type) for item in await adapter.list_maps()}
+        assert {("mcv_siege", "Conquest"), ("mcv_ruins", "Zombies")} < found
+        assert ("mcv_ruins", "Conquest") not in found
+
+        await adapter.change_map(MapRef("mcv_ruins", game_type="Zombies"))
+        status = await adapter.query()
+        assert (status.map, status.game_type) == (MapRef("mcv_ruins"), "Zombies")
+        assert server.commands[-3:] == ["game_type 4", "game_mode 0", "changelevel mcv_ruins"]
+        assert await adapter.console("version") == ""
+
+        server.values.update(game_type="0", game_mode="12")
+        await adapter.restart(RestartMode.HARD)
+        assert (await adapter.query()).game_type is None  # not a name to show
+        await adapter.close()
+
+
+async def test_a_wrong_password_shows_although_nothing_is_answered() -> None:
+    async with ConflictVietnamSimulator(password="another one") as server:
+        adapter = adapter_for("mcv", server)
+        with pytest.raises(AuthenticationError):
+            await adapter.list_maps()
+        await adapter.close()

@@ -1,4 +1,4 @@
-"""Bots of Counter-Strike, Condition Zero and Team Fortress 2 over RCON, against the
+"""Bots of Counter-Strike, Condition Zero, Team Fortress 2 and Jabroni Brawl over RCON, against the
 simulators."""
 
 from collections.abc import AsyncIterator
@@ -20,10 +20,11 @@ from lanpilot.core.adapters.registry import load_registry
 from lanpilot.games.valve.common import RconBots, variable_value
 from lanpilot.testing.goldsrc import GoldSrcSimulator
 from lanpilot.testing.source import SourceSimulator
+from lanpilot.testing.source_modes import JabroniBrawlSimulator
 from lanpilot.testing.valve_bots import BotCommands
 
 PASSWORD = "rcon-s3cret"
-WITH_BOTS = ["css", "csgo", "cs2", "tf2", "tf2c", "czero"]
+WITH_BOTS = ["css", "csgo", "cs2", "tf2", "tf2c", "jbep3", "czero"]
 
 
 def simulator(game: str) -> Any:
@@ -32,6 +33,8 @@ def simulator(game: str) -> Any:
     if game == "tf2":
         identity = ("tf", "Team Fortress", 440, "11138802")
         return SourceSimulator(password=PASSWORD, game="css", identity=identity)
+    if game == "jbep3":
+        return JabroniBrawlSimulator(password=PASSWORD)
     if game == "tf2c":
         identity = ("tf2classified", "Team Fortress", 0, "5208")
         return SourceSimulator(password=PASSWORD, game="css", identity=identity)

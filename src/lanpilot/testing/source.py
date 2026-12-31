@@ -56,6 +56,25 @@ CS2_RESOURCES = (
     "workshop_preview_dust2",
 )
 
+# Variables of single games, by game folder.
+OWN_VARIABLES: dict[str, dict[str, str]] = {
+    "brainbread2": {
+        "mp_timelimit_arena": "40",
+        "mp_timelimit_deathmatch": "20",
+        "mp_timelimit_elimination": "30",
+        "mp_timelimit_objective": "90",
+    },
+    "dystopia": {"mp_rounds": "2"},
+    "iosoccer": {"mp_timelimit_match": "20"},
+    "zombie_master_reborn": {"zm_mp_roundlimit": "0"},
+}
+# Commands of single games that restart the round or the match.
+OWN_RESTARTS = {
+    ("dystopia", "map_restart"),
+    ("iosoccer", "sv_restart"),
+    ("zombie_master_reborn", "roundrestart"),
+}
+
 
 class _Datagrams(asyncio.DatagramProtocol):
     def __init__(self, server: SourceSimulator) -> None:
@@ -160,8 +179,10 @@ class SourceSimulator:
             printed = '"{name}" = "{value}" ( def. "5" ) game notify replicated - What it does.\n'
             return MatchCommands(printed, modes=True, steered=True)
         match = MatchCommands(steered=True, scripted=True)
-        if self.identity is not None and self.identity[0] == "dystopia":
-            match.values["mp_rounds"] = "2"
+        if self.identity is not None:
+            match.values.update(OWN_VARIABLES.get(self.identity[0], {}))
+            if self.identity[0] == "brainbread2":
+                match.least = dict.fromkeys(OWN_VARIABLES["brainbread2"], 10)
         return match
 
     @property
@@ -373,7 +394,7 @@ class SourceSimulator:
                 return ""  # CS2 prints nothing for an unknown workshop map
             return self._change(argument)
         folder = self.identity[0] if self.identity is not None else ""
-        if name == "mp_restartgame" or (name == "map_restart" and folder == "dystopia"):
+        if name == "mp_restartgame" or (folder, name) in OWN_RESTARTS:
             self.restarts.append("soft")
             return ""
         if name == "status" and folder == "zps":

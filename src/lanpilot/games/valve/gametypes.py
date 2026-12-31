@@ -16,7 +16,7 @@ from typing import ClassVar
 from lanpilot.core.adapters import CommandRejectedError, MapRef, ServerStatus
 from lanpilot.core.transports.a2s import ServerInfo, query_info
 from lanpilot.games.valve.common import MAP_NAME, QUERY_TIMEOUT_SECONDS, status_of
-from lanpilot.games.valve.source import Source1Players
+from lanpilot.games.valve.source import SourceBase
 from lanpilot.i18n import M
 
 # A game type LANPilot does not know, as the server names it.
@@ -36,7 +36,7 @@ def game_type(key: str, name: str, maps: str, *, coop: bool = False) -> GameType
     return GameType(key, name, frozenset(maps.split()), coop)
 
 
-class GameTypesInStatus(Source1Players):
+class GameTypesInStatus(SourceBase):
     """Not registered itself."""
 
     game_types: ClassVar[tuple[GameType, ...]] = ()
@@ -74,8 +74,12 @@ class GameTypesInStatus(Source1Players):
         name = known.name if known else key if FOREIGN_TYPE.fullmatch(key) else None
         return dataclasses.replace(status_of(info), game_type=name)
 
+    async def _listed_maps(self) -> Sequence[MapRef]:
+        """What the server lists, without game types."""
+        return await super().list_maps()
+
     async def list_maps(self) -> Sequence[MapRef]:
-        listed = await super().list_maps()
+        listed = await self._listed_maps()
         found = [
             MapRef(item.key, game_type=kind.name)
             for kind in self.game_types

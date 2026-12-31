@@ -24,6 +24,7 @@ from lanpilot.core.adapters import Capability, CommandRejectedError, MapRef
 from lanpilot.core.transports.a2s import ServerInfo
 from lanpilot.games.valve.common import CAMPAIGN_MAPS, variable_value
 from lanpilot.games.valve.gametypes import GameTypesInStatus, game_type
+from lanpilot.games.valve.source import Source1Players
 
 __all__ = ["Left4Dead2Adapter", "Left4DeadAdapter"]
 
@@ -47,12 +48,12 @@ def _with_prefix(prefix: str, names: str) -> str:
     return " ".join(prefix + name for name in names.split())
 
 
-class Left4DeadAdapter(GameTypesInStatus):
+class Left4DeadAdapter(GameTypesInStatus, Source1Players):
     id = "l4d"
     name = "Left 4 Dead"
     family = "valve"
     soft_restart_command = None
-    capabilities = GameTypesInStatus.capabilities - {Capability.RESTART_SOFT}
+    capabilities = Source1Players.capabilities - {Capability.RESTART_SOFT}
     image_lookup: ClassVar[Mapping[str, str]] = {"gametracker": "l4d", "gamebanana": "222"}
     unplayable_maps = re.compile(rf"{CAMPAIGN_MAPS}|credits|tutorial_.*", re.IGNORECASE)
     game_types = (
@@ -117,12 +118,12 @@ _L4D2_CHAPTERS = (
 )
 
 
-class Left4Dead2Adapter(GameTypesInStatus):
+class Left4Dead2Adapter(GameTypesInStatus, Source1Players):
     id = "l4d2"
     name = "Left 4 Dead 2"
     family = "valve"
     soft_restart_command = None
-    capabilities = GameTypesInStatus.capabilities - {Capability.RESTART_SOFT}
+    capabilities = Source1Players.capabilities - {Capability.RESTART_SOFT}
     image_lookup: ClassVar[Mapping[str, str]] = {"gametracker": "left4dead2", "gamebanana": "3456"}
     unplayable_maps = re.compile(
         rf"{CAMPAIGN_MAPS}|credits|tutorial_.*|styleguide_.*|motionprimingtest.*"

@@ -8,6 +8,10 @@ were measured (docs/games/valve.md):
   <game type>``, and ``changelevel`` ignores the game type on both.
 * :class:`GarrysModSimulator`: ``gamemode``, the lines of Lua LANPilot sends, and connections that
   are closed when a packet begins with the byte of a TLS handshake.
+* :class:`JabroniBrawlSimulator`: ``jb_sv_gamemode`` for the next map, and answers to
+  ``maps *`` and ``changelevel`` in formats of its own.
+* :class:`ConflictVietnamSimulator`: ``game_type`` and ``game_mode``; it does what a command
+  says and answers nothing, like the server for Linux.
 """
 
 from __future__ import annotations
@@ -16,6 +20,7 @@ from collections.abc import Mapping
 from typing import Any
 
 from lanpilot.testing.source import SourceSimulator
+from lanpilot.testing.valve_bots import BotCommands
 from lanpilot.testing.valve_match import MatchCommands
 
 VARIABLE = '"{name}" = "{value}" ( def. "0" ) game notify replicated      - What it does.\n'
@@ -217,3 +222,90 @@ class GarrysModSimulator(SourceSimulator):
                 for p in self.player_commands.roster
             ]
         return ["[ERROR] lua_run:1: unexpected symbol"]
+
+
+class JabroniBrawlSimulator(SourceSimulator):
+    TAGS: Mapping[str, str] = {
+        "battleroyale": "br",
+        "deathmatch": "dm",
+        "teammission": "cp",
+        "hazardcourse": "hz",
+    }
+
+    def __init__(self, **settings: Any) -> None:
+        settings.setdefault("identity", ("jbep3", "Jabroni Brawl: Episode 3", 0, "180"))
+        maps = ("crossfire", "jb_well", "my_arena", "test_jbgo")
+        super().__init__(game="css", maps=maps, **settings)
+        self.scripts = False
+        self.running = self.chosen = "battleroyale"
+        self._tell()
+
+    def _bots(self) -> BotCommands:
+        return BotCommands(self.player_commands.roster, prefix="jb_bot_")
+
+    def _match(self) -> MatchCommands:
+        return MatchCommands(VARIABLE, steered=True)
+
+    def _tell(self) -> None:
+        self.tags = f"gm:{self.TAGS[self.running]},empty,insecure"
+
+    def _run(self, command: str) -> str:
+        name, _, argument = command.partition(" ")
+        if name == "jb_sv_gamemode":
+            self.commands.append(command)
+            if not argument:
+                return f'"jb_sv_gamemode" = "{self.chosen}" game archive notify replicated\n'
+            if argument in self.TAGS:
+                self.chosen = argument
+            return f"Next level game mode will be: {self.chosen}\n"
+        if name == "maps":
+            self.commands.append(command)
+            return "-------------\n" + "".join(f" PENDING: {item}.bsp\n" for item in self.maps)
+        if name == "bot_kick" and self.bot_commands is not None:
+            self.commands.append(command)
+            return ""  # there for bots of another kind
+        if name == "changelevel" and argument not in self.maps:
+            self.commands.append(command)
+            return f"changelevel failed: {argument} not found\n"
+        answer = super()._run(command)
+        if name == "kickid" and self.bot_commands is not None:
+            self.bot_commands.map_loaded()  # a new bot comes for one that was kicked
+        return answer
+
+    def _change(self, name: str) -> str:
+        self.running = self.chosen
+        self._tell()
+        return super()._change(name)
+
+
+class ConflictVietnamSimulator(SourceSimulator):
+    NAMES: Mapping[tuple[str, str], str] = {
+        ("0", "0"): "Classic | TeamDeathmatch",
+        ("0", "3"): "Classic | Conquest",
+        ("0", "12"): "Classic | Skirmish(unused)",
+        ("4", "0"): "Zombies | Zombies",
+    }
+
+    def __init__(self, **settings: Any) -> None:
+        settings.setdefault("identity", ("vietnam", self.NAMES["0", "0"], 29070, "1.38.0.0"))
+        super().__init__(game="css", maps=("mcv_siege", "mcv_camp", "mcv_ruins"), **settings)
+        self.values = {"game_type": "0", "game_mode": "0"}
+
+    def _bots(self) -> None:
+        return None
+
+    def _run(self, command: str) -> str:
+        name, _, argument = command.partition(" ")
+        if name in self.values and argument:
+            self.commands.append(command)
+            self.values[name] = argument
+        else:
+            super()._run(command)
+        return ""
+
+    def _change(self, name: str) -> str:
+        assert self.identity is not None
+        folder, _, app_id, version = self.identity
+        chosen = self.NAMES[self.values["game_type"], self.values["game_mode"]]
+        self.identity = (folder, chosen, app_id, version)
+        return super()._change(name)

@@ -147,10 +147,12 @@ src/lanpilot/
   games/valve/commands.py ✔         cvarlist and cmdlist, texts for GoldSrc commands
   games/valve/goldsrc.py ✔          GoldSrcAdapter: what every GoldSrc game shares
   games/valve/goldsrcmods.py ✔      Ricochet, Deathmatch Classic, Sven Co-op and the Half-Life mods
-  games/valve/source.py ✔           SourceEngine, SourceAdapter, Source1Players,
+  games/valve/source.py ✔           SourceBase, SourceEngine, SourceAdapter, Source1Players,
                                     Source1PlayerControl: what Source games share
   games/valve/gametypes.py ✔        GameTypesInStatus: maps loaded with a game type
   games/valve/garrysmod.py ✔        Garry's Mod
+  games/valve/conflictvietnam.py ✔  Military Conflict: Vietnam (its server answers no command)
+  games/valve/jabroni.py ✔          Jabroni Brawl: Episode 3
   games/valve/insurgency.py ✔       Insurgency, Day of Infamy
   games/valve/left4dead.py ✔        Left 4 Dead, Left 4 Dead 2
   games/valve/halflife.py ✔         Half-Life DM, TFC, Day of Defeat, Opposing Force, CS: CZ
@@ -158,7 +160,9 @@ src/lanpilot/
   games/valve/sourcegames.py ✔      Day of Defeat: Source, HL2: Deathmatch, Team Fortress 2,
                                     HL Deathmatch: Source, Black Mesa
   games/valve/sourcemods.py ✔       No More Room in Hell, Zombie Panic!, Fistful of Frags, TF2
-                                    Classified, Codename CURE, Dystopia, Empires
+                                    Classified, Codename CURE, Dystopia, Empires, IOSoccer,
+                                    Pirates, Vikings and Knights II, SourceForts Classic,
+                                    Zombie Master: Reborn, BrainBread 2
   games/counterstrike/goldsrc.py ✔  Counter-Strike 1.6
   games/counterstrike/source.py ✔   CS:Source, CS:GO, CS2 (game modes, CS2's workshop maps)
   games/counterstrike/modes.py ✔    the game modes of CS:GO and CS2 and their stock maps
@@ -341,6 +345,7 @@ of its own (15 s), so it delays neither the status nor a waiting page.
 |---|---|---|---|
 | CS:Source, CS:GO, CS2 | fill or fixed: `bot_quota`, `bot_quota_mode` | `bot_difficulty` 0–3 | at once, the bots are replaced |
 | Team Fortress 2 | fill or fixed: `tf_bot_quota`, `tf_bot_quota_mode` | `tf_bot_difficulty` 0–3 | at once, the bots are replaced |
+| Jabroni Brawl | fill or fixed: `jb_bot_quota`, `jb_bot_quota_mode` | `jb_bot_difficulty` 0–3 | at once, the bots are kicked one by one and replaced |
 | Condition Zero | fixed: `bot_quota` | `bot_difficulty` 0–3 | at once, the bots are replaced |
 | Quake III Arena | fill: `bot_minplayers` (half of it in team modes) | `g_spSkill` 1–5 | at once, the bots are replaced |
 | UT99 | fill: `MinPlayers` (0–16) | `ChallengeBotInfo.Difficulty` 0–7 | for bots that join from then on |
@@ -388,7 +393,10 @@ operator lets the server decide.
 | Dystopia | `mp_timelimit`, `mp_rounds` | at once |
 | Black Mesa | `mp_timelimit` in seconds, `mp_fraglimit` | with the next match |
 | Half-Life DM, HL DM: Source, Opposing Force, TFC, HL2:DM, Ricochet, Deathmatch Classic, The Specialists, Action Half-Life, BrainBread | `mp_timelimit`, `mp_fraglimit` | at once |
-| Day of Defeat, DoD:S, Sven Co-op, Natural Selection, Vampire Slayer, No More Room in Hell, Zombie Panic!, Fistful of Frags, Codename CURE, Empires | `mp_timelimit` | at once |
+| Day of Defeat, DoD:S, Sven Co-op, Natural Selection, Vampire Slayer, No More Room in Hell, Zombie Panic!, Fistful of Frags, Codename CURE, Empires, Jabroni Brawl, Pirates, Vikings and Knights II, SourceForts Classic | `mp_timelimit` | at once |
+| IOSoccer | `mp_timelimit_match` | at once |
+| Zombie Master: Reborn | `mp_timelimit`, `zm_mp_roundlimit` | at once |
+| BrainBread 2 | a time limit per kind of map, `mp_timelimit_arena` and so on, at least 10 minutes | at once |
 | Quake III Arena | `timelimit`, `fraglimit` or `capturelimit` | at once |
 | Call of Duty (all) | `scr_<type>_timelimit`, `scr_<type>_scorelimit` | at once; the score of United Offensive's own game types with the next match |
 | UT2004 (stock game types except Assault, Invasion, Last Man Standing) | `?TimeLimit=`, `?GoalScore=` | with the next map LANPilot loads |
@@ -398,8 +406,8 @@ operator lets the server decide.
 | Trackmania | `Set…Limit` and `SetNbLaps` of the mode | with the next track |
 
 ElDewrito keeps its limits in the files of the game variants, Factorio has no match, on Base Defense
-a win or a defeat ends the map, Left 4 Dead follows its campaigns, and on Garry's Mod every game mode has settings
-of its own.
+a win or a defeat ends the map, Left 4 Dead follows its campaigns, on Garry's Mod every game mode has settings
+of its own, and Military Conflict: Vietnam does not answer what its limits are.
 
 ### Map rotation
 
@@ -422,13 +430,13 @@ How the list gets to the server (`RotationStorage`):
 | `MEMORY` | Call of Duty (all) | `sv_mapRotation`, `sv_mapRotationCurrent` | until the server restarts |
 | `MEMORY` | TrackMania Forever and Sunrise | `RemoveChallengeList`, `AddChallengeList` | until the server restarts |
 | `STEERED` | CS:Source, HL2:DM, DoD:S, TF2, HL DM: Source, TF2 Classified, Fistful of Frags | a map cycle file written by the console command `script`, named in `mapcyclefile` again after every map change; `nextlevel` would end the match with the first round | the server follows its own list, or goes on in LANPilot's order if its configuration leaves `mapcyclefile` alone |
-| `STEERED` | CS:GO, CS2, Black Mesa, No More Room in Hell, Zombie Panic!, Codename CURE, Empires, Insurgency, Day of Infamy | `nextlevel`, named again after every map change; on the last two with the game type and an empty `sv_playlist` | the server follows its own list |
+| `STEERED` | CS:GO, CS2, Black Mesa, No More Room in Hell, Zombie Panic!, Codename CURE, Empires, IOSoccer, Jabroni Brawl, Pirates, Vikings and Knights II, SourceForts Classic, Zombie Master: Reborn, BrainBread 2, Insurgency, Day of Infamy | `nextlevel`, named again after every map change; on the last two with the game type and an empty `sv_playlist` | the server follows its own list |
 | `STEERED` | Quake III Arena | `nextmap`, named again after every map change | the server follows its own list |
 | `BY_HAND` | UT3 | LANPilot reads the list and gives out the file | – |
 
 TOXIKK and ElDewrito have no fixed order (the players vote), Factorio has no matches, Base Defense
-does not change the map by the clock, Left 4 Dead and Garry's Mod change it by rules of their own, and Dystopia
-only follows its own file; the server page says so.
+does not change the map by the clock, Left 4 Dead and Garry's Mod change it by rules of their own, Dystopia
+only follows its own file, and Military Conflict: Vietnam does not tell which map comes next; the server page says so.
 
 Another tool, for example a playbook, may change the list. LANPilot reads it on the same occasions
 as bots and limits and when an operator opens the page, and compares (`rotation.standing()`):
@@ -500,7 +508,7 @@ measured._
 |---|---|---|---|
 | Status query | all | `opengsq`; A2S_INFO: `core/transports/a2s.py` | A2S used by every GoldSrc and Source adapter (`games/valve/`, `games/counterstrike/`) |
 | GoldSrc RCON (UDP) | Counter-Strike 1.6, Condition Zero, Half-Life DM, TFC, Day of Defeat, Opposing Force, Sven Co-op and eight more mods | `core/transports/goldsrc_rcon.py` | ✔ |
-| Source RCON (TCP) | CS:Source, CS:GO, CS2, Day of Defeat: Source, HL2: Deathmatch, Team Fortress 2, Garry's Mod, Left 4 Dead 1 and 2, Insurgency, Day of Infamy, Black Mesa, HL Deathmatch: Source, No More Room in Hell, Zombie Panic! Source, Fistful of Frags, Team Fortress 2 Classified, Codename CURE, Dystopia, Empires, Factorio | `core/transports/source_rcon.py` | ✔ |
+| Source RCON (TCP) | CS:Source, CS:GO, CS2, Day of Defeat: Source, HL2: Deathmatch, Team Fortress 2, Garry's Mod, Left 4 Dead 1 and 2, Insurgency, Day of Infamy, Black Mesa, HL Deathmatch: Source, No More Room in Hell, Zombie Panic! Source, Fistful of Frags, Team Fortress 2 Classified, Codename CURE, Dystopia, Empires, IOSoccer, Jabroni Brawl: Episode 3, Pirates, Vikings and Knights II, SourceForts Classic, Zombie Master: Reborn, BrainBread 2, Military Conflict: Vietnam, Factorio | `core/transports/source_rcon.py` | ✔ |
 | GBXRemote / XML-RPC (TCP 5000) | Trackmania | `core/transports/gbxremote.py`, encoding via `xmlrpc.client` | ✔ (TMNF measured) |
 | UWeb WebAdmin (HTTP) | UT99, UT2004, UT3 | `core/transports/uweb.py` (aiohttp, `html.parser`) | ✔ |
 | GameSpy query (UDP) | UT99, UT2004 | `opengsq` `GameSpy1` | used by `ut99`, `ut2004` |
@@ -603,17 +611,19 @@ the same page.
 **GoldSrc and Source games** (`games/valve/`, step 7.5). The engine code that came with
 Counter-Strike is shared by every game on these engines. `GoldSrcAdapter`
 (`goldsrc.py`) and `SourceAdapter` (`source.py`) hold everything (`GoldSrcEngine`, its base class, all but
-limits and map rotation, for games without matches; `SourceEngine` is the same for Source); a game is a subclass that
+limits and map rotation, for games without matches; `SourceEngine` is the same for Source, and its base `SourceBase`
+leaves out what needs an answer from the console); a game is a subclass that
 sets `id`, `name`, `family`, `image_lookup` and its round restart (`soft_restart_command`,
 with `Capability.RESTART_SOFT`; `None` and no capability for Half-Life, TFC and Opposing
 Force, which have none). `halflife.py` holds `hldm`, `tfc`, `dod`, `opfor` and `czero`, `goldsrcmods.py` `ricochet`, `dmc`,
 `svencoop`, `ns`, `ts`, `ahl`, `brainbread`, `bdef` and `vs`,
 `sourcegames.py` `dods`, `hl2dm`, `tf2`, `hldms` and `blackmesa`, `sourcemods.py` `nmrih`, `zps`, `fof`, `tf2c`, `cure`,
-`dystopia` and `empires`, `games/counterstrike/` the four Counter-Strike
+`dystopia`, `empires`, `iosoccer`, `pvkii`, `sfclassic`, `zmr` and `brainbread2`, `jabroni.py` `jbep3`,
+`conflictvietnam.py` `mcv`, `games/counterstrike/` the four Counter-Strike
 games. The LAN scan classifies A2S answers by app id (GoldSrc also by folder; free mods answer with Half-Life's app id) in
 `common.classify()`, one broadcast for all of them; see [games/valve.md](games/valve.md).
 
-Games that load a map *with* a game type (`insurgency`, `doi`, `l4d`, `l4d2`) are `GameTypesInStatus`: a table of the
+Games that load a map *with* a game type (`insurgency`, `doi`, `l4d`, `l4d2`, `jbep3`, `mcv`) are `GameTypesInStatus`: a table of the
 game types and their maps, the running one read from the status answer, and per game the way to
 load it. `gmod` asks the server for its game modes instead.
 
@@ -631,13 +641,13 @@ by user id (`kick #<id>` on GoldSrc, `kickid <id>` on Source), ban by IP address
 <ip>`, the kick, `writeip`) because LAN servers give every player the same Steam ID. A kick
 message is reduced to letters, digits and a few punctuation marks (`safe_message()`) before it
 becomes part of the command; user ids must be ASCII digits. `css` and `csgo` mix it in
-(`Source1PlayerControl`), as do `dods`, `hl2dm`, `tf2`, `hldms`, `tf2c` and `fof`; Black Mesa, Garry's Mod, Insurgency, Left 4 Dead,
-Codename CURE, Dystopia and Empires have no `script` command, No More Room in Hell does not show its output; they take
+(`Source1PlayerControl`), as do `dods`, `hl2dm`, `tf2`, `hldms`, `tf2c`, `fof`, `iosoccer` and `pvkii`; Black Mesa, Garry's Mod, Insurgency, Left 4 Dead,
+Codename CURE, Dystopia, Empires, `jbep3`, `sfclassic`, `zmr` and `brainbread2` have no `script` command, No More Room in Hell does not show its output; they take
 `Source1Players`, without teams and scores (Garry's Mod asks in Lua). Zombie Panic! hides `status`, so its players
 come from `users`, without a ban; `cs2` does not, its `status`
 format is unmeasured. All of them have the console: the command goes to RCON as it is.
 
-Bots: `RconBots` (`games/valve/common.py`) is mixed into `css`, `csgo`, `cs2`, `tf2`, `tf2c` and `czero`,
+Bots: `RconBots` (`games/valve/common.py`) is mixed into `css`, `csgo`, `cs2`, `tf2`, `tf2c`, `jbep3` and `czero`,
 which differ in the prefix of the variables, the command that removes the bots and whether there
 is a quota mode. CS 1.6 has no bots: its server registers none of the variables. On CS:GO and CS2
 the game changes the difficulty of single bots after every round (`sv_auto_adjust_bot_difficulty`);

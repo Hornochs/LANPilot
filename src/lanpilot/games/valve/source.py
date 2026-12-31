@@ -68,8 +68,8 @@ UNKNOWN_MAP_ANSWERS = (
 # CS2 drops a change that arrives while it is still loading the previous map.
 LOADING_ANSWER = "server not in a map"
 # A map in the Source 1 answer to "maps *": "PENDING:   (fs) de_dust2" on CS:Source,
-# "PENDING:   (fs) de_dust2.bsp" on CS:GO.
-SOURCE1_MAP_LINE = re.compile(r"\S+:\s+\(\w+\)\s+(\S+?)(?:\.bsp)?", re.IGNORECASE)
+# "PENDING:   (fs) de_dust2.bsp" on CS:GO, "PENDING: de_dust2.bsp" on Jabroni Brawl.
+SOURCE1_MAP_LINE = re.compile(r"\S+:\s+(?:\(\w+\)\s+)?(\S+?)(?:\.bsp)?", re.IGNORECASE)
 # Resources that "maps *" lists next to the playable maps (CS2; CS:GO has lobby_mapveto).
 NON_MAPS = frozenset({"error", "graphics_settings", "lobby_mapveto"})
 WORKSHOP = "workshop"
@@ -120,9 +120,9 @@ class SourceConnection(ConnectionSettings):
     )
 
 
-class SourceEngine(DiscoverValve, RconChat, RconCommands, GameAdapter):
-    """What the engine can do in every game: all but limits and the order of the maps. Not
-    registered itself; a game sets ``id``, ``name``, ``family``, ``image_lookup`` and, where it
+class SourceBase(DiscoverValve, RconChat, RconCommands, GameAdapter):
+    """What works even if the server's console answers nothing to a command. Not registered
+    itself; a game sets ``id``, ``name``, ``family``, ``image_lookup`` and, where it
     differs, ``soft_restart_command``."""
 
     connection_schema = SourceConnection
@@ -134,7 +134,6 @@ class SourceEngine(DiscoverValve, RconChat, RconCommands, GameAdapter):
             Capability.RESTART_SOFT,
             Capability.RESTART_HARD,
             Capability.CONSOLE,
-            Capability.COMMAND_LIST,
             Capability.DISCOVER,
             Capability.CHAT,
         }
@@ -239,11 +238,18 @@ class SourceEngine(DiscoverValve, RconChat, RconCommands, GameAdapter):
     async def console(self, command: str) -> str:
         return await self._rcon().execute(command)
 
-    async def list_commands(self) -> CommandList:
-        return CommandList(parse_source_list(await self._rcon().execute("cvarlist")))
-
     async def _execute(self, command: str) -> str:
         return await self._rcon().execute(command)
+
+
+class SourceEngine(SourceBase):
+    """What the engine can do in every game: all but limits and the order of the maps. Not
+    registered itself."""
+
+    capabilities = SourceBase.capabilities | {Capability.COMMAND_LIST}
+
+    async def list_commands(self) -> CommandList:
+        return CommandList(parse_source_list(await self._execute("cvarlist")))
 
 
 class SourceAdapter(RconLimits, SourceEngine):

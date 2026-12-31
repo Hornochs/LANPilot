@@ -2,14 +2,15 @@
 
 Measured on 2026-12-31 on dedicated servers of Garry's Mod, Left 4 Dead 1 and 2, Insurgency (2014), Day of
 Infamy, Black Mesa, Half-Life Deathmatch: Source, No More Room in Hell, Zombie Panic! Source, Fistful of Frags, Team
-Fortress 2 Classified, Codename CURE, Dystopia and Empires, without players. The basics are in the [Valve developer
+Fortress 2 Classified, Codename CURE, Dystopia, Empires, IOSoccer, Jabroni Brawl: Episode 3, Military Conflict:
+Vietnam, Pirates, Vikings and Knights II, SourceForts Classic, Zombie Master: Reborn and BrainBread 2, without players. The basics are in the [Valve developer
 wiki](https://developer.valvesoftware.com/wiki/Server_queries) (A2S_INFO, Source RCON); this file holds
 what is not there.
 
 ## Ports and search
 
 Status over UDP and RCON over TCP share the game port, by default 27015. `FF FF FF FF` + `TSource Engine Query`
-+ `00` also works as a broadcast. All but Left 4 Dead, Codename CURE and Dystopia answer with a challenge first
++ `00` also works as a broadcast. All but Left 4 Dead, Codename CURE, Dystopia, Zombie Master: Reborn and Military Conflict: Vietnam answer with a challenge first
 (`FF FF FF FF 41` + 4 bytes), which has to be appended to a second query. While a map loads, nothing is
 answered, for up to 25 seconds.
 
@@ -31,9 +32,17 @@ answered, for up to 25 seconds.
 | Codename CURE | `cure` | `Codename CURE` | **0** | 355180 | `5000002` |
 | Dystopia | `dystopia` | `Dystopia` | 17580 | 17580 | `1.5.9.117` |
 | Empires | `empires` | `Empires` | 17740 | 17740 | `2.39.4.3522` |
+| IOSoccer | `iosoccer` | `IOSoccer` | **0** | 673560 | `1.0.1.02` |
+| Jabroni Brawl: Episode 3 | `jbep3` | `Jabroni Brawl: Episode 3` | **0** | 869480 | `180` |
+| Military Conflict: Vietnam | `vietnam` | the game mode: `Classic \| TeamDeathmatch` | **29070** | 1012110 | `1.38.0.0` |
+| Pirates, Vikings and Knights II | `pvkii` | what is played: `PVKII: Booty` | 17570 | 17570 | `1.0.1.1` |
+| SourceForts Classic | `sfclassic` | with the version: `SourceForts Classic V1.0 Release Candidate 7` | **0** | 243750 | `4630212` |
+| Zombie Master: Reborn | `zombie_master_reborn` | with the version: `Zombie Master: Reborn b6` | **0** | 243750 | `6630498` |
+| BrainBread 2 | `brainbread2` | `BrainBread 2` | **0** | 346330 | `1.0.5.1` |
 
-An app id above 65535 does not fit: the field is 0, and the full id stands in the extra data (flag `0x01`, 8
-bytes, the lowest 24 bits are the app id). The folder tells the games apart as well. The game name is no
+An app id above 65535 does not fit: the field is 0 (on Military Conflict: Vietnam the lowest 16 bits, `1012110 & 0xFFFF`), and the full id stands in the extra data (flag `0x01`, 8
+bytes, the lowest 24 bits are the app id). The folder tells the games apart as well, and it is the only way for SourceForts Classic and Zombie
+Master: Reborn, which both carry the id of the Source SDK Base 2013 (243750). The game name is no
 key: on Garry's Mod, Left 4 Dead, No More Room in Hell and Fistful of Frags it follows what is played.
 
 ## Which game type runs?
@@ -48,6 +57,9 @@ The extra data hold a list of tags (flag `0x20`), which some games use for it:
 | Fistful of Frags | game name | `Shootout` |
 | No More Room in Hell | one of the tags, separated by commas: `objective` or `survival` | `wave:early,spawning:active,survival,classic,ff:off,` |
 | Insurgency, Day of Infamy | tag `g:`; `p:` is the playlist | `g:checkpoint,p:nwi/coop,t:classic,v:2424,pure:-1,battleye,` |
+| Jabroni Brawl: Episode 3 | tag `gm:`, separated by commas: `br` Battle Royale, `tbr` Team Battle Royale, `dm` Deathmatch, `tdm` Team Deathmatch, `gg` Gun Game, `mgg` Multi Gun Game, `ig` InstaGib, `wa` Weapon Arena, `hh` Head Hunt, `hs` Hotspot, `fc` Fart Cops, `bd` Bonedemic, `hidden` Shidden, `ft` Freeze Tag, `cp` Team Mission, `svm`, `svt`, `as` Hunted, `gs` Giant Slayer, `rr` Rat Race, `coop`, `rc` Ricochet | `gm:br,empty,insecure` |
+| Military Conflict: Vietnam | game name: game type and game mode | `Zombies \| Zombies` |
+| Pirates, Vikings and Knights II | game name | `PVKII: Last Team Standing` |
 
 Left 4 Dead shows other words than its variables: `z_difficulty Hard` reads `Advanced`. The order of the tags is
 not fixed, an operator can add some (`sv_tags`), and the list may be cut off.
@@ -95,6 +107,17 @@ Source RCON as documented, with one trap:
 
   A name may hold quotation marks; the last one of the line ends it. `kickid <userid> <message>` takes the second number.
 - No More Room in Hell knows `script`, but its output does not come back over RCON.
+- **Military Conflict: Vietnam (server for Linux) runs every command and answers with empty packets**, as if
+  the command had no output. The login works as usual, so a wrong password can be told:
+
+```
+0A 00 00 00 01 00 00 00 02 00 00 00 00 00       login accepted
+0A 00 00 00 0C 00 00 00 00 00 00 00 00 00       the whole answer to "status"
+```
+
+  Whoever needs the players has to ask A2S_PLAYER, which answers with names and times. A2S_RULES was not answered, neither
+  here nor on Jabroni Brawl.
+- Jabroni Brawl prints `maps *` as ` PENDING: crossfire.bsp`, without the `(fs)` in between, and has no `users`.
 
 ## opengsq
 

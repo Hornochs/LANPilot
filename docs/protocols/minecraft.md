@@ -48,6 +48,10 @@ Every number is big-endian except the port in the short answer. The session (4 b
 - **Search in the LAN: the handshake works as a broadcast** to UDP 25565. The number is only good for the address and port that asked,
   so ask each server again from the socket that will send the question. Servers without `enable-query` (the default) are not
   found that way; a dedicated server announces nothing by itself.
+- What leaves the network, recorded for seven minutes from the start of a 26.4.1 original server and a Paper server, both with
+  `online-mode=false`: no UDP at all. Over HTTPS they fetch the addresses of Mojang's services
+  (`discovery.minecraftservices.com`, `api.minecraftservices.com`); Paper also asks `fill.papermc.io` for updates. None of this
+  puts the server on a list.
 - Texts are Latin-1 (`§` is `A7`).
 - `plugins` is empty on the original server, on Paper `Paper on 26.4.1.build.94-beta`; plugins follow behind a colon (from the documentation, none was
   installed). `map` is the name of the world's folder.

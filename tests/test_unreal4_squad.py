@@ -26,7 +26,8 @@ def quick(monkeypatch: pytest.MonkeyPatch) -> None:
 async def read_packet(reader: asyncio.StreamReader) -> tuple[int, int, bytes]:
     (size,) = struct.unpack("<i", await reader.readexactly(4))
     data = await reader.readexactly(size)
-    return *struct.unpack_from("<ii", data), data[8:-2]
+    packet_id, packet_type = struct.unpack_from("<ii", data)
+    return packet_id, packet_type, data[8:-2]
 
 
 # --- MORDHAU --------------------------------------------------------------------------------

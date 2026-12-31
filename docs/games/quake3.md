@@ -353,7 +353,8 @@ Würzburg Radar (Central Europe) of the stock ones.
   `vstr` answers nothing, so LANPilot looks up the map before and waits for the status to name it.
 - Any other map becomes Single-Map Objective. LANPilot does not offer the other stock maps as a campaign.
 - While a campaign runs its maps follow each other, and after the last one the game runs `nextcampaign`
-  instead of `nextmap`. LANPilot uses the one that counts. Campaigns are not part of LANPilot's rotation.
+  instead of `nextmap` (all three maps and the change behind them seen on ET: Legacy with bots; the empty Enemy
+  Territory server stayed at the scoreboard of the second map). LANPilot uses the variable that counts. Campaigns are not part of LANPilot's rotation.
 - `map <running map>` in the middle of a campaign ends it, so LANPilot's full restart sends `map_restart` there.
 
 ### Omni-bot (ET: Legacy)

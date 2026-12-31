@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: LANPilot VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-31 09:05+0100\n"
+"POT-Creation-Date: 2026-12-31 09:26+0100\n"
 "PO-Revision-Date: 2026-10-20 17:12+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -724,8 +724,7 @@ msgstr "Das RCON-Passwort ist leer oder enthält ein Anführungszeichen oder ein
 #: src/lanpilot/core/transports/quake.py:171
 #: src/lanpilot/core/transports/quake.py:193
 #: src/lanpilot/core/transports/quake3.py:233
-#: src/lanpilot/core/transports/quakelive.py:50
-#: src/lanpilot/core/transports/quakelive.py:63 src/lanpilot/games/demo.py:154
+#: src/lanpilot/core/transports/quakelive.py:62 src/lanpilot/games/demo.py:154
 msgid "The server did not answer."
 msgstr "Der Server hat nicht geantwortet."
 
@@ -758,6 +757,10 @@ msgstr "Die Antwort des Servers konnte nicht gelesen werden."
 #: src/lanpilot/core/transports/quake3.py:293
 msgid "The RCON password is empty or contains a space or a quote, which the protocol cannot carry."
 msgstr "Das RCON-Passwort ist leer oder enthält ein Leerzeichen oder ein Anführungszeichen, was das Protokoll nicht übertragen kann."
+
+#: src/lanpilot/core/transports/quakelive.py:77
+msgid "The remote console takes the password, but does not answer. Restart the game server."
+msgstr "Die Fernsteuerung nimmt das Passwort an, antwortet aber nicht. Bitte den Spieleserver neu starten."
 
 #: src/lanpilot/core/transports/source_rcon.py:104
 msgid "The RCON password is empty or contains a null character, which the protocol cannot carry."

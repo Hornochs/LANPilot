@@ -700,6 +700,35 @@ async def test_quakelive_keeps_one_connection(ql: QuakeLiveSimulator) -> None:
     assert ql.connections == 2
 
 
+async def test_quakelive_shares_the_connection(ql: QuakeLiveSimulator) -> None:
+    # A second client at the same time makes the real server hang later.
+    first, second = connect("quakelive", ql), connect("quakelive", ql)
+    answers = await asyncio.gather(first.list_players(), second.list_maps(), first.list_players())
+    await second.close()
+    await first.list_players()
+    assert all(answers)
+    assert ql.connections == 1
+    await first.close()
+    third = connect("quakelive", ql)
+    await third.list_players()
+    await third.close()
+
+    assert ql.connections == 2
+
+
+async def test_quakelive_after_a_cancelled_command(ql: QuakeLiveSimulator) -> None:
+    adapter = connect("quakelive", ql)
+    await adapter.list_players()
+    ql.mute = True
+    with pytest.raises(TimeoutError):
+        async with asyncio.timeout(0.05):
+            await adapter.list_players()
+    ql.mute = False
+
+    assert len(await adapter.list_players()) == 2
+    await adapter.close()
+
+
 async def test_quakelive_that_overlooks_a_client(
     ql: QuakeLiveSimulator, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -707,7 +736,7 @@ async def test_quakelive_that_overlooks_a_client(
     adapter = connect("quakelive", ql)
     assert isinstance(adapter, QuakeLiveAdapter)
     monkeypatch.setattr(adapter._rcon(), "_first_answer_seconds", 0.2)
-    with pytest.raises(ServerUnreachableError):
+    with pytest.raises(ServerUnreachableError, match="Restart"):
         await adapter.list_players()
 
     assert len(await adapter.list_players()) == 2

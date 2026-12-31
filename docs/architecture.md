@@ -725,7 +725,8 @@ socket (`Conversation`), `WarforkRcon` drops the line with the sender. MD4 is in
 its overrides count for every game type.
 
 `QuakeLiveRcon` speaks ZeroMQ through `DealerSocket`, a client for just the part of ZMTP the server needs, so there is no
-dependency on a ZeroMQ library. It keeps one connection, closed by the adapter's `close()`, and cuts its answer out of the console's
+dependency on a ZeroMQ library. All adapters of one server share one connection (`_Console`), which is closed with the last of them, because the server
+hangs after two clients were there at the same time. It cuts its answer out of the console's
 stream with a marker. A command the server has taken is never sent twice.
 
 **ElDewrito** (`core/transports/dewrito.py`, `games/eldewrito.py`). `get_info()` reads the

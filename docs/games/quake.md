@@ -143,7 +143,10 @@ message as players see it on these.
 
 - **The console** is ZeroMQ with name and password (see the protocol file). It prints chat and everything
   else as well; LANPilot cuts its own answer out with a marker. The server writes the password into its log with every
-  connection, and **it hung for good after about a hundred connections in 15 seconds**. LANPilot keeps one open.
+  connection.
+- **Let no other program use the console while LANPilot does.** The server hangs or crashes after two clients were
+  connected at the same time and both have left. LANPilot opens one connection and keeps it, also for "Test connection". If the
+  console takes the password but does not answer, LANPilot says so; only a restart of the server helps.
 - **Maps** are loaded with a *factory*, the game type with its rules: `map campgrounds duel`. Which map
   goes with which is in the game's `scripts/arenas.txt`; the server refuses others. Factories from the
   workshop or of your own are not offered.

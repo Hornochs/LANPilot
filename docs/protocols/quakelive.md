@@ -53,7 +53,10 @@ client a `DEALER` with the mechanism `PLAIN`: user name `rcon` (any other should
 - The answer comes in many small messages, often parts of a line. **Everything the console prints goes to every client**, chat
   included. There is no end marker: send `echo <something unique>` behind the command and read until it comes back.
 - The server logs the password in clear text with every connection.
-- About a hundred connections within 15 seconds, one per command, hung the server for good (once). Keep one open.
+- **Two clients are one too many.** When two have been connected at the same time and both have left, the next one gets no
+  answer, and neither does anybody after it (4 of 4 tries): the server hangs, once it crashed. One client after the
+  other goes better, but with 0.3 seconds between them the 23rd hung it, too. Keep one connection open, and do not let
+  several programs use the console. Only a restart of the server helps.
 - The statistics (`zmq_stats_enable`, a `PUB` socket with JSON) were not looked at.
 
 ## Sources

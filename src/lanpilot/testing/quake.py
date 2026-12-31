@@ -696,6 +696,7 @@ class QuakeLiveSimulator(_QuakeSimulator):
         self.restarts = 0
         self.connections = 0
         self.overlooks = 0  # this many new clients get no answer
+        self.mute = False  # takes commands and says nothing
         #: Printed to every client between the lines of an answer.
         self.chatter = ""
         self.chunk = 20  # characters per message
@@ -766,7 +767,7 @@ class QuakeLiveSimulator(_QuakeSimulator):
         ignored = self.connections <= self.overlooks
         while True:
             _, message = await _read_frame(reader)
-            if not ignored:
+            if not ignored and not self.mute:
                 self._execute(message.decode(), identity, writer)
                 await writer.drain()
 

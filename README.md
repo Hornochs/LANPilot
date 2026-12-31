@@ -109,6 +109,9 @@ console.
 | Unreal Tournament 99, 2004, 3 | WebAdmin (HTTP) + GameSpy query | **supported** ([details](docs/games/unreal-tournament.md)) |
 | Quake III Arena, Call of Duty, United Offensive, Call of Duty 2, Call of Duty 4 (CoD4X), World at War | Quake 3 RCON + getstatus (UDP) | **supported** ([details](docs/games/quake3.md)) |
 | Return to Castle Wolfenstein, Wolfenstein: Enemy Territory, ET: Legacy, Soldier of Fortune II, Medal of Honor: Allied Assault | Quake 3 RCON + getstatus (UDP) | **supported** ([details](docs/games/quake3.md#wolfenstein-return-to-castle-wolfenstein-enemy-territory-et-legacy)) |
+| Quake II, QuakeWorld (MVDSV with KTX), Warfork | Quake RCON + status query (UDP) | **supported** ([details](docs/games/quake.md)) |
+| Xonotic | signed Quake RCON + getstatus (UDP) | **supported** ([details](docs/games/quake.md#xonotic)) |
+| Quake Live | ZeroMQ console (TCP) + Steam query (UDP) | **supported** ([details](docs/games/quake.md#quake-live)) |
 | Jedi Knight | Quake 3 RCON (UDP) | planned |
 | ElDewrito (Halo Online) | WebSocket RCON + HTTP status | **supported** ([details](docs/games/eldewrito.md)) |
 | Factorio | Source RCON (TCP) + LAN announcement | **supported**: status, players, kick/ban, chat message, console (refuses commands that disable achievements), opt-in restart, LAN scan ([details](docs/games/factorio.md)) |
@@ -141,6 +144,10 @@ console.
 | ET: Legacy (`etlegacy`) | ✔ | ✔ | ✔ | steered | ✔ |
 | Return to Castle Wolfenstein (`rtcw`), Wolfenstein: Enemy Territory (`et`) | ✔ | – | ✔ | steered | ✔ |
 | Medal of Honor: Allied Assault (`mohaa`) | ✔ | – | ✔ | set again | ✔ |
+| Warfork (`warfork`), Xonotic (`xonotic`) | ✔ | ✔ | ✔ | set again | ✔ |
+| Quake Live (`quakelive`) | ✔ | ✔ | ✔ | – | ✔ |
+| QuakeWorld (`quakeworld`) | ✔ | – | ✔ | – | ✔ |
+| Quake II (`quake2`) | – | – | ✔ | set again | ✔ |
 | Soldier of Fortune II (`sof2`) | ✔ | – | ✔ | – | ✔ |
 | Call of Duty (`cod`), United Offensive (`coduo`), 2 (`cod2`), 4 (`cod4`), World at War (`codwaw`) | ✔ | – | ✔ | set again | ✔ |
 | TrackMania Forever (`tmforever`), Original/Sunrise/Nations ESWC (`tmsunrise`) | ✔ | – | ✔ | set again | ✔ |
@@ -155,7 +162,7 @@ Map rotation:
 - **steered**: LANPilot names the next map after every map change. Without LANPilot the server
   follows its own list, and LANPilot does not notice when somebody changes that one.
 - **file only**: LANPilot shows the list and provides the file; you put it on the server.
-- **–**: the players vote on the next map (TOXIKK, ElDewrito), a win or a defeat ends the map (Base Defense), the server only follows its own file (Dystopia, Soldier of Fortune II), or there are no matches (Factorio).
+- **–**: the players choose the next map (TOXIKK, ElDewrito, Quake Live, QuakeWorld), a win or a defeat ends the map (Base Defense), the server only follows its own file (Dystopia, Soldier of Fortune II), or there are no matches (Factorio).
 
 Every game can restart the match or the level and has a player list with kick;
 all but Factorio change maps.

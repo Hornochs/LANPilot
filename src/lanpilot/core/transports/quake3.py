@@ -31,6 +31,7 @@ import re
 import socket
 import time
 from dataclasses import dataclass, field
+from typing import ClassVar
 
 from lanpilot.core.adapters import (
     AuthenticationError,
@@ -154,6 +155,57 @@ class _Collector(asyncio.DatagramProtocol):
         self.datagrams.put_nowait(b"")
 
 
+class Conversation:
+    """One UDP socket to a server, for questions that belong together: DarkPlaces accepts an
+    answer to its challenge only from the port that asked for it."""
+
+    def __init__(self, transport: asyncio.DatagramTransport, protocol: _Collector) -> None:
+        self._transport = transport
+        self._protocol = protocol
+
+    @classmethod
+    async def open(cls, host: str, port: int) -> Conversation:
+        loop = asyncio.get_running_loop()
+        try:
+            transport, protocol = await loop.create_datagram_endpoint(
+                _Collector, remote_addr=(host, port)
+            )
+        except OSError as exc:
+            raise ServerUnreachableError(M("The server's address cannot be reached.")) from exc
+        return cls(transport, protocol)
+
+    async def ask(
+        self,
+        packet: bytes,
+        *,
+        first_answer_seconds: float,
+        quiet_seconds: float,
+        single: bool = False,
+    ) -> list[bytes]:
+        """Send ``packet`` as it is; what comes back, as in ``exchange()``. Empty: nothing."""
+        self._transport.sendto(packet)
+        datagrams: list[bytes] = []
+        size = 0
+        wait = first_answer_seconds
+        while len(datagrams) < MAX_DATAGRAMS and size < MAX_RESPONSE_BYTES:
+            try:
+                async with asyncio.timeout(wait):
+                    datagram = await self._protocol.datagrams.get()
+            except TimeoutError:
+                break
+            if self._protocol.error is not None:
+                raise ServerUnreachableError(M("Nothing answers on the server's port."))
+            size += len(datagram)
+            datagrams.append(datagram)
+            if single:
+                break
+            wait = quiet_seconds
+        return datagrams
+
+    def close(self) -> None:
+        self._transport.close()
+
+
 async def exchange(
     host: str,
     port: int,
@@ -167,36 +219,19 @@ async def exchange(
     """Send one out-of-band packet and collect the answers: until ``quiet_seconds`` pass
     without another datagram, or after the first one with ``single``. Bounded. With
     ``direction_byte`` it speaks Medal of Honor's variant; the byte is taken off the answers."""
-    loop = asyncio.get_running_loop()
+    conversation = await Conversation.open(host, port)
     try:
-        transport, protocol = await loop.create_datagram_endpoint(
-            _Collector, remote_addr=(host, port)
+        datagrams = await conversation.ask(
+            HEADER + (TO_SERVER if direction_byte else b"") + payload,
+            first_answer_seconds=first_answer_seconds,
+            quiet_seconds=quiet_seconds,
+            single=single,
         )
-    except OSError as exc:
-        raise ServerUnreachableError(M("The server's address cannot be reached.")) from exc
-    try:
-        transport.sendto(HEADER + (TO_SERVER if direction_byte else b"") + payload)
-        datagrams: list[bytes] = []
-        size = 0
-        wait = first_answer_seconds
-        while len(datagrams) < MAX_DATAGRAMS and size < MAX_RESPONSE_BYTES:
-            try:
-                async with asyncio.timeout(wait):
-                    datagram = await protocol.datagrams.get()
-            except TimeoutError:
-                break
-            if protocol.error is not None:
-                raise ServerUnreachableError(M("Nothing answers on the server's port."))
-            size += len(datagram)
-            datagrams.append(without_direction(datagram) if direction_byte else datagram)
-            if single:
-                break
-            wait = quiet_seconds
     finally:
-        transport.close()
+        conversation.close()
     if not datagrams:
         raise ServerUnreachableError(M("The server did not answer."))
-    return datagrams
+    return [without_direction(data) for data in datagrams] if direction_byte else datagrams
 
 
 def without_direction(datagram: bytes) -> bytes:
@@ -277,12 +312,12 @@ class Quake3Rcon:
         ``command`` is sent as one line. Callers that build it from parts must validate the
         parts; this method only rejects what would break the line itself.
         """
-        return printed_text(await self._send(command, first_answer_seconds))
+        return self._text(await self._send(command, first_answer_seconds))
 
     async def execute_packets(self, command: str) -> list[str]:
         """As ``execute()``, packet by packet: Call of Duty 2 and World at War lose a letter
         at every border between two."""
-        parts = printed_parts(await self._send(command, None))
+        parts = self._parts(await self._send(command, None))
         return [part.decode("utf-8", errors="replace") for part in parts]
 
     async def _send(self, command: str, first_answer_seconds: float | None) -> list[bytes]:
@@ -299,17 +334,36 @@ class Quake3Rcon:
             raise AuthenticationError(
                 M("The server refused the RCON password. Edit the server to enter another one.")
             )
-        line = f'rcon "{self._password}" {command}\n'
         await self._pace.wait()
-        datagrams = await exchange(
+        datagrams = await self._transmit(
+            command, first_answer_seconds or self._first_answer_seconds
+        )
+        if self._text(datagrams).lstrip().startswith(REFUSED_PREFIXES):
+            self._refused = True
+            raise AuthenticationError(self.refusal)
+        return datagrams
+
+    # What the relatives of the engine do in their own way (transports/quake.py):
+
+    #: Told when the server refuses the password.
+    refusal: ClassVar[str] = M("The server refused the RCON password.")
+
+    async def _transmit(self, command: str, first_answer_seconds: float) -> list[bytes]:
+        return await exchange(
             self._host,
             self._port,
-            line.encode(),
-            first_answer_seconds=first_answer_seconds or self._first_answer_seconds,
+            self._packet(command),
+            first_answer_seconds=first_answer_seconds,
             quiet_seconds=self._quiet_seconds,
             direction_byte=self._direction_byte,
         )
-        if printed_text(datagrams).lstrip().startswith(REFUSED_PREFIXES):
-            self._refused = True
-            raise AuthenticationError(M("The server refused the RCON password."))
-        return datagrams
+
+    def _packet(self, command: str) -> bytes:
+        return f'rcon "{self._password}" {command}\n'.encode()
+
+    @staticmethod
+    def _parts(datagrams: list[bytes]) -> list[bytes]:
+        return printed_parts(datagrams)
+
+    def _text(self, datagrams: list[bytes]) -> str:
+        return b"".join(self._parts(datagrams)).decode("utf-8", errors="replace")

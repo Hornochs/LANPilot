@@ -111,6 +111,9 @@ src/lanpilot/
     transports/gbxremote.py ✔     GBXRemote 2 (XML-RPC over TCP) for Trackmania
     transports/uweb.py ✔          WebAdmin of Unreal servers: HTTP Basic auth, form parsing
     transports/quake3.py ✔        getstatus and RCON of id Tech 3 servers (UDP)
+    transports/quake.py ✔         its relatives: QuakeWorld and DarkPlaces RCON, status of Quake II and QuakeWorld
+    transports/zmtp.py ✔          a ZeroMQ DEALER socket with name and password (ZMTP 3.0, TCP)
+    transports/quakelive.py ✔     Quake Live's console on top of it
     transports/dewrito.py ✔       ElDewrito: HTTP status server, RCON over a WebSocket (aiohttp)
     transports/ue3net.py ✔        game connection of Unreal Engine 3 servers (UDP), as a spectator
     transports/udk_beacon.py ✔    LAN beacon of one Unreal Engine 3 server (UDP 14001)
@@ -126,6 +129,7 @@ src/lanpilot/
   testing/command_lists.py ✔  answers to cvarlist, cmdlist and /help for the simulators
   testing/valve_match.py ✔  limits, game modes, chat and nextlevel of the RCON simulators
   testing/quake3.py ✔       simulator of Quake 3, Call of Duty, Wolfenstein, SoF II and Medal of Honor
+  testing/quake.py ✔        simulators of Quake II, QuakeWorld, Warfork, Xonotic and Quake Live
   testing/eldewrito.py ✔    simulator of an ElDewrito server (status server and RCON WebSocket)
   testing/ue3net.py ✔       server side of the Unreal Engine 3 game connection, with a bad network
   testing/toxikk.py ✔       simulator of a TOXIKK server (LAN beacon and game connection)
@@ -184,6 +188,8 @@ src/lanpilot/
   games/quake3/wolfenstein.py ✔     Return to Castle Wolfenstein, Enemy Territory, ET: Legacy with Omni-bot
   games/quake3/sof2.py ✔            Soldier of Fortune II
   games/quake3/medalofhonor.py ✔    Medal of Honor: Allied Assault
+  games/quake/common.py ✔           QuakeAdapter: what the relatives of Quake 3 share, LAN scan
+  games/quake/quake2.py ✔, quakeworld.py ✔, warfork.py ✔, xonotic.py ✔, quakelive.py ✔   one game each
   games/eldewrito.py ✔              ElDewrito (Halo Online)
   games/factorio/adapter.py ✔       Factorio (status, players, achievement-safe console, restart)
   games/factorio/lan.py ✔           Factorio LAN announcements and info reply
@@ -405,6 +411,10 @@ operator lets the server decide.
 | Return to Castle Wolfenstein, Enemy Territory, ET: Legacy | `g_userTimeLimit` and `timelimit`; the first also with every map change, because every map sets a time of its own | at once; in Stopwatch when the map starts again |
 | Soldier of Fortune II | `timelimit`, `scorelimit` | at once |
 | Medal of Honor | `timelimit`, `fraglimit` or `roundlimit` | at once |
+| Quake II, QuakeWorld | `timelimit`, `fraglimit`; KTX allows 1 to 30 minutes | at once |
+| Warfork | `g_timelimit`, `g_scorelimit` | at once; every map change by LANPilot brings the game type's own |
+| Xonotic | `timelimit`, `fraglimit`, and both with `_override` for the next maps | at once |
+| Quake Live | `timelimit` and `fraglimit`, `capturelimit`, `roundlimit` or `scorelimit` | at once; every map change brings the factory's own |
 | Call of Duty (all) | `scr_<type>_timelimit`, `scr_<type>_scorelimit` | at once; the score of United Offensive's own game types with the next match |
 | UT2004 (stock game types except Assault, Invasion, Last Man Standing) | `?TimeLimit=`, `?GoalScore=` | with the next map LANPilot loads |
 | UT99 (all but Assault) | `?TimeLimit=`, `?FragLimit=` or `?GoalTeamScore=` | with the next map LANPilot loads |
@@ -440,9 +450,12 @@ How the list gets to the server (`RotationStorage`):
 | `STEERED` | CS:GO, CS2, Black Mesa, No More Room in Hell, Zombie Panic!, Codename CURE, Empires, IOSoccer, Jabroni Brawl, Pirates, Vikings and Knights II, SourceForts Classic, Zombie Master: Reborn, BrainBread 2, Insurgency, Day of Infamy | `nextlevel`, named again after every map change; on the last two with the game type and an empty `sv_playlist` | the server follows its own list |
 | `STEERED` | Quake III Arena, Return to Castle Wolfenstein, Enemy Territory, ET: Legacy | `nextmap`, named again after every map change; `nextcampaign` while a campaign runs | the server follows its own list |
 | `MEMORY` | Medal of Honor | `sv_maplist`, and `nextmap` for the first one | until the server restarts |
+| `MEMORY` | Quake II | `sv_maplist` | until the server restarts |
+| `MEMORY` | Warfork | `g_maplist` with `g_maprotation 1` | until the next `map` command, which LANPilot follows up |
+| `MEMORY` | Xonotic | `g_maplist` with `g_maplist_votable`, `g_maplist_shuffle` and `g_maplist_selectrandom` 0 | until the server restarts |
 | `BY_HAND` | UT3 | LANPilot reads the list and gives out the file | – |
 
-TOXIKK and ElDewrito have no fixed order (the players vote), Factorio has no matches, Base Defense
+TOXIKK, ElDewrito and Quake Live have no fixed order (the players vote), on QuakeWorld a match ends on its map, Factorio has no matches, Base Defense
 does not change the map by the clock, Left 4 Dead and Garry's Mod change it by rules of their own, Dystopia
 only follows its own file, and Military Conflict: Vietnam does not tell which map comes next; the server page says so.
 
@@ -521,6 +534,8 @@ measured._
 | UWeb WebAdmin (HTTP) | UT99, UT2004, UT3 | `core/transports/uweb.py` (aiohttp, `html.parser`) | ✔ |
 | GameSpy query (UDP) | UT99, UT2004 | `opengsq` `GameSpy1` | used by `ut99`, `ut2004` |
 | Quake 3 RCON + getstatus (UDP) | Quake III Arena, Call of Duty 1, UO, 2, 4, World at War, Return to Castle Wolfenstein, Enemy Territory, ET: Legacy, Soldier of Fortune II, Medal of Honor | `core/transports/quake3.py` | ✔ |
+| Quake II, QuakeWorld, Warfork and DarkPlaces RCON + status (UDP) | Quake II, QuakeWorld, Warfork, Xonotic | `core/transports/quake.py` | ✔ |
+| ZeroMQ console (ZMTP 3.0, TCP) + A2S_INFO | Quake Live | `core/transports/zmtp.py`, `quakelive.py` | ✔ |
 | HTTP status + `dew-rcon` WebSocket (TCP) | ElDewrito | `core/transports/dewrito.py` (aiohttp) | ✔ (without players) |
 | UE3 game connection + LAN beacon (UDP) | TOXIKK | `core/transports/ue3net.py`, `udk_beacon.py` | ✔ (without players on real clients) |
 
@@ -700,6 +715,18 @@ counts status queries. `direction_byte` is Medal of Honor's additional byte. `Ne
 (`sof2`). `WolfensteinAdapter` keeps the time limit against the ones of the maps, `EnemyTerritoryAdapter` starts campaigns
 with one `vstr`, and `ETLegacyAdapter` notes the bots it has set in a variable on the server, because Omni-bot answers
 nothing.
+
+**Relatives of Quake 3** (`core/transports/quake.py`, `games/quake/`). `Quake3Rcon` leaves its subclasses how a command is
+packed (`_packet()`, `_transmit()`) and which part of an answer is text (`_parts()`): `QuakeWorldRcon` hashes the password with the time
+and tries again when the server may only have been asked too fast, `DarkPlacesRcon` signs every command for a challenge on one
+socket (`Conversation`), `WarforkRcon` drops the line with the sender. MD4 is in the module because OpenSSL no longer has it.
+`QuakeAdapter` brings each status answer into Quake 3's keys (`renamed()`), so that `Quake3FamilyAdapter` does the rest; `rcon_class`,
+`_choose_game_type()`, `variable_line` and `player_number` are its hooks for them. Xonotic takes kept limits through `keep_limits()`, because
+its overrides count for every game type.
+
+`QuakeLiveRcon` speaks ZeroMQ through `DealerSocket`, a client for just the part of ZMTP the server needs, so there is no
+dependency on a ZeroMQ library. It keeps one connection, closed by the adapter's `close()`, and cuts its answer out of the console's
+stream with a marker. A command the server has taken is never sent twice.
 
 **ElDewrito** (`core/transports/dewrito.py`, `games/eldewrito.py`). `get_info()` reads the
 status server's JSON (`GET /`, at most 256 KB, optionally with the join password as HTTP Basic

@@ -122,7 +122,7 @@ Brawl: Episode 3, Military Conflict: Vietnam, Pirates, Vikings and Knights II, S
 Master: Reborn, BrainBread 2), TrackMania Forever, TrackMania
 Original/Sunrise/Nations ESWC, UT99, UT2004, UT3, Quake III Arena, Call of Duty (1, United
 Offensive, 2, 4, World at War), Return to Castle Wolfenstein, Enemy Territory, ET: Legacy, Soldier of Fortune II,
-Medal of Honor: Allied Assault, ElDewrito and TOXIKK servers without a password and lists
+Medal of Honor: Allied Assault, Quake II, QuakeWorld, Quake Live, Warfork, Xonotic, ElDewrito and TOXIKK servers without a password and lists
 name, game, game type and address; "Add" opens the server form with these values, and the
 passwords are entered there.
 

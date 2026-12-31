@@ -109,8 +109,11 @@ def parse_commands(listing: str) -> list[ConsoleCommand]:
     return [replace(item, description=item.description or text or "") for item, text in found]
 
 
-def parse_variables(packets: Sequence[str], *, loses_letters: bool = False) -> list[ConsoleCommand]:
-    """The answer to ``cvarlist``, packet by packet."""
+def parse_variables(
+    packets: Sequence[str], *, loses_letters: bool = False, line: re.Pattern[str] = VARIABLE
+) -> list[ConsoleCommand]:
+    """The answer to ``cvarlist``, packet by packet. ``line`` has the groups ``name`` and, where the
+    engine marks cheats, ``flags``."""
     blocks = [packet.split("\n") for packet in packets]
     if loses_letters:
         # Leave out the line that is cut in two: the end of a packet and the start of the next.
@@ -118,12 +121,13 @@ def parse_variables(packets: Sequence[str], *, loses_letters: bool = False) -> l
             block[index > 0 : len(block) - (index < len(blocks) - 1)]
             for index, block in enumerate(blocks)
         ]
-        lines = [line for block in blocks for line in block]
+        lines = [text for block in blocks for text in block]
     else:
         lines = "".join(packets).split("\n")
-    matches = (VARIABLE.match(line) for line in lines)
+    matches = (line.match(text) for text in lines)
+    flagged = "flags" in line.groupindex
     return [
-        described(match["name"], TEXTS, variable=True, cheat="C" in match["flags"])
+        described(match["name"], TEXTS, variable=True, cheat=flagged and "C" in match["flags"])
         for match in matches
         if match
     ]

@@ -41,6 +41,8 @@ text):
 | UT3 | WebAdmin with `bHttpAuth=true` | TCP WebAdmin port |
 | Quake III Arena, Call of Duty (1, UO, 2, 4, WaW) | `rconpassword` (CoD 2, CoD4 and WaW: `rcon_password`) in the server's config, without spaces or quotes | UDP game port (27960, 28960) |
 | Return to Castle Wolfenstein, Enemy Territory, ET: Legacy, Soldier of Fortune II, Medal of Honor: Allied Assault | `rconpassword` in the server's config, without spaces or quotes; LinuxGSM's configs for Enemy Territory and ET: Legacy have no such line | UDP game port (27960; 20100 for Soldier of Fortune II, 12203 for Medal of Honor) |
+| Quake II, QuakeWorld, Warfork, Xonotic | `rcon_password` in the server's config, without spaces or quotes; QuakeWorld also needs a right clock | UDP game port (27910, 27500, 44400, 26000) |
+| Quake Live | `+set zmq_rcon_enable 1 +set zmq_rcon_password …` in the **start parameters** (in the config alone the console is off, or open to everybody) | TCP `zmq_rcon_port` (28960) and UDP game port (27960) |
 | ElDewrito | `Server.RconPassword` in `dewrito_prefs.cfg` (not in `server.json`) | TCP RCON port (11776) and status port (11775) |
 | TOXIKK | LAN mode (`?bIsLanMatch=true` in the start line), `AdminPassword` in `UDKGame.ini`; custom maps in the map vote (`UDKMapList.ini`) | UDP game port (7777) and UDP 14001, from the same network segment |
 
@@ -60,6 +62,8 @@ the scan sends:
 | UT3, TOXIKK | UDP broadcast from and to 14001 |
 | Quake III Arena, Call of Duty (1, UO, 2, 4, WaW) | UDP broadcast to 27960–27963 and 28960–28963 |
 | Return to Castle Wolfenstein, Enemy Territory, ET: Legacy, Soldier of Fortune II, Medal of Honor: Allied Assault | UDP broadcast to 27960–27963, 20100–20103 and 12203–12206 |
+| Quake II, QuakeWorld | UDP broadcast to 27910–27913; 27500–27503 and 28501–28504 |
+| Warfork, Xonotic, Quake Live | UDP broadcast to 44400–44403; 26000–26003; 27960–27963, then the Steam query |
 | ElDewrito | UDP broadcast to 11774, then HTTP to the status port (11775) |
 
 A firewall on the game servers has to let these in; on the LANPilot host the answers are

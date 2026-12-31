@@ -47,6 +47,7 @@ from lanpilot.core.adapters import (
     RotationStorage,
     ServerStatus,
     ServerUnreachableError,
+    UnsupportedError,
     answer_lines,
 )
 from lanpilot.core.transports.quake3 import (
@@ -60,7 +61,7 @@ from lanpilot.core.transports.quake3 import (
     strip_colors,
     without_direction,
 )
-from lanpilot.games.quake3.commands import parse_commands, parse_variables, reported_total
+from lanpilot.games.quake3.commands import VARIABLE, parse_commands, parse_variables, reported_total
 from lanpilot.i18n import M
 
 # Map names as they occur in practice ("q3dm17", "pro-q3dm6", "mp_crash_snow", Medal of Honor's
@@ -83,8 +84,8 @@ MAX_MESSAGE_LENGTH = 64
 LETTER_LOSS_PATTERNS = ("g_*", "scr_*", "sv_*")
 MISSING_MAP = "Can't find map"
 # A cvar as the console prints it: "name" is:"value^7" default:"..." (Quake 3, CoD 1) or
-# "name" is: "value^7" default: "..." (CoD4X).
-CVAR_VALUE = re.compile(r'"(?P<name>[A-Za-z0-9_]{1,64})" is: ?"(?P<value>[^"]*)"')
+# "name" is: "value^7" default: "..." (CoD4X); the older and newer engines leave out the colon.
+CVAR_VALUE = re.compile(r'"(?P<name>[A-Za-z0-9_]{1,64})" is:? ?"(?P<value>[^"]*)"')
 
 # What LANPilot puts into "nextmap", which the game runs when the match is over.
 NEXT_MAP = re.compile(
@@ -291,15 +292,21 @@ class Quake3FamilyAdapter(GameAdapter):
         }
     )
     connection_schema: ClassVar[type[ConnectionSettings]] = Quake3Connection
-    #: g_gametype value -> display name. The first one is used when the status names none.
+    rcon_class: ClassVar[type[Quake3Rcon]] = Quake3Rcon
+    #: g_gametype value -> display name; empty for a game that has no game types. The first one is
+    #: used when the status names none.
     game_types: ClassVar[Mapping[str, str]]
     #: Restarts: the console command, or None for "load the current map again".
     soft_restart: ClassVar[str | None] = "map_restart"
     hard_restart: ClassVar[str | None] = None
     #: The command that lists the variables.
     variable_list: ClassVar[str] = "cvarlist"
+    #: What one of its lines looks like.
+    variable_line: ClassVar[re.Pattern[str]] = VARIABLE
     #: Whether an answer in several packets lacks a letter at every border between them.
     loses_letters: ClassVar[bool] = False
+    #: What a player is named by in commands.
+    player_number: ClassVar[re.Pattern[str]] = SLOT
     #: Whether the kick command takes a reason after the slot (CoD4X).
     kick_takes_reason: ClassVar[bool] = False
     #: The password flag when getstatus names none: CoD4X sends "pswrd" only when it is 1.
@@ -332,7 +339,7 @@ class Quake3FamilyAdapter(GameAdapter):
     def _rcon(self) -> Quake3Rcon:
         # Created on first use: an unusable password must not keep the status from working.
         if self._rcon_client is None:
-            self._rcon_client = Quake3Rcon(
+            self._rcon_client = self.rcon_class(
                 self._host,
                 self._port,
                 self._password,
@@ -365,7 +372,9 @@ class Quake3FamilyAdapter(GameAdapter):
         return await get_status(self._host, self._port, seconds, direction_byte=self.direction_byte)
 
     async def query(self) -> ServerStatus:
-        status = await self._status()
+        return self._server_status(await self._status())
+
+    def _server_status(self, status: StatusResponse) -> ServerStatus:
         info = status.info
         map_name = info.get("mapname", "")
         code = info.get("g_gametype", "")
@@ -397,6 +406,8 @@ class Quake3FamilyAdapter(GameAdapter):
 
     async def list_maps(self) -> Sequence[MapRef]:
         names = (await self._reported_maps())[:MAX_MAPS]
+        if not self.game_types:
+            return [MapRef(name) for name in names]
         return [
             MapRef(name, None, label, {GAME_TYPE_KEY: code})
             for code, label in self.game_types.items()
@@ -414,16 +425,20 @@ class Quake3FamilyAdapter(GameAdapter):
         previous = (await self._running()).get("g_gametype", "")
         # Latched: takes effect with the map command that follows. Also set when it is the
         # running one, which clears a value someone else left pending (not on CoD4X).
-        await self._execute(f"g_gametype {code}")
+        await self._choose_game_type(code)
         try:
             await self._load(target.key)
         except CommandRejectedError:
             if code != previous.lower() and GAME_TYPE_CODE.fullmatch(previous):
                 # Not left for the next restart. CoD4X keeps it pending nonetheless.
-                await self._execute(f"g_gametype {previous}")
+                await self._choose_game_type(previous)
             raise
         # The map command loads the level before it answers, so the status is current.
         self._check_game_type((await self._running()).get("g_gametype", ""), code, target.key)
+
+    async def _choose_game_type(self, code: str) -> None:
+        """Set the game type for the map that is loaded next."""
+        await self._execute(f"g_gametype {code}")
 
     def _check_game_type(self, running: str, code: str, key: str) -> None:
         """A map made without that game type falls back to another one (United Offensive's
@@ -447,6 +462,8 @@ class Quake3FamilyAdapter(GameAdapter):
             raise CommandRejectedError(M("The server does not have the map {key}.", key=name))
 
     async def restart(self, mode: RestartMode) -> None:
+        if mode is RestartMode.SOFT and Capability.RESTART_SOFT not in self.capabilities:
+            raise UnsupportedError(M("{game} cannot restart", game=self.name))
         command = self.soft_restart if mode is RestartMode.SOFT else self.hard_restart
         if command is not None:
             await self._execute(command, loads_level=True)
@@ -480,7 +497,7 @@ class Quake3FamilyAdapter(GameAdapter):
     async def _still_there(self, player: Player) -> StatusEntry:
         """The status row of ``player``. Slots are reused when players leave, so the name
         must still match before a slot number goes into a command."""
-        if not SLOT.fullmatch(player.id):
+        if not self.player_number.fullmatch(player.id):
             raise CommandRejectedError(M("This player cannot be named in a command."))
         entries = [entry for entry in await self._entries() if entry.slot == player.id]
         if len(entries) > 1:
@@ -503,6 +520,10 @@ class Quake3FamilyAdapter(GameAdapter):
 
     # --- limits and chat ---------------------------------------------------------------
 
+    def _fields(self, code: str) -> dict[str, LimitField]:
+        known = not self.game_types or code in self.game_types
+        return self._limit_fields(code) if known else {}
+
     def _limit_fields(self, code: str) -> dict[str, LimitField]:
         """The cvars behind the limits of a game type, and how they are shown."""
         raise NotImplementedError
@@ -518,7 +539,7 @@ class Quake3FamilyAdapter(GameAdapter):
     async def read_limits(self) -> Limits:
         info = await self._running()
         code = info.get("g_gametype", "").lower()
-        fields = self._limit_fields(code) if code in self.game_types else {}
+        fields = self._fields(code)
         values: dict[str, int | None] = {}
         for cvar, text in (await self._limit_values(fields, info)).items():
             number = re.fullmatch(r"([0-9]{1,6})(?:\.0*)?", (text or "").strip())
@@ -527,8 +548,7 @@ class Quake3FamilyAdapter(GameAdapter):
         return Limits(name, tuple(fields.values()), values)
 
     async def set_limits(self, values: Mapping[str, int]) -> None:
-        code = (await self._running()).get("g_gametype", "").lower()
-        fields = self._limit_fields(code) if code in self.game_types else {}
+        fields = self._fields((await self._running()).get("g_gametype", "").lower())
         cvars = {field.key: cvar for cvar, field in fields.items()}
         if not values.keys() <= cvars.keys():
             raise CommandRejectedError(M("These limits cannot be sent to the server."))
@@ -580,7 +600,9 @@ class Quake3FamilyAdapter(GameAdapter):
         for pattern in self.variable_patterns or patterns:
             packets = await self._rcon().execute_packets(f"{self.variable_list} {pattern}".strip())
             total = max(total, reported_total(packets))
-            for item in parse_variables(packets, loses_letters=self.loses_letters):
+            for item in parse_variables(
+                packets, loses_letters=self.loses_letters, line=self.variable_line
+            ):
                 found.setdefault(item.name.lower(), item)
         variables = sum(item.variable for item in found.values())
         partial = self.loses_letters or bool(self.variable_patterns)

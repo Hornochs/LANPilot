@@ -6,7 +6,7 @@ as done, and [architecture.md](architecture.md) describes any structural change 
 
 ## Current status
 
-_Last updated: 2026-12-30_
+_Last updated: 2026-12-31_
 
 | Phase | State |
 |---|---|
@@ -150,6 +150,10 @@ Return to Castle Wolfenstein, Wolfenstein: Enemy Territory, ET: Legacy, Soldier 
 Assault (7.12) followed on the same day: every map in every game type LANPilot offers for it, the map rotation at the
 end of a match, kicks and bans of connections that were still "connecting", and Omni-bot on ET: Legacy
 ([games/quake3.md](games/quake3.md)).
+
+Quake II, QuakeWorld, Quake Live, Warfork and Xonotic (7.12) followed on the same day: every map once, the map rotation at
+the end of a match on the three that have one, bots on Quake Live, Warfork and Xonotic, and on Quake II two real clients
+without a screen that were kicked and banned ([games/quake.md](games/quake.md)).
 
 **In progress:** 7.12, the games LinuxGSM can install. Release 1.0.1 (with 7.1, 7.4, 7.5 and ElDewrito of 7.2), prepared on its own branch; releases are
 published by the maintainer.

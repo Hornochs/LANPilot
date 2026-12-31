@@ -32,6 +32,11 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   Honor: Allied Assault: status, map change with game types, restart, limits, players, kick, message, console and LAN
   scan; map rotation on all but Soldier of Fortune II, ban on all but Medal of Honor, bots (Omni-bot) on ET: Legacy.
   Tried on real servers without players; see [docs/games/quake3.md](docs/games/quake3.md).
+- Quake II, QuakeWorld (MVDSV with KTX), Quake Live, Warfork and Xonotic: status, map change, restart, limits, players,
+  kick, message, console and LAN scan; game types on all but Quake II, map rotation on Quake II, Warfork and Xonotic, bots
+  on Quake Live, Warfork and Xonotic, ban on all but Quake Live. The passwords of QuakeWorld and Xonotic do not
+  travel over the network. Quake Live's console is reached by ZeroMQ, without a new dependency. Tried on real servers, on
+  Quake II with players; see [docs/games/quake.md](docs/games/quake.md).
 - [docs/protocols/](docs/protocols/README.md): what the servers send, for other projects.
 
 ### Changed

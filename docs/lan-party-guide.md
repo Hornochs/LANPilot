@@ -47,11 +47,15 @@ text):
 | ARK: Survival Evolved | `RCONEnabled=True`, `RCONPort` and `ServerAdminPassword` in `GameUserSettings.ini` | TCP RCON port (27020) and UDP query port (27015) |
 | Avorion | `rconPassword`, `rconPort` and `rconIp=0.0.0.0` in the galaxy's `server.ini`, while the server is stopped | TCP RCON port (27015) and UDP query port (27003) |
 | Conan Exiles | `RconEnabled=1`, `RconPassword` and `RconPort` under `[RconPlugin]` in `Game.ini` | TCP RCON port (25575) and UDP query port (27015) |
+| HumanitZ | `RCONEnabled=true`, `RConPort` and `RCONPass` in `GameServerSettings.ini` | TCP RCON port (8888) |
 | Insurgency: Sandstorm | `-Rcon -RconPassword=… -RconListenPort=27015` | TCP RCON port (27015) and UDP query port (27131) |
+| MORDHAU | `RconPassword` and `RconPort` in `Game.ini`, while the server is stopped | TCP RCON port and UDP query port (27015) |
 | Operation: Harsh Doorstop | `-EnableRCON -RCONPort=7779 -RCONPassword=…` | TCP RCON port (7779) and UDP query port (27005) |
 | Palworld | `AdminPassword`, `RESTAPIEnabled=True` in `PalWorldSettings.ini` | TCP REST API port (8212) |
 | Project Zomboid | `RCONPort` and `RCONPassword` in the server's `.ini` | TCP RCON port (27015) and UDP game port (16261) |
 | Rust | `+rcon.web 1 +rcon.port 28016 +rcon.password …` | TCP RCON port (28016) and UDP query port (28017) |
+| Soulmask | `-rconpsw=… -rconport=19000 -rconaddr=0.0.0.0`, and LANPilot's address as `IP=…` under `[Server.SafeIP]` in `Engine.ini` | TCP RCON port (19000) and UDP query port (27015) |
+| Squad, Squad 44 | `Port` and `Password` in `ServerConfig/Rcon.cfg` | TCP RCON port (21114); Squad 44 also UDP query port (10037) |
 | ElDewrito | `Server.RconPassword` in `dewrito_prefs.cfg` (not in `server.json`) | TCP RCON port (11776) and status port (11775) |
 | TOXIKK | LAN mode (`?bIsLanMatch=true` in the start line), `AdminPassword` in `UDKGame.ini`; custom maps in the map vote (`UDKMapList.ini`) | UDP game port (7777) and UDP 14001, from the same network segment |
 
@@ -74,11 +78,12 @@ the scan sends:
 | Quake II, QuakeWorld | UDP broadcast to 27910–27913; 27500–27503 and 28501–28504 |
 | Warfork, Xonotic, Quake Live | UDP broadcast to 44400–44403; 26000–26003; 27960–27963, then the Steam query |
 | Minecraft: Java Edition | UDP broadcast to 25565–25569, then the query |
-| ARK, Conan Exiles | UDP broadcast to 27015 |
+| ARK, Conan Exiles, MORDHAU, Soulmask | UDP broadcast to 27015 |
 | Avorion | UDP broadcast to 27003 |
 | Insurgency: Sandstorm, Operation: Harsh Doorstop | UDP broadcast to 27131; 27005 |
 | Project Zomboid | UDP broadcast to 16261 |
 | Rust | UDP broadcast to 28015–28017 |
+| Squad 44 | UDP broadcast to 10037 |
 | ElDewrito | UDP broadcast to 11774, then HTTP to the status port (11775) |
 
 A firewall on the game servers has to let these in; on the LANPilot host the answers are

@@ -1,26 +1,31 @@
-# Unreal Engine 4: Insurgency: Sandstorm, Operation: Harsh Doorstop
+# Unreal Engine 4 and 5: Insurgency: Sandstorm, Operation: Harsh Doorstop, MORDHAU, Squad, Squad 44
 
 | Game | Adapter | State |
 |---|---|---|
 | Insurgency: Sandstorm | `sandstorm` | implemented, verified against a real server without players |
 | Operation: Harsh Doorstop | `harshdoorstop` | implemented, verified against a real server with bots |
+| MORDHAU | `mordhau` | implemented, verified against a real server with bots |
+| Squad | `squad` | implemented, verified against a real server without players |
+| Squad 44 (Post Scriptum) | `squad44` | implemented; the map change could not be tried, it needs a player |
 
-Measured on 2026-12-31 on Linux: Sandstorm 1.1.0.0 (build 374269), Harsh Doorstop 1.0.0.0 (build 91). Bytes and examples:
+Measured on 2026-12-31 on Linux: Sandstorm 1.1.0.0 (build 374269), Harsh Doorstop 1.0.0.0 (build 91), MORDHAU Release 26 (revision 25635), Squad
+10.7.1, Squad 44 2.6.1. Bytes and examples:
 [../protocols/unreal4.md](../protocols/unreal4.md).
 
 **Not tried: everything that needs a person on the server.** Kick was tried on bots (Harsh Doorstop), ban and the message to
-everyone only as commands. How Sandstorm lists people comes from the documentation of another tool.
+everyone only as commands. How Sandstorm lists people comes from the documentation of another tool, how MORDHAU, Squad
+and Squad 44 do it from the servers' programs.
 
 ## What they have in common
 
-- **Status** from the Steam query (UDP), without a password. Which scenario runs, or which map by its name for commands, only the
+- **Status** from the Steam query (UDP), without a password; not on Squad, which has none. Which scenario runs, or which map by its name for commands, only the
   console tells. If the console does not answer, LANPilot shows the rest and tries again after a minute.
-- **A map change takes 5 to 20 seconds** on a slow machine, in which the servers refuse or ignore another one. LANPilot then says that
-  the server is loading a map.
+- **A map change takes 5 to 20 seconds** on a slow machine, in which the servers refuse or ignore another one. On Sandstorm and Harsh
+  Doorstop LANPilot then says that the server is loading a map.
 - **Everything that begins with `quit` or `exit` ends the server**, `quit_x` too (Sandstorm, measured). LANPilot refuses such lines
-  in the console.
+  in the console, as well as MORDHAU's `shutdown` and Squad's `AdminKillServer`.
 - The password travels in clear text, and RCON has full power over the server.
-- No map rotation and no limits: both games follow files on the server (`MapCycle.txt`, `MapCycle.cfg`), which RCON does not show.
+- No limits, and no map rotation on Sandstorm and Harsh Doorstop: both follow files on the server (`MapCycle.txt`, `MapCycle.cfg`), which RCON does not show.
 
 ## Insurgency: Sandstorm
 
@@ -67,6 +72,64 @@ Start parameters: `-EnableRCON -RCONPort=7779 -RCONPassword=<password>`, and `-Q
 - The server crashed once in about 60 map changes, on a machine with little memory left.
 - **LAN scan:** the Steam query as a broadcast to UDP 27005. The test server was found.
 
+## MORDHAU
+
+`Mordhau/Saved/Config/LinuxServer/Game.ini`, **while the server is stopped** (it writes the file again when it ends), under
+`[/Script/Mordhau.MordhauGameSession]`:
+
+```
+RconPassword=<password>
+RconPort=27016
+```
+
+- **Status:** the Steam query on UDP 27015 (`-QueryPort`) answers only with `bAdvertiseServerViaSteam=True`. Without it LANPilot reads everything over RCON
+  and does not know the highest number of players. The query begins up to a minute after the start.
+- **Maps are files with the game type in front**: `TDM_Grad`, `FFA_Grad`. LANPilot has a table of 151 that come with the server; each was loaded once.
+  Others show up when they stand in the rotation.
+- **Console and Steam query tell titles only**, some of them in German ("Berggipfel" for Mountain Peak), also with `-culture=en` and on an English
+  system. LANPilot knows those and the titles of maps it has loaded itself. Without the file's name it cannot restart the map and says so.
+- **Bots** leave with every map change; LANPilot sends as many again. Their skill cannot be set.
+- **Map rotation:** the list `MapRotation=` in Game.ini, which LANPilot changes for good (the server saves it when it ends). **The order does not count:** at the
+  end of a match the server offers some maps of the list for a vote, or takes one of them itself. Measured with bots only.
+- **Kick and ban** by the PlayFab id, with a reason. A ban is for good; lift it with `unban <id>` in the console, `banlist` shows them.
+- **A map change takes 4 to 20 seconds**, 30 on a busy machine, in which RCON is silent. A map the server does not have blocks it for four.
+- The server talks to PlayFab, a service for games, also with `bAdvertiseServerViaSteam=False`. Give it a `ServerPassword`.
+- **LAN scan:** the Steam query as a broadcast to UDP 27015. The test server was found that way, with `bAdvertiseServerViaSteam=True`.
+
+## Squad
+
+`SquadGame/ServerConfig/Rcon.cfg`, then restart the server:
+
+```
+Port=21114
+Password=<password>
+```
+
+- **Squad has no status query any more.** Its query port is open, but the server never reads it, with and without `ShouldAdvertise` and LAN mode. LANPilot uses RCON
+  alone, and the LAN scan does not find the server.
+- **Maps are layers**: a level, a game type and a version. LANPilot reads them from the server, mods included. Layers for the makers' tests ("Automation") are hidden.
+- **Map change** with `AdminChangeLayer`; the server picks the factions. For chosen ones use the console: `AdminChangeLayer Sumari_AAS_v1 USA RGF`.
+- **Map rotation:** LANPilot names the next layer (`AdminSetNextLayer`) after every map change. **Restarting the match makes the server forget it.** A match on the empty server never
+  ended, so that the server follows it could not be seen. `MapRotationMode` in Server.cfg decides what the server does by itself.
+- **Kick and ban** by the number the player has at that moment, with a reason. A ban is for good; it goes into `Bans.cfg`.
+- **Message** with `AdminBroadcast`: a text on everybody's screen, not in the chat.
+- **At most five connections** (`MaxConnections`); a new one closes the oldest.
+- **Bots:** `AdminSetSeedTargetPlayerCount` is meant to fill up seed layers. On the empty server none came; it is left to the console.
+- `IsLANMatch=true` and `ShouldAdvertise=false` in Server.cfg are for LAN parties. The server still talks to Epic's and its makers' services over HTTPS.
+
+## Squad 44
+
+Formerly Post Scriptum. `PostScriptum/ServerConfig/Rcon.cfg` as on Squad.
+
+- **Status:** the Steam query on UDP 10037 (`-QueryPort`), not with `IsLANMatch=true`; LANPilot then reads map and players over RCON, but neither the name nor the
+  highest number of players. The query calls every server open, so LANPilot shows nothing about a password.
+- **An empty server does not change the map.** `AdminChangeMap` ends the match, and a match that nobody plays cannot end: the map only becomes the next one, and
+  LANPilot says so. With players it should change; that could not be tried.
+- **The server cannot list its maps.** LANPilot offers 144 names; each was checked with `AdminSetNextMap`, which refuses unknown ones, but not loaded.
+  Of the names in the server's own `MapRotation.cfg`, 160 are unknown to it, most of them "Offensive 01" and the like: they are called "Offensive Random 01" now.
+- **Map rotation, kick, ban, message, connections** as on Squad. There is no command to take the next map back.
+- **LAN scan:** the Steam query as a broadcast to UDP 10037. The test server was found without LAN mode.
+
 ## Simulators
 
-`lanpilot.testing.unreal4` has `SandstormSimulator` and `HarshDoorstopSimulator`.
+`lanpilot.testing.unreal4` has `SandstormSimulator`, `HarshDoorstopSimulator`, `MordhauSimulator`, `SquadSimulator` and `Squad44Simulator`.

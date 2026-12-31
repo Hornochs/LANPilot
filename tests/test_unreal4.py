@@ -1,8 +1,12 @@
-"""Insurgency: Sandstorm and Operation: Harsh Doorstop (docs/games/unreal4.md)."""
+"""Insurgency: Sandstorm, Operation: Harsh Doorstop, MORDHAU, Squad and Squad 44.
+
+The games' own tests are in test_unreal4_squad.py (docs/games/unreal4.md).
+"""
 
 from __future__ import annotations
 
 from ipaddress import IPv4Network
+from typing import Any
 
 import pytest
 from pydantic import SecretStr
@@ -12,6 +16,7 @@ from lanpilot.core.adapters import (
     BotMode,
     BotSettings,
     CommandRejectedError,
+    GameAdapter,
     MapRef,
     Player,
     ProtocolError,
@@ -21,38 +26,71 @@ from lanpilot.core.adapters import (
 from lanpilot.core.adapters.registry import load_registry
 from lanpilot.core.commands import clean_commands
 from lanpilot.games.unreal4 import harshdoorstop, sandstorm
-from lanpilot.games.unreal4.common import UnrealAdapter
+from lanpilot.games.unreal4.common import UnrealConnection
 from lanpilot.games.unreal4.harshdoorstop import HarshDoorstopAdapter, HarshDoorstopConnection
+from lanpilot.games.unreal4.mordhau import MordhauAdapter, MordhauConnection
 from lanpilot.games.unreal4.sandstorm import SandstormAdapter, SandstormConnection
+from lanpilot.games.unreal4.squad import (
+    Squad44Adapter,
+    Squad44Connection,
+    SquadAdapter,
+    SquadConnection,
+)
 from lanpilot.testing.contract import check_adapter
-from lanpilot.testing.unreal4 import HarshDoorstopSimulator, SandstormSimulator
+from lanpilot.testing.unreal4 import (
+    HarshDoorstopSimulator,
+    MordhauSimulator,
+    SandstormSimulator,
+    Squad44Simulator,
+    SquadSimulator,
+)
 
 HERE = [IPv4Network("127.0.0.1/32")]
 PASSWORD = "secret-word"
 PLAYERS = {"Anna": "76561197960265729", "Bernd | B": "76561197960265730"}
-Simulator = SandstormSimulator | HarshDoorstopSimulator
-GAMES = ("sandstorm", "harshdoorstop")
+Simulator = (
+    SandstormSimulator
+    | HarshDoorstopSimulator
+    | MordhauSimulator
+    | SquadSimulator
+    | Squad44Simulator
+)
+GAMES = ("sandstorm", "harshdoorstop", "mordhau", "squad", "squad44")
+# Squad has no Steam query; the first two have maps that load.
+QUERY_GAMES = ("sandstorm", "harshdoorstop", "mordhau", "squad44")
+LOADING_GAMES = ("sandstorm", "harshdoorstop")
+ADAPTERS = (SandstormAdapter, HarshDoorstopAdapter, MordhauAdapter, SquadAdapter, Squad44Adapter)
 
 
-def make(game: str) -> Simulator:
-    if game == "sandstorm":
-        return SandstormSimulator(password=PASSWORD, players=PLAYERS)
-    return HarshDoorstopSimulator(password=PASSWORD, players=PLAYERS)
+def make(game: str) -> Any:
+    sims: dict[str, type[Simulator]] = {
+        "sandstorm": SandstormSimulator,
+        "harshdoorstop": HarshDoorstopSimulator,
+        "mordhau": MordhauSimulator,
+        "squad": SquadSimulator,
+        "squad44": Squad44Simulator,
+    }
+    return sims[game](password=PASSWORD, players=PLAYERS)
 
 
-def adapter(server: Simulator, password: str = PASSWORD) -> UnrealAdapter:
-    kind: type[SandstormConnection | HarshDoorstopConnection] = HarshDoorstopConnection
-    if isinstance(server, SandstormSimulator):
-        kind = SandstormConnection
+def adapter(server: Simulator, password: str = PASSWORD) -> Any:
+    """The adapter of a simulator; ``Any``, since the tests use what the games have of their own."""
+    secret = SecretStr(password)
+    if isinstance(server, SquadSimulator):
+        return SquadAdapter(
+            SquadConnection(host="127.0.0.1", port=server.rcon_port, rcon_password=secret)
+        )
+    kinds: dict[type, tuple[type[GameAdapter], type[UnrealConnection]]] = {
+        SandstormSimulator: (SandstormAdapter, SandstormConnection),
+        HarshDoorstopSimulator: (HarshDoorstopAdapter, HarshDoorstopConnection),
+        MordhauSimulator: (MordhauAdapter, MordhauConnection),
+        Squad44Simulator: (Squad44Adapter, Squad44Connection),
+    }
+    game, kind = kinds[type(server)]
     settings = kind(
-        host="127.0.0.1",
-        port=server.port,
-        rcon_port=server.rcon_port,
-        rcon_password=SecretStr(password),
+        host="127.0.0.1", port=server.port, rcon_port=server.rcon_port, rcon_password=secret
     )
-    if isinstance(server, SandstormSimulator):
-        return SandstormAdapter(settings)
-    return HarshDoorstopAdapter(settings)
+    return game(settings)
 
 
 @pytest.fixture(autouse=True)
@@ -78,7 +116,7 @@ async def test_the_contract(game: str) -> None:
 
 def test_they_are_registered() -> None:
     registry = load_registry()
-    for item in (SandstormAdapter, HarshDoorstopAdapter):
+    for item in ADAPTERS:
         assert registry.get(item.id) is item
 
 
@@ -91,7 +129,7 @@ async def test_players_kick_and_ban(game: str) -> None:
         await client.kick(anna, 'too "loud"\nquit')
         assert server.kicked == {"Anna": "too loud quit"}
         await client.ban(bernd)
-        assert server.banned == {"Bernd | B": ""}
+        assert list(server.banned) == ["Bernd | B"]
         with pytest.raises(CommandRejectedError, match="Anna"):
             await client.kick(anna)
         with pytest.raises(CommandRejectedError):
@@ -99,7 +137,7 @@ async def test_players_kick_and_ban(game: str) -> None:
         await client.close()
 
 
-@pytest.mark.parametrize("game", GAMES)
+@pytest.mark.parametrize("game", QUERY_GAMES)
 async def test_status_works_without_the_password(game: str) -> None:
     async with make(game) as server:
         client = adapter(server, "wrong")
@@ -109,6 +147,17 @@ async def test_status_works_without_the_password(game: str) -> None:
             assert status.map is not None
         with pytest.raises(AuthenticationError):
             await client.list_maps()
+        await client.close()
+        assert server.bad_passwords == 1
+
+
+@pytest.mark.parametrize("game", GAMES)
+async def test_a_wrong_password_is_sent_only_once(game: str) -> None:
+    async with make(game) as server:
+        client = adapter(server, "wrong")
+        for _ in range(3):
+            with pytest.raises(AuthenticationError):
+                await client.list_players()
         await client.close()
         assert server.bad_passwords == 1
 
@@ -124,8 +173,16 @@ async def test_a_server_that_is_off(game: str) -> None:
     await client.close()
 
 
-@pytest.mark.parametrize("game", GAMES)
-@pytest.mark.parametrize("line", ["quit", " EXIT", "quit_x", "exit now"])
+@pytest.mark.parametrize(
+    ("game", "line"),
+    [
+        *((game, line) for game in GAMES for line in ("quit", " EXIT", "exit now")),
+        *((game, "quit_x") for game in LOADING_GAMES),
+        ("mordhau", "shutdown"),
+        ("squad", "AdminKillServer 1"),
+        ("squad44", " adminkillserver"),
+    ],
+)
 async def test_the_console_does_not_end_the_server(game: str, line: str) -> None:
     async with make(game) as server:
         client = adapter(server)
@@ -135,7 +192,7 @@ async def test_the_console_does_not_end_the_server(game: str, line: str) -> None
         assert server.commands == []
 
 
-@pytest.mark.parametrize("game", GAMES)
+@pytest.mark.parametrize("game", LOADING_GAMES)
 async def test_a_map_change_waits_for_the_one_before(game: str) -> None:
     async with make(game) as server:
         client = adapter(server)
@@ -317,7 +374,7 @@ def test_a_name_cannot_pretend_to_be_the_status() -> None:
 # --- LAN scan -------------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("game", GAMES)
+@pytest.mark.parametrize("game", QUERY_GAMES)
 async def test_the_scan_finds_it(game: str, monkeypatch: pytest.MonkeyPatch) -> None:
     async with make(game) as server:
         client = adapter(server)

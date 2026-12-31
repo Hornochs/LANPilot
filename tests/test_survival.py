@@ -1,7 +1,8 @@
-"""ARK, Avorion, Conan Exiles, Project Zomboid, Palworld and Rust (docs/games/survival.md)."""
+"""The games with one world per server (docs/games/survival.md)."""
 
 from __future__ import annotations
 
+import asyncio
 import struct
 from ipaddress import IPv4Network
 
@@ -20,26 +21,30 @@ from lanpilot.core.adapters import (
 )
 from lanpilot.core.adapters.registry import load_registry
 from lanpilot.core.commands import clean_commands
-from lanpilot.core.transports import avorion, webrcon
-from lanpilot.core.transports.source_rcon import SourceRcon
+from lanpilot.core.transports import a2s, avorion, webrcon
+from lanpilot.core.transports.source_rcon import AUTH, EXECCOMMAND, SourceRcon, encode
 from lanpilot.core.transports.webrcon import NoAnswerError, WebRcon
 from lanpilot.games.common import clean_reason
-from lanpilot.games.survival import ark, common, conan, rust, zomboid
+from lanpilot.games.survival import ark, common, conan, rust, soulmask, zomboid
 from lanpilot.games.survival.ark import ArkAdapter, ArkConnection, in_ascii
 from lanpilot.games.survival.avorion import AvorionAdapter, AvorionConnection
 from lanpilot.games.survival.common import number
 from lanpilot.games.survival.conan import ConanAdapter, ConanConnection
+from lanpilot.games.survival.humanitz import HumanitzAdapter, HumanitzConnection, parse_info
 from lanpilot.games.survival.palworld import PalworldAdapter, PalworldConnection
 from lanpilot.games.survival.rust import RustAdapter, RustConnection, parse_commands
+from lanpilot.games.survival.soulmask import SoulmaskAdapter, SoulmaskConnection
 from lanpilot.games.survival.zomboid import ZomboidAdapter, ZomboidConnection
 from lanpilot.testing.contract import check_adapter
 from lanpilot.testing.survival import (
     ArkSimulator,
     AvorionSimulator,
     ConanSimulator,
+    HumanitzSimulator,
     PalworldSimulator,
     RconSimulator,
     RustSimulator,
+    SoulmaskSimulator,
     ZomboidSimulator,
 )
 
@@ -50,9 +55,11 @@ Simulator = (
     ArkSimulator
     | AvorionSimulator
     | ConanSimulator
+    | HumanitzSimulator
     | ZomboidSimulator
     | PalworldSimulator
     | RustSimulator
+    | SoulmaskSimulator
 )
 
 
@@ -64,9 +71,20 @@ def adapter(server: Simulator, password: str = PASSWORD, *, restarts: bool = Fal
                 host=host, port=server.rcon_port, admin_password=secret, restarts_itself=restarts
             )
         )
+    if isinstance(server, HumanitzSimulator):
+        return HumanitzAdapter(
+            HumanitzConnection(
+                host=host, port=server.rcon_port, rcon_password=secret, restarts_itself=restarts
+            )
+        )
     adapter_class: type[GameAdapter]
     connection: type[
-        ArkConnection | AvorionConnection | ConanConnection | ZomboidConnection | RustConnection
+        ArkConnection
+        | AvorionConnection
+        | ConanConnection
+        | SoulmaskConnection
+        | ZomboidConnection
+        | RustConnection
     ]
     if isinstance(server, ArkSimulator):
         adapter_class, connection = ArkAdapter, ArkConnection
@@ -74,6 +92,8 @@ def adapter(server: Simulator, password: str = PASSWORD, *, restarts: bool = Fal
         adapter_class, connection = AvorionAdapter, AvorionConnection
     elif isinstance(server, ConanSimulator):
         adapter_class, connection = ConanAdapter, ConanConnection
+    elif isinstance(server, SoulmaskSimulator):
+        adapter_class, connection = SoulmaskAdapter, SoulmaskConnection
     elif isinstance(server, ZomboidSimulator):
         adapter_class, connection = ZomboidAdapter, ZomboidConnection
     else:
@@ -97,6 +117,10 @@ def make(game: str) -> Simulator:
     if game == "conan":
         people = {"Anna": ("anna#1", "A1B2"), "Bernd B": ("bb#22", "C3D4")}
         return ConanSimulator(password=PASSWORD, players=people)
+    if game == "humanitz":
+        return HumanitzSimulator(password=PASSWORD, players={"Anna": ANNA, "Bernd B": BERND})
+    if game == "soulmask":
+        return SoulmaskSimulator(password=PASSWORD, players={"Anna": ANNA, "Bernd B": BERND})
     if game == "zomboid":
         return ZomboidSimulator(password=PASSWORD, players=("Anna", "Bernd B"))
     if game == "palworld":
@@ -105,8 +129,9 @@ def make(game: str) -> Simulator:
     return RustSimulator(password=PASSWORD, players={"Anna": ANNA, "Bernd B": BERND})
 
 
-GAMES = ("ark", "avorion", "conan", "palworld", "rust", "zomboid")
-CONSOLES = ("ark", "avorion", "conan", "rust", "zomboid")
+GAMES = ("ark", "avorion", "conan", "humanitz", "palworld", "rust", "soulmask", "zomboid")
+KICKING = ("ark", "avorion", "conan", "humanitz", "palworld", "rust", "zomboid")
+CONSOLES = ("ark", "avorion", "conan", "rust", "soulmask", "zomboid")
 
 
 # --- all of them ------------------------------------------------------------------------------
@@ -127,14 +152,16 @@ def test_they_are_registered() -> None:
         ArkAdapter,
         AvorionAdapter,
         ConanAdapter,
+        HumanitzAdapter,
         PalworldAdapter,
         RustAdapter,
+        SoulmaskAdapter,
         ZomboidAdapter,
     ):
         assert registry.get(item.id) is item
 
 
-@pytest.mark.parametrize("game", GAMES)
+@pytest.mark.parametrize("game", KICKING)
 async def test_players_kick_and_ban(game: str) -> None:
     async with make(game) as server:
         client = adapter(server)
@@ -207,7 +234,7 @@ async def test_the_console_replaces_a_query_without_an_answer(
         client = adapter(server)
         status = await client.query()
         assert status.players == 2
-        assert status.max_players == (0 if game in ("ark", "avorion", "conan") else 10)
+        assert status.max_players == (0 if game in ("ark", "avorion", "conan", "soulmask") else 10)
         assert isinstance(client, common.ConsoleAdapter)
         # The query is left alone for a while, but not when the server is gone altogether.
         monkeypatch.setattr(client, "_status_by_query", None)
@@ -230,12 +257,20 @@ async def test_the_console_replaces_a_query_without_an_answer(
         ("avorion", '"/stop"'),
         ("conan", "shutdown"),
         ("conan", " RESTART"),
+        ("humanitz", "shutdown"),
+        ("humanitz", " RestartNow"),
+        ("humanitz", "restart 5"),
+        ("humanitz", "QUICKRESTART"),
         ("rust", "quit"),
         ("rust", "Global.Quit"),
         ("rust", "restart 5"),
         ("zomboid", "quit"),
         ("zomboid", " QUIT now"),
         ("zomboid", "quit;x"),
+        ("soulmask", "SaveAndExit 1"),
+        ("soulmask", "  CLOSE"),
+        ("soulmask", "Exit"),
+        ("soulmask", " sHuTdOwN now"),
     ],
 )
 async def test_the_console_does_not_end_the_server(game: str, line: str) -> None:
@@ -699,6 +734,161 @@ async def test_rust_takes_only_steam_ids(name: str) -> None:
         assert server.commands == []
 
 
+# --- Soulmask ------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("tag", "protected"), [(True, True), (False, False), (None, None)], ids=["1", "0", "missing"]
+)
+async def test_soulmask_status(tag: bool | None, protected: bool | None) -> None:
+    async with SoulmaskSimulator(password=PASSWORD, players={"Anna": ANNA}, join_password=tag) as s:
+        status = await adapter(s).query()
+        info = await a2s.query_info("127.0.0.1", s.port, 1.0)
+    assert (status.name, status.players, status.max_players) == ("My Soulmask", 1, 10)
+    assert status.password_protected is protected
+    assert (info.folder, info.game, info.password) == ("Soulmask", "Soulmask", False)
+
+
+async def read_packet(reader: asyncio.StreamReader) -> tuple[int, int, str]:
+    (size,) = struct.unpack("<i", await reader.readexactly(4))
+    data = await reader.readexactly(size)
+    packet_id, packet_type = struct.unpack_from("<ii", data)
+    return packet_id, packet_type, data[8:-2].decode()
+
+
+async def test_soulmask_framing() -> None:
+    async with make("soulmask") as server:
+        reader, writer = await asyncio.open_connection("127.0.0.1", server.rcon_port)
+        writer.write(encode(7, AUTH, PASSWORD))
+        assert await read_packet(reader) == (7, 2, "")  # nothing before it
+        writer.write(encode(8, EXECCOMMAND, "LP"))
+        packet_id, packet_type, body = await read_packet(reader)
+        assert (packet_id, packet_type) == (8, 0) and body.startswith("|")
+        writer.write(encode(9, EXECCOMMAND, "lp") + encode(10, EXECCOMMAND, "lp"))
+        assert (await read_packet(reader))[:2] == (9, 0)
+        with pytest.raises(TimeoutError):  # the second is not answered
+            await asyncio.wait_for(read_packet(reader), 0.2)
+        writer.write(encode(11, EXECCOMMAND, ""))
+        assert await reader.read() == b""  # an empty command ends the connection
+        writer.close()
+        reader, writer = await asyncio.open_connection("127.0.0.1", server.rcon_port)
+        writer.write(encode(1, AUTH, "wrong"))
+        assert await read_packet(reader) == (-1, 2, "The password not correct.")
+        writer.close()
+
+
+async def test_soulmask_players_and_names_with_bars() -> None:
+    people = {"A | B": ANNA, "Bernd B": BERND}
+    async with SoulmaskSimulator(password=PASSWORD, players=people) as server:
+        client = adapter(server)
+        first, second = await client.list_players()
+        assert (first.id, first.name, second.id, second.name) == (ANNA, "A | B", BERND, "Bernd B")
+        assert not first.can_kick and first.can_ban
+        server.players.clear()
+        assert await client.list_players() == []
+        await client.close()
+
+
+async def test_soulmask_joins_the_pages_of_a_long_list() -> None:
+    people = {f"Player {number}": f"7656119796026{number:04d}" for number in range(40)}
+    async with SoulmaskSimulator(password=PASSWORD, players=people, page_size=500) as server:
+        client = adapter(server)
+        found = await client.list_players()
+        assert [item.id for item in found] == list(people.values())
+        pages = len(server.commands) - 2
+        assert pages > 3
+        assert server.commands == ["List_OnlinePlayers", *map(str, range(2, pages + 2)), "q"]
+        await client.close()
+
+
+async def test_soulmask_commands_across_pages() -> None:
+    async with SoulmaskSimulator(password=PASSWORD, page_size=300) as server:
+        client = adapter(server)
+        found = (await client.list_commands()).commands
+        assert server.commands[0] == "ShowHelp" and server.commands[-1] == "q"
+        await client.close()
+    names = [item.name for item in found]
+    assert names == [
+        "ShowHelp",
+        "List_OnlinePlayers",
+        "SayToSystemChannel",
+        "Update_ServerPermissionList",
+        "List_ServerPermissionList",
+        "ServerFPS",
+        "SaveWorld",
+    ]
+    assert found[0].description == "View Help."
+
+
+async def test_soulmask_ban_and_messages() -> None:
+    async with make("soulmask") as server:
+        client = adapter(server)
+        await client.ban(Player(id=ANNA, name="Anna"), "reason")
+        assert server.commands == [f"Update_ServerPermissionList 1 1 {ANNA}"]
+        assert server.banned == {ANNA: ""}
+        assert ANNA in await client.console("LSP")
+        for name in ("1 2", "1,2", "", "a;b"):
+            with pytest.raises(CommandRejectedError):
+                await client.ban(Player(id=name, name="x"))
+        assert len(server.commands) == 2
+        await client.say("hello there")
+        assert server.messages == ["hello there"]
+        await client.close()
+
+
+@pytest.mark.parametrize("answer", ["", "junk", "x Not Found!", "| Account | PlayerName |"])
+def test_soulmask_lists_that_cannot_be_read(answer: str) -> None:
+    with pytest.raises(ProtocolError):
+        soulmask.parse_players(answer)
+
+
+async def test_soulmask_unreadable_list(monkeypatch: pytest.MonkeyPatch) -> None:
+    async with make("soulmask") as server:
+        assert isinstance(server, SoulmaskSimulator)
+        monkeypatch.setattr(server, "run", lambda command: "lp Not Found!")
+        client = adapter(server)
+        with pytest.raises(ProtocolError):
+            await client.list_players()
+        await client.close()
+
+
+async def test_soulmask_console_allows_the_rest() -> None:
+    async with make("soulmask") as server:
+        client = adapter(server)
+        assert await client.console(" cc ") == "cc Not Found!"
+        assert await client.console("closer") == "closer Not Found!"
+        assert await client.console("fps") == "ServerFPS: 30.0"
+        assert server.commands == ["cc", "closer", "fps"]
+        await client.close()
+
+
+async def test_soulmask_restart_saves_by_ending() -> None:
+    async with make("soulmask") as server:
+        client = adapter(server, restarts=True)
+        await client.restart(RestartMode.HARD)
+        assert server.commands == ["List_OnlinePlayers", "SaveAndExit 1"]
+        assert server.stops == 1
+        await client.close()
+
+
+async def test_soulmask_does_not_answer_a_blocked_address() -> None:
+    async with SoulmaskSimulator(password=PASSWORD, blocked=True) as server:
+        client = adapter(server)
+        assert (await client.query()).players == 0  # the Steam query is not blocked
+        with pytest.raises(ServerUnreachableError):
+            await client.list_players()
+        await client.close()
+
+
+async def test_soulmask_scan(monkeypatch: pytest.MonkeyPatch) -> None:
+    async with make("soulmask") as one, ArkSimulator() as other:
+        monkeypatch.setattr(soulmask, "QUERY_PORT", one.port)
+        found = await SoulmaskAdapter.discover(HERE, 0.2)
+        monkeypatch.setattr(soulmask, "QUERY_PORT", other.port)  # another game's folder
+        assert await SoulmaskAdapter.discover(HERE, 0.2) == []
+    assert found == [DiscoveredServer("soulmask", "127.0.0.1", one.port, "My Soulmask")]
+
+
 # --- LAN scan by the Steam query -------------------------------------------------------------
 
 
@@ -715,3 +905,71 @@ async def test_scan(monkeypatch: pytest.MonkeyPatch) -> None:
     assert zomboid_found == [
         DiscoveredServer("zomboid", "127.0.0.1", two.port, "My Zomboid Server")
     ]
+
+
+# --- HumanitZ -------------------------------------------------------------------------------
+
+
+async def test_humanitz_status() -> None:
+    async with HumanitzSimulator(password=PASSWORD, players={"Anna": ANNA}) as server:
+        client = adapter(server)
+        status = await client.query()
+        assert (status.name, status.players, status.max_players) == ("My HumanitZ", 1, 0)
+        assert status.load == {"FPS": 60.0}
+        assert status.details == {"Season": "Autumn", "Time in the game": "8:05"}
+        await client.console("weather rain")
+        assert (await client.query()).details["Weather"] == "Rain"
+        server.players.clear()
+        assert list(await client.list_players()) == []
+        await client.close()
+
+
+async def test_humanitz_does_not_believe_in_two_ids() -> None:
+    players = {"Eve (1) Lv:9 Clan: DPassed:1": ANNA, "Bernd (B)": BERND}
+    async with HumanitzSimulator(password=PASSWORD, players=players) as server:
+        server.clans["Bernd (B)"] = "The Clan: of two"
+        client = adapter(server)
+        eve, bernd = await client.list_players()
+        assert not eve.can_kick and not eve.can_ban
+        assert (bernd.id, bernd.name, bernd.can_ban) == (BERND, "Bernd (B)", True)
+        await client.close()
+
+
+async def test_humanitz_commands_without_an_answer(monkeypatch: pytest.MonkeyPatch) -> None:
+    async with make("humanitz") as server:
+        client = adapter(server)
+        assert isinstance(client, HumanitzAdapter)
+        assert isinstance(client._console, SourceRcon)
+        monkeypatch.setattr(client._console, "_timeout", 0.1)
+        with pytest.raises(CommandRejectedError, match="does not know"):
+            await client.console("dance")
+        await server.stop()
+        with pytest.raises(ServerUnreachableError):
+            await client.console("dance")
+        await client.close()
+
+
+async def test_humanitz_saves_the_world_and_keeps_markup_out() -> None:
+    async with make("humanitz") as server:
+        client = adapter(server, restarts=True)
+        await client.say("<b>hello</>")
+        assert server.messages == ["(b)hello(/)"]
+        await client.restart(RestartMode.HARD)
+        assert server.commands[-2:] == ["save", "shutdown"]
+        with pytest.raises(CommandRejectedError):
+            await client.kick(Player(id="1 2", name="Nobody"))
+        await client.close()
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        "",
+        "Name: x",
+        "Name: x (Uptime: 1 minutes)\r\nmany connected.",
+        "Name: x (Uptime: 1 minutes)\r\n1 connected.\r\nPlayers:\r\nAnna",
+    ],
+)
+def test_humanitz_answers_that_cannot_be_read(answer: str) -> None:
+    with pytest.raises(ProtocolError):
+        parse_info(answer)

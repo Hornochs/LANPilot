@@ -166,6 +166,9 @@ restart included ([games/survival.md](games/survival.md)). Avorion's LAN query, 
 ARK: Survival Evolved, Conan Exiles, Insurgency: Sandstorm and Operation: Harsh Doorstop (7.12) followed on the same day, the restart of
 the first two included ([games/survival.md](games/survival.md), [games/unreal4.md](games/unreal4.md)).
 
+MORDHAU, Squad, Squad 44, HumanitZ and Soulmask (7.12) followed on the same day. Squad 44 does not change the map while nobody is on it, so
+that is the one thing left untested besides everything that needs players.
+
 **In progress:** 7.12, the games LinuxGSM can install. Release 1.0.1 (with 7.1, 7.4, 7.5 and ElDewrito of 7.2), prepared on its own branch; releases are
 published by the maintainer.
 
@@ -368,7 +371,7 @@ Player management should be checked with real players at the next LAN party (see
   Military Conflict: Vietnam, Pirates, Vikings and Knights II, SourceForts Classic, Zombie Master: Reborn and BrainBread 2;
   Return to Castle Wolfenstein, Enemy Territory, ET: Legacy, Soldier of Fortune II, Medal of Honor: Allied Assault, Quake II,
   QuakeWorld, Quake Live, Warfork, Xonotic; Minecraft: Java Edition; Avorion, Palworld, Project Zomboid, Rust; ARK: Survival Evolved,
-  Conan Exiles, Insurgency: Sandstorm, Operation: Harsh Doorstop.
+  Conan Exiles, Insurgency: Sandstorm, Operation: Harsh Doorstop; MORDHAU, Squad, Squad 44, HumanitZ, Soulmask.
 
 ### Phase 8 – Hardening and 1.0
 

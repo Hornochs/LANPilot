@@ -1,19 +1,22 @@
-# Insurgency: Sandstorm, Operation: Harsh Doorstop
+# Insurgency: Sandstorm, Operation: Harsh Doorstop, MORDHAU, Squad, Squad 44
 
-Measured on 2026-12-31 on Linux: Sandstorm 1.1.0.0 (build 374269), Harsh Doorstop 1.0.0.0 (build 91). **No people were on the servers**; Harsh
-Doorstop was tried with bots.
+Measured on 2026-12-31 on Linux: Sandstorm 1.1.0.0 (build 374269), Harsh Doorstop 1.0.0.0 (build 91), MORDHAU Release 26 (revision 25635), Squad
+10.7.1, Squad 44 2.6.1. **No people were on the servers**; Harsh Doorstop and MORDHAU were tried with bots.
 
 | Game | Status without a password | Remote control |
 |---|---|---|
 | Insurgency: Sandstorm | A2S, UDP 27131 (`-QueryPort`) | Source RCON, TCP 27015 (`-RconListenPort`) |
 | Operation: Harsh Doorstop | A2S, UDP 27005 (`-QueryPort`) | Source RCON, TCP 7779 (`-RCONPort`, needs `-EnableRCON`) |
+| MORDHAU | A2S, UDP 27015 (`-QueryPort`), only with `bAdvertiseServerViaSteam=True` | Source RCON, TCP, no default (`RconPort` in Game.ini) |
+| Squad | none any more | Source RCON, TCP 21114 (`Rcon.cfg`) |
+| Squad 44 | A2S, UDP 10037 (`-QueryPort`), not with `IsLANMatch=true` | Source RCON, TCP 21114 (`Rcon.cfg`) |
 
 RCON is Valve's: `size, id, type` as int32, a body and two zero bytes. Passwords travel in clear text.
 
 ## Search in the LAN
 
-A2S_INFO as a broadcast to the query port works for both. Tell them by the folder: `sandstorm`, `Harsh Doorstop`. The app id in the answer is 0;
-the long one at the end is 581320 and 736590. opengsq reads both with `Source`.
+A2S_INFO as a broadcast to the query port works for all with a query. Tell them by the folder: `sandstorm`, `Harsh Doorstop`, `mordhau`, `postscriptum`
+(Squad 44). The app id in the answer is 0; the long one at the end is 581320, 736590, 629760 and 736220. opengsq reads them with `Source`.
 
 ## Insurgency: Sandstorm
 
@@ -116,8 +119,101 @@ Id #	Player Name                                Unique Net Id
 - Between two maps the map is `Untitled_2` or the state `EnteringMap`; a `servertravel` is then ignored without a word.
 - The answer with players has no line with the highest number of players.
 
+## MORDHAU
+
+### Status
+
+A2S_INFO with a challenge, up to a minute after the start. The map is its **title**, not the name commands take, and some titles are German on any system;
+the game type's title stands in the tags behind `N:`. The flag for a password is right. A2S_RULES had no answer.
+
+```
+< FF FF FF FF 49 11 "LANPilot test" 00 "Hochland" 00 "mordhau" 00 "Mordhau" 00 00 00 00 10 00 64 6C 01 01
+  "702625635" 00 B1 … "C:1035,B:0,N:Duel" 00 …
+```
+
+### RCON
+
+- The login is answered with one packet of type 2, id -1 for a wrong password.
+- **One packet at a time.** Two that arrive together, or one in two pieces, close the connection. Every answer is one packet with the command's id.
+- An empty or unknown command answers `Unknown command "x"\n`.
+- The server can also push events (`listen chat`, `listen login`, …); not tried.
+
+| Command | Answer |
+|---|---|
+| `info` | `HostName: …\nServerName: LANPilot test\nVersion: Release 26, Revision 25635, …\nGameMode: Team Deathmatch\nMap: Camp\n`: the same titles |
+| `playerlist` | `There are currently no players present`, `There are 3 bots.`, and for people `<PlayFab id>, <name>, <ping> ms, team <n>` (read in the program) |
+| `changelevel <file>` | `Successfully changed level` after 4 to 20 seconds, `Failed to change level` after 4. Bots are gone afterwards |
+| `maplist` | `0: FFA_Camp\n1: TDM_Camp`, or `No entries found in map rotation.` |
+| `addmap <file> <place> <true or false>` | `Added X to map rotation at index 0.`, with `true` also `Config: Added …`. With `false` the change is gone after the next map. Any name is taken |
+| `removemap <file> <true or false>` | `Removed all entries of X from map rotation (1 removed)` |
+| `addbots <n>`, `removebots <n>` | `There are now 3 bots.` |
+| `kick <id> <reason>` | `Invalid PlayFab ID` for somebody who is not there |
+| `ban <id> <minutes> <reason>` | `Ban processed successfully`, also for strangers; 0 minutes are forever. `unban <id>`: `Unban request processed successfully` |
+| `banlist` | `0123456789ABCDEF, 0`, or `No banned players found in ban list` |
+| `say <text>` | `Processed say command successfully for 0 clients` |
+| `getmatchduration` | `There are 1200 seconds remaining.` |
+| `stats` | `MinTickRate: 55\nMaxTickRate: 60\nAvgTickRate: 60\n…` |
+
+## Squad and Squad 44
+
+### Status
+
+Squad 10 opens its query port and never reads it: the questions pile up in the socket's queue. LAN mode, `ShouldAdvertise` and a password make no difference.
+opengsq's `Source` therefore gets no answer; only RCON tells something.
+
+Squad 44 answers A2S_INFO with a challenge. The map is the name commands take. **The flag for a password is 0 with one set**; A2S_RULES has `Password_b` right:
+
+```
+< FF FF FF FF 49 11 "LANPilot test" 00 "Veghel Offensive Random 01" 00 "postscriptum" 00 "postscriptum" 00 00 00 00 10 00 64 6C 00 00
+  "dev" 00 B1 … "BUILDID:0,…,GameMode_s:Offensive,GameVersion_s:v2.6.1.566911" 00 …
+```
+
+### RCON
+
+- The login is answered with an empty packet of type 0 and one of type 2. **A wrong password closes the connection without a byte.**
+- Answers come in the order of the commands, in packets of up to 4090 bytes, cut after a line. **Unknown commands get no answer.**
+- An empty packet of type 0 or 2 is answered with two empty ones, **and behind the second stand seven bytes that belong to no packet**:
+  `00 00 00 01 00 00 00`. Skip them, or use a short command (`ShowNextMap`) as the end marker instead. Other types close the connection.
+- **On Squad an error of an admin command arrives twice**, the second time as a packet of type 1 with id 0. Chat and events are said to
+  arrive the same way ([SquadJS](https://github.com/Team-Silver-Sphere/SquadJS), facts only).
+- At most five connections (`MaxConnections`); a new one closes the oldest.
+- While a map loads the console waits, 10 to 15 seconds on a slow machine.
+
+| Command | Answer |
+|---|---|
+| `ListCommands 1` | `AdminKickById <PlayerId> <KickReason> (Kicks a player with Id from the server)` per line |
+| `ListPlayers` | see below |
+| `AdminKickById <n> <reason>`, `AdminBanById <n> "0" <reason>` | `ERROR: Unable to find player with id (99)`; success was not seen. `"0"` is forever, `1d` a day |
+| `AdminBroadcast <text>` | `Message broadcasted <text>`; a double quote at the end is lost |
+| `AdminRestartMatch` | `Game restarted`; loads the map again and forgets the next one |
+| `AdminEndMatch` | `Match ended`; nothing happened on an empty server |
+| Squad: `ShowServerInfo` | JSON with `ServerName_s`, `MaxPlayers`, `PlayerCount_I` (a text), `Password_b`, `MapName_s`, which lags behind after a map change |
+| Squad: `ShowCurrentMap` | `Current level is Al Basrah, layer is AlBasrah_AAS_v1, factions USMC MEI` |
+| Squad: `ShowNextMap` | `Next map is not defined` or `Next level is Fallujah, layer is Fallujah_AAS_v1, factions USMC MEI` |
+| Squad: `ListLayers` | `List of available layers :\nOskilRiver_Skirmish_v1\n…`, 230 layers |
+| Squad: `AdminChangeLayer <layer> [factions]`, `AdminSetNextLayer …`, `AdminClearNextLayer` | `Change layer to X`, `Set next layer to X`, an empty packet; `ERROR: Unable to change layer : layer Not Found : X` |
+| Squad 44: `ShowNextMap` | `Current map is Veghel Offensive Random 01, Next map is ` and the next one, if set; `/Game/Maps/TransitionMap` between two maps |
+| Squad 44: `AdminChangeMap <map>`, `AdminSetNextMap <map>` | `Changed map to X`, `Set next map to X`; `ERROR: Unable to find a map using provided mapname X` |
+
+`AdminChangeMap` on Squad 44 makes the map the next one and ends the match. On an empty server the match does not end, and the map stays.
+
+**Player list.** The headings are measured, the rows were read in the programs:
+
+```
+----- Active Players -----
+ID: 0 | Online IDs: EOS: 0002… steam: 7656… | Name: Anna | Team ID: 1 | Party ID: … | Squad ID: … | Is Leader: … | Role: … | Vehicle: …
+----- Recently Disconnected Players [Max of 15] -----
+ID: 1 | Online IDs: … | Since Disconnect: 01m.02s | Name: Bernd
+```
+
+Squad 44 has empty lines in between, and `ID: 0 | SteamID: 7656… | Name: Anna`, perhaps with more behind it.
+
 ## What left the network
 
 Recorded for seven minutes each. Harsh Doorstop: one connection to Steam (TCP 27020); with
 `?bIsLanMatch=1` only a few to TCP 80 at the start. Sandstorm: Steam (TCP 27024), several connections to
 HTTPS and to TCP 11701 and 11704, and STUN (UDP 3478) from a port of its own.
+
+MORDHAU with `bAdvertiseServerViaSteam=False`: HTTPS to Microsoft's addresses (PlayFab, by the program's texts), and single packets to
+UDP 16000 of about ten machines, probably to measure the ping. Squad with
+`IsLANMatch=true`: Epic's service and others over HTTPS, all the five minutes. Squad 44 with `IsLANMatch=true`: its makers' file server (TCP 80 and 443) and Epic's service.

@@ -1,6 +1,6 @@
-# ARK, Avorion, Conan Exiles, Project Zomboid, Palworld, Rust
+# ARK, Avorion, Conan Exiles, Project Zomboid, Palworld, Rust, HumanitZ, Soulmask
 
-Measured on 2026-12-31 on Linux: ARK 361.7, Avorion 2.6, Conan Exiles (Enhanced, Unreal Engine 5), Project Zomboid 42.23.0, Palworld 1.1.1 (`v1.1.1.106792`), Rust 2638. **No
+Measured on 2026-12-31 on Linux: ARK 361.7, Avorion 2.6, Conan Exiles (Enhanced, Unreal Engine 5), Project Zomboid 42.23.0, Palworld 1.1.1 (`v1.1.1.106792`), Rust 2638, HumanitZ (build 50), Soulmask 1.1.15. **No
 players were on the servers**, because all these games need an account that owns them. What a list with players looks like was
 read in the servers' programs or in the maker's documentation, and says so.
 
@@ -12,6 +12,8 @@ read in the servers' programs or in the maker's documentation, and says so.
 | Project Zomboid | A2S on the game port, UDP 16261 | Source RCON, TCP 27015 (`RCONPort`) |
 | Palworld | – | REST API, TCP 8212 (`RESTAPIPort`); Source RCON, TCP 25575, deprecated |
 | Rust | A2S on its own port, UDP 28017 (`server.queryport`) | WebRcon (WebSocket), TCP 28016 (`rcon.port`) |
+| HumanitZ | none (Epic's service) | Source RCON, TCP 8888 (`RConPort`), with ids of its own |
+| Soulmask | A2S, UDP 27015 (`-QueryPort`) | Source RCON, TCP 19000 (`-rconport`), only for listed addresses |
 
 All passwords travel in clear text.
 
@@ -252,3 +254,104 @@ JSON over a WebSocket; the password is the path.
 | `say <text>` | empty; everything behind the space is the text, quotes and semicolons included |
 | `find .` | all variables and commands, 290 KB. **Every variable with its value, secrets for other services included** |
 | `quit` | none; the server throws everybody out, saves and ends. `restart <seconds> "<reason>"` counts down first |
+
+## HumanitZ
+
+### Status
+
+None. The server opens its query port (`-queryport`) but answered neither A2S_INFO, A2S_RULES nor a broadcast. It registers with Epic Online Services.
+opengsq has nothing for it.
+
+### RCON
+
+- The login is answered with an empty packet of type 0 and one of type 2, both with the login's id. **A wrong password is told by the type**, not by the id;
+  then the connection closes:
+
+  ```
+  < id 1, type  0, "None"
+  < id 1, type -1, "None"
+  ```
+
+- **Answers do not have the command's id** but 0, those to `save` and `fetchchat` 1. The type is 0, one packet each.
+- **One packet at a time.** What arrives together with a command is lost, so no end marker works. A command in two pieces gets no answer.
+- **Unknown commands get no answer**, an empty one neither. Upper and lower case do not matter.
+
+| Command | Answer |
+|---|---|
+| `info` | see below |
+| `Players` | `No players connected`, else the lines of `info` |
+| `kick <id>` | `Player not found!`; `Player kicked!` (read in the program) |
+| `ban <id>`, `unban <id>` | `Player banned! (Not connected)`, `Player unbanned!`, for anything |
+| `fetchbanned` | `Empty!` |
+| `admin <text>` | `Message sent!` |
+| `sendadminmsgto <id> <text>` | `Target Player not found!` |
+| `season winter`, `weather rain`, `settime 1200` | `Season updated!`, `Weather updated!`, `Time set to 1200.0` |
+| `save` | `Game saved!` |
+| `shutdown` | `Shutdown executed`; the server ends, without saving |
+| `RestartNow` | `Restart requested!`; without players nothing happened |
+
+```
+> info
+< Name: LANPilot test (Uptime: 1 minutes)\r\n0 connected.\r\nSeason: Autumn\r\nWeather: Select Preset\r\nTime: 8:22\r\n
+  AI: Zombies=0  Human=0 Animal=0\r\nFPS: 60\r\nPlayers:\r\nNo players connected
+```
+
+`Weather` is `Select Preset` until somebody sets one. A player's line was put together from the server's blueprint, not seen:
+
+```
+\r\n<name> (<id>) Lv:<level> Clan:<clan> DPassed:<days>
+```
+
+Recorded for seven minutes: HTTPS to Epic's service and to the maker, no UDP.
+
+## Soulmask
+
+### Status
+
+A2S_INFO, also as a broadcast. The folder and the title are `Soulmask`, the long app id at the end is 2646460. **The flag for a password is 0 with one
+set**; the tags have it right (`PSW_s:1`):
+
+```
+< FF FF FF FF 49 11 "LANPilot test" 00 "Level01_Main" 00 "Soulmask" 00 "Soulmask" 00 00 00 00 0A 00 64 6C 00 01 "1.0.0.0" 00
+  B1 … ",PSW_s:1,CGM_i:0,GREENGAME_s:0,B64_s:…" 00 …
+```
+
+A2S_RULES has more: `NO_s` (version), `pvp_i`, `PSW_s`, `AD_s` with the server's public address. opengsq reads it with `Source`.
+
+### RCON
+
+- **The address of the client has to be listed** under `[Server.SafeIP]` in Engine.ini. Others are connected and closed without a byte.
+- The login is answered with one packet of type 2; a wrong password with id -1 and `The password not correct.`.
+- **One command at a time**: of two packets that arrive together only the first is sure to be answered. An empty command closes the connection.
+- Every answer is one packet with the command's id. Unknown: `nosuchcmd Not Found!`. Wrong arguments may give two packets (an error text and an empty one).
+- **Answers longer than about 4000 bytes come in pages.** The connection then waits for a page number, `n` or `q`:
+
+  ```
+  \r\n\r\n=========QUERY INTERACTIVE MODE========\r\n|  PAGE:   1 of 6                     |\r\n|  Enter any number to goto that page.|\r\n
+  |  Enter n to show next page.         |\r\n|  Enter q to exit interactive mode.  |\r\n=======================================
+  ```
+
+  A number answers with that page, `q` with `Query exited.`, and any other command is run.
+
+| Command (short form) | Answer |
+|---|---|
+| `ShowHelp` (`help`) | three pages: `   4: SaveWorld\r\n\tAlia: sav\r\n\tDESC: …\r\n\tExample: …` |
+| `List_OnlinePlayers` (`lp`) | see below |
+| `List_AllPlayers` (`lap`) | the same with guild, level, time online, birthday |
+| `SayToSystemChannel <text>` (`say`) | `send to all online players. Done.` |
+| `Update_ServerPermissionList <list> <1 or 0> <accounts>` (`usp`) | `done.`; lists: 0 may join, 1 may not, 2 and 3 the same for addresses, 4 muted |
+| `List_ServerPermissionList` (`lsp`) | all five lists with their state |
+| `ServerFPS` (`fps`) | `Average FPS: 29.65\r\nPerformance level: Normal…` |
+| `SaveWorld 1` (`sav`) | saves at once |
+| `SaveAndExit <seconds>` (`close`, `exit`, `shutdown`) | `World is closing (110)...`; `StopCloseServer` (`cc`) takes it back |
+
+```
+> List_OnlinePlayers
+< |              Account |                       PlayerName |                    PawnID |                       Position |
+```
+
+That is the heading, measured without players. The rows have the same columns, one per line (read in the program).
+
+The same commands work in a console on TCP 18888 (`-EchoPort`), only from the machine itself.
+
+Recorded for seven minutes: Steam's servers (TCP 27018–27024) and HTTPS.

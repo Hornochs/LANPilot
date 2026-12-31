@@ -40,6 +40,12 @@ The protocol, as measured against CS2, CS:GO and CS:Source (see docs/games/count
 * **Conan Exiles gives every answer the id of the packet before**: 0 for the login, the login's id
   for the first command. ``previous_id=True`` expects that, and implies ``single_packet_answers``.
   Facts: docs/protocols/survival.md.
+* **HumanitZ gives its answers the id 0, some of them 1**, reads one packet at a time and answers a
+  wrong password with the packet type -1. ``ignores_ids=True`` takes the next packet for the
+  answer, and implies ``single_packet_answers``.
+  Commands it does not know get no answer. Facts: docs/protocols/survival.md.
+* **Squad and Squad 44 close the connection on a wrong password** without a word.
+  ``closes_when_refused=True`` expects that. Facts: docs/protocols/unreal4.md.
 
 The connection is kept open between commands and opened again after a minute of idleness,
 so a connection the server dropped silently is never relied on. **CS:GO closes RCON
@@ -67,6 +73,7 @@ from lanpilot.i18n import M
 
 AUTH = 3
 AUTH_RESPONSE = 2
+REFUSED_RESPONSE = -1  # HumanitZ: the type tells a wrong password, not the id
 EXECCOMMAND = 2
 RESPONSE_VALUE = 0
 UNKNOWN_REQUEST = 100  # no server knows it; Minecraft says so, which marks the end of an answer
@@ -119,6 +126,8 @@ class SourceRcon:
         mirrored_marker: bool = False,
         marker_command: str = "",
         previous_id: bool = False,
+        ignores_ids: bool = False,
+        closes_when_refused: bool = False,
     ) -> None:
         if not password or "\x00" in password:
             # Checked here rather than by the server: the body is a null-terminated string.
@@ -132,7 +141,9 @@ class SourceRcon:
         self._password = password
         self._timeout = timeout_seconds
         self._quiet = quiet_seconds
-        self._single_packet = single_packet_answers or previous_id
+        self._single_packet = single_packet_answers or previous_id or ignores_ids
+        self._ignores_ids = ignores_ids
+        self._closes_when_refused = closes_when_refused
         self._previous_id = previous_id
         self._last_sent = 0  # the id of the last packet on this connection
         self._avoid_tls_byte = avoid_tls_byte
@@ -196,10 +207,16 @@ class SourceRcon:
         self._writer.write(self._encode(auth_id, AUTH, self._password))
         auth_id = self._answer_id(auth_id)
         for _ in range(MAX_AUTH_PACKETS):
-            packet_id, packet_type, _body = await self._read_packet(self._timeout)
-            if packet_type != AUTH_RESPONSE:
+            try:
+                packet_id, packet_type, _body = await self._read_packet(self._timeout)
+            except (OSError, asyncio.IncompleteReadError) as exc:
+                if not self._closes_when_refused or isinstance(exc, TimeoutError):
+                    raise
+                self._refused = True
+                raise AuthenticationError(M("The server refused the RCON password.")) from exc
+            if packet_type not in (AUTH_RESPONSE, REFUSED_RESPONSE):
                 continue  # older servers send an empty RESPONSE_VALUE first
-            if packet_id == -1:
+            if -1 in (packet_id, packet_type):
                 self._refused = True
                 raise AuthenticationError(M("The server refused the RCON password."))
             if packet_id == auth_id:
@@ -322,6 +339,8 @@ class SourceRcon:
         for _ in range(MAX_PACKETS):
             packet_id, packet_type, body = await self._read_packet(self._timeout)
             self._answered = True
+            if self._ignores_ids:
+                command_id = packet_id  # a late answer closes the connection, so none is left over
             if packet_id == command_id and (packet_type == RESPONSE_VALUE or self._previous_id):
                 return body.decode("utf-8", errors="replace")
             # left over from an earlier exchange

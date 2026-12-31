@@ -50,6 +50,12 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Insurgency: Sandstorm and Operation: Harsh Doorstop: status, map change, restart, players, kick, ban, message, console and
   LAN scan; game types on Sandstorm, bots on Harsh Doorstop. Tried on real servers without players; see
   [docs/games/unreal4.md](docs/games/unreal4.md).
+- MORDHAU, Squad and Squad 44 (Post Scriptum): status, map and game type change, restart, the next maps, players, kick, ban,
+  message and console, bots on MORDHAU, LAN scan on MORDHAU and Squad 44. Tried on real servers without players; see
+  [docs/games/unreal4.md](docs/games/unreal4.md).
+- HumanitZ and Soulmask: status, players, kick (HumanitZ), ban, message, console and a restart for servers that are started
+  again automatically, LAN scan on Soulmask. Tried on real servers without players; see
+  [docs/games/survival.md](docs/games/survival.md).
 - [docs/protocols/](docs/protocols/README.md): what the servers send, for other projects.
 
 ### Changed

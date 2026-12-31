@@ -1,4 +1,4 @@
-"""Simulators of the servers of ARK, Avorion, Conan Exiles, Project Zomboid, Palworld and Rust.
+"""Simulators of the servers of the games in ``lanpilot.games.survival``.
 
 They behave like the measured servers (docs/games/survival.md, docs/protocols/survival.md):
 
@@ -7,8 +7,13 @@ They behave like the measured servers (docs/games/survival.md, docs/protocols/su
 * ``AvorionSimulator``: the status query of the game's LAN browser (UDP) and RCON.
 * ``ConanSimulator``: the Steam query without a folder, and RCON whose answers carry the id of the
   packet before. With ``tired`` it refuses commands and logins.
+* ``HumanitzSimulator``: RCON whose answers carry the id 0 or 1, and none for an unknown command. A
+  wrong password gets the packet type -1.
 * ``ZomboidSimulator``: the Steam query (UDP, off with ``steam=False``) and RCON, which answers in
   packets of 4086 bytes and sends nothing for an empty answer.
+* ``SoulmaskSimulator``: the Steam query (join password only in its tags) and RCON, which answers
+  at most one packet per command, in pages of about 4 KB, and not at all to an address that is not
+  on its list (``blocked=True``).
 * ``PalworldSimulator``: the REST API.
 * ``RustSimulator``: the Steam query and WebRcon. It hangs up on a wrong password without an HTTP
   answer, does not answer unknown commands, and mixes its log into everything.
@@ -47,14 +52,23 @@ A2S_QUERY = b"\xff\xff\xff\xffTSource Engine Query\x00"
 
 
 def a2s_info(
-    name: str, map_name: str, folder: str, players: int, most: int, version: str, tags: str
+    name: str,
+    map_name: str,
+    folder: str,
+    players: int,
+    most: int,
+    version: str,
+    tags: str,
+    *,
+    private: bool = True,
 ) -> bytes:
     texts = b"".join(text.encode() + b"\x00" for text in (name, map_name, folder, folder.title()))
     return (
         b"\xff\xff\xff\xffI\x11"
         + texts
         + struct.pack("<HBBB", 0, players, most, 0)
-        + b"dl\x01\x01"
+        + b"dl"
+        + bytes((private, 1))
         + version.encode()
         + b"\x00\x20"
         + tags.encode()
@@ -139,6 +153,10 @@ class _Simulator(ABC):
 # --- RCON: Avorion and Project Zomboid ------------------------------------------------------
 
 
+class NoAnswer(Exception):  # noqa: N818 - not an error
+    """Raised by ``RconSimulator.run`` for a command that gets no packet at all."""
+
+
 class RconSimulator(_Simulator):
     #: The body of the second packet that answers an end marker.
     mirror_body = b""
@@ -150,15 +168,34 @@ class RconSimulator(_Simulator):
     one_at_a_time = False
     #: Whether an answer carries the id of the packet before, and type 2.
     previous_id = False
+    #: Whether a wrong password is told by the type -1.
+    refused_type = False
     #: Whether the server has had enough commands for now.
     tired = False
+    #: Whether the login is answered by an empty RESPONSE_VALUE packet first.
+    login_first = True
+    #: Whether an empty command ends the connection.
+    empty_closes = False
+    #: Whether the connection is accepted and closed without a byte.
+    blocked = False
+    #: Whether a second packet that arrives together with the first ends the connection.
+    closes_together = False
+    #: Whether a wrong password ends the connection without an answer.
+    refused_closes = False
+    #: Whether an empty command is answered like an empty RESPONSE_VALUE packet, and the bytes that
+    #: follow the second of the two packets.
+    empty_mirrored = False
+    mirror_tail = b""
+    #: How many connections at most stay open; the oldest ones are closed (0: no limit).
+    max_connections = 0
+    REFUSED = b""  # the body of the answer to a wrong password
     TIRED = b"Too many commands, try again later."
     split_at = 1 << 20
 
     def __init__(self, password: str, players: dict[str, str]) -> None:
         super().__init__(password, players)
         self._server: asyncio.Server | None = None
-        self._writers: set[asyncio.StreamWriter] = set()
+        self._writers: dict[asyncio.StreamWriter, None] = {}
 
     async def _serve(self) -> int:
         self._server = await asyncio.start_server(self._client, "127.0.0.1", 0)
@@ -175,11 +212,25 @@ class RconSimulator(_Simulator):
             writer.close()
 
     @abstractmethod
-    def run(self, command: str) -> str: ...
+    def run(self, command: str) -> str:
+        """The answer; raise ``NoAnswer`` for a command the server does not answer."""
+
+    def answer_id(self, command: str, packet_id: int) -> int:
+        return packet_id
+
+    def extra_packets(self, command: str, answer: str) -> list[tuple[int, int, str]]:
+        """Packets (id, type, body) that arrive before the answer without being one."""
+        return []
 
     async def _client(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
         self.connections += 1
-        self._writers.add(writer)
+        if self.blocked:
+            writer.close()
+            return
+        self._writers[writer] = None
+        while 0 < self.max_connections < len(self._writers):
+            self._writers.pop(oldest := next(iter(self._writers)))
+            oldest.close()
         logged_in = False
         stops = self.stops
 
@@ -196,9 +247,12 @@ class RconSimulator(_Simulator):
                 (size,) = struct.unpack("<i", await reader.readexactly(4))
                 data = await reader.readexactly(size)
                 if self.one_at_a_time:
+                    together = b""
                     with contextlib.suppress(TimeoutError):
                         async with asyncio.timeout(0.01):
-                            await reader.read(1 << 16)
+                            together = await reader.read(1 << 16)
+                    if together and self.closes_together:
+                        return
                 packet_id, packet_type = struct.unpack_from("<ii", data)
                 body = data[8:-2].decode(errors="replace")
                 if self.previous_id and packet_type == AUTH and body == self.password:
@@ -210,29 +264,48 @@ class RconSimulator(_Simulator):
                 elif packet_type == AUTH:
                     logged_in = body == self.password
                     self.bad_passwords += not logged_in
-                    if not self.previous_id:
+                    if not logged_in and self.refused_closes:
+                        return
+                    if self.login_first and not self.previous_id:
                         send(packet_id, RESPONSE_VALUE)
-                    send(packet_id if logged_in else -1, AUTH_RESPONSE)
-                if not logged_in:
+                    if self.refused_type:
+                        send(packet_id, AUTH_RESPONSE if logged_in else -1, b"None")
+                    else:
+                        send(
+                            packet_id if logged_in else -1,
+                            AUTH_RESPONSE,
+                            b"" if logged_in else self.REFUSED,
+                        )
+                if not logged_in or (self.empty_closes and not body and packet_type == EXECCOMMAND):
                     return
                 if not self.mirrors and not body:
                     continue
-                if packet_type == RESPONSE_VALUE:
+                if packet_type == RESPONSE_VALUE or (
+                    self.empty_mirrored and packet_type == EXECCOMMAND and not body
+                ):
                     send(packet_id, RESPONSE_VALUE)
                     send(packet_id, RESPONSE_VALUE, self.mirror_body)
+                    writer.write(self.mirror_tail)
                 elif packet_type == EXECCOMMAND:
                     self.commands.append(body)
-                    answer = self.run(body).encode()
-                    if answer or self.answers_empty:
-                        for start in range(0, max(len(answer), 1), self.split_at):
-                            part = answer[start : start + self.split_at]
-                            send(packet_id, RESPONSE_VALUE, part)
+                    try:
+                        reply = self.run(body)
+                    except NoAnswer:
+                        reply = None
+                    if reply is not None:
+                        answer = reply.encode()
+                        for other_id, other_type, extra in self.extra_packets(body, reply):
+                            send(other_id, other_type, extra.encode())
+                        if answer or self.answers_empty:
+                            for start in range(0, max(len(answer), 1), self.split_at):
+                                part = answer[start : start + self.split_at]
+                                send(self.answer_id(body, packet_id), RESPONSE_VALUE, part)
                 await writer.drain()
                 previous = packet_id
         except (asyncio.IncompleteReadError, ConnectionError):
             pass
         finally:
-            self._writers.discard(writer)
+            self._writers.pop(writer, None)
             writer.close()
 
 
@@ -424,6 +497,63 @@ class ConanSimulator(RconSimulator):
         return "Couldn't find the command: " + name + '. Try "help"'
 
 
+class HumanitzSimulator(RconSimulator):
+    mirrors = False
+    answers_empty = False
+    one_at_a_time = True
+    refused_type = True
+
+    def __init__(
+        self,
+        *,
+        password: str = "secret",  # noqa: S107 - default of a test double
+        players: dict[str, str] | None = None,
+        name: str = "My HumanitZ",
+    ) -> None:
+        super().__init__(password, dict(players or {}))
+        self.name = name
+        self.clans: dict[str, str] = {}
+        self.weather = "Select Preset"
+
+    def answer_id(self, command: str, packet_id: int) -> int:
+        return 1 if command == "save" else 0
+
+    def run(self, command: str) -> str:
+        name, _, rest = command.partition(" ")
+        name = name.lower()
+        if name == "info" and not rest:
+            people = [
+                f"{who} ({key}) Lv:3 Clan:{self.clans.get(who, '')} DPassed:12"
+                for who, key in self.players.items()
+            ]
+            listed = "\r\n" + "\r\n".join(people) if people else "No players connected"
+            return (
+                f"Name: {self.name} (Uptime: 1 minutes)\r\n{len(people)} connected.\r\n"
+                f"Season: Autumn\r\nWeather: {self.weather}\r\nTime: 8:5\r\n"
+                f"AI: Zombies=0  Human=0 Animal=0\r\nFPS: 60\r\nPlayers:\r\n{listed}"
+            )
+        if name in ("kick", "ban") and rest:
+            gone = self.remove(rest)
+            if gone is None:
+                return "Player not found!" if name == "kick" else "Player banned! (Not connected)"
+            if name == "ban":
+                self.banned[gone] = ""
+                return "Online player banned and kicked!"
+            return "Player kicked!"
+        if name == "admin" and rest:
+            self.messages.append(rest)
+            return "Message sent!"
+        if name == "weather" and rest:
+            self.weather = rest.title()
+            return "Weather updated!"
+        if name == "save" and not rest:
+            return "Game saved!"
+        if name in ("restartnow", "shutdown") and not rest:
+            self.stops += 1
+            return "Restart requested!" if name == "restartnow" else "Shutdown executed"
+        return ""
+
+
 class ZomboidSimulator(RconSimulator):
     answers_empty = False
     split_at = 4086
@@ -494,6 +624,128 @@ class ZomboidSimulator(RconSimulator):
             self.stops += 1
             return "Quit"
         return f"Unknown command {command}"
+
+
+class SoulmaskSimulator(RconSimulator):
+    mirrors = False
+    one_at_a_time = True
+    login_first = False
+    empty_closes = True
+    REFUSED = b"The password not correct."
+    HEADING = ("Account", "PlayerName", "PawnID", "Position")
+    FOOTER = (
+        "\r\n\r\n=========QUERY INTERACTIVE MODE========\r\n{page}|\r\n"
+        "|  Enter any number to goto that page.|\r\n"
+        "|  Enter n to show next page.         |\r\n"
+        "|  Enter q to exit interactive mode.  |\r\n"
+        "======================================="
+    )
+    #: Name, aliases and description of the commands ShowHelp lists.
+    COMMANDS = (
+        ("Disconnect", "q dc quit", "Close the manage conn."),
+        ("ShowHelp", "help ?", "View Help."),
+        ("SaveAndExit", "close exit shutdown", "After the number of seconds, save and exit."),
+        ("List_OnlinePlayers", "lp", "List the players that are online."),
+        ("SayToSystemChannel", "say", "Send a message to all players."),
+        ("Update_ServerPermissionList", "usp", "Change a list of accounts."),
+        ("List_ServerPermissionList", "lsp", "Show a list of accounts."),
+        ("ServerFPS", "fps", "Show the frames per second."),
+        ("SaveWorld", "sav", "Save the world."),
+    )
+
+    def __init__(
+        self,
+        *,
+        password: str = "secret",  # noqa: S107 - default of a test double
+        players: dict[str, str] | None = None,
+        name: str = "My Soulmask",
+        join_password: bool | None = True,
+        blocked: bool = False,
+        page_size: int = 3900,
+    ) -> None:
+        """``players``: name -> account. ``join_password``: the tag of the query, None for none."""
+        super().__init__(password, dict(players or {}))
+        self.name = name
+        self.join_password = join_password
+        self.blocked = blocked
+        self.page_size = page_size
+        self._pages: list[str] = []
+        self._at = 0
+        self._owner = 0  # the connection the pages belong to
+
+    def answer_query(self, data: bytes) -> bytes | None:
+        if not self.query or not data.startswith(A2S_QUERY):
+            return None
+        count, most = len(self.players), self.max_players
+        tag = "" if self.join_password is None else f",PSW_s:{int(self.join_password)}"
+        tags = f"SOULMASK,VER_s:1.0{tag},PVE_s:0"
+        return a2s_info(
+            self.name, "Level01_Main", "Soulmask", count, most, "1.0.0.0", tags, private=False
+        )
+
+    def run(self, command: str) -> str:
+        if self._pages and self._owner == self.connections:
+            word = command.strip().lower()
+            if word.isdigit() or word == "n":
+                last = len(self._pages) - 1
+                return self._page(min(max(int(word) - 1 if word != "n" else self._at + 1, 0), last))
+            self._pages = []
+            if word == "q":
+                return "Query exited."
+        text = self._answer(command)
+        lines = text.split("\r\n")
+        pages: list[list[str]] = [[]]
+        for line in lines:
+            if pages[-1] and len("\r\n".join([*pages[-1], line])) > self.page_size:
+                pages.append([])
+            pages[-1].append(line)
+        if len(pages) == 1:
+            return text
+        self._pages, self._owner = ["\r\n".join(page) for page in pages], self.connections
+        return self._page(0)
+
+    def _page(self, at: int) -> str:
+        self._at = at
+        page = f"|  PAGE: {at + 1:3} of {len(self._pages)}".ljust(37)
+        return self._pages[at] + self.FOOTER.format(page=page)
+
+    def _answer(self, command: str) -> str:
+        name, _, rest = command.strip().partition(" ")
+        key = name.lower()
+        if key in ("lp", "list_onlineplayers"):
+            rows = [self.HEADING] + [
+                (number, who, f"PawnID_{at}", "X=1.0 Y=2.0 Z=3.0")
+                for at, (who, number) in enumerate(self.players.items(), 1)
+            ]
+            widths = (20, 32, 25, 30)
+            return "\r\n".join(
+                "| "
+                + " | ".join(cell.rjust(width) for cell, width in zip(row, widths, strict=True))
+                + " |"
+                for row in rows
+            )
+        if key in ("say", "saytosystemchannel"):
+            self.messages.append(rest)
+            return "send to all online players. Done."
+        if key in ("usp", "update_serverpermissionlist"):
+            *_, account = rest.split()
+            self.banned[account] = ""
+            return "done."
+        if key in ("lsp", "list_serverpermissionlist"):
+            return "\r\n".join(["Blocked accounts:", *self.banned])
+        if key in ("saveandexit", "close", "exit", "shutdown"):
+            self.stops += 1
+            return "World is closing (110)..."
+        if key in ("showhelp", "help", "?"):
+            return "\r\n" + "\r\n\r\n".join(
+                f"{at:4}: {title}\r\n\tAlia: {alias}\r\n\tDESC: {what}\r\n\tExample: "
+                for at, (title, alias, what) in enumerate(self.COMMANDS)
+            )
+        if key in ("serverfps", "fps"):
+            return "ServerFPS: 30.0"
+        if key in ("saveworld", "sav"):
+            return "done."
+        return f"{name} Not Found!"
 
 
 # --- HTTP: Palworld and Rust ----------------------------------------------------------------

@@ -119,11 +119,16 @@ console.
 | ARK: Survival Evolved | Source RCON (TCP) + A2S (UDP) | **supported**, tried without players: status, players, kick/ban, chat message, console, opt-in restart, LAN scan ([details](docs/games/survival.md#ark-survival-evolved)) |
 | Avorion | Source RCON (TCP) + its LAN query (UDP) | **supported**, tried without players: status, players, kick/ban, chat message, console, opt-in restart, LAN scan ([details](docs/games/survival.md#avorion)) |
 | Conan Exiles | Source RCON (TCP) + A2S (UDP) | **supported**, tried without players: status, players, kick/ban, chat message, console, opt-in restart, LAN scan ([details](docs/games/survival.md#conan-exiles)) |
+| HumanitZ | Source RCON (TCP) | **supported**, tried without players: status with load, players, kick/ban, chat message, console, opt-in restart ([details](docs/games/survival.md#humanitz)) |
 | Insurgency: Sandstorm | Source RCON (TCP) + A2S (UDP) | **supported**, tried without players: status, map and game type change, restart, players, kick/ban, chat message, console, LAN scan ([details](docs/games/unreal4.md#insurgency-sandstorm)) |
+| MORDHAU | Source RCON (TCP) + A2S (UDP) | **supported**, tried with bots only: status, map and game type change, restart, bots, map list for the players' vote, players, kick/ban, chat message, console, LAN scan ([details](docs/games/unreal4.md#mordhau)) |
 | Operation: Harsh Doorstop | Source RCON (TCP) + A2S (UDP) | **supported**, tried with bots only: status, map change, restart, bots, players, kick/ban, chat message, console, LAN scan ([details](docs/games/unreal4.md#operation-harsh-doorstop)) |
 | Palworld | REST API (HTTP) | **supported**, tried without players: status with load, players, kick/ban, chat message, opt-in restart ([details](docs/games/survival.md#palworld)) |
 | Project Zomboid | Source RCON (TCP) + A2S (UDP) | **supported**, tried without players: status, players, kick/ban, chat message, console, opt-in restart, LAN scan ([details](docs/games/survival.md#project-zomboid)) |
 | Rust | WebRcon (WebSocket) + A2S (UDP) | **supported**, tried without players: status with load, players, kick/ban, chat message, console, opt-in restart, LAN scan ([details](docs/games/survival.md#rust)) |
+| Soulmask | Source RCON (TCP) + A2S (UDP) | **supported**, tried without players: status, players, ban, chat message, console, opt-in restart, LAN scan ([details](docs/games/survival.md#soulmask)) |
+| Squad | Source RCON (TCP) | **supported**, tried without players: status, map and game type change, restart, next map, players, kick/ban, message, console ([details](docs/games/unreal4.md#squad)) |
+| Squad 44 (Post Scriptum) | Source RCON (TCP) + A2S (UDP) | **supported**, tried without players, so the map change is untested: status, restart, next map, players, kick/ban, message, console, LAN scan ([details](docs/games/unreal4.md#squad-44)) |
 | TOXIKK (LAN mode) | the game's own connection (UDP) + LAN beacon | **supported**: status, map and game type change, restart, bots, limits, chat message, players, kick, console without output, LAN scan, bundled map pictures ([details](docs/games/toxikk.md)) |
 | Battlefield 2, Halo 1, Serious Sam | game-specific | planned |
 | Renegade X, and games without any remote control | none usable ([why](docs/research/remote-control-protocols.md#other-games)) | not supported |
@@ -162,9 +167,11 @@ console.
 | TrackMania Forever (`tmforever`), Original/Sunrise/Nations ESWC (`tmsunrise`) | ✔ | – | ✔ | set again | ✔ |
 | TOXIKK (`toxikk`) | ✔ | ✔ | ✔ | – | ✔ |
 | ElDewrito (`eldewrito`) | ✔ | – | – | – | ✔ |
+| MORDHAU (`mordhau`) | ✔ | ✔ | – | saved | ✔ |
+| Squad (`squad`), Squad 44 (`squad44`) | ✔ | – | – | steered | ✔ |
 | Operation: Harsh Doorstop (`harshdoorstop`) | – | ✔ | – | – | ✔ |
 | Insurgency: Sandstorm (`sandstorm`) | ✔ | – | – | – | ✔ |
-| ARK (`ark`), Avorion (`avorion`), Conan Exiles (`conan`), Factorio (`factorio`), Minecraft: Java Edition (`minecraft`), Palworld (`palworld`), Project Zomboid (`zomboid`), Rust (`rust`) | – | – | – | – | ✔ |
+| ARK (`ark`), Avorion (`avorion`), Conan Exiles (`conan`), Factorio (`factorio`), HumanitZ (`humanitz`), Minecraft: Java Edition (`minecraft`), Palworld (`palworld`), Project Zomboid (`zomboid`), Rust (`rust`), Soulmask (`soulmask`) | – | – | – | – | ✔ |
 
 Map rotation:
 
@@ -173,10 +180,10 @@ Map rotation:
 - **steered**: LANPilot names the next map after every map change. Without LANPilot the server
   follows its own list, and LANPilot does not notice when somebody changes that one.
 - **file only**: LANPilot shows the list and provides the file; you put it on the server.
-- **–**: the players choose the next map (TOXIKK, ElDewrito, Quake Live, QuakeWorld), a win or a defeat ends the map (Base Defense), the server only follows its own file (Dystopia, Soldier of Fortune II, Insurgency: Sandstorm, Operation: Harsh Doorstop), or there are no matches (ARK, Avorion, Conan Exiles, Factorio, Minecraft, Palworld, Project Zomboid, Rust).
+- **–**: the players choose the next map (TOXIKK, ElDewrito, Quake Live, QuakeWorld), a win or a defeat ends the map (Base Defense), the server only follows its own file (Dystopia, Soldier of Fortune II, Insurgency: Sandstorm, Operation: Harsh Doorstop), or there are no matches (ARK, Avorion, Conan Exiles, Factorio, HumanitZ, Minecraft, Palworld, Project Zomboid, Rust, Soulmask).
 
-Every game can restart the match or the level and has a player list with kick;
-all but these eight change maps.
+Every game can restart the match or the level and has a player list with kick (Soulmask: ban only);
+all but these ten change maps.
 
 ### TOXIKK
 

@@ -108,9 +108,10 @@ empty in the second case.
 - Medal of Honor stops answering for good when `sv_maplist`, `nextmap` or `gamemap` name a map it does not have.
 - Soldier of Fortune II asks an internet server about every address that connects and lets the player wait about
   six seconds if that does not answer.
-- **Reports to master servers:** with `dedicated 1` nothing left the network in 15 minutes, except from Medal of Honor,
-  which reported to its GameSpy master (UDP 27900) every five minutes. On this server, with the Reborn patch, that went
-  to 127.0.0.1.
+- **Reports to master servers:** with `dedicated 1` and empty `sv_master1` to `sv_master5` no server reported to the
+  internet within 15 and once more 25 minutes. Medal of Honor sent two packets to a GameSpy master (UDP 27900) after its
+  start; on this server, with the Reborn patch, they went to 127.0.0.1. Soldier of Fortune II sent only the
+  questions about addresses that connected, to UDP 20112.
 
 ## Connecting, for tests
 

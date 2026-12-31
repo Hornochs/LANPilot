@@ -407,7 +407,9 @@ the engine (but not on Military Conflict: Vietnam). A map change takes 2 to 15 s
   `script`, so no teams and scores. `status` has the slot behind the user id, as CS:GO.
 - Bots: `jb_bot_quota`, `jb_bot_quota_mode`, `jb_bot_difficulty` (0 Easy to 3 Jabroni). `bot_kick` is for bots of another
   kind and does not touch them, and a quota of 0 removes them one after another. LANPilot therefore kicks each of them
-  for a new difficulty; the server fills up again. An empty server sleeps until `sv_hibernate_when_empty 0`.
+  for a new difficulty; the server fills up again. An empty server sleeps, and no bot
+  comes, until `sv_hibernate_when_empty 0` and the next map.
+- The server crashed once while it loaded `jb_fof_depot`; three later tries went well.
 - With bots, `mp_timelimit 1` and Deathmatch, the map changed to the one in `nextlevel` after four minutes: the game first
   finishes its round. Players may vote on the next mode and map (`jb_sv_voting_enabled`); how a vote and `nextlevel`
   get on was not seen.

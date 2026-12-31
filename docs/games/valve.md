@@ -192,6 +192,8 @@ The same as on the Steam version: `maps *`, `changelevel` (also the refusal of a
 - No bots: neither game registers variables for them.
 - Not seen: a player in the list, a ban, and the teams of CS 1.5, which LANPilot reads from the player's model as on
   CS 1.6 (`user <id>` prints the same lines).
+- **The server announces itself even with `sv_lan 1`:** within five and a half minutes the Half-Life server sent one
+  byte to each of the five master servers of WON2 it had found. The start parameter `-nomaster` empties that list.
 - Other games on this server (Team Fortress Classic, Ricochet and Deathmatch Classic come along) were not tried, and
   the scan does not list them.
 

@@ -139,6 +139,9 @@ it with `hltv:0/128 delay:30` where players have their frags.
 RCON is the one described above, with print packets of up to 1406 bytes. `kick #<user id>` is ignored without a word;
 this server needs `kick # <user id>`. `motd_write` without a text crashes it.
 
+With `sv_lan 1` it still sends a heartbeat (one byte) to UDP 27010 of its master servers, unless it was started with
+`-nomaster`. One was caught in five and a half minutes.
+
 ## opengsq
 
 opengsq-python reads A2S_INFO, so all nine games can be queried with its `Source` protocol. It returns the

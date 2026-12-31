@@ -71,7 +71,8 @@ behind each other on one line, five columns each, separated by tabs and a bar, a
 
 A2S_INFO with a challenge. The map is its **title** ("Test Map (AAS)"), not the name commands take. Bots are not counted. The flag for a
 password stayed 0 although one was set; A2S_RULES has it right, sooner or later: `REQUIRESPWD_b`. The rules also have `GameMode_s` ("Advance and Secure") and
-`UGC_b` (mods). With `?bIsLanMatch=1` nothing answers.
+`UGC_b` (mods). With `?bIsLanMatch=1` nothing answers; the server
+then listens on UDP 14001, the port of the engine's own LAN search, which was not looked into.
 
 ### RCON
 
@@ -117,5 +118,6 @@ Id #	Player Name                                Unique Net Id
 
 ## What left the network
 
-Recorded for seven minutes each. Harsh Doorstop: one connection to Steam (TCP 27020). Sandstorm: Steam (TCP 27024), several connections to
+Recorded for seven minutes each. Harsh Doorstop: one connection to Steam (TCP 27020); with
+`?bIsLanMatch=1` only a few to TCP 80 at the start. Sandstorm: Steam (TCP 27024), several connections to
 HTTPS and to TCP 11701 and 11704, and STUN (UDP 3478) from a port of its own.

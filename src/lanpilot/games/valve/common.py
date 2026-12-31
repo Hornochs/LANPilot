@@ -45,7 +45,10 @@ async def query_status(host: str, port: int) -> ServerStatus:
 
     A wrong remote-control password therefore never makes a server look offline.
     """
-    info = await query_info(host, port, QUERY_TIMEOUT_SECONDS)
+    return status_of(await query_info(host, port, QUERY_TIMEOUT_SECONDS))
+
+
+def status_of(info: ServerInfo) -> ServerStatus:
     return ServerStatus(
         name=info.name[:MAX_NAME_LENGTH],
         players=info.players,
@@ -85,7 +88,18 @@ GOLDSRC_MODS = {
 GOLDSRC_FOLDERS = dict(GOLDSRC_GAMES.values()) | GOLDSRC_MODS
 APPS_OF_MODS = (0, 70)
 # Source games by app id. CS2 kept CS:GO's app id (730) and is told apart by version.
-SOURCE_GAMES = {240: "css", 300: "dods", 320: "hl2dm", 440: "tf2"}
+SOURCE_GAMES = {
+    240: "css",
+    300: "dods",
+    320: "hl2dm",
+    360: "hldms",
+    440: "tf2",
+    500: "l4d",
+    550: "l4d2",
+    4000: "gmod",
+}
+# Source games whose app id is too long for the answer, which then says 0, by game folder.
+SOURCE_FOLDERS = {"bms": "blackmesa", "doi": "doi", "insurgency": "insurgency"}
 APP_CSGO = 730
 FIRST_CS2_VERSION = (1, 39)  # CS:GO ended with 1.38.x
 _scans: dict[tuple[tuple[IPv4Network, ...], float], asyncio.Task[list[DiscoveredServer]]] = {}
@@ -98,6 +112,8 @@ def classify(info: ServerInfo) -> str | None:
         return GOLDSRC_FOLDERS.get(folder)
     if info.app_id in APPS_OF_MODS and folder in GOLDSRC_MODS:
         return GOLDSRC_MODS[folder]
+    if info.app_id == 0:
+        return SOURCE_FOLDERS.get(folder)
     if info.app_id in GOLDSRC_GAMES:
         expected_folder, adapter_id = GOLDSRC_GAMES[info.app_id]
         return adapter_id if folder == expected_folder else None

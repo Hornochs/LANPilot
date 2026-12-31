@@ -150,7 +150,8 @@ def parse_source_list(listing: str) -> list[ConsoleCommand]:
     found = []
     for line in listing.splitlines():
         match = SOURCE_LINE.match(line)
-        if match:
+        # Black Mesa has variables with quotation marks in their names; nobody can type them.
+        if match and '"' not in match["name"]:
             variable = match["value"].strip() != "cmd"
             cheat = "cheat" in re.findall(r"\w+", match["flags"])
             text = match["text"].strip()

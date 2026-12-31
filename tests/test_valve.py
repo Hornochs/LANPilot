@@ -40,8 +40,10 @@ from lanpilot.games.valve.halflife import (
 )
 from lanpilot.games.valve.source import SourceAdapter, SourceConnection
 from lanpilot.games.valve.sourcegames import (
+    BlackMesaAdapter,
     DayOfDefeatSourceAdapter,
     HalfLife2DeathmatchAdapter,
+    HalfLifeDeathmatchSourceAdapter,
     TeamFortress2Adapter,
 )
 from lanpilot.testing.contract import check_adapter
@@ -208,6 +210,11 @@ SOURCE_GAMES = [
     (DayOfDefeatSourceAdapter, ("dod", "Day of Defeat", 300, "11003710")),
     (HalfLife2DeathmatchAdapter, ("hl2mp", "Half-Life 2 Deathmatch", 320, "10889068")),
     (TeamFortress2Adapter, ("tf", "Team Fortress", 440, "11138802")),
+    (
+        HalfLifeDeathmatchSourceAdapter,
+        ("hl1mp", "Half-Life Deathmatch: Source", 360, "11345314"),
+    ),
+    (BlackMesaAdapter, ("bms", "Black Mesa", 0, "100002")),
 ]
 
 
@@ -243,12 +250,17 @@ async def test_source_game_restarts_the_match_and_reloads_the_level(
     assert load_registry().get(cls.id) is cls
     async with source_simulator(identity) as server:
         adapter = source_adapter(cls, server)
+        soft = cls.soft_restart_command is not None
+        assert soft == (Capability.RESTART_SOFT in cls.capabilities)
+        assert soft == (cls.id not in ("hldms", "blackmesa"))
         try:
-            await adapter.restart(RestartMode.SOFT)
+            if soft:
+                await adapter.restart(RestartMode.SOFT)
             await adapter.restart(RestartMode.HARD)
         finally:
             await adapter.close()
-    assert server.commands == ["mp_restartgame 1", f"changelevel {server.maps[0]}"]
+    expected = ["mp_restartgame 1"] if soft else []
+    assert server.commands == [*expected, f"changelevel {server.maps[0]}"]
 
 
 async def test_source_games_are_told_apart_by_the_scan(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -273,4 +285,6 @@ def test_source_image_sources_name_each_game() -> None:
         "dods": {"gametracker": "dods", "gamebanana": "10"},
         "hl2dm": {"gametracker": "hl2dm", "gamebanana": "5"},
         "tf2": {"gametracker": "tf2", "gamebanana": "297"},
+        "hldms": {"gametracker": "hl", "gamebanana": "1378"},
+        "blackmesa": {"gamebanana": "12"},
     }

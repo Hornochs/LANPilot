@@ -30,7 +30,7 @@ import re
 import socket
 import struct
 from types import TracebackType
-from typing import Literal, cast
+from typing import Literal, Self, cast
 
 from lanpilot.testing.command_lists import CS2_CVARLIST, SOURCE_CVARLIST
 from lanpilot.testing.rcon_players import PlayerCommands, default_roster
@@ -116,6 +116,10 @@ class SourceSimulator:
         self.silent = False
         #: Close every RCON connection right after the login, like a server that drops idle ones.
         self.drop_after_login = False
+        #: Close connections whose packets begin like a TLS connection, as Garry's Mod does.
+        self.refuses_tls = False
+        #: Tags at the end of the status answer.
+        self.tags = ""
         self.restarts: list[str] = []
         #: What scripts have written into the folder ``scriptdata`` (not on CS:GO and CS2).
         self.script_files: dict[str, str] = {}
@@ -188,7 +192,7 @@ class SourceSimulator:
         for writer in list(self._writers):
             writer.close()
 
-    async def __aenter__(self) -> SourceSimulator:
+    async def __aenter__(self) -> Self:
         await self.start()
         return self
 
@@ -229,7 +233,8 @@ class SourceSimulator:
             + b"dl"
             + bytes([0, 0])
             + text(version)
-            + bytes([0])
+            # Port, Steam id and tags stand behind the answer.
+            + (struct.pack("<BHQ", 0xB0, self.port, 1) + text(self.tags) if self.tags else b"\0")
         )
 
     # --- RCON --------------------------------------------------------------------------
@@ -249,6 +254,8 @@ class SourceSimulator:
                 buffer += data
                 batch: list[tuple[int, int, bytes]] = []
                 while len(buffer) >= 4:
+                    if self.refuses_tls and buffer[0] == 0x16:
+                        return
                     (size,) = struct.unpack_from("<i", buffer)
                     if len(buffer) < 4 + size:
                         break

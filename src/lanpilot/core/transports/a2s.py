@@ -18,6 +18,7 @@ Measured answers: docs/games/counter-strike.md.
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import socket
 import struct
 from dataclasses import dataclass
@@ -48,6 +49,7 @@ class ServerInfo:
     version: str
     protocol: int | None
     port: int | None = None  # the game port, if the answer names it
+    keywords: str = ""  # tags behind the answer; some games put the game mode there
 
 
 class _Reader:
@@ -108,10 +110,19 @@ def _source(reader: _Reader) -> ServerInfo:
         reader.take(3)
     version = reader.string()
     port = None
+    keywords = ""
     if reader.remaining:
         flags = reader.byte()
         if flags & 0x80:
             port = reader.short()
+        with contextlib.suppress(ProtocolError):  # nobody needs what follows
+            if flags & 0x10:
+                reader.take(8)  # Steam id of the server
+            if flags & 0x40:
+                reader.short()  # SourceTV: port and name
+                reader.string()
+            if flags & 0x20:
+                keywords = reader.string()
     return ServerInfo(
         name,
         current,
@@ -125,6 +136,7 @@ def _source(reader: _Reader) -> ServerInfo:
         version,
         protocol,
         port,
+        keywords,
     )
 
 

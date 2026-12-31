@@ -12,12 +12,17 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   Defense and Vampire Slayer: status, map change, restart, players, kick, ban, message, console, LAN scan, and
   except on Base Defense limits and map rotation. Tried on real servers without players; see
   [docs/games/valve.md](docs/games/valve.md#half-life-mods).
+- Garry's Mod, Left 4 Dead, Left 4 Dead 2, Insurgency, Day of Infamy, Black Mesa and Half-Life Deathmatch: Source:
+  status, map change, restart, players, kick, ban, message, console and LAN scan; game types on the first five,
+  limits and map rotation on the last four. Tried on real servers without players; see
+  [docs/games/valve.md](docs/games/valve.md#garrys-mod-left-4-dead-insurgency-black-mesa-and-more).
 - [docs/protocols/](docs/protocols/README.md): what the servers send, for other projects.
 
 ### Changed
 
 - For adapters: `GoldSrcEngine` holds what every GoldSrc game can do; `GoldSrcAdapter` adds limits and map
-  rotation.
+  rotation. The same on Source: `SourceEngine` and `SourceAdapter`; `Source1Players` has the players without the
+  scripts that tell teams and scores.
 
 ### Fixed
 

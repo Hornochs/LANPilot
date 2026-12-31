@@ -3,7 +3,8 @@
 Half-Life Deathmatch, Team Fortress Classic, Day of Defeat, Opposing Force and
 Counter-Strike: Condition Zero (GoldSrc), Day of Defeat: Source, Half-Life 2: Deathmatch
 and Team Fortress 2 (Source). Ricochet, Deathmatch Classic, Sven Co-op and six free mods have a
-section of their own: [Half-Life mods](#half-life-mods).
+section of their own: [Half-Life mods](#half-life-mods), and so have
+[Garry's Mod, Left 4 Dead, Insurgency, Black Mesa and more](#garrys-mod-left-4-dead-insurgency-black-mesa-and-more).
 
 These games run on the same engines as Counter-Strike and speak the same protocols: the
 A2S status query, GoldSrc RCON over UDP or Source RCON over TCP, and the engine commands
@@ -201,6 +202,94 @@ uniqueid connected ping loss state  adr`, as on CS:Source.
   bot was there; a quota set on a server that had been empty since the map was loaded brought
   none within 20 seconds. The values stay over a map change.
 
+## Garry's Mod, Left 4 Dead, Insurgency, Black Mesa and more
+
+Measured on 2026-12-31 with the servers LinuxGSM installs, `sv_lan 1`, without people. The contract test of
+LANPilot passed on all seven, and every game type LANPilot offers was loaded once through the adapter.
+
+| Adapter id | Game | Folder, app id | Server | GameTracker, GameBanana id | Game types | Limits | Map rotation |
+|---|---|---|---|---|---|---|---|
+| `hldms` | Half-Life Deathmatch: Source | `hl1mp`, 360 | 11345314 | `hl`, 1378 | – | time, frags | map cycle file |
+| `blackmesa` | Black Mesa | `bms`, 0 | 100002 | –, 12 | – | time, frags | `nextlevel` |
+| `insurgency` | Insurgency (2014) | `insurgency`, 0 | 2.4.2.4 | `insurgency2014`, 5237 | 14 | time, rounds, wins | `nextlevel` |
+| `doi` | Day of Infamy | `doi`, 0 | 3.2.1.5 | –, 5531 | 12 | time, rounds, wins | `nextlevel` |
+| `l4d` | Left 4 Dead | `left4dead`, 500 | 1.0.4.5 | `l4d`, 222 | 3 | – | – |
+| `l4d2` | Left 4 Dead 2 | `left4dead2`, 550 | 2.2.4.3 | `left4dead2`, 3456 | 5 | – | – |
+| `gmod` | Garry's Mod | `garrysmod`, 4000 | 2026.04.29 | `garrysmod`, 73 | from the server | – | – |
+
+`maps *`, `changelevel`, `stats`, `say`, `cvarlist`, `kickid`, `addip` and the refusal of a wrong password are
+those of the engine. How the status answers tell the games and the game types apart is in
+[../protocols/source.md](../protocols/source.md). The player lists of Insurgency, Day of Infamy and Left 4
+Dead have the rate before the address, as on CS:GO. No person was on any of the servers.
+
+The maps of each game type (`games/valve/insurgency.py`, `left4dead.py`) come from the games' own files:
+`maps/<map>.txt` on Insurgency and Day of Infamy, the mission files on Left 4 Dead. The server does not tell
+them. Maps LANPilot does not know are offered with every game type.
+
+### Half-Life Deathmatch: Source
+
+- Teams, scores, ping and the map cycle file work over the command `script`, as on HL2:DM.
+- **On an empty server the game's clock stands still** (`script printl(Time())` gave 1.005 twice, five seconds
+  apart), and there are no bots. So neither the end of the time nor the frag limit was seen; both variables
+  can be set and read. What was seen is the order of the maps: with `mp_mapcycle_empty_timeout_seconds 20` the
+  empty server went from one map of LANPilot's file to the next.
+- `mp_restartgame 1` stays at 1 there, so LANPilot offers only the hard restart.
+
+### Black Mesa
+
+- An engine from before the command `script`: players have neither teams nor scores in LANPilot.
+- **`mp_timelimit` is a number of seconds**, not minutes. The game reads it when a match begins, after a warm-up
+  of 30 seconds (`mp_warmup_time`), also on an empty server: 45 changed the map 85 seconds after it was loaded
+  (30 + 45 + 10 for the scores). Set to 5 or 100 in the middle of the match it changed nothing for that match.
+- `nextlevel` waits for the end of the match, unlike on CS:Source, and is empty again after it.
+- `mp_restartgame` exists, but the game did not act on it, with a bot in the match either.
+- `maps *` lists 110 maps; 12 are for multiplayer (`dm_…`), the campaign and the menu backgrounds are left out.
+- `cvarlist` holds variables with quotation marks in their names, which LANPilot leaves out.
+- `bot_add` needs `sv_cheats 1`; the bots stand around.
+
+### Insurgency and Day of Infamy
+
+- `changelevel <map> <game type>` loads a map with a game type. **A game type the map does not have is replaced
+  without a word** (`contact infiltrate` became Skirmish). The status answer names the one that runs, and the
+  places follow it: 32, or 6 when the people play together against the game.
+- **A playlist wins over every order.** `sv_playlist` lets only its own maps and game types through; for
+  `changelevel embassy push` the server loaded `verticality_night` with Conquer. LinuxGSM sets `nwi/coop` on
+  Insurgency. LANPilot empties the variable before it changes the map or names the next one; the
+  configuration sets it again with the next map, so the server is as before afterwards.
+- `nextlevel "<map> <game type>"` holds for one change. With the playlist back in place `nextlevel` was ignored
+  and a map of the playlist came. LANPilot therefore empties the playlist each time it names a map.
+- `mp_restartgame 1` is carried out (the value is back at 0 a few seconds later).
+- **The game type sets `mp_maxrounds` anew with every map**; `mp_winlimit` stays, `mp_timelimit` too unless the
+  configuration sets it. LANPilot sets kept limits again after a map change. Without people no match
+  begins, so no limit was seen to end one.
+- A map change takes 15 to 25 seconds, in which the server answers nothing.
+- **`changelevel_next` can crash the server of Insurgency** ("Crashing...") when it follows another map change too
+  soon: four times out of four 18 seconds after a map change from Survival to Ambush, not after 30 seconds.
+  `changelevel` went well after 18 seconds, too. LANPilot does not send `changelevel_next`.
+- Bots exist (`ins_bot_add`, `doi_bot_add`; `ins_bot_quota`, `doi_bot_quota`), but the quota brought none on an
+  empty server. LANPilot does not offer them; the game types against the game bring their own.
+
+### Left 4 Dead
+
+- The game goes along its campaigns by itself, so LANPilot offers neither limits nor an order of the maps.
+- **Left 4 Dead:** `mp_gamemode coop`, `versus` or `survival`, then `changelevel`. An unknown game type is refused
+  (`Invalid mp_gamemode value`). Versus has maps of its own (`l4d_vs_…`), except in the later campaigns.
+- **Left 4 Dead 2** hides `mp_gamemode`, and `changelevel` ignores a game type behind the map. Only `map <map>
+  <game type>` changes it, which starts the server's game anew: people have to join again. LANPilot uses it
+  only when the game type changes. An unknown game type becomes Co-op.
+- Places: 4, in Versus and Scavenge 8. The difficulty is `z_difficulty` in the console.
+
+### Garry's Mod
+
+- **The server closes the connection when an RCON packet begins with the byte 0x16**, which it takes for the
+  start of TLS. That is every packet of 22 bytes, so every command *and every password* of 12 characters,
+  and of 268. LANPilot makes such a packet one null byte longer (`avoid_tls_byte`), which the server accepts.
+- Game modes: `gamemode <name>` chooses the one for the next map. LANPilot asks the server for its game modes with a
+  line of Lua (`lua_run`), so added ones show up too. Maps are not bound to a game mode.
+- Teams and scores also come from a line of Lua, tried with a bot (`bot`), which was also kicked.
+- `mp_timelimit 1` did nothing: the game changes maps only where a game mode asks for it, with settings of its
+  own (Trouble in Terrorist Town: `ttt_round_limit`, `ttt_time_limit_minutes`). Hence no limits and no order.
+
 ## Limits and chat
 
 Measured on 2026-12-28 without people on the servers.
@@ -247,4 +336,6 @@ Measured on 2026-12-29 on all twelve servers.
 - Players: the player list, kick and ban follow the engine formats measured with CS 1.6
   and CS:Source; none of these servers had a player.
 - The round restarts of Day of Defeat, DoD:S and HL2:DM with players.
+- Everything that needs people or a running match on the games of 2026-12-30 and 2026-12-31, foremost the
+  limits of Insurgency, Day of Infamy and Half-Life Deathmatch: Source.
 - TF2 workshop maps (`workshop/<id>`) are not handled.

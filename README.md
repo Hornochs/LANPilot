@@ -100,6 +100,7 @@ console.
 | Half-Life Deathmatch, Team Fortress Classic, Day of Defeat, Opposing Force, CS: Condition Zero | GoldSrc RCON (UDP) | **supported** ([details](docs/games/valve.md)) |
 | Ricochet, Deathmatch Classic, Sven Co-op, Natural Selection, The Specialists, Action Half-Life, BrainBread, Base Defense, Vampire Slayer | GoldSrc RCON (UDP) | **supported** ([details](docs/games/valve.md#half-life-mods)) |
 | Day of Defeat: Source, Half-Life 2: Deathmatch, Team Fortress 2 | Source RCON (TCP) | **supported** ([details](docs/games/valve.md)) |
+| Garry's Mod, Left 4 Dead, Left 4 Dead 2, Insurgency, Day of Infamy, Black Mesa, Half-Life Deathmatch: Source | Source RCON (TCP) | **supported** ([details](docs/games/valve.md#garrys-mod-left-4-dead-insurgency-black-mesa-and-more)) |
 | TrackMania Nations/United Forever, TrackMania Original, Sunrise (eXtreme), Nations ESWC | GBXRemote / XML-RPC | **supported** ([details](docs/games/trackmania.md)) |
 | TrackMania 2, Trackmania (2020) | GBXRemote / XML-RPC | planned, high priority |
 | Unreal Tournament 99, 2004, 3 | WebAdmin (HTTP) + GameSpy query | **supported** ([details](docs/games/unreal-tournament.md)) |
@@ -123,6 +124,9 @@ console.
 | Counter-Strike: Source (`css`), Team Fortress 2 (`tf2`) | – | ✔ | ✔ | steered | ✔ |
 | Counter-Strike: Global Offensive (`csgo`), Counter-Strike 2 (`cs2`) | ✔ | ✔ | ✔ | steered | ✔ |
 | Day of Defeat: Source (`dods`), Half-Life 2: Deathmatch (`hl2dm`) | – | – | ✔ | steered | ✔ |
+| Half-Life Deathmatch: Source (`hldms`), Black Mesa (`blackmesa`) | – | – | ✔ | steered | ✔ |
+| Insurgency (`insurgency`), Day of Infamy (`doi`) | ✔ | – | ✔ | steered | ✔ |
+| Left 4 Dead (`l4d`), Left 4 Dead 2 (`l4d2`), Garry's Mod (`gmod`) | ✔ | – | – | – | ✔ |
 | Unreal Tournament 99 (`ut99`), 2004 (`ut2004`) | ✔ | ✔ | ✔ | saved | ✔ |
 | Unreal Tournament 3 (`ut3`) | ✔ | ✔ | ✔ | file only | ✔ |
 | Quake III Arena (`q3a`) | ✔ | ✔ | ✔ | steered | ✔ |

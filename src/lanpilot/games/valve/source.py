@@ -58,8 +58,13 @@ from lanpilot.games.valve.common import (
 )
 from lanpilot.i18n import M
 
-# Answers to "changelevel" for a map the server does not have: CS2, CS:Source, CS:GO.
-UNKNOWN_MAP_ANSWERS = ("invalid map name", "Failed to find map", "changelevel failed")
+# Answers for a map the server does not have: CS2, CS:Source, CS:GO, "map" on Left 4 Dead.
+UNKNOWN_MAP_ANSWERS = (
+    "invalid map name",
+    "Failed to find map",
+    "changelevel failed",
+    "map load failed",
+)
 # CS2 drops a change that arrives while it is still loading the previous map.
 LOADING_ANSWER = "server not in a map"
 # A map in the Source 1 answer to "maps *": "PENDING:   (fs) de_dust2" on CS:Source,
@@ -115,9 +120,10 @@ class SourceConnection(ConnectionSettings):
     )
 
 
-class SourceAdapter(DiscoverValve, RconLimits, RconChat, RconCommands, GameAdapter):
-    """A Source or Source 2 game. Not registered itself; a game sets ``id``, ``name``,
-    ``family``, ``image_lookup`` and, where it differs, ``soft_restart_command``."""
+class SourceEngine(DiscoverValve, RconChat, RconCommands, GameAdapter):
+    """What the engine can do in every game: all but limits and the order of the maps. Not
+    registered itself; a game sets ``id``, ``name``, ``family``, ``image_lookup`` and, where it
+    differs, ``soft_restart_command``."""
 
     connection_schema = SourceConnection
     capabilities = frozenset(
@@ -130,17 +136,16 @@ class SourceAdapter(DiscoverValve, RconLimits, RconChat, RconCommands, GameAdapt
             Capability.CONSOLE,
             Capability.COMMAND_LIST,
             Capability.DISCOVER,
-            Capability.LIMITS,
             Capability.CHAT,
-            Capability.ROTATION,
         }
     )
     unplayable_maps = UNPLAYABLE
-    rotation_storage = RotationStorage.STEERED
     #: Whether ``maps *`` answers in the CS2 format (bare names) instead of the Source 1 one.
     cs2_listing: ClassVar[bool] = False
     #: The command that restarts the round or match; ``None`` when the game has none.
     soft_restart_command: ClassVar[str | None] = "mp_restartgame 1"
+    #: Whether the server refuses packets that begin like a TLS connection (Garry's Mod).
+    avoid_tls_byte: ClassVar[bool] = False
 
     def __init__(self, connection: ConnectionSettings) -> None:
         super().__init__(connection)
@@ -155,7 +160,9 @@ class SourceAdapter(DiscoverValve, RconLimits, RconChat, RconCommands, GameAdapt
     def _rcon(self) -> SourceRcon:
         # Created on first use: an unusable password must not keep the status from working.
         if self._rcon_client is None:
-            self._rcon_client = SourceRcon(self._host, self._port, self._password)
+            self._rcon_client = SourceRcon(
+                self._host, self._port, self._password, avoid_tls_byte=self.avoid_tls_byte
+            )
         return self._rcon_client
 
     async def close(self) -> None:
@@ -163,10 +170,13 @@ class SourceAdapter(DiscoverValve, RconLimits, RconChat, RconCommands, GameAdapt
             await self._rcon_client.close()
 
     async def query(self) -> ServerStatus:
-        status = await query_status(self._host, self._port)
+        status = await self._status()
         if self.supports(Capability.LOAD_STATS):
             status = dataclasses.replace(status, load=await self._current_load())
         return status
+
+    async def _status(self) -> ServerStatus:
+        return await query_status(self._host, self._port)
 
     async def _current_load(self) -> dict[str, float]:
         now = time.monotonic()
@@ -187,11 +197,15 @@ class SourceAdapter(DiscoverValve, RconLimits, RconChat, RconCommands, GameAdapt
     async def change_map(self, target: MapRef) -> None:
         await self._change_level(target.key, workshop=target.extra.get(WORKSHOP) == "1")
 
-    async def _change_level(self, name: str, *, workshop: bool = False) -> None:
+    async def _change_level(
+        self, name: str, *, workshop: bool = False, command: str = "changelevel", mode: str = ""
+    ) -> None:
+        """``mode`` is an argument of the command and comes from LANPilot's own tables."""
         if not MAP_NAME.fullmatch(name):
             raise CommandRejectedError(M("This map name cannot be sent to the server."))
-        command = "ds_workshop_changelevel" if workshop else "changelevel"
-        answer = await self._rcon().execute(f"{command} {name}")
+        if workshop:
+            command = "ds_workshop_changelevel"
+        answer = await self._rcon().execute(f"{command} {name} {mode}".rstrip())
         if any(text in answer for text in UNKNOWN_MAP_ANSWERS):
             raise CommandRejectedError(M("The server does not have the map {name}.", name=name))
         if LOADING_ANSWER in answer:
@@ -216,7 +230,28 @@ class SourceAdapter(DiscoverValve, RconLimits, RconChat, RconCommands, GameAdapt
             raise ProtocolError(M("The server did not report which map is running."))
         await self._change_level(current.key, workshop=await self._is_workshop_map(current.key))
 
-    # --- the order of the maps ----------------------------------------------------------
+    async def _is_workshop_map(self, name: str) -> bool:
+        return False
+
+    def _chat_text(self, message: str) -> str:
+        return one_command(message)
+
+    async def console(self, command: str) -> str:
+        return await self._rcon().execute(command)
+
+    async def list_commands(self) -> CommandList:
+        return CommandList(parse_source_list(await self._rcon().execute("cvarlist")))
+
+    async def _execute(self, command: str) -> str:
+        return await self._rcon().execute(command)
+
+
+class SourceAdapter(RconLimits, SourceEngine):
+    """A game with matches: it also has limits, and ``nextlevel`` names the next map. Not
+    registered itself."""
+
+    capabilities = SourceEngine.capabilities | {Capability.LIMITS, Capability.ROTATION}
+    rotation_storage = RotationStorage.STEERED
 
     async def read_rotation(self) -> Rotation:
         """``nextlevel`` wins over the server's map cycle, once: every map change empties it.
@@ -239,24 +274,28 @@ class SourceAdapter(DiscoverValve, RconLimits, RconChat, RconCommands, GameAdapt
             ),
         )
 
-    async def _is_workshop_map(self, name: str) -> bool:
-        return False
 
-    def _chat_text(self, message: str) -> str:
-        return one_command(message)
+class Source1Players(RconPlayerControl, SourceEngine):
+    """Players over RCON for the Source 1 games, with neither teams nor scores. Not registered
+    itself."""
 
-    async def console(self, command: str) -> str:
-        return await self._rcon().execute(command)
+    capabilities = SourceEngine.capabilities | {
+        Capability.LOAD_STATS,
+        Capability.PLAYERS,
+        Capability.KICK,
+        Capability.BAN,
+    }
 
-    async def list_commands(self) -> CommandList:
-        return CommandList(parse_source_list(await self._rcon().execute("cvarlist")))
+    def _parse_status(self, answer: str) -> list[tuple[Player, str | None]]:
+        return parse_status(answer)
 
-    async def _execute(self, command: str) -> str:
-        return await self._rcon().execute(command)
+    def _kick_command(self, user_id: str, message: str) -> str:
+        return f"kickid {user_id} {message}".rstrip()
 
 
-class Source1PlayerControl(RconPlayerControl, SourceAdapter):
-    """Players over RCON for the Source 1 games. Not registered itself."""
+class Source1PlayerControl(Source1Players, SourceAdapter):
+    """The games with the console command ``script``, which tells teams and scores. Not
+    registered itself."""
 
     #: The number of a team in the game -> its name.
     teams: ClassVar[Mapping[int, str]] = {}
@@ -265,12 +304,7 @@ class Source1PlayerControl(RconPlayerControl, SourceAdapter):
     #: How a script gets the packets per second of the person ``i``.
     client_rate: ClassVar[str] = CLIENT_RATE
 
-    capabilities = SourceAdapter.capabilities | {
-        Capability.LOAD_STATS,
-        Capability.PLAYERS,
-        Capability.KICK,
-        Capability.BAN,
-    }
+    capabilities = SourceAdapter.capabilities | Source1Players.capabilities
 
     async def list_players(self) -> Sequence[Player]:
         players = await super().list_players()
@@ -304,12 +338,6 @@ class Source1PlayerControl(RconPlayerControl, SourceAdapter):
                 dataclasses.replace(player, team=self.teams.get(team), score=score, ping=ping)
             )
         return found
-
-    def _parse_status(self, answer: str) -> list[tuple[Player, str | None]]:
-        return parse_status(answer)
-
-    def _kick_command(self, user_id: str, message: str) -> str:
-        return f"kickid {user_id} {message}".rstrip()
 
 
 def parse_status(answer: str) -> list[tuple[Player, str | None]]:

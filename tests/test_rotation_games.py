@@ -54,12 +54,13 @@ def test_which_games_can_do_it() -> None:
     }
     assert kinds[RotationStorage.STEERED] == {
         *("css", "csgo", "cs2", "hl2dm", "dods", "tf2"),
+        *("hldms", "blackmesa", "insurgency", "doi"),
         "q3a",
     }
     assert {"cod", "coduo", "cod2", "cod4", "codwaw"} <= kinds[RotationStorage.MEMORY]
     assert {"tmforever", "tmsunrise"} <= kinds[RotationStorage.MEMORY]
     assert kinds[RotationStorage.BY_HAND] == {"ut3"}
-    assert {"toxikk", "eldewrito", "factorio", "bdef"} <= kinds[None]
+    assert {"toxikk", "eldewrito", "factorio", "bdef", "l4d", "l4d2", "gmod"} <= kinds[None]
 
 
 # --- Call of Duty and Quake 3 --------------------------------------------------------------

@@ -114,7 +114,12 @@ async def test_counter_strike_adapters_of_one_scan_share_one_broadcast(
         ({"app_id": 70, "folder": "valve"}, "hldm"),
         ({"app_id": 20, "folder": "valve"}, None),
         ({"app_id": None, "folder": "dod"}, "dod"),
-        ({"app_id": 4000, "folder": "garrysmod"}, None),
+        ({"app_id": 630, "folder": "swarm"}, None),  # a Source game without an adapter
+        ({"app_id": 4000, "folder": "garrysmod"}, "gmod"),
+        ({"app_id": 500, "folder": "left4dead"}, "l4d"),
+        ({"app_id": 0, "folder": "insurgency"}, "insurgency"),
+        ({"app_id": 0, "folder": "bms"}, "blackmesa"),
+        ({"app_id": 0, "folder": "some_game"}, None),
         ({"app_id": 60, "folder": "ricochet"}, "ricochet"),
         ({"app_id": 0, "folder": "svencoop"}, "svencoop"),
         ({"app_id": 70, "folder": "BrainBread"}, "brainbread"),

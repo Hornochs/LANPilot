@@ -21,6 +21,10 @@ The protocol, as measured against CS2, CS:GO and CS:Source (see docs/games/count
 * **CS:GO adds lines of its server log** (``L 10/14/2026 - 14:18:30: rcon from …``) to the
   answers, the answer to the end marker included. Such lines are not output: they are
   ignored when looking for the empty answer and removed from the text.
+* **Garry's Mod closes the connection when a packet begins with the byte 0x16**, which it takes
+  for the start of a TLS handshake ("tried to get banned using the HTTP(S) request to RCON"). That
+  is every packet of 22 bytes, so every command and every password of 12 characters, and of
+  278 bytes. ``avoid_tls_byte=True`` makes such a packet one null byte longer.
 
 The connection is kept open between commands and opened again after a minute of idleness,
 so a connection the server dropped silently is never relied on. **CS:GO closes RCON
@@ -52,6 +56,7 @@ EXECCOMMAND = 2
 RESPONSE_VALUE = 0
 
 HEADER = struct.Struct("<iii")
+TLS_HANDSHAKE = 0x16
 MIN_PACKET_SIZE = 10  # id, type and the two null bytes
 # CS2 sends an answer in one packet however long it is: "cvarlist" takes 360 KB.
 MAX_PACKET_SIZE = 1024 * 1024
@@ -70,8 +75,10 @@ def without_log_lines(text: bytes) -> bytes:
     return b"".join(line for line in text.splitlines(keepends=True) if not LOG_LINE.match(line))
 
 
-def encode(packet_id: int, packet_type: int, body: str) -> bytes:
+def encode(packet_id: int, packet_type: int, body: str, *, avoid_tls_byte: bool = False) -> bytes:
     payload = HEADER.pack(0, packet_id, packet_type)[4:] + body.encode() + b"\x00\x00"
+    if avoid_tls_byte and len(payload) & 0xFF == TLS_HANDSHAKE:
+        payload += b"\x00"
     return struct.pack("<i", len(payload)) + payload
 
 
@@ -88,6 +95,7 @@ class SourceRcon:
         timeout_seconds: float = 5.0,
         quiet_seconds: float = 0.3,
         single_packet_answers: bool = False,
+        avoid_tls_byte: bool = False,
     ) -> None:
         if not password or "\x00" in password:
             # Checked here rather than by the server: the body is a null-terminated string.
@@ -102,6 +110,7 @@ class SourceRcon:
         self._timeout = timeout_seconds
         self._quiet = quiet_seconds
         self._single_packet = single_packet_answers
+        self._avoid_tls_byte = avoid_tls_byte
         self._reader: asyncio.StreamReader | None = None
         self._writer: asyncio.StreamWriter | None = None
         self._last_used = 0.0
@@ -123,6 +132,9 @@ class SourceRcon:
             packet_id = next(self._ids)
         return packet_id
 
+    def _encode(self, packet_id: int, packet_type: int, body: str) -> bytes:
+        return encode(packet_id, packet_type, body, avoid_tls_byte=self._avoid_tls_byte)
+
     async def _read_packet(self, wait: float) -> tuple[int, int, bytes]:
         assert self._reader is not None  # noqa: S101 - only called while connected
         async with asyncio.timeout(wait):
@@ -143,7 +155,7 @@ class SourceRcon:
             ) from exc
 
         auth_id = self._next_id()
-        self._writer.write(encode(auth_id, AUTH, self._password))
+        self._writer.write(self._encode(auth_id, AUTH, self._password))
         for _ in range(MAX_AUTH_PACKETS):
             packet_id, packet_type, _body = await self._read_packet(self._timeout)
             if packet_type != AUTH_RESPONSE:
@@ -212,8 +224,8 @@ class SourceRcon:
             return await self._exchange_single(command)
         command_id, marker_id = self._next_id(), self._next_id()
         self._answered = False
-        self._writer.write(encode(command_id, EXECCOMMAND, command))
-        self._writer.write(encode(marker_id, EXECCOMMAND, ""))
+        self._writer.write(self._encode(command_id, EXECCOMMAND, command))
+        self._writer.write(self._encode(marker_id, EXECCOMMAND, ""))
         await self._writer.drain()
 
         chunks: list[bytes] = []
@@ -260,7 +272,7 @@ class SourceRcon:
         assert self._writer is not None  # noqa: S101 - _connect() succeeded
         command_id = self._next_id()
         self._answered = False
-        self._writer.write(encode(command_id, EXECCOMMAND, command))
+        self._writer.write(self._encode(command_id, EXECCOMMAND, command))
         await self._writer.drain()
         for _ in range(MAX_PACKETS):
             packet_id, packet_type, body = await self._read_packet(self._timeout)

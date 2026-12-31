@@ -58,10 +58,12 @@ async def modern(request: pytest.FixtureRequest) -> AsyncIterator[tuple[GameAdap
         ("brainbread", [TIME, FRAGS]),
         ("vs", [TIME]),
         ("dods", [TIME]),
+        ("hldms", [TIME, FRAGS]),
+        ("blackmesa", [TIME, FRAGS]),
     ],
 )
 async def test_only_limits_that_were_measured_are_offered(game: str, keys: list[str]) -> None:
-    goldsrc = game not in ("css", "tf2", "hl2dm", "dods")
+    goldsrc = game not in ("css", "tf2", "hl2dm", "dods", "hldms", "blackmesa")
     server: Any = (
         GoldSrcSimulator(password=PASSWORD)
         if goldsrc
@@ -214,6 +216,9 @@ def test_one_command() -> None:
         ("ns", "undertow t0a0", "ns_hera co_core"),
         ("ahl", "c0a0e c4a1", "ahl_hydro"),
         ("css", "test_hardware test_speakers", "de_dust2 cs_assault"),
+        ("blackmesa", "background07 bm_c1a0a credits", "dm_bounce dm_lambdabunker"),
+        ("l4d", "credits tutorial_standards", "l4d_vs_farm01_hilltop l4d_sv_lighthouse"),
+        ("l4d2", "zoo_urban_foliage_01 test_mall curling_stadium", "c1m3_mall c5m1_waterfront"),
         ("tf2", "background01 itemtest tr_target", "cp_5gorge mvm_decoy tow_dynamite"),
         ("csgo", "training1 gd_cbble lobby_mapveto", "de_train ar_dizzy"),
     ],

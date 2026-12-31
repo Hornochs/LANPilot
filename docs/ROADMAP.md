@@ -135,6 +135,10 @@ Garry's Mod, Left 4 Dead 1 and 2, Insurgency, Day of Infamy, Black Mesa and Half
 were run the same way (2026-12-31), with a map change in every game type. The limits of Insurgency, Day of
 Infamy and Half-Life Deathmatch: Source still have to be seen in a match with people.
 
+No More Room in Hell, Zombie Panic! Source, Fistful of Frags, Team Fortress 2 Classified, Codename CURE, Dystopia and
+Empires (7.12) followed on the same day; every map of theirs was loaded once. Where an empty server sleeps, the end
+of a match has not been seen ([games/valve.md](games/valve.md#source-mods)). Double Action: Boogaloo has no server for Linux.
+
 **In progress:** 7.12, the games LinuxGSM can install. Release 1.0.1 (with 7.1, 7.4, 7.5 and ElDewrito of 7.2), prepared on its own branch; releases are
 published by the maintainer.
 
@@ -332,7 +336,8 @@ Player management should be checked with real players at the next LAN party (see
   controlled remotely, family by family; notes for other projects in [protocols/](protocols/README.md).
   Done: the GoldSrc games Ricochet, Deathmatch Classic, Sven Co-op, Natural Selection, The Specialists, Action
   Half-Life, BrainBread, Base Defense and Vampire Slayer; the Source games Garry's Mod, Left 4 Dead 1 and 2,
-  Insurgency, Day of Infamy, Black Mesa and Half-Life Deathmatch: Source.
+  Insurgency, Day of Infamy, Black Mesa, Half-Life Deathmatch: Source, No More Room in Hell, Zombie Panic! Source,
+  Fistful of Frags, Team Fortress 2 Classified, Codename CURE, Dystopia and Empires.
 
 ### Phase 8 – Hardening and 1.0
 

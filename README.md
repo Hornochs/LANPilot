@@ -101,6 +101,7 @@ console.
 | Ricochet, Deathmatch Classic, Sven Co-op, Natural Selection, The Specialists, Action Half-Life, BrainBread, Base Defense, Vampire Slayer | GoldSrc RCON (UDP) | **supported** ([details](docs/games/valve.md#half-life-mods)) |
 | Day of Defeat: Source, Half-Life 2: Deathmatch, Team Fortress 2 | Source RCON (TCP) | **supported** ([details](docs/games/valve.md)) |
 | Garry's Mod, Left 4 Dead, Left 4 Dead 2, Insurgency, Day of Infamy, Black Mesa, Half-Life Deathmatch: Source | Source RCON (TCP) | **supported** ([details](docs/games/valve.md#garrys-mod-left-4-dead-insurgency-black-mesa-and-more)) |
+| No More Room in Hell, Zombie Panic! Source, Fistful of Frags, Team Fortress 2 Classified, Codename CURE, Dystopia, Empires | Source RCON (TCP) | **supported** ([details](docs/games/valve.md#source-mods)) |
 | TrackMania Nations/United Forever, TrackMania Original, Sunrise (eXtreme), Nations ESWC | GBXRemote / XML-RPC | **supported** ([details](docs/games/trackmania.md)) |
 | TrackMania 2, Trackmania (2020) | GBXRemote / XML-RPC | planned, high priority |
 | Unreal Tournament 99, 2004, 3 | WebAdmin (HTTP) + GameSpy query | **supported** ([details](docs/games/unreal-tournament.md)) |
@@ -121,10 +122,12 @@ console.
 | Half-Life Deathmatch (`hldm`), Opposing Force (`opfor`), Team Fortress Classic (`tfc`), Day of Defeat (`dod`) | – | – | ✔ | saved | ✔ |
 | Ricochet (`ricochet`), Deathmatch Classic (`dmc`), Sven Co-op (`svencoop`), Natural Selection (`ns`), The Specialists (`ts`), Action Half-Life (`ahl`), BrainBread (`brainbread`), Vampire Slayer (`vs`) | – | – | ✔ | saved | ✔ |
 | Base Defense (`bdef`) | – | – | – | – | ✔ |
-| Counter-Strike: Source (`css`), Team Fortress 2 (`tf2`) | – | ✔ | ✔ | steered | ✔ |
+| Counter-Strike: Source (`css`), Team Fortress 2 (`tf2`), Team Fortress 2 Classified (`tf2c`) | – | ✔ | ✔ | steered | ✔ |
 | Counter-Strike: Global Offensive (`csgo`), Counter-Strike 2 (`cs2`) | ✔ | ✔ | ✔ | steered | ✔ |
 | Day of Defeat: Source (`dods`), Half-Life 2: Deathmatch (`hl2dm`) | – | – | ✔ | steered | ✔ |
 | Half-Life Deathmatch: Source (`hldms`), Black Mesa (`blackmesa`) | – | – | ✔ | steered | ✔ |
+| No More Room in Hell (`nmrih`), Zombie Panic! Source (`zps`), Fistful of Frags (`fof`), Codename CURE (`cure`), Empires (`empires`) | – | – | ✔ | steered | ✔ |
+| Dystopia (`dystopia`) | – | ✔ | ✔ | – | ✔ |
 | Insurgency (`insurgency`), Day of Infamy (`doi`) | ✔ | – | ✔ | steered | ✔ |
 | Left 4 Dead (`l4d`), Left 4 Dead 2 (`l4d2`), Garry's Mod (`gmod`) | ✔ | – | – | – | ✔ |
 | Unreal Tournament 99 (`ut99`), 2004 (`ut2004`) | ✔ | ✔ | ✔ | saved | ✔ |
@@ -143,7 +146,7 @@ Map rotation:
 - **steered**: LANPilot names the next map after every map change. Without LANPilot the server
   follows its own list, and LANPilot does not notice when somebody changes that one.
 - **file only**: LANPilot shows the list and provides the file; you put it on the server.
-- **–**: the players vote on the next map (TOXIKK, ElDewrito), a win or a defeat ends the map (Base Defense), or there are no matches (Factorio).
+- **–**: the players vote on the next map (TOXIKK, ElDewrito), a win or a defeat ends the map (Base Defense), the server only follows its own file (Dystopia), or there are no matches (Factorio).
 
 Every game can restart the match or the level and has a player list with kick;
 all but Factorio change maps.

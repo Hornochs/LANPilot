@@ -16,6 +16,10 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   status, map change, restart, players, kick, ban, message, console and LAN scan; game types on the first five,
   limits and map rotation on the last four. Tried on real servers without players; see
   [docs/games/valve.md](docs/games/valve.md#garrys-mod-left-4-dead-insurgency-black-mesa-and-more).
+- No More Room in Hell, Zombie Panic! Source, Fistful of Frags, Team Fortress 2 Classified, Codename CURE, Dystopia and
+  Empires: status, map change, restart, limits, players, kick, message, console and LAN scan; map rotation on all but
+  Dystopia, ban on all but Zombie Panic! Source, bots on Team Fortress 2 Classified and Dystopia. Tried on real
+  servers without players; see [docs/games/valve.md](docs/games/valve.md#source-mods).
 - [docs/protocols/](docs/protocols/README.md): what the servers send, for other projects.
 
 ### Changed

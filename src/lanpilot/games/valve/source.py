@@ -103,7 +103,7 @@ CLIENT_RATE = 'Convars.GetClientConvarValue("cl_cmdrate",i).tointeger()'
 RATE_LINE = re.compile(r"LANPilot rate ([0-9]{1,3}) (-?[0-9]{1,20}) (0\.[0-9]{1,9})")
 SCRIPT_LINE = re.compile(r"LANPilot ([0-9]{1,3}) ([0-9]{1,2})(?: (-?[0-9]{1,9}))?")
 # A player in the answer to "users": 0:66:"Ada". The slot is the number of the entity less one.
-USERS_LINE = re.compile(r'([0-9]{1,3}):([0-9]{1,9}):".*"')
+USERS_LINE = re.compile(r'([0-9]{1,3}):([0-9]{1,9}):"(.*)"')
 
 
 class SourceConnection(ConnectionSettings):

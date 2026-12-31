@@ -60,10 +60,17 @@ async def modern(request: pytest.FixtureRequest) -> AsyncIterator[tuple[GameAdap
         ("dods", [TIME]),
         ("hldms", [TIME, FRAGS]),
         ("blackmesa", [TIME, FRAGS]),
+        ("nmrih", [TIME]),
+        ("zps", [TIME]),
+        ("fof", [TIME]),
+        ("tf2c", [TIME, ROUNDS, WINS]),
+        ("cure", [TIME]),
+        ("empires", [TIME]),
     ],
 )
 async def test_only_limits_that_were_measured_are_offered(game: str, keys: list[str]) -> None:
-    goldsrc = game not in ("css", "tf2", "hl2dm", "dods", "hldms", "blackmesa")
+    source = "css tf2 hl2dm dods hldms blackmesa nmrih zps fof tf2c cure empires"
+    goldsrc = game not in source.split()
     server: Any = (
         GoldSrcSimulator(password=PASSWORD)
         if goldsrc
@@ -220,6 +227,9 @@ def test_one_command() -> None:
         ("l4d", "credits tutorial_standards", "l4d_vs_farm01_hilltop l4d_sv_lighthouse"),
         ("l4d2", "zoo_urban_foliage_01 test_mall curling_stadium", "c1m3_mall c5m1_waterfront"),
         ("tf2", "background01 itemtest tr_target", "cp_5gorge mvm_decoy tow_dynamite"),
+        ("tf2c", "itemtest itemtest_4team", "4koth_frigid vip_harbor"),
+        ("fof", "cm_movement_tutorial cm_weapon_course", "fof_depot cm_forest tp_snowy"),
+        ("empires", "emp_tutorial_2015_fix", "con_district402 emp_canyon"),
         ("csgo", "training1 gd_cbble lobby_mapveto", "de_train ar_dizzy"),
     ],
 )

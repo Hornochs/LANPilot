@@ -55,12 +55,14 @@ def test_which_games_can_do_it() -> None:
     assert kinds[RotationStorage.STEERED] == {
         *("css", "csgo", "cs2", "hl2dm", "dods", "tf2"),
         *("hldms", "blackmesa", "insurgency", "doi"),
+        *("nmrih", "zps", "fof", "tf2c", "cure", "empires"),
         "q3a",
     }
     assert {"cod", "coduo", "cod2", "cod4", "codwaw"} <= kinds[RotationStorage.MEMORY]
     assert {"tmforever", "tmsunrise"} <= kinds[RotationStorage.MEMORY]
     assert kinds[RotationStorage.BY_HAND] == {"ut3"}
     assert {"toxikk", "eldewrito", "factorio", "bdef", "l4d", "l4d2", "gmod"} <= kinds[None]
+    assert "dystopia" in kinds[None]  # goes on in its own file, whatever nextlevel says
 
 
 # --- Call of Duty and Quake 3 --------------------------------------------------------------
@@ -148,6 +150,8 @@ SCRIPTED = {
     "tf2": ("tf", "Team Fortress", 440, "11138802"),
     "dods": ("dod", "Day of Defeat Source", 300, "11345311"),
     "hl2dm": ("hl2mp", "Half-Life 2 Deathmatch", 320, "11345306"),
+    "fof": ("fof", "Shootout", 0, "649"),
+    "tf2c": ("tf2classified", "Team Fortress", 0, "5208"),
 }
 
 

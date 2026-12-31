@@ -121,7 +121,7 @@ class SourceSimulator:
         #: Tags at the end of the status answer.
         self.tags = ""
         self.restarts: list[str] = []
-        #: What scripts have written into the folder ``scriptdata`` (not on CS:GO and CS2).
+        #: What scripts have written into the folder of the game's scripts (not on CS:GO and CS2).
         self.script_files: dict[str, str] = {}
         #: An older server without the console command ``script``.
         self.scripts = not self.cs2
@@ -138,7 +138,9 @@ class SourceSimulator:
     def _bots(self) -> BotCommands | None:
         roster = self.player_commands.roster
         if self.identity is not None:
-            if self.identity[0] != "tf":
+            if self.identity[0] == "dystopia":
+                return BotCommands(roster, modes=False)
+            if self.identity[0] not in ("tf", "tf2classified"):
                 return None  # DoD:S and HL2:DM have no bots
             return BotCommands(roster, prefix="tf_bot_", kick_needs_all=True)
         if self.game == "css":
@@ -157,7 +159,10 @@ class SourceSimulator:
         if self.game == "csgo" and self.identity is None:
             printed = '"{name}" = "{value}" ( def. "5" ) game notify replicated - What it does.\n'
             return MatchCommands(printed, modes=True, steered=True)
-        return MatchCommands(steered=True, scripted=True)
+        match = MatchCommands(steered=True, scripted=True)
+        if self.identity is not None and self.identity[0] == "dystopia":
+            match.values["mp_rounds"] = "2"
+        return match
 
     @property
     def players(self) -> int:
@@ -367,9 +372,12 @@ class SourceSimulator:
             if argument not in self.workshop_maps:
                 return ""  # CS2 prints nothing for an unknown workshop map
             return self._change(argument)
-        if name == "mp_restartgame":
+        folder = self.identity[0] if self.identity is not None else ""
+        if name == "mp_restartgame" or (name == "map_restart" and folder == "dystopia"):
             self.restarts.append("soft")
             return ""
+        if name == "status" and folder == "zps":
+            return ""  # only the server's own console shows it
         if name == "restart":
             if self.cs2:
                 return "SV: Cheat command 'restart' ignored.\n"
@@ -494,7 +502,9 @@ class SourceSimulator:
 
     def _written_cycle(self) -> list[str]:
         folder, _, name = self.match.values.get("mapcyclefile", "").rpartition("/")
-        return self.script_files.get(name, "").split() if folder == "scriptdata" else []
+        classified = self.identity is not None and self.identity[0] == "tf2classified"
+        written_to = "vscript_io" if classified else "scriptdata"
+        return self.script_files.get(name, "").split() if folder == written_to else []
 
     def _change(self, name: str) -> str:
         if name == self.current_map:

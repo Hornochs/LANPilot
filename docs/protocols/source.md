@@ -1,14 +1,15 @@
 # Source: telling games and game types apart, RCON pitfalls
 
 Measured on 2026-12-31 on dedicated servers of Garry's Mod, Left 4 Dead 1 and 2, Insurgency (2014), Day of
-Infamy, Black Mesa and Half-Life Deathmatch: Source, without players. The basics are in the [Valve developer
+Infamy, Black Mesa, Half-Life Deathmatch: Source, No More Room in Hell, Zombie Panic! Source, Fistful of Frags, Team
+Fortress 2 Classified, Codename CURE, Dystopia and Empires, without players. The basics are in the [Valve developer
 wiki](https://developer.valvesoftware.com/wiki/Server_queries) (A2S_INFO, Source RCON); this file holds
 what is not there.
 
 ## Ports and search
 
 Status over UDP and RCON over TCP share the game port, by default 27015. `FF FF FF FF` + `TSource Engine Query`
-+ `00` also works as a broadcast. All but Left 4 Dead answer with a challenge first
++ `00` also works as a broadcast. All but Left 4 Dead, Codename CURE and Dystopia answer with a challenge first
 (`FF FF FF FF 41` + 4 bytes), which has to be appended to a second query. While a map loads, nothing is
 answered, for up to 25 seconds.
 
@@ -23,10 +24,17 @@ answered, for up to 25 seconds.
 | Insurgency | `insurgency` | `Insurgency` | **0** | 222880 | `2.4.2.4` |
 | Day of Infamy | `doi` | `DOI` | **0** | 447820 | `3.2.1.5` |
 | Black Mesa | `bms` | `Black Mesa` | **0** | 362890 | `100002` |
+| No More Room in Hell | `nmrih` | the rules: `NMRiH: Classic` | **0** | 224260 | `1.1.5.0` |
+| Zombie Panic! Source | `zps` | with the version: `ZPS 3.3.1` | 17500 | 17500 | `3108` |
+| Fistful of Frags | `fof` | the game mode: `Shootout` | **0** | 265630 | `649` |
+| Team Fortress 2 Classified | `tf2classified` | `Team Fortress`, as Team Fortress 2 | **0** | 3545060 | `5208` |
+| Codename CURE | `cure` | `Codename CURE` | **0** | 355180 | `5000002` |
+| Dystopia | `dystopia` | `Dystopia` | 17580 | 17580 | `1.5.9.117` |
+| Empires | `empires` | `Empires` | 17740 | 17740 | `2.39.4.3522` |
 
 An app id above 65535 does not fit: the field is 0, and the full id stands in the extra data (flag `0x01`, 8
 bytes, the lowest 24 bits are the app id). The folder tells the games apart as well. The game name is no
-key: on Garry's Mod and Left 4 Dead it follows what is played.
+key: on Garry's Mod, Left 4 Dead, No More Room in Hell and Fistful of Frags it follows what is played.
 
 ## Which game type runs?
 
@@ -37,6 +45,8 @@ The extra data hold a list of tags (flag `0x20`), which some games use for it:
 | Garry's Mod | tag `gm:`, separated by spaces; the title is the game name | ` gm:terrortown gmc:pvp ver:261203` |
 | Left 4 Dead | game name: game type and, in Co-op, the difficulty | `L4D - Versus` |
 | Left 4 Dead 2 | one of the tags, separated by commas | `versus,empty,insecure` |
+| Fistful of Frags | game name | `Shootout` |
+| No More Room in Hell | one of the tags, separated by commas: `objective` or `survival` | `wave:early,spawning:active,survival,classic,ff:off,` |
 | Insurgency, Day of Infamy | tag `g:`; `p:` is the playlist | `g:checkpoint,p:nwi/coop,t:classic,v:2424,pure:-1,battleye,` |
 
 Left 4 Dead shows other words than its variables: `z_difficulty Hard` reads `Advanced`. The order of the tags is
@@ -74,8 +84,19 @@ Source RCON as documented, with one trap:
 ```
 
 - Black Mesa lists variables with quotation marks in their names in `cvarlist`.
+- **Zombie Panic! Source answers `status` with nothing.** `users` has the players:
+
+```
+<slot:userid:"name">
+0:2:"Casus Magnum"
+1:3:"Jessica Mannings"
+2 users
+```
+
+  A name may hold quotation marks; the last one of the line ends it. `kickid <userid> <message>` takes the second number.
+- No More Room in Hell knows `script`, but its output does not come back over RCON.
 
 ## opengsq
 
-opengsq-python reads A2S_INFO with its `Source` protocol, the tags and the game id included. For Insurgency, Day of
-Infamy and Black Mesa use the game id or the folder, not the app id. RCON was not compared.
+opengsq-python reads A2S_INFO with its `Source` protocol, the tags and the game id included. Where the
+app id is 0, use the game id or the folder. RCON was not compared.

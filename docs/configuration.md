@@ -116,7 +116,8 @@ finds Counter-Strike 1.6, CS:Source, CS:GO, CS2, the other GoldSrc and Source ga
 (Half-Life DM, TFC, Day of Defeat, Opposing Force, Condition Zero, DoD: Source, HL2:
 Deathmatch, TF2; Ricochet, Deathmatch Classic, Sven Co-op, Natural Selection, The Specialists, Action
 Half-Life, BrainBread, Base Defense, Vampire Slayer; Garry's Mod, Left 4 Dead 1 and 2, Insurgency, Day
-of Infamy, Black Mesa, Half-Life Deathmatch: Source), TrackMania Forever, TrackMania
+of Infamy, Black Mesa, Half-Life Deathmatch: Source, No More Room in Hell, Zombie Panic! Source, Fistful of
+Frags, Team Fortress 2 Classified, Codename CURE, Dystopia, Empires), TrackMania Forever, TrackMania
 Original/Sunrise/Nations ESWC, UT99, UT2004, UT3, Quake III Arena and Call of Duty (1, United
 Offensive, 2, 4, World at War), ElDewrito and TOXIKK servers without a password and lists
 name, game, game type and address; "Add" opens the server form with these values, and the

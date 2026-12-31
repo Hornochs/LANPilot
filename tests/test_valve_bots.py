@@ -23,7 +23,7 @@ from lanpilot.testing.source import SourceSimulator
 from lanpilot.testing.valve_bots import BotCommands
 
 PASSWORD = "rcon-s3cret"
-WITH_BOTS = ["css", "csgo", "cs2", "tf2", "czero"]
+WITH_BOTS = ["css", "csgo", "cs2", "tf2", "tf2c", "czero"]
 
 
 def simulator(game: str) -> Any:
@@ -31,6 +31,9 @@ def simulator(game: str) -> Any:
         return GoldSrcSimulator(password=PASSWORD, folder="czero", game="Condition Zero", app_id=80)
     if game == "tf2":
         identity = ("tf", "Team Fortress", 440, "11138802")
+        return SourceSimulator(password=PASSWORD, game="css", identity=identity)
+    if game == "tf2c":
+        identity = ("tf2classified", "Team Fortress", 0, "5208")
         return SourceSimulator(password=PASSWORD, game="css", identity=identity)
     return SourceSimulator(password=PASSWORD, game=game)  # type: ignore[arg-type]
 

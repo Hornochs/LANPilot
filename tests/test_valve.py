@@ -11,7 +11,10 @@ import pytest
 from pydantic import SecretStr
 
 from lanpilot.core.adapters import (
+    BotMode,
+    BotSettings,
     Capability,
+    CommandRejectedError,
     DiscoveredServer,
     MapRef,
     RestartMode,
@@ -38,13 +41,22 @@ from lanpilot.games.valve.halflife import (
     OpposingForceAdapter,
     TeamFortressClassicAdapter,
 )
-from lanpilot.games.valve.source import SourceAdapter, SourceConnection
+from lanpilot.games.valve.source import SourceConnection, SourceEngine
 from lanpilot.games.valve.sourcegames import (
     BlackMesaAdapter,
     DayOfDefeatSourceAdapter,
     HalfLife2DeathmatchAdapter,
     HalfLifeDeathmatchSourceAdapter,
     TeamFortress2Adapter,
+)
+from lanpilot.games.valve.sourcemods import (
+    CodenameCureAdapter,
+    DystopiaAdapter,
+    EmpiresAdapter,
+    FistfulOfFragsAdapter,
+    NoMoreRoomInHellAdapter,
+    TeamFortress2ClassifiedAdapter,
+    ZombiePanicAdapter,
 )
 from lanpilot.testing.contract import check_adapter
 from lanpilot.testing.goldsrc import GoldSrcSimulator
@@ -215,7 +227,19 @@ SOURCE_GAMES = [
         ("hl1mp", "Half-Life Deathmatch: Source", 360, "11345314"),
     ),
     (BlackMesaAdapter, ("bms", "Black Mesa", 0, "100002")),
+    (NoMoreRoomInHellAdapter, ("nmrih", "NMRiH: Classic", 0, "1.1.5.0")),
+    (ZombiePanicAdapter, ("zps", "ZPS 3.3.1", 17500, "3108")),
+    (FistfulOfFragsAdapter, ("fof", "Shootout", 0, "649")),
+    (TeamFortress2ClassifiedAdapter, ("tf2classified", "Team Fortress", 0, "5208")),
+    (CodenameCureAdapter, ("cure", "Codename CURE", 0, "5000002")),
+    (DystopiaAdapter, ("dystopia", "Dystopia", 17580, "1.5.9.117")),
+    (EmpiresAdapter, ("empires", "Empires", 17740, "2.39.4.3522")),
 ]
+#: The command for the round restart, where it is another one than mp_restartgame 1.
+SOFT_RESTARTS = {
+    "dystopia": "map_restart",
+    **dict.fromkeys(["hldms", "blackmesa", "nmrih", "zps", "fof", "cure", "empires"]),
+}
 
 
 def source_simulator(identity: tuple[str, str, int, str]) -> SourceSimulator:
@@ -224,7 +248,7 @@ def source_simulator(identity: tuple[str, str, int, str]) -> SourceSimulator:
     )
 
 
-def source_adapter(cls: type[SourceAdapter], server: SourceSimulator) -> SourceAdapter:
+def source_adapter(cls: type[SourceEngine], server: SourceSimulator) -> SourceEngine:
     connection = SourceConnection(
         host="127.0.0.1", port=server.port, rcon_password=SecretStr(PASSWORD)
     )
@@ -233,7 +257,7 @@ def source_adapter(cls: type[SourceAdapter], server: SourceSimulator) -> SourceA
 
 @pytest.mark.parametrize(("cls", "identity"), SOURCE_GAMES)
 async def test_source_game_fulfils_the_contract(
-    cls: type[SourceAdapter], identity: tuple[str, str, int, str]
+    cls: type[SourceEngine], identity: tuple[str, str, int, str]
 ) -> None:
     async with source_simulator(identity) as server:
         adapter = source_adapter(cls, server)
@@ -245,21 +269,21 @@ async def test_source_game_fulfils_the_contract(
 
 @pytest.mark.parametrize(("cls", "identity"), SOURCE_GAMES)
 async def test_source_game_restarts_the_match_and_reloads_the_level(
-    cls: type[SourceAdapter], identity: tuple[str, str, int, str]
+    cls: type[SourceEngine], identity: tuple[str, str, int, str]
 ) -> None:
     assert load_registry().get(cls.id) is cls
     async with source_simulator(identity) as server:
         adapter = source_adapter(cls, server)
-        soft = cls.soft_restart_command is not None
-        assert soft == (Capability.RESTART_SOFT in cls.capabilities)
-        assert soft == (cls.id not in ("hldms", "blackmesa"))
+        soft = SOFT_RESTARTS.get(cls.id, "mp_restartgame 1")
+        assert cls.soft_restart_command == soft
+        assert (Capability.RESTART_SOFT in cls.capabilities) == (soft is not None)
         try:
             if soft:
                 await adapter.restart(RestartMode.SOFT)
             await adapter.restart(RestartMode.HARD)
         finally:
             await adapter.close()
-    expected = ["mp_restartgame 1"] if soft else []
+    expected = [soft] if soft else []
     assert server.commands == [*expected, f"changelevel {server.maps[0]}"]
 
 
@@ -287,4 +311,58 @@ def test_source_image_sources_name_each_game() -> None:
         "tf2": {"gametracker": "tf2", "gamebanana": "297"},
         "hldms": {"gametracker": "hl", "gamebanana": "1378"},
         "blackmesa": {"gamebanana": "12"},
+        "nmrih": {"gamebanana": "124"},
+        "zps": {"gamebanana": "119"},
+        "fof": {"gamebanana": "1999"},
+        "tf2c": {"gametracker": "tf2", "gamebanana": "5418"},
+        "cure": {"gamebanana": "5483"},
+        "dystopia": {"gamebanana": "143"},
+        "empires": {"gamebanana": "231"},
     }
+
+
+async def test_zombie_panic_takes_its_players_from_users() -> None:
+    async with source_simulator(("zps", "ZPS 3.3.1", 17500, "3108")) as server:
+        # A quotation mark in a name does not end it.
+        server.player_commands.roster[1].name = 'x" 9:9:"y'
+        adapter = source_adapter(ZombiePanicAdapter, server)
+        try:
+            players = await adapter.list_players()
+            await adapter.kick(players[0], 'go; "home"')
+        finally:
+            await adapter.close()
+
+    assert [(item.id, item.name, item.can_ban) for item in players] == [
+        ("2", "Ada", False),
+        ("3", 'x" 9:9:"y', False),
+    ]
+    assert server.player_commands.kicks == [(2, "go home")]
+
+
+async def test_dystopia_takes_a_number_of_bots_and_refuses_other_settings() -> None:
+    async with source_simulator(("dystopia", "Dystopia", 17580, "1.5.9.117")) as server:
+        adapter = source_adapter(DystopiaAdapter, server)
+        try:
+            wanted = BotSettings(4, BotMode.FIXED, "configured")
+            await adapter.set_bots(wanted)
+            assert await adapter.read_bots() == wanted
+            for refused in (
+                BotSettings(4, BotMode.FILL, "configured"),
+                BotSettings(4, BotMode.FIXED, "3; quit"),
+            ):
+                with pytest.raises(CommandRejectedError):
+                    await adapter.set_bots(refused)
+        finally:
+            await adapter.close()
+    assert [item for item in server.commands if " " in item] == ["bot_quota 4"]
+
+
+async def test_classified_names_its_four_teams() -> None:
+    async with source_simulator(("tf2classified", "Team Fortress", 0, "5208")) as server:
+        for player, team in zip(server.player_commands.roster, (4, 5), strict=True):
+            player.team = team
+        adapter = source_adapter(TeamFortress2ClassifiedAdapter, server)
+        try:
+            assert [item.team for item in await adapter.list_players()] == ["Green", "Yellow"]
+        finally:
+            await adapter.close()

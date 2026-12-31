@@ -97,9 +97,20 @@ SOURCE_GAMES = {
     500: "l4d",
     550: "l4d2",
     4000: "gmod",
+    17500: "zps",
+    17580: "dystopia",
+    17740: "empires",
 }
 # Source games whose app id is too long for the answer, which then says 0, by game folder.
-SOURCE_FOLDERS = {"bms": "blackmesa", "doi": "doi", "insurgency": "insurgency"}
+SOURCE_FOLDERS = {
+    "bms": "blackmesa",
+    "cure": "cure",
+    "doi": "doi",
+    "fof": "fof",
+    "insurgency": "insurgency",
+    "nmrih": "nmrih",
+    "tf2classified": "tf2c",
+}
 APP_CSGO = 730
 FIRST_CS2_VERSION = (1, 39)  # CS:GO ended with 1.38.x
 _scans: dict[tuple[tuple[IPv4Network, ...], float], asyncio.Task[list[DiscoveredServer]]] = {}

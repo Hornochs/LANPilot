@@ -4,7 +4,8 @@ Half-Life Deathmatch, Team Fortress Classic, Day of Defeat, Opposing Force and
 Counter-Strike: Condition Zero (GoldSrc), Day of Defeat: Source, Half-Life 2: Deathmatch
 and Team Fortress 2 (Source). Ricochet, Deathmatch Classic, Sven Co-op and six free mods have a
 section of their own: [Half-Life mods](#half-life-mods), and so have
-[Garry's Mod, Left 4 Dead, Insurgency, Black Mesa and more](#garrys-mod-left-4-dead-insurgency-black-mesa-and-more).
+[Garry's Mod, Left 4 Dead, Insurgency, Black Mesa and more](#garrys-mod-left-4-dead-insurgency-black-mesa-and-more)
+and seven free games and mods on the Source engine: [Source mods](#source-mods).
 
 These games run on the same engines as Counter-Strike and speak the same protocols: the
 A2S status query, GoldSrc RCON over UDP or Source RCON over TCP, and the engine commands
@@ -289,6 +290,94 @@ them. Maps LANPilot does not know are offered with every game type.
 - Teams and scores also come from a line of Lua, tried with a bot (`bot`), which was also kicked.
 - `mp_timelimit 1` did nothing: the game changes maps only where a game mode asks for it, with settings of its
   own (Trouble in Terrorist Town: `ttt_round_limit`, `ttt_time_limit_minutes`). Hence no limits and no order.
+
+## Source mods
+
+Measured on 2026-12-31 with the servers LinuxGSM installs, `sv_lan 1`, without people. The contract test of
+LANPilot passed on all seven, and every map they list was loaded once.
+
+| Adapter id | Game | Folder, app id | Server | GameTracker, GameBanana id | Limits | Map rotation | Soft restart | Teams, scores |
+|---|---|---|---|---|---|---|---|---|
+| `nmrih` | No More Room in Hell | `nmrih`, 0 | 1.1.5.0 | –, 124 | time | `nextlevel` | – | – |
+| `zps` | Zombie Panic! Source | `zps`, 17500 | 3108 | –, 119 | time | `nextlevel` | – | – |
+| `fof` | Fistful of Frags | `fof`, 0 | 649 | –, 1999 | time | map cycle file | – | yes |
+| `tf2c` | Team Fortress 2 Classified | `tf2classified`, 0 | 5208 | `tf2`, 5418 | time, rounds, wins | map cycle file | `mp_restartgame 1` | yes |
+| `cure` | Codename CURE | `cure`, 0 | 5000002 | –, 5483 | time | `nextlevel` | – | – |
+| `dystopia` | Dystopia | `dystopia`, 17580 | 1.5.9.117 | –, 143 | time, rounds | – | `map_restart` | – |
+| `empires` | Empires | `empires`, 17740 | 2.39.4.3522 | –, 231 | time | `nextlevel` | – | – |
+
+`maps *`, `changelevel`, `stats`, `say`, `cvarlist`, `kickid` and the refusal of a wrong password are those of
+the engine. A map change takes 2 to 15 seconds, at most 50.
+
+- **An empty server sleeps**: the clock of the game stands still and bots are thrown out again. On No More Room in
+  Hell, Fistful of Frags, Codename CURE and Empires no way was found to keep it awake, so the end of a match, bots
+  and a round restart were not seen there. `mp_restartgame` stays at 1 on them and LANPilot does not offer it.
+- `nextlevel` was tried with `changelevel_next` and with `mp_mapcycle_empty_timeout_seconds`: No More Room in Hell,
+  Zombie Panic!, Codename CURE, Empires and Team Fortress 2 Classified take the map it names, once.
+  **Fistful of Frags and Dystopia ignore it** and go on in their map cycle file.
+
+### Zombie Panic! Source
+
+- **`status` answers nothing over RCON**; the game prints a list of its own to the server's console only. LANPilot
+  takes the players from `users`, which has ids and names, but neither pings, addresses nor whether a player is a
+  bot. Without addresses there is no ban.
+- With two bots of the developers (`sv_zps_bot_enable 1`, needs `sv_cheats 1`) `mp_timelimit 1` changed the map
+  after 66 seconds to the one in `nextlevel`; one bot was kicked. `mp_restartgame 1` did nothing.
+
+### No More Room in Hell
+
+- The command `script` works, but its output goes to the server's console only (with `developer 1`), not to RCON. So there are neither
+  scores nor a map cycle file.
+- The status answer names the rules (`NMRiH: Classic`) and, in its tags, `objective` or `survival`; the map
+  decides which.
+
+### Fistful of Frags
+
+- `mapcyclefile` can name a file written by a script, and `changelevel_next` follows it. The configuration sets it
+  back with every map; LANPilot names it again, as on CS:Source.
+- **The server leaves maps that do not fit**, a few seconds after they are loaded and to the next one of its cycle:
+  the maps for 12 players (`fof_…_12`) when it has more places, those with horses (`fofhr_…`) unless
+  `fof_sv_allow_horse_riding_maps` is 1, and those for Teamplay (`tp_…`) in Shootout. LANPilot then shows the map the
+  server went to; the reason is only in the server's log (`WARNING! …`).
+- The game mode (`fof_sv_currentmode`, 1 Shootout, 2 Teamplay, 3 Break Bad, 4 Elimination, 5 Versus, 6 Course) could not
+  be chosen over RCON: the server configuration sets it again while the map loads. For another mode change it
+  there. `vs_…` and `cm_…` maps stayed in Shootout, but are made for modes of their own.
+- Teams by number: 2 Vigilantes, 3 Desperados, 4 Bandidos, 5 Rangers, 6 Zombies (as the game names them; no player seen).
+- The server crashed once while it loaded `tp_snowy`.
+
+### Team Fortress 2 Classified
+
+- Bots, limits and scripts are those of Team Fortress 2: `tf_bot_quota`, `tf_bot_quota_mode`,
+  `tf_bot_difficulty`, `tf_bot_kick all`. Bots only came with `tf_bot_join_after_player 0` and
+  `tf_allow_server_hibernation 0`.
+- Up to four teams: 2 Red, 3 Blue, 4 Green, 5 Yellow, all seen with bots.
+- **Scripts write their files to `vscript_io`**, not to `scriptdata`. With a file `mapcyclefile` does not find, the
+  server loads the same map over and over.
+- With `mp_timelimit 1` and bots a match ended one minute after the start of the round ("Reached Time Limit"), or
+  went into sudden death first (`mp_stalemate_enable`), and the map from LANPilot's file followed.
+
+### Dystopia
+
+- The server ignores `nextlevel` also at the end of a match: with bots and a time limit of 1 it went to the next map
+  of `mapcycle.txt`. That file cannot be written over RCON, so LANPilot offers no order of the maps.
+- `map_restart` starts the map again; `mp_restartgame` does nothing. With bots, their number doubled after it
+  until the next map.
+- `mp_rounds` is the number of rounds. The configuration sets it and `mp_timelimit` again with every map.
+- `bot_quota` is the number of bots (0 to 16). They came only with `bot_quota_nohuman 1` and
+  `sv_hibernate_when_empty 0`, otherwise they wait for people. Their skill is a range (`bot_skill_min`, `bot_skill_max`), which LANPilot leaves alone.
+- The server reports matches to `dystopia-stats.com`, also without a token (it is refused then).
+
+### Codename CURE and Empires
+
+- Codename CURE has `bot_quota` for the bots that fill up the squad; none came on the empty server, so LANPilot does
+  not offer it. The difficulty is `sv_difficulty` (0 to 3) in the console.
+- Empires: `emp_tutorial_2015_fix` is a tutorial and left out. `emp_coast` took over two minutes to load the
+  first time.
+
+### Not possible: Double Action: Boogaloo
+
+LinuxGSM lists it, but the Steam download for Linux (app 317800) has no server library (`dab/bin/server_srv.so`), only
+the one for Windows. The server crashes at the start. Other projects run the Windows server under Wine.
 
 ## Limits and chat
 

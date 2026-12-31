@@ -41,6 +41,9 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   console with the server's own command list, LAN scan, and a restart for servers that are started again automatically.
   Tried on real servers with small test clients, the wording also on versions back to 1.7.10; see
   [docs/games/minecraft.md](docs/games/minecraft.md).
+- Avorion, Palworld, Project Zomboid and Rust: status, players, kick, ban, message and a restart for servers that are started
+  again automatically; console with the server's own command list on all but Palworld, load on Palworld and Rust, LAN scan on
+  all but Palworld. Tried on real servers without players; see [docs/games/survival.md](docs/games/survival.md).
 - [docs/protocols/](docs/protocols/README.md): what the servers send, for other projects.
 
 ### Changed

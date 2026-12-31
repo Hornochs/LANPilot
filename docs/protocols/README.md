@@ -14,4 +14,5 @@ How LANPilot uses a protocol is described in [../games/](../games/README.md).
 | [`quake3.md`](quake3.md) | Status query and RCON of the Quake 3 engine: telling games apart, Medal of Honor's additional byte, limits, connecting for tests | Return to Castle Wolfenstein, Enemy Territory, ET: Legacy, Soldier of Fortune II, Medal of Honor: Allied Assault |
 | [`quake.md`](quake.md) | Status query and RCON of Quake's other descendants: MVDSV's hashed password, DarkPlaces' signed commands, one status answer per second | Quake II, QuakeWorld, Warfork, Xonotic |
 | [`minecraft.md`](minecraft.md) | Server list ping, query with broadcast search, RCON one packet at a time, the management server (JSON-RPC) | Minecraft: Java Edition, Paper |
+| [`survival.md`](survival.md) | Avorion's LAN query and RCON, Project Zomboid's RCON, Palworld's REST API, Rust's WebRcon | Avorion, Project Zomboid, Palworld, Rust |
 | [`quakelive.md`](quakelive.md) | Steam query with the game types in the tags, remote console over ZeroMQ | Quake Live |

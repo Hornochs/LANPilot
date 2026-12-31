@@ -116,6 +116,10 @@ console.
 | ElDewrito (Halo Online) | WebSocket RCON + HTTP status | **supported** ([details](docs/games/eldewrito.md)) |
 | Factorio | Source RCON (TCP) + LAN announcement | **supported**: status, players, kick/ban, chat message, console (refuses commands that disable achievements), opt-in restart, LAN scan ([details](docs/games/factorio.md)) |
 | Minecraft: Java Edition (original server, Paper) | Source RCON (TCP) + server list ping | **supported**: status with load, players, kick/ban, chat message, console, opt-in restart, LAN scan ([details](docs/games/minecraft.md)) |
+| Avorion | Source RCON (TCP) + its LAN query (UDP) | **supported**, tried without players: status, players, kick/ban, chat message, console, opt-in restart, LAN scan ([details](docs/games/survival.md#avorion)) |
+| Palworld | REST API (HTTP) | **supported**, tried without players: status with load, players, kick/ban, chat message, opt-in restart ([details](docs/games/survival.md#palworld)) |
+| Project Zomboid | Source RCON (TCP) + A2S (UDP) | **supported**, tried without players: status, players, kick/ban, chat message, console, opt-in restart, LAN scan ([details](docs/games/survival.md#project-zomboid)) |
+| Rust | WebRcon (WebSocket) + A2S (UDP) | **supported**, tried without players: status with load, players, kick/ban, chat message, console, opt-in restart, LAN scan ([details](docs/games/survival.md#rust)) |
 | TOXIKK (LAN mode) | the game's own connection (UDP) + LAN beacon | **supported**: status, map and game type change, restart, bots, limits, chat message, players, kick, console without output, LAN scan, bundled map pictures ([details](docs/games/toxikk.md)) |
 | Battlefield 2, Halo 1, Serious Sam | game-specific | planned |
 | Renegade X, and games without any remote control | none usable ([why](docs/research/remote-control-protocols.md#other-games)) | not supported |
@@ -154,7 +158,7 @@ console.
 | TrackMania Forever (`tmforever`), Original/Sunrise/Nations ESWC (`tmsunrise`) | ✔ | – | ✔ | set again | ✔ |
 | TOXIKK (`toxikk`) | ✔ | ✔ | ✔ | – | ✔ |
 | ElDewrito (`eldewrito`) | ✔ | – | – | – | ✔ |
-| Factorio (`factorio`), Minecraft: Java Edition (`minecraft`) | – | – | – | – | ✔ |
+| Avorion (`avorion`), Factorio (`factorio`), Minecraft: Java Edition (`minecraft`), Palworld (`palworld`), Project Zomboid (`zomboid`), Rust (`rust`) | – | – | – | – | ✔ |
 
 Map rotation:
 
@@ -163,10 +167,10 @@ Map rotation:
 - **steered**: LANPilot names the next map after every map change. Without LANPilot the server
   follows its own list, and LANPilot does not notice when somebody changes that one.
 - **file only**: LANPilot shows the list and provides the file; you put it on the server.
-- **–**: the players choose the next map (TOXIKK, ElDewrito, Quake Live, QuakeWorld), a win or a defeat ends the map (Base Defense), the server only follows its own file (Dystopia, Soldier of Fortune II), or there are no matches (Factorio, Minecraft).
+- **–**: the players choose the next map (TOXIKK, ElDewrito, Quake Live, QuakeWorld), a win or a defeat ends the map (Base Defense), the server only follows its own file (Dystopia, Soldier of Fortune II), or there are no matches (Avorion, Factorio, Minecraft, Palworld, Project Zomboid, Rust).
 
 Every game can restart the match or the level and has a player list with kick;
-all but Factorio and Minecraft change maps.
+all but these six change maps.
 
 ### TOXIKK
 

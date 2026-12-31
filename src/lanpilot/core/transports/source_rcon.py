@@ -30,6 +30,9 @@ The protocol, as measured against CS2, CS:GO and CS:Source (see docs/games/count
   4096 characters. ``one_at_a_time=True`` sends the command alone; only if its first packet is
   that long, an end marker follows, a packet of an unknown type, which the server answers with
   "Unknown request 64". Facts: docs/protocols/minecraft.md.
+* **Avorion and Project Zomboid call an empty command unknown** and say so in its answer. An empty
+  RESPONSE_VALUE packet they send back twice, in turn with the answers to commands.
+  ``mirrored_marker=True`` uses it as the end marker. Facts: docs/protocols/survival.md.
 
 The connection is kept open between commands and opened again after a minute of idleness,
 so a connection the server dropped silently is never relied on. **CS:GO closes RCON
@@ -106,6 +109,7 @@ class SourceRcon:
         single_packet_answers: bool = False,
         avoid_tls_byte: bool = False,
         one_at_a_time: bool = False,
+        mirrored_marker: bool = False,
     ) -> None:
         if not password or "\x00" in password:
             # Checked here rather than by the server: the body is a null-terminated string.
@@ -122,6 +126,7 @@ class SourceRcon:
         self._single_packet = single_packet_answers
         self._avoid_tls_byte = avoid_tls_byte
         self._one_at_a_time = one_at_a_time
+        self._mirrored_marker = mirrored_marker
         self._reader: asyncio.StreamReader | None = None
         self._writer: asyncio.StreamWriter | None = None
         self._last_used = 0.0
@@ -236,6 +241,8 @@ class SourceRcon:
             return await self._exchange_single(command)
         if self._one_at_a_time:
             return await self._exchange_in_turn(command)
+        if self._mirrored_marker:
+            return await self._exchange_mirrored(command)
         command_id, marker_id = self._next_id(), self._next_id()
         self._answered = False
         self._writer.write(self._encode(command_id, EXECCOMMAND, command))
@@ -324,3 +331,27 @@ class SourceRcon:
         else:
             raise ProtocolError(M("The server's answer is too long."))
         return b"".join(chunks).decode("utf-8", errors="replace")
+
+    async def _exchange_mirrored(self, command: str) -> str:
+        """Send ``command`` and an end marker the server sends back. It arrives twice; the second
+        one is skipped by its id during the next exchange."""
+        assert self._writer is not None  # noqa: S101 - _connect() succeeded
+        command_id, marker_id = self._next_id(), self._next_id()
+        self._answered = False
+        self._writer.write(self._encode(command_id, EXECCOMMAND, command))
+        self._writer.write(self._encode(marker_id, RESPONSE_VALUE, ""))
+        await self._writer.drain()
+        chunks: list[bytes] = []
+        size = 0
+        for _ in range(MAX_PACKETS):
+            packet_id, _type, body = await self._read_packet(self._timeout)
+            if packet_id not in (command_id, marker_id):
+                continue  # left over from the last exchange, so no sign that this one was read
+            self._answered = True
+            if packet_id == marker_id:
+                return b"".join(chunks).decode("utf-8", errors="replace")
+            size += len(body) + PACKET_OVERHEAD
+            if size > MAX_RESPONSE_BYTES:
+                break
+            chunks.append(body)
+        raise ProtocolError(M("The server's answer is too long."))

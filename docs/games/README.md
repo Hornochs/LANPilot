@@ -19,6 +19,7 @@ unverified starting point.
 | [`eldewrito.md`](eldewrito.md) | ElDewrito 0.7.1 (verified, without players) | 7.2 (ElDewrito ✔) |
 | [`factorio.md`](factorio.md) | Factorio 2.1 (verified) | 7.6 ✔ |
 | [`minecraft.md`](minecraft.md) | Minecraft: Java Edition, original server and Paper (verified, with test clients) | 7.12 |
+| [`survival.md`](survival.md) | Avorion, Palworld, Project Zomboid, Rust (verified, without players) | 7.12 |
 | [`toxikk.md`](toxikk.md) | TOXIKK 1.2 (verified, without players on real clients) | 7.7 ✔ |
 
 Player lists, kick and ban (phase 5) could not be tried with real players on any of the test

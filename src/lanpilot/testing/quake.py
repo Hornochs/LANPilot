@@ -122,11 +122,15 @@ class _QuakeSimulator(asyncio.DatagramProtocol):
         self.kicks += [client.number for client in gone]
         return bool(gone)
 
+    def is_running(self, name: str) -> bool:
+        return name == self.current_map
+
     def end_match(self, variable: str, separators: str = " ,") -> None:
         """Go on with the map behind the running one in the list, as the games do."""
         names = [name for name in re.split(f"[{separators}]+", self.cvars[variable]) if name]
         if names:
-            place = names.index(self.current_map) + 1 if self.current_map in names else 0
+            found = (n + 1 for n, name in enumerate(names) if self.is_running(name))
+            place = next(found, 0)
             self.load(names[place % len(names)])
 
 
@@ -480,6 +484,9 @@ class WarforkSimulator(_QuakeSimulator):
         if name == "cmdlist":
             return "\nCommands:\naddip\nkick\nmap\nmaplist\nsay\nstatus\n6 commands\n"
         return f'Unknown command "{name}^7"\n'
+
+    def is_running(self, name: str) -> bool:
+        return self.current_map.startswith(name)
 
     def _skill(self, args: list[str]) -> str:
         if args:

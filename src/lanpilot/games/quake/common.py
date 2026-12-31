@@ -69,9 +69,14 @@ class QuakeAdapter(Quake3FamilyAdapter):
         one if that is not in the list."""
         running = (await self._running()).get("mapname", "").lower()
         lower = [name.lower() for name in names]
-        place = lower.index(running) + 1 if running in lower else 0
+        place = next((n + 1 for n, name in enumerate(lower) if self._is_running(name, running)), 0)
         maps = tuple(MapRef(name) for name in names)
         return Rotation("", maps, maps[place % len(maps)] if maps else None, source)
+
+    @staticmethod
+    def _is_running(name: str, running: str) -> bool:
+        """Whether the game takes ``name`` of its list for the map that runs."""
+        return name == running
 
     # --- LAN scan ------------------------------------------------------------------------
 

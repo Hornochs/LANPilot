@@ -103,6 +103,9 @@ message as players see it on these.
   change.
 - **Rotation:** `g_maplist` counts only with `g_maprotation 1`; 0 (Clan Arena's default) stays on the
   map, 2 takes a random one.
+  The game finds the map that runs **by the beginning of its name**: on `wfdm10` it takes `wfdm1` for it, if that comes
+  first in the list, and goes on behind that. LANPilot begins the list where this does not happen. With both
+  `wfdm1` and `wfdm2` among their longer namesakes there may be no such place; some maps are then left out.
 - **`match restart`** works while the clock runs. During the warmup it left the server on the scoreboard for
   more than 40 seconds, so LANPilot loads the map again then.
 - **Bots:** `g_numbots`, at once; `sv_skilllevel` 0 to 2 waits for the next map. Without a navigation

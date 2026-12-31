@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: LANPilot VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-31 08:47+0100\n"
+"POT-Creation-Date: 2026-12-31 08:59+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -245,7 +245,7 @@ msgstr ""
 #: src/lanpilot/games/quake/quake2.py:55
 #: src/lanpilot/games/quake/quakelive.py:145
 #: src/lanpilot/games/quake/quakeworld.py:76
-#: src/lanpilot/games/quake/warfork.py:92
+#: src/lanpilot/games/quake/warfork.py:95
 #: src/lanpilot/games/quake/xonotic.py:113
 #: src/lanpilot/games/quake3/callofduty.py:128
 #: src/lanpilot/games/quake3/common.py:103
@@ -913,7 +913,7 @@ msgstr ""
 #: src/lanpilot/games/demo.py:60 src/lanpilot/games/quake/quake2.py:109
 #: src/lanpilot/games/quake/quakelive.py:129
 #: src/lanpilot/games/quake/quakeworld.py:186
-#: src/lanpilot/games/quake/warfork.py:208
+#: src/lanpilot/games/quake/warfork.py:211
 #: src/lanpilot/games/quake/xonotic.py:82
 #: src/lanpilot/games/quake3/callofduty.py:50
 #: src/lanpilot/games/quake3/callofduty.py:51
@@ -930,7 +930,7 @@ msgstr ""
 #: src/lanpilot/games/demo.py:60 src/lanpilot/games/quake/quake2.py:109
 #: src/lanpilot/games/quake/quakelive.py:129
 #: src/lanpilot/games/quake/quakeworld.py:186
-#: src/lanpilot/games/quake/warfork.py:208
+#: src/lanpilot/games/quake/warfork.py:211
 #: src/lanpilot/games/quake/xonotic.py:82
 #: src/lanpilot/games/quake3/callofduty.py:50
 #: src/lanpilot/games/quake3/medalofhonor.py:42
@@ -988,12 +988,12 @@ msgstr ""
 msgid "Simulated players"
 msgstr ""
 
-#: src/lanpilot/games/demo.py:122 src/lanpilot/games/quake/warfork.py:141
+#: src/lanpilot/games/demo.py:122 src/lanpilot/games/quake/warfork.py:144
 #: src/lanpilot/games/valve/common.py:382
 msgid "Easy"
 msgstr ""
 
-#: src/lanpilot/games/demo.py:122 src/lanpilot/games/quake/warfork.py:141
+#: src/lanpilot/games/demo.py:122 src/lanpilot/games/quake/warfork.py:144
 #: src/lanpilot/games/valve/common.py:382
 msgid "Hard"
 msgstr ""
@@ -1243,7 +1243,7 @@ msgstr ""
 
 #: src/lanpilot/games/quake/quake2.py:56
 #: src/lanpilot/games/quake/quakeworld.py:77
-#: src/lanpilot/games/quake/warfork.py:93
+#: src/lanpilot/games/quake/warfork.py:96
 #: src/lanpilot/games/quake/xonotic.py:114
 #: src/lanpilot/games/quake3/callofduty.py:129
 #: src/lanpilot/games/quake3/common.py:104
@@ -1257,7 +1257,7 @@ msgid "After a match the game waits on the scoreboard until a player presses a b
 msgstr ""
 
 #: src/lanpilot/games/quake/quake2.py:123
-#: src/lanpilot/games/quake/warfork.py:217
+#: src/lanpilot/games/quake/warfork.py:220
 #: src/lanpilot/games/quake/xonotic.py:307
 #: src/lanpilot/games/quake3/callofduty.py:96
 #: src/lanpilot/games/quake3/common.py:651
@@ -1281,7 +1281,7 @@ msgid "Rounds to win"
 msgstr ""
 
 #: src/lanpilot/games/quake/quakelive.py:133
-#: src/lanpilot/games/quake/warfork.py:209
+#: src/lanpilot/games/quake/warfork.py:212
 #: src/lanpilot/games/quake3/callofduty.py:52
 #: src/lanpilot/games/quake3/callofduty.py:54
 #: src/lanpilot/games/quake3/sof2.py:23 src/lanpilot/games/unreal/limits.py:23
@@ -1331,7 +1331,7 @@ msgid "The server did not report its current map."
 msgstr ""
 
 #: src/lanpilot/games/quake/quakelive.py:331
-#: src/lanpilot/games/quake/warfork.py:234
+#: src/lanpilot/games/quake/warfork.py:237
 #: src/lanpilot/games/quake/xonotic.py:347
 #: src/lanpilot/games/quake3/quake3.py:105
 #: src/lanpilot/games/quake3/wolfenstein.py:279
@@ -1351,52 +1351,52 @@ msgstr ""
 msgid "encrypted: for servers with sv_crypt_rcon 1, the default of MVDSV; the clocks of both computers must agree. plain: for other servers; the password travels in clear text."
 msgstr ""
 
-#: src/lanpilot/games/quake/warfork.py:68
+#: src/lanpilot/games/quake/warfork.py:71
 msgid "Whether falling hurts"
 msgstr ""
 
-#: src/lanpilot/games/quake/warfork.py:69
+#: src/lanpilot/games/quake/warfork.py:72
 msgid "Whether players hurt themselves with their weapons"
 msgstr ""
 
-#: src/lanpilot/games/quake/warfork.py:70
+#: src/lanpilot/games/quake/warfork.py:73
 #: src/lanpilot/games/quake3/commands.py:48
 #: src/lanpilot/games/quake3/commands.py:70
 #: src/lanpilot/games/valve/commands.py:103
 msgid "Whether players can hurt their team"
 msgstr ""
 
-#: src/lanpilot/games/quake/warfork.py:71
+#: src/lanpilot/games/quake/warfork.py:74
 #: src/lanpilot/games/quake3/commands.py:49
 msgid "<game type>"
 msgstr ""
 
-#: src/lanpilot/games/quake/warfork.py:71
+#: src/lanpilot/games/quake/warfork.py:74
 #: src/lanpilot/games/quake3/commands.py:49
 msgid "Game type; counts from the next map"
 msgstr ""
 
-#: src/lanpilot/games/quake/warfork.py:72
+#: src/lanpilot/games/quake/warfork.py:75
 msgid "Every hit kills; counts from the next map"
 msgstr ""
 
-#: src/lanpilot/games/quake/warfork.py:73
+#: src/lanpilot/games/quake/warfork.py:76
 msgid "\"<map> <map> …\""
 msgstr ""
 
-#: src/lanpilot/games/quake/warfork.py:73
+#: src/lanpilot/games/quake/warfork.py:76
 #: src/lanpilot/games/quake3/commands.py:83
 #: src/lanpilot/web/templates/rotation.html:83
 msgid "Order of the maps"
 msgstr ""
 
-#: src/lanpilot/games/quake/warfork.py:74
+#: src/lanpilot/games/quake/warfork.py:77
 msgid "After a match: same map, next one of the list, a random one"
 msgstr ""
 
-#: src/lanpilot/games/quake/warfork.py:75
-#: src/lanpilot/games/quake/warfork.py:76
-#: src/lanpilot/games/quake/warfork.py:84
+#: src/lanpilot/games/quake/warfork.py:78
+#: src/lanpilot/games/quake/warfork.py:79
+#: src/lanpilot/games/quake/warfork.py:87
 #: src/lanpilot/games/quake3/commands.py:30
 #: src/lanpilot/games/quake3/commands.py:33
 #: src/lanpilot/games/quake3/commands.py:34
@@ -1426,17 +1426,17 @@ msgstr ""
 msgid "<number>"
 msgstr ""
 
-#: src/lanpilot/games/quake/warfork.py:75
+#: src/lanpilot/games/quake/warfork.py:78
 #: src/lanpilot/web/templates/server.html:189
 msgid "Number of bots"
 msgstr ""
 
-#: src/lanpilot/games/quake/warfork.py:76
+#: src/lanpilot/games/quake/warfork.py:79
 msgid "Points that end the match; 0: no limit"
 msgstr ""
 
-#: src/lanpilot/games/quake/warfork.py:77
-#: src/lanpilot/games/quake/warfork.py:79
+#: src/lanpilot/games/quake/warfork.py:80
+#: src/lanpilot/games/quake/warfork.py:82
 #: src/lanpilot/games/quake3/commands.py:97
 #: src/lanpilot/games/valve/commands.py:95
 #: src/lanpilot/games/valve/commands.py:106
@@ -1444,22 +1444,22 @@ msgstr ""
 msgid "<minutes>"
 msgstr ""
 
-#: src/lanpilot/games/quake/warfork.py:77
+#: src/lanpilot/games/quake/warfork.py:80
 #: src/lanpilot/games/quake3/commands.py:97
 msgid "Time that ends the match; 0: no limit"
 msgstr ""
 
-#: src/lanpilot/games/quake/warfork.py:78
+#: src/lanpilot/games/quake/warfork.py:81
 #: src/lanpilot/games/quake3/commands.py:47
 msgid "Whether players may start votes"
 msgstr ""
 
-#: src/lanpilot/games/quake/warfork.py:79
+#: src/lanpilot/games/quake/warfork.py:82
 msgid "How long the warmup lasts"
 msgstr ""
 
-#: src/lanpilot/games/quake/warfork.py:80
-#: src/lanpilot/games/quake/warfork.py:81
+#: src/lanpilot/games/quake/warfork.py:83
+#: src/lanpilot/games/quake/warfork.py:84
 #: src/lanpilot/games/quake3/commands.py:52
 #: src/lanpilot/games/quake3/commands.py:65
 #: src/lanpilot/games/quake3/commands.py:66
@@ -1469,26 +1469,26 @@ msgstr ""
 msgid "<password>"
 msgstr ""
 
-#: src/lanpilot/games/quake/warfork.py:80
+#: src/lanpilot/games/quake/warfork.py:83
 #: src/lanpilot/games/quake3/commands.py:52
 #: src/lanpilot/games/valve/commands.py:137
 msgid "Password for joining; empty: none"
 msgstr ""
 
-#: src/lanpilot/games/quake/warfork.py:81
+#: src/lanpilot/games/quake/warfork.py:84
 #: src/lanpilot/games/quake3/commands.py:65
 #: src/lanpilot/games/quake3/commands.py:66
 #: src/lanpilot/games/valve/commands.py:114
 msgid "Password for the remote console"
 msgstr ""
 
-#: src/lanpilot/games/quake/warfork.py:82
+#: src/lanpilot/games/quake/warfork.py:85
 #: src/lanpilot/games/quake3/commands.py:78
 #: src/lanpilot/games/valve/commands.py:128
 msgid "Allow cheats"
 msgstr ""
 
-#: src/lanpilot/games/quake/warfork.py:83
+#: src/lanpilot/games/quake/warfork.py:86
 #: src/lanpilot/games/quake3/commands.py:31
 #: src/lanpilot/games/quake3/commands.py:40
 #: src/lanpilot/games/quake3/commands.py:55
@@ -1501,34 +1501,34 @@ msgstr ""
 msgid "<name>"
 msgstr ""
 
-#: src/lanpilot/games/quake/warfork.py:83
+#: src/lanpilot/games/quake/warfork.py:86
 #: src/lanpilot/games/quake3/commands.py:80
 #: src/lanpilot/games/valve/commands.py:83
 msgid "Name of the server"
 msgstr ""
 
-#: src/lanpilot/games/quake/warfork.py:84
+#: src/lanpilot/games/quake/warfork.py:87
 #: src/lanpilot/games/quake3/commands.py:85
 msgid "Places on the server; counts from the next start"
 msgstr ""
 
-#: src/lanpilot/games/quake/warfork.py:85
+#: src/lanpilot/games/quake/warfork.py:88
 msgid "Skill of the bots; counts from the next map"
 msgstr ""
 
-#: src/lanpilot/games/quake/warfork.py:136
+#: src/lanpilot/games/quake/warfork.py:139
 msgid "The server plays its list only with g_maprotation 1, which LANPilot sets together with the list. Without it the list shown here is empty."
 msgstr ""
 
-#: src/lanpilot/games/quake/warfork.py:141
+#: src/lanpilot/games/quake/warfork.py:144
 msgid "Medium"
 msgstr ""
 
-#: src/lanpilot/games/quake/warfork.py:143
+#: src/lanpilot/games/quake/warfork.py:146
 msgid "A new difficulty counts from the next map."
 msgstr ""
 
-#: src/lanpilot/games/quake/warfork.py:260
+#: src/lanpilot/games/quake/warfork.py:268
 msgid "Put these lines into the configuration of the game type (basewf/configs/server/gametypes/<game type>.cfg) in place of its own ones: the server reads it with every map change."
 msgstr ""
 

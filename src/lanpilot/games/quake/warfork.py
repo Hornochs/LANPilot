@@ -6,6 +6,9 @@ What differs from Quake 3 (facts: docs/games/quake.md, "Warfork"):
   the way it is played come from there. A map that follows by itself keeps what is set.
 * ``g_maprotation`` says what the map list is good for: 0 stays on the map, 1 plays the list in
   its order, 2 at random.
+* The game looks for the map that runs by the beginning of the name: after ``wfdm10`` it goes on
+  behind ``wfdm1`` if that comes first in the list. LANPilot begins the list where that does not
+  happen, as far as there is such a place.
 * ``match restart`` works while a match runs. Before that the server hangs on the scoreboard, so
   LANPilot loads the map again then.
 * The status counts the bots, but does not name them.
@@ -248,14 +251,19 @@ class WarforkAdapter(QuakeAdapter, IpBanAdapter):
         if own and own["mode"] != IN_ORDER:
             mode, value = own["mode"], own["maps"]
         else:
-            mode, value = IN_ORDER, self._map_list([*maps[first:], *maps[:first]], " ")
+            mode, value = IN_ORDER, self._map_list(well_begun([*maps[first:], *maps[:first]]), " ")
         await self._execute(f'{MAP_LIST} "{value}"')
         await self._execute(f"{MAP_MODE} {mode}")
 
+    @staticmethod
+    def _is_running(name: str, running: str) -> bool:
+        return running.startswith(name)
+
     async def rotation_file(self, maps: Sequence[MapRef], game_type: str) -> RotationFile:
+        value = self._map_list(well_begun(maps), " ")
         return RotationFile(
             "maplist.cfg",
-            f'set {MAP_LIST} "{self._map_list(maps, " ")}"\nset {MAP_MODE} "{IN_ORDER}"\n',
+            f'set {MAP_LIST} "{value}"\nset {MAP_MODE} "{IN_ORDER}"\n',
             M(
                 "Put these lines into the configuration of the game type "
                 "(basewf/configs/server/gametypes/<game type>.cfg) in place of its own ones: the "
@@ -273,3 +281,17 @@ class WarforkAdapter(QuakeAdapter, IpBanAdapter):
     @classmethod
     def _is_mine(cls, info: Mapping[str, str]) -> bool:
         return info.get("gamename", "").lower() == "warfork"
+
+
+def well_begun(maps: Sequence[MapRef]) -> list[MapRef]:
+    """The same circle of maps, beginning where no name comes behind one it begins with."""
+    for start in range(len(maps)):
+        turned = [*maps[start:], *maps[:start]]
+        names = [item.key.lower() for item in turned]
+        if not any(
+            later.startswith(name) and later != name
+            for place, name in enumerate(names)
+            for later in names[place + 1 :]
+        ):
+            return turned
+    return list(maps)

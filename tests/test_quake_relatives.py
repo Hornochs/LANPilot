@@ -38,6 +38,7 @@ from lanpilot.core.transports.zmtp import DealerSocket, frame
 from lanpilot.games.quake import quakelive, xonotic
 from lanpilot.games.quake.quakelive import QuakeLiveAdapter, game_type_code
 from lanpilot.games.quake.quakeworld import localinfo_maps, parse_clients
+from lanpilot.games.quake.warfork import well_begun
 from lanpilot.games.quake.xonotic import XonoticAdapter, plain
 from lanpilot.games.quake3.common import GAME_TYPE_KEY
 from lanpilot.testing.contract import check_adapter
@@ -521,6 +522,25 @@ async def test_warfork_that_does_not_play_its_list(wf: WarforkSimulator) -> None
     assert before.maps == ()
     assert [item.key for item in ours.maps] == ["wfca1", "wfdm2"]
     assert (wf.cvars["g_maprotation"], wf.cvars["g_maplist"]) == ("0", "return pressure")
+
+
+async def test_warfork_finds_its_place_by_the_beginning_of_the_name(wf: WarforkSimulator) -> None:
+    wf.maps += ["wfdm10", "wfdm20"]
+    order = ["wfdm1", "wfdm10", "wfdm2", "wfca1"]
+    adapter = connect("warfork", wf)
+    await adapter.set_rotation([MapRef(name) for name in order])
+    played = []
+    for _ in order:
+        wf.end_match("g_maplist")
+        played.append(wf.current_map)
+        coming = (await adapter.read_rotation()).next
+
+    assert wf.cvars["g_maplist"] == "wfdm10 wfdm2 wfca1 wfdm1"
+    assert played == ["wfdm10", "wfdm2", "wfca1", "wfdm1"]
+    assert coming == MapRef("wfdm10")
+    # No place to begin at: both pairs cannot be right at once. The game skips some maps then.
+    both = [MapRef(name) for name in ("wfdm1", "wfdm20", "wfdm2", "wfdm10")]
+    assert sorted(well_begun(both), key=both.index) == both
 
 
 async def test_warfork_console_answer_without_the_address(wf: WarforkSimulator) -> None:

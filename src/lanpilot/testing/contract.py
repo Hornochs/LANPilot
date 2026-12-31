@@ -115,6 +115,9 @@ async def _check_limits(adapter: GameAdapter) -> None:
             assert now.values[item.key] == value, (
                 f"after set_limits({{{item.key!r}: {value}}}) read_limits() returned {now.values}"
             )
+        own = before.values[item.key]
+        if own is not None and item.least <= own <= item.most:  # also runs on real servers
+            await adapter.set_limits({item.key: own})
 
 
 async def _check_rotation(adapter: GameAdapter, maps: Sequence[MapRef]) -> None:

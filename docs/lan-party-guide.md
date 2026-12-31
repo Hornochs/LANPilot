@@ -40,6 +40,7 @@ text):
 | UT99, UT2004 | WebAdmin (`UWeb.WebServer`, `ListenPort`), `AdminPassword` | TCP WebAdmin port, UDP GameSpy query port (UT99: game port + 1, UT2004: + 10) |
 | UT3 | WebAdmin with `bHttpAuth=true` | TCP WebAdmin port |
 | Quake III Arena, Call of Duty (1, UO, 2, 4, WaW) | `rconpassword` (CoD 2, CoD4 and WaW: `rcon_password`) in the server's config, without spaces or quotes | UDP game port (27960, 28960) |
+| Return to Castle Wolfenstein, Enemy Territory, ET: Legacy, Soldier of Fortune II, Medal of Honor: Allied Assault | `rconpassword` in the server's config, without spaces or quotes; LinuxGSM's configs for Enemy Territory and ET: Legacy have no such line | UDP game port (27960; 20100 for Soldier of Fortune II, 12203 for Medal of Honor) |
 | ElDewrito | `Server.RconPassword` in `dewrito_prefs.cfg` (not in `server.json`) | TCP RCON port (11776) and status port (11775) |
 | TOXIKK | LAN mode (`?bIsLanMatch=true` in the start line), `AdminPassword` in `UDKGame.ini`; custom maps in the map vote (`UDKMapList.ini`) | UDP game port (7777) and UDP 14001, from the same network segment |
 
@@ -58,6 +59,7 @@ the scan sends:
 | UT2004 | UDP broadcast to 10777; the answer and a follow-up query use the query port (game port + 1) |
 | UT3, TOXIKK | UDP broadcast from and to 14001 |
 | Quake III Arena, Call of Duty (1, UO, 2, 4, WaW) | UDP broadcast to 27960–27963 and 28960–28963 |
+| Return to Castle Wolfenstein, Enemy Territory, ET: Legacy, Soldier of Fortune II, Medal of Honor: Allied Assault | UDP broadcast to 27960–27963, 20100–20103 and 12203–12206 |
 | ElDewrito | UDP broadcast to 11774, then HTTP to the status port (11775) |
 
 A firewall on the game servers has to let these in; on the LANPilot host the answers are
@@ -74,7 +76,7 @@ an uploaded one on the server's "Map images" page.
 **Map rotation, bots and limits** can be set before the event: LANPilot stores them and sets them
 again when a server restarts. If the servers are set up with a playbook, download the rotation as
 a file and put it there; otherwise the playbook and LANPilot disagree, and LANPilot asks which list
-counts. On the Source games and Quake III Arena the rotation is followed only while LANPilot runs.
+counts. On the Source games, Quake III Arena and the Wolfenstein games the rotation is followed only while LANPilot runs.
 Which game can do what: [README](../README.md#what-works-with-which-game).
 
 **Try everything once:** "Test connection" for every server, one map change, one restart.

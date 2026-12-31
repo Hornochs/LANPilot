@@ -358,6 +358,21 @@ async def test_gametracker_builds_the_url_from_safe_parts_only() -> None:
     assert fetcher.requests == []
 
 
+async def test_gametracker_names_the_folder_of_a_map_as_part_of_the_file() -> None:
+    fetcher = FakeFetcher()
+    source = GameTracker()
+    lookup = {"gametracker": "mohaa"}
+    base = "https://image.gametracker.com/images/maps/160x120/mohaa"
+
+    assert await source.find(fetcher, lookup, MapRef("dm/mohdm1")) == f"{base}/dm_mohdm1.jpg"
+    assert (
+        await source.find(fetcher, lookup, MapRef("obj/Obj_Team1")) == f"{base}/obj_obj_team1.jpg"
+    )
+    for key in ("../x", "a//b", "/a", "dm/../x", "other/mohdm1/x"):
+        assert await source.find(fetcher, lookup, MapRef(key)) is None
+    assert fetcher.requests == []
+
+
 TMX_UID = "RVEoquUninLI8FqVo_ZCo4lr5X9"
 TMX_SITES = {"tmx": "tmnf.exchange,tmuf.exchange"}
 

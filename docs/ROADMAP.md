@@ -146,6 +146,11 @@ The server of Military Conflict: Vietnam for Linux answers no command, so LANPil
 Counter-Strike 1.5 and Half-Life Deathmatch on the server from before Steam (7.12) followed on the same day: also a
 kick, with an HLTV proxy as the one who was kicked, two map changes by the time limit in the order that was set, and every map once.
 
+Return to Castle Wolfenstein, Wolfenstein: Enemy Territory, ET: Legacy, Soldier of Fortune II and Medal of Honor: Allied
+Assault (7.12) followed on the same day: every map in every game type LANPilot offers for it, the map rotation at the
+end of a match, kicks and bans of connections that were still "connecting", and Omni-bot on ET: Legacy
+([games/quake3.md](games/quake3.md)).
+
 **In progress:** 7.12, the games LinuxGSM can install. Release 1.0.1 (with 7.1, 7.4, 7.5 and ElDewrito of 7.2), prepared on its own branch; releases are
 published by the maintainer.
 

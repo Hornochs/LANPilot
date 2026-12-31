@@ -28,6 +28,10 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Counter-Strike 1.5 and Half-Life Deathmatch on the dedicated server from before Steam (WON, WON2): status, map change,
   restart, limits, map rotation, players, kick, ban, message, console and LAN scan. Tried on real servers without
   players; see [docs/games/valve.md](docs/games/valve.md#half-life-and-counter-strike-without-steam).
+- Return to Castle Wolfenstein (iortcw), Wolfenstein: Enemy Territory, ET: Legacy, Soldier of Fortune II and Medal of
+  Honor: Allied Assault: status, map change with game types, restart, limits, players, kick, message, console and LAN
+  scan; map rotation on all but Soldier of Fortune II, ban on all but Medal of Honor, bots (Omni-bot) on ET: Legacy.
+  Tried on real servers without players; see [docs/games/quake3.md](docs/games/quake3.md).
 - [docs/protocols/](docs/protocols/README.md): what the servers send, for other projects.
 
 ### Changed

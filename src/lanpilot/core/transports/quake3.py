@@ -1,5 +1,6 @@
 """The out-of-band UDP protocol of the Quake 3 engine and its descendants (Quake 3 Arena,
-Call of Duty 1, 4 and World at War): the status query and RCON.
+Call of Duty 1, 4 and World at War, the Wolfenstein games, Soldier of Fortune II, Medal of
+Honor): the status query and RCON.
 
 As measured against Quake 3 1.32c, Call of Duty 1.5, CoD4X 1.8 and World at War 1.7
 (docs/games/quake3.md):
@@ -14,7 +15,10 @@ As measured against Quake 3 1.32c, Call of Duty 1.5, CoD4X 1.8 and World at War 
   marker. The answer is complete when nothing more arrives for a moment.
 * Quake 3 1.32c, Call of Duty 1 and World at War drop every RCON packet that arrives less
   than 500 ms after the previous one, from anyone; such a command gets no answer at all.
-  CoD4X has no such limit. The transport therefore keeps a minimum interval between its commands.
+  CoD4X has no such limit. Engines that descend from ioquake3 (ET: Legacy, iortcw) take about
+  ten packets at once and then one per second, status queries included. ``Pace`` keeps to both.
+* Medal of Honor puts one more byte behind the header: ``02`` to the server, ``01`` from it. It
+  does not answer without.
 * A wrong password is answered with ``Bad rconpassword.`` (Quake 3, Call of Duty 1),
   ``Bad rcon`` (CoD4X) or ``Invalid password.`` (World at War); a server without a
   password says so (``The server must set 'rcon_password' …`` on World at War).
@@ -24,6 +28,7 @@ from __future__ import annotations
 
 import asyncio
 import re
+import socket
 import time
 from dataclasses import dataclass, field
 
@@ -40,7 +45,10 @@ PRINT = b"print\n"
 STATUS_RESPONSE = b"statusResponse\n"
 INFO_RESPONSE = b"infoResponse\n"
 
-MAX_DATAGRAMS = 512
+TO_SERVER, FROM_SERVER = b"\x02", b"\x01"  # Medal of Honor's byte behind the header
+
+MAX_DATAGRAMS = 8192  # Soldier of Fortune II sends every word of a list in a packet of its own
+RECEIVE_BUFFER_BYTES = 1024 * 1024  # what the system grants of it; 5000 packets come in 30 ms
 MAX_RESPONSE_BYTES = 1024 * 1024
 MAX_INFO_KEYS = 256
 MAX_STATUS_PLAYERS = 256
@@ -101,10 +109,41 @@ def parse_status_response(datagram: bytes) -> StatusResponse:
     return StatusResponse(parse_info_string(lines[0]), players)
 
 
+class Pace:
+    """When the next packet may go out: ``burst`` of them at once, after that one every
+    ``interval`` seconds. With a burst of 1 that is a pause between any two."""
+
+    def __init__(self, interval: float, burst: int = 1) -> None:
+        self._interval = interval
+        self._burst = burst
+        self._level = 0.0  # packets the server still counts
+        self._updated = time.monotonic()
+
+    def _drain(self) -> None:
+        now = time.monotonic()
+        self._level = max(0.0, self._level - (now - self._updated) / self._interval)
+        self._updated = now
+
+    async def wait(self) -> None:
+        if self._interval <= 0:
+            return
+        self._drain()
+        over = self._level - (self._burst - 1)
+        if over > 0:
+            await asyncio.sleep(over * self._interval)
+            self._drain()
+        self._level += 1
+
+
 class _Collector(asyncio.DatagramProtocol):
     def __init__(self) -> None:
         self.datagrams: asyncio.Queue[bytes] = asyncio.Queue()
         self.error: OSError | None = None
+
+    def connection_made(self, transport: asyncio.BaseTransport) -> None:
+        sock = transport.get_extra_info("socket")
+        if sock is not None:
+            sock.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, RECEIVE_BUFFER_BYTES)
 
     def datagram_received(self, data: bytes, addr: object) -> None:
         self.datagrams.put_nowait(data)
@@ -123,9 +162,11 @@ async def exchange(
     first_answer_seconds: float,
     quiet_seconds: float,
     single: bool = False,
+    direction_byte: bool = False,
 ) -> list[bytes]:
     """Send one out-of-band packet and collect the answers: until ``quiet_seconds`` pass
-    without another datagram, or after the first one with ``single``. Bounded."""
+    without another datagram, or after the first one with ``single``. Bounded. With
+    ``direction_byte`` it speaks Medal of Honor's variant; the byte is taken off the answers."""
     loop = asyncio.get_running_loop()
     try:
         transport, protocol = await loop.create_datagram_endpoint(
@@ -134,7 +175,7 @@ async def exchange(
     except OSError as exc:
         raise ServerUnreachableError(M("The server's address cannot be reached.")) from exc
     try:
-        transport.sendto(HEADER + payload)
+        transport.sendto(HEADER + (TO_SERVER if direction_byte else b"") + payload)
         datagrams: list[bytes] = []
         size = 0
         wait = first_answer_seconds
@@ -146,8 +187,8 @@ async def exchange(
                 break
             if protocol.error is not None:
                 raise ServerUnreachableError(M("Nothing answers on the server's port."))
-            datagrams.append(datagram)
             size += len(datagram)
+            datagrams.append(without_direction(datagram) if direction_byte else datagram)
             if single:
                 break
             wait = quiet_seconds
@@ -158,10 +199,24 @@ async def exchange(
     return datagrams
 
 
-async def get_status(host: str, port: int, seconds: float = 3.0) -> StatusResponse:
+def without_direction(datagram: bytes) -> bytes:
+    """An answer of Medal of Honor in the form of the other games."""
+    prefix = HEADER + FROM_SERVER
+    return HEADER + datagram[len(prefix) :] if datagram.startswith(prefix) else datagram
+
+
+async def get_status(
+    host: str, port: int, seconds: float = 3.0, *, direction_byte: bool = False
+) -> StatusResponse:
     """The server's ``getstatus`` answer. Needs no password."""
     datagrams = await exchange(
-        host, port, b"getstatus\n", first_answer_seconds=seconds, quiet_seconds=0, single=True
+        host,
+        port,
+        b"getstatus\n",
+        first_answer_seconds=seconds,
+        quiet_seconds=0,
+        single=True,
+        direction_byte=direction_byte,
     )
     return parse_status_response(datagrams[0])
 
@@ -190,7 +245,11 @@ class Quake3Rcon:
         first_answer_seconds: float = 3.0,
         quiet_seconds: float = 0.3,
         min_interval_seconds: float = 0.0,
+        pace: Pace | None = None,
+        direction_byte: bool = False,
     ) -> None:
+        """``pace`` replaces ``min_interval_seconds`` where the server counts other packets, too:
+        the caller shares it between them."""
         if not password or any(ch.isspace() or ch in '"\x00' for ch in password):
             # Checked here rather than by the server: the engines take the password as one
             # word and cannot quote a quote.
@@ -205,8 +264,8 @@ class Quake3Rcon:
         self._password = password
         self._first_answer_seconds = first_answer_seconds
         self._quiet_seconds = quiet_seconds
-        self._min_interval_seconds = min_interval_seconds
-        self._last_sent: float | None = None
+        self._pace = pace or Pace(min_interval_seconds)
+        self._direction_byte = direction_byte
         self._refused = False
 
     async def execute(self, command: str, *, first_answer_seconds: float | None = None) -> str:
@@ -241,17 +300,14 @@ class Quake3Rcon:
                 M("The server refused the RCON password. Edit the server to enter another one.")
             )
         line = f'rcon "{self._password}" {command}\n'
-        if self._last_sent is not None:
-            wait = self._last_sent + self._min_interval_seconds - time.monotonic()
-            if wait > 0:
-                await asyncio.sleep(wait)
-        self._last_sent = time.monotonic()
+        await self._pace.wait()
         datagrams = await exchange(
             self._host,
             self._port,
             line.encode(),
             first_answer_seconds=first_answer_seconds or self._first_answer_seconds,
             quiet_seconds=self._quiet_seconds,
+            direction_byte=self._direction_byte,
         )
         if printed_text(datagrams).lstrip().startswith(REFUSED_PREFIXES):
             self._refused = True

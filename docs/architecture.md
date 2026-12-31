@@ -125,7 +125,7 @@ src/lanpilot/
   testing/valve_bots.py ✔   bots of the RCON simulators (bot_quota and so on)
   testing/command_lists.py ✔  answers to cvarlist, cmdlist and /help for the simulators
   testing/valve_match.py ✔  limits, game modes, chat and nextlevel of the RCON simulators
-  testing/quake3.py ✔       simulator of Quake 3 and the Call of Duty servers
+  testing/quake3.py ✔       simulator of Quake 3, Call of Duty, Wolfenstein, SoF II and Medal of Honor
   testing/eldewrito.py ✔    simulator of an ElDewrito server (status server and RCON WebSocket)
   testing/ue3net.py ✔       server side of the Unreal Engine 3 game connection, with a bad network
   testing/toxikk.py ✔       simulator of a TOXIKK server (LAN beacon and game connection)
@@ -177,10 +177,13 @@ src/lanpilot/
   games/unreal/ut2004.py ✔, ut99.py ✔   Unreal Tournament 2004 and UT99
   games/unreal/ut3.py ✔             Unreal Tournament 3 (status and control over its WebAdmin)
   games/unreal/discovery.py ✔       LAN beacons of UT99, UT2004 and UT3 (and TOXIKK: find_beacons())
-  games/quake3/common.py ✔          Quake3FamilyAdapter, IpBanAdapter, status parsing, LAN scan
+  games/quake3/common.py ✔          Quake3FamilyAdapter, IpBanAdapter, NextMapRotation, status parsing, LAN scan
   games/quake3/commands.py ✔        cmdlist and cvarlist (dvarlist), texts for the commands
   games/quake3/quake3.py ✔          Quake III Arena
   games/quake3/callofduty.py ✔      Call of Duty 1, UO, 2, 4, World at War
+  games/quake3/wolfenstein.py ✔     Return to Castle Wolfenstein, Enemy Territory, ET: Legacy with Omni-bot
+  games/quake3/sof2.py ✔            Soldier of Fortune II
+  games/quake3/medalofhonor.py ✔    Medal of Honor: Allied Assault
   games/eldewrito.py ✔              ElDewrito (Halo Online)
   games/factorio/adapter.py ✔       Factorio (status, players, achievement-safe console, restart)
   games/factorio/lan.py ✔           Factorio LAN announcements and info reply
@@ -215,7 +218,7 @@ releases it.
 | `bot_options` | `BotOptions`: what can be set about bots; required with `BOTS`, else `None` |
 | `common_game_types` | game types every listed map without a `game_type` can be loaded with |
 | `unplayable_maps` | pattern of maps the server lists although nobody plays them (campaign, tests) |
-| `limits_shared` | whether one set of variables holds the limits of all game types (Quake 3) |
+| `limits_shared` | whether one set of variables holds the limits of all game types (Quake 3, Soldier of Fortune II, Medal of Honor) |
 | `limits_saved_by_game` | whether the game itself saves its limits in its configuration file (UT99, UT3) |
 | `rotation_storage` | `RotationStorage`: where the server keeps the order of its maps; required with `ROTATION`, else `None` |
 | `rotation_scope` | `RotationScope`: one list (`PLAIN`), one whose entries name a game type (`MIXED`) or one list per game type (`PER_GAME_TYPE`) |
@@ -348,6 +351,7 @@ of its own (15 s), so it delays neither the status nor a waiting page.
 | Jabroni Brawl | fill or fixed: `jb_bot_quota`, `jb_bot_quota_mode` | `jb_bot_difficulty` 0–3 | at once, the bots are kicked one by one and replaced |
 | Condition Zero | fixed: `bot_quota` | `bot_difficulty` 0–3 | at once, the bots are replaced |
 | Quake III Arena | fill: `bot_minplayers` (half of it in team modes) | `g_spSkill` 1–5 | at once, the bots are replaced |
+| ET: Legacy (Omni-bot) | fill: `bot maxbots` | `bot difficulty` 1–6 | at once, the bots are replaced |
 | UT99 | fill: `MinPlayers` (0–16) | `ChallengeBotInfo.Difficulty` 0–7 | for bots that join from then on |
 | UT2004 | fill: `MinPlayers` (0–32) | `GameDifficulty` 0–7 | with the next map |
 | UT3 | fill: `AddBots`, `KillBots` | `?Difficulty=` 0–7 | with the next map LANPilot loads |
@@ -398,6 +402,9 @@ operator lets the server decide.
 | Zombie Master: Reborn | `mp_timelimit`, `zm_mp_roundlimit` | at once |
 | BrainBread 2 | a time limit per kind of map, `mp_timelimit_arena` and so on, at least 10 minutes | at once |
 | Quake III Arena | `timelimit`, `fraglimit` or `capturelimit` | at once |
+| Return to Castle Wolfenstein, Enemy Territory, ET: Legacy | `g_userTimeLimit` and `timelimit`; the first also with every map change, because every map sets a time of its own | at once; in Stopwatch when the map starts again |
+| Soldier of Fortune II | `timelimit`, `scorelimit` | at once |
+| Medal of Honor | `timelimit`, `fraglimit` or `roundlimit` | at once |
 | Call of Duty (all) | `scr_<type>_timelimit`, `scr_<type>_scorelimit` | at once; the score of United Offensive's own game types with the next match |
 | UT2004 (stock game types except Assault, Invasion, Last Man Standing) | `?TimeLimit=`, `?GoalScore=` | with the next map LANPilot loads |
 | UT99 (all but Assault) | `?TimeLimit=`, `?FragLimit=` or `?GoalTeamScore=` | with the next map LANPilot loads |
@@ -431,7 +438,8 @@ How the list gets to the server (`RotationStorage`):
 | `MEMORY` | TrackMania Forever and Sunrise | `RemoveChallengeList`, `AddChallengeList` | until the server restarts |
 | `STEERED` | CS:Source, HL2:DM, DoD:S, TF2, HL DM: Source, TF2 Classified, Fistful of Frags | a map cycle file written by the console command `script`, named in `mapcyclefile` again after every map change; `nextlevel` would end the match with the first round | the server follows its own list, or goes on in LANPilot's order if its configuration leaves `mapcyclefile` alone |
 | `STEERED` | CS:GO, CS2, Black Mesa, No More Room in Hell, Zombie Panic!, Codename CURE, Empires, IOSoccer, Jabroni Brawl, Pirates, Vikings and Knights II, SourceForts Classic, Zombie Master: Reborn, BrainBread 2, Insurgency, Day of Infamy | `nextlevel`, named again after every map change; on the last two with the game type and an empty `sv_playlist` | the server follows its own list |
-| `STEERED` | Quake III Arena | `nextmap`, named again after every map change | the server follows its own list |
+| `STEERED` | Quake III Arena, Return to Castle Wolfenstein, Enemy Territory, ET: Legacy | `nextmap`, named again after every map change; `nextcampaign` while a campaign runs | the server follows its own list |
+| `MEMORY` | Medal of Honor | `sv_maplist`, and `nextmap` for the first one | until the server restarts |
 | `BY_HAND` | UT3 | LANPilot reads the list and gives out the file | – |
 
 TOXIKK and ElDewrito have no fixed order (the players vote), Factorio has no matches, Base Defense
@@ -512,7 +520,7 @@ measured._
 | GBXRemote / XML-RPC (TCP 5000) | Trackmania | `core/transports/gbxremote.py`, encoding via `xmlrpc.client` | ✔ (TMNF measured) |
 | UWeb WebAdmin (HTTP) | UT99, UT2004, UT3 | `core/transports/uweb.py` (aiohttp, `html.parser`) | ✔ |
 | GameSpy query (UDP) | UT99, UT2004 | `opengsq` `GameSpy1` | used by `ut99`, `ut2004` |
-| Quake 3 RCON + getstatus (UDP) | Quake III Arena, Call of Duty 1, UO, 2, 4, World at War | `core/transports/quake3.py` | ✔ |
+| Quake 3 RCON + getstatus (UDP) | Quake III Arena, Call of Duty 1, UO, 2, 4, World at War, Return to Castle Wolfenstein, Enemy Territory, ET: Legacy, Soldier of Fortune II, Medal of Honor | `core/transports/quake3.py` | ✔ |
 | HTTP status + `dew-rcon` WebSocket (TCP) | ElDewrito | `core/transports/dewrito.py` (aiohttp) | ✔ (without players) |
 | UE3 game connection + LAN beacon (UDP) | TOXIKK | `core/transports/ue3net.py`, `udk_beacon.py` | ✔ (without players on real clients) |
 
@@ -680,9 +688,18 @@ different game type (the map is not made for the requested one) is reported as a
 fields stand before and after the name; the player id is the slot, and kick and ban read
 `status` again and act only if the slot still holds a player of that name. `IpBanAdapter`
 (Quake 3) bans with `addip <ip>` and a kick; Call of Duty bans by player id, which LAN
-players may share, so it has no ban. The LAN scan broadcasts `getstatus` to 27960–27963 and
-28960–28963 once for all six adapters (`find_servers()`, shared like the Counter-Strike
+players may share, so it has no ban. The LAN scan broadcasts `getstatus` to 20100–20103, 27960–27963 and
+28960–28963 (with Medal of Honor's direction byte also to 12203–12206) once for all adapters (`find_servers()`, shared like the Counter-Strike
 one) and sorts the answers by `gamename` and `version`.
+
+`Pace` in the transport decides when the next packet may go out: a pause between two (`rcon_burst` 1) or, for the
+engines that descend from ioquake3 (`rtcw`, `etlegacy`), several at once and then one per interval; there it also
+counts status queries. `direction_byte` is Medal of Honor's additional byte. `NextMapRotation` (`q3a`, `rtcw`, `et`,
+`etlegacy`) names the next map in `nextmap`. `map_game_types` lists the stock maps that are not made for every game type;
+`_fits()` keeps such pairs out of the map list. `variable_patterns` splits a variable list that is too long to arrive
+(`sof2`). `WolfensteinAdapter` keeps the time limit against the ones of the maps, `EnemyTerritoryAdapter` starts campaigns
+with one `vstr`, and `ETLegacyAdapter` notes the bots it has set in a variable on the server, because Omni-bot answers
+nothing.
 
 **ElDewrito** (`core/transports/dewrito.py`, `games/eldewrito.py`). `get_info()` reads the
 status server's JSON (`GET /`, at most 256 KB, optionally with the join password as HTTP Basic

@@ -91,7 +91,7 @@ directory and shown from there; the internet is only needed while looking.
 |---|---|---|
 | `steam_workshop` | the preview image of a Steam Workshop item | maps whose server reports the workshop id |
 | `gamebanana` | screenshots of community maps | custom maps whose name matches an upload exactly |
-| `gametracker` | 160×120 thumbnails of stock and popular maps | maps of the Valve games, Quake III Arena and Call of Duty |
+| `gametracker` | 160×120 thumbnails of stock and popular maps | maps of the Valve games, Quake III Arena, Call of Duty, Enemy Territory, Soldier of Fortune II and Medal of Honor |
 | `tmx` | TrackMania Exchange screenshots (320×240) or thumbnails | Trackmania tracks, found by their unique id |
 | `unreal_archive` | screenshots of maps uploaded to Unreal Archive | Unreal Tournament maps, looked up in an index shipped with LANPilot; mostly community maps, few stock maps |
 | `liandri` | screenshots from the Liandri Archives (the Unreal wiki) | Unreal Tournament stock maps, looked up in an index shipped with LANPilot; the wiki has hardly any community maps |
@@ -120,8 +120,9 @@ of Infamy, Black Mesa, Half-Life Deathmatch: Source, No More Room in Hell, Zombi
 Frags, Team Fortress 2 Classified, Codename CURE, Dystopia, Empires, IOSoccer, Jabroni
 Brawl: Episode 3, Military Conflict: Vietnam, Pirates, Vikings and Knights II, SourceForts Classic, Zombie
 Master: Reborn, BrainBread 2), TrackMania Forever, TrackMania
-Original/Sunrise/Nations ESWC, UT99, UT2004, UT3, Quake III Arena and Call of Duty (1, United
-Offensive, 2, 4, World at War), ElDewrito and TOXIKK servers without a password and lists
+Original/Sunrise/Nations ESWC, UT99, UT2004, UT3, Quake III Arena, Call of Duty (1, United
+Offensive, 2, 4, World at War), Return to Castle Wolfenstein, Enemy Territory, ET: Legacy, Soldier of Fortune II,
+Medal of Honor: Allied Assault, ElDewrito and TOXIKK servers without a password and lists
 name, game, game type and address; "Add" opens the server form with these values, and the
 passwords are entered there.
 

@@ -1,17 +1,18 @@
-# Insurgency: Sandstorm, Operation: Harsh Doorstop, MORDHAU, Squad, Squad 44
+# Insurgency: Sandstorm, Operation: Harsh Doorstop, MORDHAU, Pavlov VR, Squad, Squad 44
 
 Measured on 2026-12-31 on Linux: Sandstorm 1.1.0.0 (build 374269), Harsh Doorstop 1.0.0.0 (build 91), MORDHAU Release 26 (revision 25635), Squad
-10.7.1, Squad 44 2.6.1. **No people were on the servers**; Harsh Doorstop and MORDHAU were tried with bots.
+10.7.1, Squad 44 2.6.1, Pavlov VR 1.0.33. **No people were on the servers**; Harsh Doorstop and MORDHAU were tried with bots.
 
 | Game | Status without a password | Remote control |
 |---|---|---|
 | Insurgency: Sandstorm | A2S, UDP 27131 (`-QueryPort`) | Source RCON, TCP 27015 (`-RconListenPort`) |
 | Operation: Harsh Doorstop | A2S, UDP 27005 (`-QueryPort`) | Source RCON, TCP 7779 (`-RCONPort`, needs `-EnableRCON`) |
 | MORDHAU | A2S, UDP 27015 (`-QueryPort`), only with `bAdvertiseServerViaSteam=True` | Source RCON, TCP, no default (`RconPort` in Game.ini) |
+| Pavlov VR | none | its own protocol, TCP 9100 (`RconSettings.txt`) |
 | Squad | none any more | Source RCON, TCP 21114 (`Rcon.cfg`) |
 | Squad 44 | A2S, UDP 10037 (`-QueryPort`), not with `IsLANMatch=true` | Source RCON, TCP 21114 (`Rcon.cfg`) |
 
-RCON is Valve's: `size, id, type` as int32, a body and two zero bytes. Passwords travel in clear text.
+Except on Pavlov VR, RCON is Valve's: `size, id, type` as int32, a body and two zero bytes. Passwords travel in clear text.
 
 ## Search in the LAN
 
@@ -154,6 +155,58 @@ the game type's title stands in the tags behind `N:`. The flag for a password is
 | `getmatchduration` | `There are 1200 seconds remaining.` |
 | `stats` | `MinTickRate: 55\nMaxTickRate: 60\nAvgTickRate: 60\n…` |
 
+## Pavlov VR
+
+Version 1.0.33 (Unreal Engine 5.1). The commands are described at <https://pavlovwiki.com/index.php/Rcon_Overview_and_Commands>; what follows was measured.
+
+### Status
+
+No Steam query. The server opens a second UDP port, the game port plus 400, for a question the program calls `GetServerStatus`. It never answered here, and what was sent
+stayed in the socket unread. opengsq has nothing for the game.
+
+### RCON
+
+TCP, the port of `RconSettings.txt`. Lines of text to the server, JSON back:
+
+```
+< "Password: "
+> "5f4dcc3b5aa765d61d8327deb882cf99"        MD5 of the password, lower-case hex, no line break
+< "Authenticated=1\r\n"                     or "Authenticated=0\r\n", then the connection closes
+> "ServerInfo\n"
+< {\n\t"Command": "ServerInfo",\n\t"ServerInfo":\n\t{\n\t\t"MapLabel": "datacenter",\n\t\t"MapName": "Datacenter",\n\t\t"GameMode": "SND",
+  "GameModeName": "SND", "Mods": [], "ServerName": "LANPilot test", "Teams": true, "Team0Score": "0", "Team1Score": "1", "Round": "1",
+  "RoundState": "Started", "PlayerCount": "0/8" }, "Successful": true }\r\n
+```
+
+- **The end of an answer is `\r\n`**; inside there is only `\n`. The MD5 protects nothing: whoever sees it can log in with it.
+- **Every 30 seconds the server sends an empty line (`\r\n`) of its own accord**, also between a command and its answer. Skip it, or every later answer
+  is taken for the one before.
+- **Unknown and empty commands get no answer.** Upper and lower case do not matter.
+- Keep 0.1 seconds between two commands. While a map loads, answers took up to nine seconds; between two maps `ServerInfo` has `"RoundState": "Rotating"`,
+  or there is no `ServerInfo` in the answer and `"Successful": false`.
+- Scores and teams are only there for game types with teams.
+
+| Command | What is in the answer besides `Command` and `Successful` |
+|---|---|
+| `Help` | `"Help": ["AddMapRotation MapID GameMode", …]`, all 58 commands |
+| `MapList` | the rotation: `"MapList": [{"MapId": "sand", "GameMode": "DM"}, …]` |
+| `AddMapRotation <map> <type>` | nothing; always true, puts it at the end, also with an empty name |
+| `RemoveMapRotation <map> <type>` | nothing; removes the first that fits, false if there is none; **true without doing it if it is the last one** |
+| `SwitchMap <map> <type>` | `"SwitchMap": true`, **always** |
+| `RotateMap` | `"RotateMap": true`; the server counts its place in the list itself, by number |
+| `RefreshList` | `"PlayerList": [{"Username": …, "UniqueId": …}]` |
+| `InspectAll` | `"InspectList": [{"PlayerName": …, "UniqueId": …, "KDA": "3/1/2", "Score": "50", "Ping": 39.857, "TeamId": "1", …}]` (from the wiki) |
+| `Kick <id>`, `Ban <id>` | `"UniqueID": …, "Kick": false`; both false for somebody who is not there |
+| `SetBotsEnabled true` | `"BotsState": true, "AppliedNow": true`; the bots play, but appear in no list and no count |
+| `SetTimeLimit 600`, `SetMaxPlayers 8`, `SetBotDifficulty Hard` | the new value; saved in `Game.ini` |
+
+- A map changes about four seconds after `SwitchMap`. An unknown map name loads Datacenter, an unknown game type Team Deathmatch. **A `SwitchMap` that arrives before the last map has finished
+  loading is answered with true and lost**, although `ServerInfo` already names the new map.
+- Game types: BR, CTF, CUSTOM, DM, GUN, HIDE, HNT, INFECTION, KH, KOTH, OITC, PH, PUSH, SND, TANKTDM, TDM, TTT, TTTCLASSIC, WW2GUN, ZWV (from the server's own configuration). `ServerInfo` calls TANKTDM `WW2TDM`.
+- Maps: autumn, bridge, bunker, carnival, containeryard, datacenter, foundation, haguenau, harbor, hospital, industry, japan, killhouse, ogcontainers, sand,
+  santorini, siberia, stalingrad, stalingrad_shack, station; range, ww2range, tutorial; with `_night`: containeryard, datacenter, industry, sand, santorini,
+  siberia, stalingrad, station.
+
 ## Squad and Squad 44
 
 ### Status
@@ -216,4 +269,4 @@ HTTPS and to TCP 11701 and 11704, and STUN (UDP 3478) from a port of its own.
 
 MORDHAU with `bAdvertiseServerViaSteam=False`: HTTPS to Microsoft's addresses (PlayFab, by the program's texts), and single packets to
 UDP 16000 of about ten machines, probably to measure the ping. Squad with
-`IsLANMatch=true`: Epic's service and others over HTTPS, all the five minutes. Squad 44 with `IsLANMatch=true`: its makers' file server (TCP 80 and 443) and Epic's service.
+`IsLANMatch=true`: Epic's service and others over HTTPS, all the five minutes. Pavlov VR without a key of its maker: HTTPS only, no UDP. Squad 44 with `IsLANMatch=true`: its makers' file server (TCP 80 and 443) and Epic's service.

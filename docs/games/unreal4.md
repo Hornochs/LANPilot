@@ -1,15 +1,16 @@
-# Unreal Engine 4 and 5: Insurgency: Sandstorm, Operation: Harsh Doorstop, MORDHAU, Squad, Squad 44
+# Unreal Engine 4 and 5: Insurgency: Sandstorm, Operation: Harsh Doorstop, MORDHAU, Pavlov VR, Squad, Squad 44
 
 | Game | Adapter | State |
 |---|---|---|
 | Insurgency: Sandstorm | `sandstorm` | implemented, verified against a real server without players |
 | Operation: Harsh Doorstop | `harshdoorstop` | implemented, verified against a real server with bots |
 | MORDHAU | `mordhau` | implemented, verified against a real server with bots |
+| Pavlov VR | `pavlov` | implemented, verified against a real server without players |
 | Squad | `squad` | implemented, verified against a real server without players |
 | Squad 44 (Post Scriptum) | `squad44` | implemented; the map change could not be tried, it needs a player |
 
 Measured on 2026-12-31 on Linux: Sandstorm 1.1.0.0 (build 374269), Harsh Doorstop 1.0.0.0 (build 91), MORDHAU Release 26 (revision 25635), Squad
-10.7.1, Squad 44 2.6.1. Bytes and examples:
+10.7.1, Squad 44 2.6.1, Pavlov VR 1.0.33 (Unreal Engine 5.1). Bytes and examples:
 [../protocols/unreal4.md](../protocols/unreal4.md).
 
 **Not tried: everything that needs a person on the server.** Kick was tried on bots (Harsh Doorstop), ban and the message to
@@ -18,7 +19,7 @@ and Squad 44 do it from the servers' programs.
 
 ## What they have in common
 
-- **Status** from the Steam query (UDP), without a password; not on Squad, which has none. Which scenario runs, or which map by its name for commands, only the
+- **Status** from the Steam query (UDP), without a password; not on Squad and Pavlov VR, which have none. Which scenario runs, or which map by its name for commands, only the
   console tells. If the console does not answer, LANPilot shows the rest and tries again after a minute.
 - **A map change takes 5 to 20 seconds** on a slow machine, in which the servers refuse or ignore another one. On Sandstorm and Harsh
   Doorstop LANPilot then says that the server is loading a map.
@@ -95,6 +96,34 @@ RconPort=27016
 - **A map change takes 4 to 20 seconds**, 30 on a busy machine, in which RCON is silent. A map the server does not have blocks it for four.
 - The server talks to PlayFab, a service for games, also with `bAdvertiseServerViaSteam=False`. Give it a `ServerPassword`.
 - **LAN scan:** the Steam query as a broadcast to UDP 27015. The test server was found that way, with `bAdvertiseServerViaSteam=True`.
+
+## Pavlov VR
+
+`Pavlov/Saved/Config/RconSettings.txt`, a file that has to be made, then restart the server:
+
+```
+Password=<password>
+Port=9100
+```
+
+- There is **no Steam query**; LANPilot reads everything over the console, and the LAN scan does not find the server.
+- **Maps:** the console only names those of the rotation. LANPilot adds the 28 that come with the server, by day with twelve game types and by night with the
+  three they are made for. All of them were loaded once. Maps from mod.io (`UGC…`) appear after they have been put into `Game.ini` and the
+  map list was read again.
+- **A map change can get lost.** The server says "true" to everything, also while it loads a map and forgets the new one. LANPilot looks for up to eleven seconds whether the
+  map changes, and says so if not. An unknown map would end in Datacenter.
+- **Map rotation:** the server writes every change into `Game.ini` itself. It counts its place in the list by number: a change by hand does not move it, and a
+  new list goes on at the same place. So LANPilot cannot say what comes next.
+- **Restart** loads the same map with the same game type again.
+- **Kick and ban** by the player's id, without a reason. Lift a ban with `Unban <id>` in the console.
+- **Bots** play, but the server neither lists nor counts them, so LANPilot has no control for them. In the console: `SetBotsEnabled true` fills the server up to its
+  limit, `SetBotDifficulty Easy|Normal|Hard`. Both are saved in `Game.ini`, as is `SetTimeLimit <seconds>`.
+- **No message to everyone:** the game has no command for it.
+- **Command list** from the server's own `Help`. `ShutdownServer` is refused. Commands it does not know get no answer; LANPilot says so after ten seconds.
+- `ServerInfo` names teams and scores, which LANPilot shows; not the password.
+- **Without a key of the maker** (`ServerKey` in `Game.ini`) the server runs and can be controlled, but its maker's service refuses it, so it is missing from the list
+  players choose a server from (the server's log says so).
+- **Memory:** 1 to 2 GB.
 
 ## Squad
 

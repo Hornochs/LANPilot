@@ -56,7 +56,7 @@ def test_which_games_can_do_it() -> None:
     assert kinds[RotationStorage.FILE] == {
         *("cs16", "czero", "hldm", "opfor", "tfc", "dod"),
         *("ricochet", "dmc", "svencoop", "ns", "ts", "ahl", "brainbread", "vs", "cs15", "hlwon"),
-        *("ut99", "ut2004", "mordhau"),
+        *("ut99", "ut2004", "mordhau", "pavlov"),
     }
     assert kinds[RotationStorage.STEERED] == {
         *("css", "csgo", "cs2", "hl2dm", "dods", "tf2"),

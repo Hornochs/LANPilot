@@ -1,6 +1,6 @@
-# ARK, Avorion, Conan Exiles, Project Zomboid, Palworld, Rust, HumanitZ, Soulmask
+# ARK, Avorion, Conan Exiles, Project Zomboid, Palworld, Rust, HumanitZ, Soulmask, The Isle, The Front
 
-Measured on 2026-12-31 on Linux: ARK 361.7, Avorion 2.6, Conan Exiles (Enhanced, Unreal Engine 5), Project Zomboid 42.23.0, Palworld 1.1.1 (`v1.1.1.106792`), Rust 2638, HumanitZ (build 50), Soulmask 1.1.15. **No
+Measured on 2026-12-31 on Linux: ARK 361.7, Avorion 2.6, Conan Exiles (Enhanced, Unreal Engine 5), Project Zomboid 42.23.0, Palworld 1.1.1 (`v1.1.1.106792`), Rust 2638, HumanitZ (build 50), Soulmask 1.1.15, The Isle: Evrima (December 2026), The Front 1.5.10. **No
 players were on the servers**, because all these games need an account that owns them. What a list with players looks like was
 read in the servers' programs or in the maker's documentation, and says so.
 
@@ -14,6 +14,8 @@ read in the servers' programs or in the maker's documentation, and says so.
 | Rust | A2S on its own port, UDP 28017 (`server.queryport`) | WebRcon (WebSocket), TCP 28016 (`rcon.port`) |
 | HumanitZ | none (Epic's service) | Source RCON, TCP 8888 (`RConPort`), with ids of its own |
 | Soulmask | A2S, UDP 27015 (`-QueryPort`) | Source RCON, TCP 19000 (`-rconport`), only for listed addresses |
+| The Isle | none (Epic's service) | its own protocol, TCP 8888 (`RconPort`) |
+| The Front | A2S, UDP 27015 (`-QueryPort`) | service port without a password, TCP (`-OperationAddr`, `-ShutDownServicePort`) |
 
 All passwords travel in clear text.
 
@@ -355,3 +357,134 @@ That is the heading, measured without players. The rows have the same columns, o
 The same commands work in a console on TCP 18888 (`-EchoPort`), only from the machine itself.
 
 Recorded for seven minutes: Steam's servers (TCP 27018–27024) and HTTPS.
+
+## The Isle
+
+Evrima, build of December 2026. Community descriptions of the commands exist (<https://github.com/Theislemanager/evrima-rcon>, no licence;
+<https://www.npmjs.com/package/isle-evrima-rcon>, MIT); everything below was measured, or read in the server's program where it says so.
+
+### Status
+
+None. The server answers no Steam query and registers with Epic Online Services. opengsq has nothing for it.
+
+### RCON
+
+TCP, `RconPort` (8888 is the default in the log of older servers). No lengths, no numbers, no end of an answer:
+
+```
+> 01 "password" 00
+< "Password Accepted"          or "Incorrect Password", then the connection closes
+> 02 12 00                     command 0x12 without data
+< "[2026.12.31-17.48.30] ServerDetailsServerName: LANPilot test, ServerPassword: secret, ServerMap: , ServerMaxPlayers: 8, …\n"
+> 02 10 "Hello test" 00
+< "[2026.12.31-17.52.22] Announcement Sent: Hello test"
+```
+
+- **The server looks for data about ten times a second and takes everything that is there for one packet.** A second command that comes with the first is lost, and
+  one in two pieces is not understood. The `00` at the end may be missing.
+- **To find the end of an answer** wait for its first bytes, then send `02 93 00`; its answer (`[…] QueueEnabled: false, QueueLength: 0, PendingConnections: 0`) comes behind
+  the rest. If nothing comes for a second, the command has no answer, and the same question shows that the server is there.
+- **The login counts for the address, until the server ends.** Afterwards another connection from there gets `Password Accepted` for any password, and commands work
+  without a login. An address without one gets no answer at all.
+- `ServerDetails` shows settings that are missing in `Game.ini` with random values, for example `ServerNightLengthMinutes: 414318768`.
+- Text is UTF-8. A connection stays open while idle (20 seconds tried).
+
+| Number | Data | Answer (after the time) |
+|---|---|---|
+| `10` | text | `Announcement Sent: <text>` |
+| `11` | `<id>,<text>` | `Direct Message` |
+| `12` | | `ServerDetails` and the settings, **with the join password** |
+| `13` | | `Corpses wiped: 0 (…)` |
+| `14` / `15` | / `<class>,…` | `Playables\n…` / `Playables updated: …` |
+| `19` | | `Migrations are Off` |
+| `1A` / `1B` | `<class>` | allow or forbid a class (read in the program) |
+| `20` | `<name>,<id>,<reason>,<hours>` | `Player <id> banned permanently (not online)`; hours of 0 or less are for ever |
+| `21` / `22` | / factor | `Spawncodes are Off` / `GrowthMultiplier is now 2.0` |
+| `24` | `<id>` | `Player <id> unbanned`, `Player <id> was not banned` |
+| `30` | `<id>,<reason>` | **never an answer; ignored unless both parts are there** (read in the program) |
+| `40` | | see below |
+| `50` | | `Game saved` |
+| `60` | | nothing |
+| `70` | command of the engine | `Command <text> execute result : Success` or `False`; `exit` ends the server |
+| `77` | | `PlayerData\n`, a line per player, `PlayerDataEnd\n` |
+| `81` / `82` / `83` | / `<id>` / `<id>` | `Whitelist is now On` / `New whitelist IDs: …` |
+| `84`, `86`, `90` | | switches for global chat, humans, animals: `Global chat is now On` |
+| `91` / `92` / `95` | classes / factor / number | `Disabled AI Classes …` / `AI Density multiplier set to 1.5` / `AI limit: 50, living AI: 0` |
+| `93` | | see above |
+| anything else | | nothing |
+
+The list of players has no time in front. `PlayerList\n\n` is an empty one; with players (put together from the program):
+
+```
+PlayerList\n<id>,<id>,\n<name>,<name>,
+```
+
+The server takes commas out of the names, so both lines have the same number of entries. Community libraries know a third line with Epic's ids, which this version does not
+have. A line of `PlayerData`: `Name: %s, PlayerID: %s, Gender: %s, Location: %s, Class: %s, Growth: %.2f, Health: %.2f, …`.
+
+Recorded for seven minutes: HTTPS to Epic's and other services, no UDP.
+
+## The Front
+
+Version 1.5.10. The service port is not documented by the maker. Its commands were read in the server's program and tried on the running server.
+
+### Status
+
+A2S on `-QueryPort`, with a challenge, also as a broadcast. Three fields of A2S_INFO are of no use: the name is a number that changes with every start, the
+places are always 200, and the password flag is always 0. The folder is `ProjectWar`, the app id 0:
+
+```
+< FF FF FF FF 49 11 "90000000000000001" 00 "CooolMap" 00 "ProjectWar" 00 "ProjectWar" 00 00 00 <players> C8 00 "dl" 00 01 "1.0.0.0" 00 B1 …
+```
+
+What is missing there stands in A2S_RULES (`FF FF FF FF 56 FF FF FF FF`, then again with the challenge), twelve pairs of texts in one packet, among them:
+
+| Rule | Meaning |
+|---|---|
+| `ServerName_s` | the name |
+| `FServerInfoData_HasPWD_b` | `true` with a password |
+| `GameMode_s` | `PVP` (not tried: a PvE server) |
+| `FServerInfoData_Tags_s`, `FServerInfoData_ModList_i` | tags, number of mods |
+| `P2PPORT`, `BeaconPort_i` | game port, beacon port |
+
+opengsq reads both with its Source query.
+
+### Service port
+
+TCP, lines of text, **no login**. `-ShutDownServicePort=<port>` opens it on 127.0.0.1 only; `-OperationAddr=<address>:<port>`, which no guide mentions, opens it
+elsewhere.
+
+```
+< "Welcome to server\r\n\r\n"
+> "queue\n"
+< "max player=8, queue threshold=8, max queue=50, queue size=0, reserved=0, lobby player=0, travel players=0, game players=0, gm num=0\r\n\r\n"
+> "stat npc\nexec lanpilot-1\n"
+< "0\r\n\r\n" "lanpilot-1  failed!\r\n\r\n"
+```
+
+- **The end of an answer is `\r\n\r\n`.** Several commands can come together; they run in order.
+- Some mistakes get no answer (`stat foo`, `acct`, `exec` without more). `exec` repeats its text, so a made-up one behind a command marks the end.
+- **One connection at a time.** The next one is accepted, but greeted only when the first has closed. An idle one stays open (75 seconds tried).
+- **An empty line closes the connection.** So do not end lines with `\r\n\r\n`.
+- **A line of 1000 characters leaves the port dead** until the server is started again: connections are accepted and never greeted. 700 worked.
+- Upper and lower case do not matter. The server drops `"`, `|` and everything outside ASCII, and `?` at the beginning.
+
+| Command | Answer |
+|---|---|
+| `queue` | see above |
+| `queue setmaxplayer <n>`, `setmaxqueue <n>`, `setthreshold <n>` | `ok` |
+| `queue pri <account>` | `ok`; lets somebody pass the queue (read in the program) |
+| `queue push`, `pushf`, `popf` | not tried |
+| `stat player`, `charater` (sic), `npc`, `supply`, `construction`, `vehicle`, `resource` | a number |
+| `save` | `save complete`, after one to three seconds |
+| `acct state <account>` | `unknown` for somebody who is not there |
+| `acct kick <account>` | `ok`, also for somebody who is not there |
+| `exec <command>` | runs a command of the engine: `<command>  succeed!` or `<command>  failed!`, never its output |
+| `shutdown` | saves the world and ends the server |
+| `shb`, `disable` | `error, cmd args must be above 0.`; about the server's watchdog and a part of it (read in the program) |
+| anything else | `unsupport command` |
+
+There is no command that lists the players, and none for a message. `exec servertravel <map>` with an unknown map left the server without an answer for good.
+
+Recorded for seven minutes: Steam's servers (TCP 27019–27022 and HTTPS), other HTTPS and HTTP, no UDP. The program also keeps trying a private address
+(192.168.…, TCP 5021), probably left behind by its makers.

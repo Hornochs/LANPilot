@@ -61,8 +61,12 @@ class WorldAdapter(GameAdapter):
     family = "survival"
 
     async def list_maps(self) -> Sequence[MapRef]:
-        await self.list_players()
+        await self._check_console()
         return [WORLD]
+
+    async def _check_console(self) -> None:
+        """Raises if the remote control does not work."""
+        await self.list_players()
 
     async def restart(self, mode: RestartMode) -> None:
         if mode is not RestartMode.HARD:
@@ -75,7 +79,7 @@ class WorldAdapter(GameAdapter):
                     "settings if the server is started again automatically when it ends."
                 )
             )
-        await self.list_players()  # raises if the remote control does not work
+        await self._check_console()
         await self._stop()
 
     @abstractmethod

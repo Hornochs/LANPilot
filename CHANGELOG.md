@@ -56,6 +56,12 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - HumanitZ and Soulmask: status, players, kick (HumanitZ), ban, message, console and a restart for servers that are started
   again automatically, LAN scan on Soulmask. Tried on real servers without players; see
   [docs/games/survival.md](docs/games/survival.md).
+- Pavlov VR: status, map and game type change, restart, map rotation, players, kick, ban and console. Arma Reforger: status, scenario
+  change, restart, players, kick, ban, console and LAN scan over BattlEye RCon. Tried on real servers without players; see
+  [docs/games/unreal4.md](docs/games/unreal4.md) and [docs/games/arma.md](docs/games/arma.md).
+- The Isle (Evrima): status, players, kick, ban, message and console. The Front: status, console and LAN scan. Both with a restart for
+  servers that are started again automatically. Tried on real servers without players; see
+  [docs/games/survival.md](docs/games/survival.md).
 - [docs/protocols/](docs/protocols/README.md): what the servers send, for other projects.
 
 ### Changed

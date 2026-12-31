@@ -185,3 +185,55 @@ async def test_silence_ends_at_the_deadline() -> None:
 def test_malformed_answers_raise_protocol_errors(packet: bytes) -> None:
     with pytest.raises(ProtocolError):
         a2s.parse_info(packet)
+
+
+RULES_ANSWER = (
+    HEADER
+    + b"E"
+    + struct.pack("<h", 2)
+    + text("GameMode_s")
+    + text("PVP")
+    + text("P2PPORT")
+    + text("7971")
+)
+
+
+async def test_rules_are_parsed_after_a_challenge() -> None:
+    def answer(data: bytes) -> list[bytes]:
+        if data == a2s.RULES_QUERY + b"\xff\xff\xff\xff":
+            return [HEADER + b"A" + b"\x01\x02\x03\x04"]
+        assert data == a2s.RULES_QUERY + b"\x01\x02\x03\x04"
+        return [RULES_ANSWER]
+
+    transport, server, port = await serve(answer)
+    try:
+        rules = await a2s.query_rules("127.0.0.1", port, 1.0)
+    finally:
+        transport.close()
+    assert len(server.received) == 2
+    assert rules == {"GameMode_s": "PVP", "P2PPORT": "7971"}
+
+
+@pytest.mark.parametrize(
+    "packet",
+    [
+        RULES_ANSWER[:-3],  # inside the last text
+        RULES_ANSWER[:9],  # inside the first text
+        HEADER + b"E" + struct.pack("<h", 3) + RULES_ANSWER[7:],  # one pair fewer than counted
+        HEADER + b"E\x00",  # too short
+        HEADER + b"I" + RULES_ANSWER[5:],  # another answer type
+    ],
+)
+def test_malformed_rules_raise_protocol_errors(packet: bytes) -> None:
+    with pytest.raises(ProtocolError):
+        a2s.parse_rules(packet)
+
+
+async def test_split_rules_are_refused() -> None:
+    split = b"\xfe\xff\xff\xff" + struct.pack("<IBBH", 0x80000001, 2, 0, 1248) + RULES_ANSWER
+    transport, _, port = await serve(lambda data: [split])
+    try:
+        with pytest.raises(ProtocolError, match="split"):
+            await a2s.query_rules("127.0.0.1", port, 1.0)
+    finally:
+        transport.close()

@@ -15,6 +15,8 @@ accepts exactly that and nothing else:
 GoldSrc servers from before Steam know only the older query ``details`` (:data:`DETAILS_QUERY`).
 They answer it at once, without a challenge, in the old GoldSrc layout.
 
+A2S_RULES (:func:`query_rules`) follows the same limits; one game keeps its name there.
+
 Measured answers: docs/games/counter-strike.md.
 """
 
@@ -33,7 +35,8 @@ HEADER = b"\xff\xff\xff\xff"
 SPLIT = b"\xfe\xff\xff\xff"
 QUERY = HEADER + b"TSource Engine Query\x00"
 DETAILS_QUERY = HEADER + b"details\n"
-CHALLENGE, SOURCE_INFO, GOLDSRC_INFO = 0x41, 0x49, 0x6D
+RULES_QUERY = HEADER + b"V"
+CHALLENGE, SOURCE_INFO, GOLDSRC_INFO, RULES = 0x41, 0x49, 0x6D, 0x45
 MAX_DATAGRAMS = 4
 MAX_DATAGRAM_BYTES = 1400  # what servers put into one packet; larger means split
 MAX_CHALLENGES = 2
@@ -100,6 +103,14 @@ def parse_info(packet: bytes) -> ServerInfo:
     if packet[4] == GOLDSRC_INFO:
         return _goldsrc(reader)
     raise ProtocolError(M("The server's status answer could not be read."))
+
+
+def parse_rules(packet: bytes) -> dict[str, str]:
+    """An A2S_RULES answer (one whole datagram, header included)."""
+    if not packet.startswith(HEADER) or len(packet) < 7 or packet[4] != RULES:
+        raise ProtocolError(M("The server's status answer could not be read."))
+    reader = _Reader(packet[5:])
+    return {reader.string(): reader.string() for _ in range(reader.short())}
 
 
 def _source(reader: _Reader) -> ServerInfo:
@@ -174,6 +185,16 @@ class _Datagrams(asyncio.DatagramProtocol):
 
 async def query_info(host: str, port: int, seconds: float, query: bytes = QUERY) -> ServerInfo:
     """Ask one server; ``seconds`` bounds the whole exchange."""
+    return parse_info(await _ask(host, port, seconds, query, query))
+
+
+async def query_rules(host: str, port: int, seconds: float) -> dict[str, str]:
+    """The settings of a server (A2S_RULES), as far as they fit into one packet."""
+    return parse_rules(await _ask(host, port, seconds, RULES_QUERY + b"\xff" * 4, RULES_QUERY))
+
+
+async def _ask(host: str, port: int, seconds: float, first: bytes, repeated: bytes) -> bytes:
+    """One answer. ``repeated`` goes out with the server's challenge behind it."""
     loop = asyncio.get_running_loop()
     try:
         transport, protocol = await loop.create_datagram_endpoint(
@@ -183,7 +204,7 @@ async def query_info(host: str, port: int, seconds: float, query: bytes = QUERY)
         raise ServerUnreachableError(M("The server's address cannot be reached.")) from exc
     try:
         async with asyncio.timeout(seconds):
-            transport.sendto(query)
+            transport.sendto(first)
             challenges = 0
             for _ in range(MAX_DATAGRAMS):
                 answer = await protocol.queue.get()
@@ -195,9 +216,9 @@ async def query_info(host: str, port: int, seconds: float, query: bytes = QUERY)
                     challenges += 1
                     if challenges > MAX_CHALLENGES:
                         break
-                    transport.sendto(query + answer[5:9])
+                    transport.sendto(repeated + answer[5:9])
                     continue
-                return parse_info(answer)
+                return answer
     except TimeoutError as exc:
         raise ServerUnreachableError(M("The server did not answer the status query.")) from exc
     finally:

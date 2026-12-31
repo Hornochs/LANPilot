@@ -49,7 +49,7 @@ Every number is big-endian except the port in the short answer. The session (4 b
   so ask each server again from the socket that will send the question. Servers without `enable-query` (the default) are not
   found that way; a dedicated server announces nothing by itself.
 - What leaves the network, recorded for seven minutes from the start of a 26.4.1 original server and a Paper server, both with
-  `online-mode=false`: no UDP at all. Over HTTPS they fetch the addresses of Mojang's services
+  `online-mode=false`: no UDP from the game port. Over HTTPS they fetch the addresses of Mojang's services
   (`discovery.minecraftservices.com`, `api.minecraftservices.com`); Paper also asks `fill.papermc.io` for updates. None of this
   puts the server on a list.
 - Texts are Latin-1 (`§` is `A7`).

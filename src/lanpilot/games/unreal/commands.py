@@ -87,5 +87,24 @@ UT3_COMMANDS = CommandList(
     complete=False,
 )
 
+# "say" and "set" are left out: the game's own configuration forbids them (denyConsoleCommands).
+KF2_COMMANDS = CommandList(
+    (
+        GET,
+        GETALL,
+        ConsoleCommand("getallstate", M("<class>"), M("Show the state of all objects of a class")),
+        ConsoleCommand("RestartMap", "", M("Load the running map again")),
+        ConsoleCommand("Kick", M("<name>"), M("Remove a player")),
+        ConsoleCommand("KickBan", M("<name>"), M("Remove a player and ban them")),
+        ConsoleCommand("SessionBan", M("<name>"), M("Ban a player until the server is restarted")),
+        SOCKETS,
+        MAX_TICK_RATE,
+        ConsoleCommand("configmem", "", M("Show how much memory the configuration takes")),
+        EXIT,
+        QUIT,
+    ),
+    complete=False,
+)
+
 # Only what LANPilot's console sends; the answers end up in the server's log.
 TOXIKK_COMMANDS = CommandList((SAY, ADD_BOTS, KILL_BOTS, GETALL, GET, SET), complete=False)

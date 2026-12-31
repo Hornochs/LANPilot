@@ -39,6 +39,8 @@ text):
 | TrackMania Forever, Sunrise | `<authorization_levels>` in `dedicated_cfg.txt`; `xmlrpc_allowremote` for LANPilot's address | TCP XML-RPC port (5000) |
 | UT99, UT2004 | WebAdmin (`UWeb.WebServer`, `ListenPort`), `AdminPassword` | TCP WebAdmin port, UDP GameSpy query port (UT99: game port + 1, UT2004: + 10) |
 | UT3 | WebAdmin with `bHttpAuth=true` | TCP WebAdmin port |
+| Killing Floor 2 | `bEnabled=true` in `KFWeb.ini`, `AdminPassword` in the server's `KFGame.ini` | TCP WebAdmin port (8080) |
+| Chivalry: Medieval Warfare | `AdminPassword` in `[Engine.AccessControl]` of `UDKGame.ini`; **without one the console is open to everybody** | TCP RCON port (27960), UDP query port (27015); in LAN mode UDP 14001, from the same network segment |
 | Quake III Arena, Call of Duty (1, UO, 2, 4, WaW) | `rconpassword` (CoD 2, CoD4 and WaW: `rcon_password`) in the server's config, without spaces or quotes | UDP game port (27960, 28960) |
 | Return to Castle Wolfenstein, Enemy Territory, ET: Legacy, Soldier of Fortune II, Medal of Honor: Allied Assault | `rconpassword` in the server's config, without spaces or quotes; LinuxGSM's configs for Enemy Territory and ET: Legacy have no such line | UDP game port (27960; 20100 for Soldier of Fortune II, 12203 for Medal of Honor) |
 | Quake II, QuakeWorld, Warfork, Xonotic | `rcon_password` in the server's config, without spaces or quotes; QuakeWorld also needs a right clock | UDP game port (27910, 27500, 44400, 26000) |
@@ -77,6 +79,8 @@ the scan sends:
 | UT99 | UDP broadcast to 8777–8786, then the GameSpy query |
 | UT2004 | UDP broadcast to 10777; the answer and a follow-up query use the query port (game port + 1) |
 | UT3, TOXIKK | UDP broadcast from and to 14001 |
+| Killing Floor 2 | UDP broadcast to 27015 and 27016; not in LAN mode |
+| Chivalry: Medieval Warfare | UDP broadcast to 27015, 27016 and 7779, and from and to 14001 |
 | Quake III Arena, Call of Duty (1, UO, 2, 4, WaW) | UDP broadcast to 27960–27963 and 28960–28963 |
 | Return to Castle Wolfenstein, Enemy Territory, ET: Legacy, Soldier of Fortune II, Medal of Honor: Allied Assault | UDP broadcast to 27960–27963, 20100–20103 and 12203–12206 |
 | Quake II, QuakeWorld | UDP broadcast to 27910–27913; 27500–27503 and 28501–28504 |
@@ -92,7 +96,7 @@ the scan sends:
 | ElDewrito | UDP broadcast to 11774, then HTTP to the status port (11775) |
 
 A firewall on the game servers has to let these in; on the LANPilot host the answers are
-replies and pass a stateful firewall. TOXIKK is the exception: it answers scan and status
+replies and pass a stateful firewall. TOXIKK and Chivalry in LAN mode are the exception: they answer scan and status
 queries with a broadcast to UDP 14001, which a firewall on the LANPilot host has to let in.
 
 **Map images** come from the internet. If the event has no internet access, load them
@@ -117,7 +121,7 @@ A wrong password shows up on the server's page while its status keeps working.
 - Map changes go only to maps in the server's list. A map that was copied onto a server
   later appears after "Read the map list from the server again".
 - "Play next" on the "Map rotation" page brings a map forward without ending the running match;
-  not on UT99, UT2004 and UT3.
+  not on UT99, UT2004, UT3, Killing Floor 2 and Chivalry.
 - "The server has another rotation" means that somebody changed the list on the server itself.
   LANPilot leaves it alone until an operator picks one of the two.
 - "Message to everyone" appears in the game's chat, for example to announce the next tournament

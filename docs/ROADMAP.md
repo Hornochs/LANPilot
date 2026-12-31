@@ -6,7 +6,7 @@ as done, and [architecture.md](architecture.md) describes any structural change 
 
 ## Current status
 
-_Last updated: 2026-12-31_
+_Last updated: 2027-01-01_
 
 | Phase | State |
 |---|---|
@@ -171,6 +171,10 @@ that is the one thing left untested besides everything that needs players.
 
 Pavlov VR, Arma Reforger, The Isle and The Front (7.12) followed on the same day, each with a remote control of its own. The Front's
 service port is documented nowhere; it was found in the server's program ([protocols/survival.md](protocols/survival.md)).
+
+Killing Floor 2 and Chivalry: Medieval Warfare (7.12) followed on 2027-01-01, the first over its WebAdmin, the second over a remote console
+the game always had but hardly any guide mentions. A small client that speaks the games' own connection stood in for a player, so the list of
+players, the chat, kick and ban were tried ([protocols/unreal3.md](protocols/unreal3.md)).
 
 **In progress:** 7.12, the games LinuxGSM can install. Release 1.0.1 (with 7.1, 7.4, 7.5 and ElDewrito of 7.2), prepared on its own branch; releases are
 published by the maintainer.
@@ -374,7 +378,7 @@ Player management should be checked with real players at the next LAN party (see
   Military Conflict: Vietnam, Pirates, Vikings and Knights II, SourceForts Classic, Zombie Master: Reborn and BrainBread 2;
   Return to Castle Wolfenstein, Enemy Territory, ET: Legacy, Soldier of Fortune II, Medal of Honor: Allied Assault, Quake II,
   QuakeWorld, Quake Live, Warfork, Xonotic; Minecraft: Java Edition; Avorion, Palworld, Project Zomboid, Rust; ARK: Survival Evolved,
-  Conan Exiles, Insurgency: Sandstorm, Operation: Harsh Doorstop; MORDHAU, Squad, Squad 44, HumanitZ, Soulmask; Pavlov VR, Arma Reforger, The Isle, The Front.
+  Conan Exiles, Insurgency: Sandstorm, Operation: Harsh Doorstop; MORDHAU, Squad, Squad 44, HumanitZ, Soulmask; Pavlov VR, Arma Reforger, The Isle, The Front; Killing Floor 2, Chivalry: Medieval Warfare.
 
 ### Phase 8 – Hardening and 1.0
 

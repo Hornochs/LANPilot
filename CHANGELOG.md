@@ -56,6 +56,10 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - HumanitZ and Soulmask: status, players, kick (HumanitZ), ban, message, console and a restart for servers that are started
   again automatically, LAN scan on Soulmask. Tried on real servers without players; see
   [docs/games/survival.md](docs/games/survival.md).
+- Killing Floor 2: status with wave and difficulty, map and game type change, restart, map rotation, players, kick, ban, message, console and
+  LAN scan over the game's WebAdmin. Chivalry: Medieval Warfare: status, map change, restart, map rotation as a file, players, kick, ban,
+  message and LAN scan over the game's own RCon. Tried on real servers with a simulated player; see
+  [docs/games/killing-floor-2.md](docs/games/killing-floor-2.md) and [docs/games/chivalry.md](docs/games/chivalry.md).
 - Pavlov VR: status, map and game type change, restart, map rotation, players, kick, ban and console. Arma Reforger: status, scenario
   change, restart, players, kick, ban, console and LAN scan over BattlEye RCon. Tried on real servers without players; see
   [docs/games/unreal4.md](docs/games/unreal4.md) and [docs/games/arma.md](docs/games/arma.md).

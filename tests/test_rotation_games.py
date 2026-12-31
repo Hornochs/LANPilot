@@ -56,7 +56,7 @@ def test_which_games_can_do_it() -> None:
     assert kinds[RotationStorage.FILE] == {
         *("cs16", "czero", "hldm", "opfor", "tfc", "dod"),
         *("ricochet", "dmc", "svencoop", "ns", "ts", "ahl", "brainbread", "vs", "cs15", "hlwon"),
-        *("ut99", "ut2004", "mordhau", "pavlov"),
+        *("ut99", "ut2004", "kf2", "mordhau", "pavlov"),
     }
     assert kinds[RotationStorage.STEERED] == {
         *("css", "csgo", "cs2", "hl2dm", "dods", "tf2"),
@@ -67,7 +67,7 @@ def test_which_games_can_do_it() -> None:
     }
     assert {"cod", "coduo", "cod2", "cod4", "codwaw", "mohaa"} <= kinds[RotationStorage.MEMORY]
     assert {"tmforever", "tmsunrise"} <= kinds[RotationStorage.MEMORY]
-    assert kinds[RotationStorage.BY_HAND] == {"ut3"}
+    assert kinds[RotationStorage.BY_HAND] == {"ut3", "chivalry"}
     assert {"sof2", "toxikk", "eldewrito", "factorio", "bdef", "l4d", "l4d2", "gmod"} <= kinds[None]
     assert "dystopia" in kinds[None]  # goes on in its own file, whatever nextlevel says
 

@@ -120,16 +120,16 @@ of Infamy, Black Mesa, Half-Life Deathmatch: Source, No More Room in Hell, Zombi
 Frags, Team Fortress 2 Classified, Codename CURE, Dystopia, Empires, IOSoccer, Jabroni
 Brawl: Episode 3, Military Conflict: Vietnam, Pirates, Vikings and Knights II, SourceForts Classic, Zombie
 Master: Reborn, BrainBread 2), TrackMania Forever, TrackMania
-Original/Sunrise/Nations ESWC, UT99, UT2004, UT3, Quake III Arena, Call of Duty (1, United
+Original/Sunrise/Nations ESWC, UT99, UT2004, UT3, Killing Floor 2, Chivalry: Medieval Warfare, Quake III Arena, Call of Duty (1, United
 Offensive, 2, 4, World at War), Return to Castle Wolfenstein, Enemy Territory, ET: Legacy, Soldier of Fortune II,
 Medal of Honor: Allied Assault, Quake II, QuakeWorld, Quake Live, Warfork, Xonotic, Minecraft (with `enable-query=true`), ARK, Avorion, Conan Exiles, Project Zomboid, Rust, Insurgency: Sandstorm, Operation: Harsh Doorstop, MORDHAU, Soulmask, Squad 44, The Front, Arma Reforger, ElDewrito and TOXIKK servers without a password and lists
 name, game, game type and address; "Add" opens the server form with these values, and the
 passwords are entered there.
 
 The scan sends broadcasts, so LANPilot must be in the same network segment as the game
-servers (a router does not forward them). Unreal Tournament 3 and TOXIKK answer only to UDP
+servers (a router does not forward them). Unreal Tournament 3, TOXIKK and Chivalry in LAN mode answer only to UDP
 port 14001; the scan uses that port for a moment, which also works while such a server runs on
-the LANPilot host. TOXIKK's status needs the same: its answers are broadcasts to that port.
+the LANPilot host. The status of the last two needs the same: their answers are broadcasts to that port.
 
 ## Examples
 

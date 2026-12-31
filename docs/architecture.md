@@ -110,6 +110,7 @@ src/lanpilot/
     transports/source_rcon.py ✔   RCON over TCP for Source and Source 2 servers
     transports/gbxremote.py ✔     GBXRemote 2 (XML-RPC over TCP) for Trackmania
     transports/uweb.py ✔          WebAdmin of Unreal servers: HTTP Basic auth, form parsing
+    transports/chivalry.py ✔      Chivalry: Medieval Warfare: its own RCon (TCP), one connection per call
     transports/quake3.py ✔        getstatus and RCON of id Tech 3 servers (UDP)
     transports/quake.py ✔         its relatives: QuakeWorld and DarkPlaces RCON, status of Quake II and QuakeWorld
     transports/zmtp.py ✔          a ZeroMQ DEALER socket with name and password (ZMTP 3.0, TCP)
@@ -131,6 +132,8 @@ src/lanpilot/
   testing/source.py ✔       simulator of CS:Source, CS:GO and CS2 servers (query, Source RCON)
   testing/gbxremote.py ✔    simulator of TrackMania Forever and Sunrise servers (GBXRemote 2)
   testing/uweb.py ✔         simulators of the UT99/UT2004 WebAdmin + GameSpy query, and UT3
+  testing/killingfloor2.py ✔  simulator of Killing Floor 2's WebAdmin, on top of the one of UT3
+  testing/chivalry.py ✔     simulator of a Chivalry server (RCon, Steam query and LAN beacon)
   testing/lan.py ✔          simulators of the LAN discovery answers of Trackmania and Unreal
   testing/rcon_players.py ✔ players, kicks and bans for the RCON simulators
   testing/valve_bots.py ✔   bots of the RCON simulators (bot_quota and so on)
@@ -187,12 +190,15 @@ src/lanpilot/
   games/trackmania/forever.py ✔     TrackMania Nations/United Forever
   games/trackmania/sunrise.py ✔     TrackMania Original, Sunrise (eXtreme), Nations ESWC
   games/trackmania/discovery.py ✔   finding Forever and Sunrise (UDP session query)
-  games/unreal/commands.py ✔        the known console commands of UT99, UT2004, UT3, TOXIKK
+  games/unreal/commands.py ✔        the known console commands of UT99, UT2004, UT3, Killing Floor 2, TOXIKK
   games/unreal/common.py ✔          GameSpy status, map name, game class and URL option rules
   games/unreal/webadmin.py ✔        WebAdminAdapter: what UT99 and UT2004 share
   games/unreal/ut2004.py ✔, ut99.py ✔   Unreal Tournament 2004 and UT99
+  games/unreal/ue3admin.py ✔        Ue3WebAdmin: what UT3 and Killing Floor 2 share
   games/unreal/ut3.py ✔             Unreal Tournament 3 (status and control over its WebAdmin)
-  games/unreal/discovery.py ✔       LAN beacons of UT99, UT2004 and UT3 (and TOXIKK: find_beacons())
+  games/unreal/killingfloor2.py ✔   Killing Floor 2 (the same, with the map cycle in the server's file)
+  games/unreal/chivalry.py ✔        Chivalry: Medieval Warfare (Steam query or LAN beacon, its own RCon)
+  games/unreal/discovery.py ✔       LAN beacons of UT99, UT2004 and UT3 (and TOXIKK, Chivalry: find_beacons())
   games/quake3/common.py ✔          Quake3FamilyAdapter, IpBanAdapter, NextMapRotation, status parsing, LAN scan
   games/quake3/commands.py ✔        cmdlist and cvarlist (dvarlist), texts for the commands
   games/quake3/quake3.py ✔          Quake III Arena
@@ -468,6 +474,7 @@ How the list gets to the server (`RotationStorage`):
 |---|---|---|---|
 | `FILE` | CS 1.5, CS 1.6, Condition Zero, Half-Life DM (also WON), TFC, Day of Defeat, Opposing Force, Ricochet, Deathmatch Classic, Sven Co-op, Natural Selection, The Specialists, Action Half-Life, BrainBread, Vampire Slayer | `motd_write` into `mapcycle.txt` | stays |
 | `FILE` | UT99, UT2004 | map lists of the WebAdmin, per game type; the game writes its ini file | stays |
+| `FILE` | Killing Floor 2 | the active map cycle, on a page of the WebAdmin; the game writes its ini file | stays; players vote, too |
 | `MEMORY` | Call of Duty (all) | `sv_mapRotation`, `sv_mapRotationCurrent` | until the server restarts |
 | `MEMORY` | TrackMania Forever and Sunrise | `RemoveChallengeList`, `AddChallengeList` | until the server restarts |
 | `STEERED` | CS:Source, HL2:DM, DoD:S, TF2, HL DM: Source, TF2 Classified, Fistful of Frags | a map cycle file written by the console command `script`, named in `mapcyclefile` again after every map change; `nextlevel` would end the match with the first round | the server follows its own list, or goes on in LANPilot's order if its configuration leaves `mapcyclefile` alone |
@@ -477,7 +484,7 @@ How the list gets to the server (`RotationStorage`):
 | `MEMORY` | Quake II | `sv_maplist` | until the server restarts |
 | `MEMORY` | Warfork | `g_maplist` with `g_maprotation 1` | until the next `map` command, which LANPilot follows up |
 | `MEMORY` | Xonotic | `g_maplist` with `g_maplist_votable`, `g_maplist_shuffle` and `g_maplist_selectrandom` 0 | until the server restarts |
-| `BY_HAND` | UT3 | LANPilot reads the list and gives out the file | – |
+| `BY_HAND` | UT3, Chivalry | LANPilot reads the list and gives out the file | – |
 
 TOXIKK, ElDewrito and Quake Live have no fixed order (the players vote), on QuakeWorld a match ends on its map, Factorio, Minecraft and the survival games have no matches, Base Defense
 does not change the map by the clock, Left 4 Dead and Garry's Mod change it by rules of their own, Dystopia
@@ -555,7 +562,8 @@ measured._
 | GoldSrc RCON (UDP) | Counter-Strike 1.6, Condition Zero, Half-Life DM, TFC, Day of Defeat, Opposing Force, Sven Co-op and eight more mods | `core/transports/goldsrc_rcon.py` | ✔ |
 | Source RCON (TCP) | CS:Source, CS:GO, CS2, Day of Defeat: Source, HL2: Deathmatch, Team Fortress 2, Garry's Mod, Left 4 Dead 1 and 2, Insurgency, Day of Infamy, Black Mesa, HL Deathmatch: Source, No More Room in Hell, Zombie Panic! Source, Fistful of Frags, Team Fortress 2 Classified, Codename CURE, Dystopia, Empires, IOSoccer, Jabroni Brawl: Episode 3, Pirates, Vikings and Knights II, SourceForts Classic, Zombie Master: Reborn, BrainBread 2, Military Conflict: Vietnam, Factorio, Minecraft, ARK, Avorion, Conan Exiles, Project Zomboid, HumanitZ, Soulmask, Insurgency: Sandstorm, Operation: Harsh Doorstop, MORDHAU, Squad, Squad 44 | `core/transports/source_rcon.py` | ✔ |
 | GBXRemote / XML-RPC (TCP 5000) | Trackmania | `core/transports/gbxremote.py`, encoding via `xmlrpc.client` | ✔ (TMNF measured) |
-| UWeb WebAdmin (HTTP) | UT99, UT2004, UT3 | `core/transports/uweb.py` (aiohttp, `html.parser`) | ✔ |
+| UWeb WebAdmin (HTTP) | UT99, UT2004, UT3, Killing Floor 2 | `core/transports/uweb.py` (aiohttp, `html.parser`) | ✔ |
+| Own RCon (TCP, binary) + A2S_INFO or LAN beacon | Chivalry: Medieval Warfare | `core/transports/chivalry.py`, `udk_beacon.py` | ✔ (with a simulated player) |
 | GameSpy query (UDP) | UT99, UT2004 | `opengsq` `GameSpy1` | used by `ut99`, `ut2004` |
 | Quake 3 RCON + getstatus (UDP) | Quake III Arena, Call of Duty 1, UO, 2, 4, World at War, Return to Castle Wolfenstein, Enemy Territory, ET: Legacy, Soldier of Fortune II, Medal of Honor | `core/transports/quake3.py` | ✔ |
 | Quake II, QuakeWorld, Warfork and DarkPlaces RCON + status (UDP) | Quake II, QuakeWorld, Warfork, Xonotic | `core/transports/quake.py` | ✔ |
@@ -653,9 +661,9 @@ authentication (ISO-8859-1), never follows redirects, limits pages to 2 MB (and 
 to 50 000 elements, 20 000 table cells with `colspan` padding, tables nested 16 deep) and keeps the
 session cookie (UT3 opens a day-long session for every request without it). 401 becomes an
 `AuthenticationError` and stops further requests; adapters call `refuse()` when a WebAdmin
-answers with its login form instead (UT3). `parse()` turns a page into a `Page`: selects
+answers with its login form instead (UT3, Killing Floor 2). `parse()` turns a page into a `Page`: selects
 (by name, else id) with their options, inputs, checked checkboxes and radio buttons,
-definition lists, and tables (rows of cells with their text and inputs, a `colspan` cell
+definition lists (the text, and the `title` attribute, where Killing Floor 2 keeps the names), and tables (rows of cells with their text and inputs, a `colspan` cell
 followed by empty cells so rows line up with the header). `table(page, *headers)` finds a
 table by its header texts; `text_lines(html, element_id)` gives the text of a page or of one
 element, with `<br>` as line breaks. Nothing of the page is ever executed or rendered.
@@ -678,6 +686,16 @@ command to `current_console`; the answer lands in the WebAdmin's message log
 (`current_console_log`), and the adapter returns the lines the log gained (`new_lines()`,
 which copes with the log being a window over the last messages). UT3's `/console` answers on
 the same page.
+`Ue3WebAdmin` (`ue3admin.py`) holds what UT3 has in common with **Killing Floor 2**: the map list, the change with the
+running options and mutators, removing players and the console. Killing Floor 2 only asks the game of a kicked player to
+leave, so `kick_seconds` lets the check look at the player page again until the player is gone.
+
+**Chivalry: Medieval Warfare** (`games/unreal/chivalry.py`). The RCon serves one connection at a time and greets every login with
+the whole state, so `ChivalryRcon.session()` connects for every call, and tries again for three seconds if the place is taken. It
+closes the connection for a wrong password, but also if it was busy for two seconds, so only the second refusal counts. The state has no
+end mark (a pause ends it) and names the map the server started with, so the status comes from the Steam query or, in LAN mode, from
+the LAN beacon; the adapter begins with the one that answered last. A change waits for the server's own announcement, a kick for the
+message that the player has left. The map list is the rotation plus the catalogue.
 
 **GoldSrc and Source games** (`games/valve/`, step 7.5). The engine code that came with
 Counter-Strike is shared by every game on these engines. `GoldSrcAdapter`
@@ -864,6 +882,8 @@ server-supplied names to 64 printable characters. Packets and parsers come from 
 | `q3a`, `cod`, `coduo`, `cod2`, `cod4`, `codwaw` | `getstatus` broadcast to 27960–27963 and 28960–28963; `gamename`/`version` pick the game; one shared broadcast per scan |
 | `eldewrito` | the server browser's `blam` query to UDP 11774, then the status server (HTTP) on the answering port + 1, which pre-fills the status port |
 | `toxikk` | the same beacon as `ut3` with TOXIKK's game id; the answer names the game port |
+| `kf2` | A2S_INFO to UDP 27015 and 27016, told by the folder; the WebAdmin's port stays open |
+| `chivalry` | A2S_INFO to UDP 27015, 27016 and 7779, told by the folder, and the beacon of `ut3` in version 7; both name the game port |
 | `minecraft` | the GameSpy 4 handshake to UDP 25565–25569, then the full status from each server that answered; needs `enable-query=true` |
 | `avorion` | the question of the game's LAN browser to UDP 27003; the answer has everything |
 | `zomboid`, `rust`, `ark`, `soulmask`, `mordhau`, `sandstorm`, `harshdoorstop`, `squad44` | A2S_INFO to UDP 16261, 28015–28017, 27015 (three games), 27131, 27005 and 10037, told by the game folder |

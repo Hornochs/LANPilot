@@ -74,8 +74,8 @@ Enter, or Tab, take one:
 ![The console of a Counter-Strike: Source server with suggestions for "bot_"](docs/images/console.png)
 
 "All commands" shows everything the server's console knows, with a search. Most games provide this list
-themselves; for Unreal Tournament and TOXIKK, LANPilot brings the commands it knows. Trackmania has no
-console.
+themselves; for Unreal Tournament, Killing Floor 2 and TOXIKK, LANPilot brings the commands it knows.
+Trackmania and Chivalry have no console.
 
 ![The overview of all commands, searched for "restart"](docs/images/console-commands.png)
 
@@ -107,6 +107,8 @@ console.
 | TrackMania Nations/United Forever, TrackMania Original, Sunrise (eXtreme), Nations ESWC | GBXRemote / XML-RPC | **supported** ([details](docs/games/trackmania.md)) |
 | TrackMania 2, Trackmania (2020) | GBXRemote / XML-RPC | planned, high priority |
 | Unreal Tournament 99, 2004, 3 | WebAdmin (HTTP) + GameSpy query | **supported** ([details](docs/games/unreal-tournament.md)) |
+| Killing Floor 2 | WebAdmin (HTTP) | **supported**, tried without real players: status with wave, map and game type change, restart, map rotation, players, kick/ban, chat message, console, LAN scan ([details](docs/games/killing-floor-2.md)) |
+| Chivalry: Medieval Warfare | its own RCon (TCP) + A2S or LAN beacon (UDP) | **supported**, tried without real players: status, map change, restart, map rotation as a file, players, kick/ban, chat message, LAN scan ([details](docs/games/chivalry.md)) |
 | Quake III Arena, Call of Duty, United Offensive, Call of Duty 2, Call of Duty 4 (CoD4X), World at War | Quake 3 RCON + getstatus (UDP) | **supported** ([details](docs/games/quake3.md)) |
 | Return to Castle Wolfenstein, Wolfenstein: Enemy Territory, ET: Legacy, Soldier of Fortune II, Medal of Honor: Allied Assault | Quake 3 RCON + getstatus (UDP) | **supported** ([details](docs/games/quake3.md#wolfenstein-return-to-castle-wolfenstein-enemy-territory-et-legacy)) |
 | Quake II, QuakeWorld (MVDSV with KTX), Warfork | Quake RCON + status query (UDP) | **supported** ([details](docs/games/quake.md)) |
@@ -158,6 +160,8 @@ console.
 | Left 4 Dead (`l4d`), Left 4 Dead 2 (`l4d2`), Garry's Mod (`gmod`), Military Conflict: Vietnam (`mcv`) | ✔ | – | – | – | ✔ |
 | Unreal Tournament 99 (`ut99`), 2004 (`ut2004`) | ✔ | ✔ | ✔ | saved | ✔ |
 | Unreal Tournament 3 (`ut3`) | ✔ | ✔ | ✔ | file only | ✔ |
+| Killing Floor 2 (`kf2`) | ✔ | – | – | saved | ✔ |
+| Chivalry: Medieval Warfare (`chivalry`) | the map decides | – | – | file only | ✔ |
 | Quake III Arena (`q3a`) | ✔ | ✔ | ✔ | steered | ✔ |
 | ET: Legacy (`etlegacy`) | ✔ | ✔ | ✔ | steered | ✔ |
 | Return to Castle Wolfenstein (`rtcw`), Wolfenstein: Enemy Territory (`et`) | ✔ | – | ✔ | steered | ✔ |

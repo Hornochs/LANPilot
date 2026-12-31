@@ -264,7 +264,7 @@ them. Maps LANPilot does not know are offered with every game type.
   begins, so no limit was seen to end one.
 - A map change takes 15 to 25 seconds, in which the server answers nothing.
 - **`changelevel_next` can crash the server of Insurgency** ("Crashing...") when it follows another map change too
-  soon: four times out of four 18 seconds after a map change from Survival to Ambush, not after 30 seconds.
+  soon: five times out of five 18 seconds after a map change from Survival to Ambush, not after 30 seconds.
   `changelevel` went well after 18 seconds, too. LANPilot does not send `changelevel_next`.
 - Bots exist (`ins_bot_add`, `doi_bot_add`; `ins_bot_quota`, `doi_bot_quota`), but the quota brought none on an
   empty server. LANPilot does not offer them; the game types against the game bring their own.

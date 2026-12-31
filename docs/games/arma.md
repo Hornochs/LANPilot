@@ -18,7 +18,7 @@ Two sections of the server's JSON file, then restart the server:
 
 - Both ports are UDP. The password needs at least three characters and no spaces.
 - **What other games call a map is a scenario** here, a place with its rules. LANPilot lists those the server names, 37 without mods, and shows their kind as
-  the game type. **Loading one** works with a command that no guide mentions, `#reload`. All 37 were loaded once (the server crashed once in about 40 loads, and the same scenario worked the next time); it took 20 to 75 seconds on
+  the game type. **Loading one** works with a command that no guide mentions, `#reload`. All 37 were loaded once (the server crashed once in about 40 loads, and the same scenario worked the next time); it took 15 to 90 seconds on
   a slow machine, and the server says "error" to another change meanwhile.
 - **Which scenario runs:** the server's status names the one it *started* with for as long as it runs. LANPilot shows the one it loaded itself. After a
   change by somebody else, or when LANPilot itself was restarted, the shown scenario can be wrong until the server is restarted or LANPilot loads one.

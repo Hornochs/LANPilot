@@ -100,6 +100,6 @@ There is no command for a message to the players: `#say` is unknown.
 
 **`#reload` loads another scenario**, the first one whose name contains the text. The server compares with the name in lower case, but takes
 the text as it is: with a capital letter in it nothing is ever found, neither by `#reload` nor by `#missions`.
-Loading took 20 to 75 seconds on a slow machine; the console goes on answering.
+Loading took 15 to 90 seconds on a slow machine; the console goes on answering.
 
 Recorded for seven minutes with `"visible": false`: only HTTPS, no UDP.

@@ -29,13 +29,8 @@ from lanpilot.core.adapters import (
 from lanpilot.core.adapters.base import answer_lines
 from lanpilot.core.transports import avorion
 from lanpilot.core.transports.source_rcon import SourceRcon
-from lanpilot.games.survival.common import (
-    QUERY_TIMEOUT_SECONDS,
-    WORLD,
-    ConsoleAdapter,
-    WorldConnection,
-    shown,
-)
+from lanpilot.games.common import QUERY_TIMEOUT_SECONDS, shown
+from lanpilot.games.survival.common import WORLD, ConsoleAdapter, WorldConnection
 from lanpilot.i18n import M
 
 RCON_PORT = 27015

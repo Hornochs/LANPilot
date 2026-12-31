@@ -1,17 +1,19 @@
-# Survival games: Avorion, Palworld, Project Zomboid, Rust
+# Survival games: ARK, Avorion, Conan Exiles, Palworld, Project Zomboid, Rust
 
 | Game | Adapter | State |
 |---|---|---|
+| ARK: Survival Evolved | `ark` | implemented, verified against a real server without players |
 | Avorion | `avorion` | implemented, verified against a real server without players |
+| Conan Exiles | `conan` | implemented, verified against a real server without players |
 | Palworld | `palworld` | implemented, verified against a real server without players |
 | Project Zomboid | `zomboid` | implemented, verified against a real server without players |
 | Rust | `rust` | implemented, verified against a real server without players |
 
-Measured on 2026-12-31 on Linux: Avorion 2.6, Palworld 1.1.1, Project Zomboid 42.23.0, Rust 2638. Bytes and examples:
+Measured on 2026-12-31 on Linux: ARK 361.7, Avorion 2.6, Conan Exiles (Enhanced, Unreal Engine 5), Palworld 1.1.1, Project Zomboid 42.23.0, Rust 2638. Bytes and examples:
 [../protocols/survival.md](../protocols/survival.md).
 
 **Not tried: everything that needs a player on the server.** The games need an account that owns them. How the list of players looks was read in the
-servers' programs (Avorion, Project Zomboid, Rust) or in the documentation (Palworld); kick and ban were only tried on
+servers' programs (ARK, Avorion, Conan Exiles, Project Zomboid, Rust) or in the documentation (Palworld); kick and ban were only tried on
 people who were not there.
 
 ## What they have in common
@@ -26,11 +28,32 @@ people who were not there.
   ```
 
   Measured with such a loop on a slow machine: Avorion was back after 14 seconds, Palworld after 38, Project Zomboid after three
-  minutes, Rust after 36 seconds. LANPilot does not end the server from the console.
-- **Status without a password** on Avorion, Project Zomboid and Rust. If the query does not answer, LANPilot asks the remote console instead,
+  minutes, Rust after 36 seconds, ARK after four minutes, Conan Exiles after six. LANPilot does not end the server from the console.
+- **Status without a password** on all but Palworld. If the query does not answer, LANPilot asks the remote console instead,
   and tries the query again after a minute.
 - The passwords travel in clear text, and the remote control has full power over the server: keep its port away from the players' network
   if you can.
+
+## ARK: Survival Evolved
+
+`GameUserSettings.ini`, section `[ServerSettings]`, then restart the server:
+
+```
+RCONEnabled=True
+RCONPort=27020
+ServerAdminPassword=<password>
+```
+
+- LANPilot asks UDP 27015 for the status, the port of `-QueryPort`.
+- **The server says "Kicked" and "Banned" for anybody**, there or not. LANPilot looks into the list of players first. Lift a ban with
+  `UnbanPlayer <id>` in the console. The game takes no reasons.
+- **Message** in the chat (`ServerChat`). Letters outside ASCII arrive broken, so LANPilot writes ä as ae and leaves out what has no
+  such spelling. `Broadcast` opens a window that everybody has to close; it is left to the console.
+- **Restart:** LANPilot saves the world, then ends the server.
+- **Memory:** 5 GB on an empty island, and three minutes to start.
+- There is no LAN mode: the server reports to Steam, so give it a password (`ServerPassword`).
+- **LAN scan:** the Steam query as a broadcast to UDP 27015. The test server was found.
+- ARK: Survival Ascended has no server for Linux and was not tried.
 
 ## Avorion
 
@@ -50,6 +73,30 @@ rconPort=27015
 - **Message:** backslashes become `/`, because they start a color, and `"` becomes `'`.
 - LANPilot shows no load: `/status` has it, but writes a file on the server every time.
 - **LAN scan:** broadcast to UDP 27003. The test server was found.
+
+## Conan Exiles
+
+`ConanSandbox/Saved/Config/LinuxServer/Game.ini`, then restart the server:
+
+```
+[RconPlugin]
+RconEnabled=1
+RconPassword=<password>
+RconPort=25575
+```
+
+- LANPilot asks UDP 27015 for the status, the port of `-QueryPort`. It calls every server open, also one with a password, so LANPilot shows
+  nothing about it.
+- **About one command per second.** After 122 commands in 74 seconds the server refused commands and logins for a while; `RconMaxKarma=60`
+  is the limit. LANPilot says so, and the status goes on without the console.
+- **Kick and ban** by the user id of the game's service, with a reason. Lift a ban with `unbanplayer <id>` in the console.
+- **Message** with `broadcast`.
+- **Restart:** LANPilot sends `shutdown`. The server needed five minutes to end on a machine that was short of memory, and accepted logins without
+  answering in that time. The command `restart` ends it too; LANPilot refuses both in the console.
+- **`sql` in the console** works on the world's database: a wrong command destroys the world.
+- **Memory:** 8.5 GB on an empty world.
+- There is no LAN mode: the server reports to its maker, so give it a password (`ServerPassword` in `ServerSettings.ini`).
+- **LAN scan:** the Steam query as a broadcast to UDP 27015, told by the title of the game. The test server was found.
 
 ## Palworld
 
@@ -106,4 +153,4 @@ Start parameters: `+rcon.web 1 +rcon.port 28016 +rcon.password <password>`.
 
 ## Simulators
 
-`lanpilot.testing.survival` has `AvorionSimulator`, `PalworldSimulator`, `RustSimulator` and `ZomboidSimulator`.
+`lanpilot.testing.survival` has `ArkSimulator`, `AvorionSimulator`, `ConanSimulator`, `PalworldSimulator`, `RustSimulator` and `ZomboidSimulator`.

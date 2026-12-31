@@ -44,7 +44,11 @@ text):
 | Quake II, QuakeWorld, Warfork, Xonotic | `rcon_password` in the server's config, without spaces or quotes; QuakeWorld also needs a right clock | UDP game port (27910, 27500, 44400, 26000) |
 | Quake Live | `+set zmq_rcon_enable 1 +set zmq_rcon_password …` in the **start parameters** (in the config alone the console is off, or open to everybody) | TCP `zmq_rcon_port` (28960) and UDP game port (27960) |
 | Minecraft: Java Edition | `enable-rcon=true` and `rcon.password` in `server.properties`; `enable-query=true` for the LAN scan | TCP RCON port (25575) and TCP game port (25565) |
+| ARK: Survival Evolved | `RCONEnabled=True`, `RCONPort` and `ServerAdminPassword` in `GameUserSettings.ini` | TCP RCON port (27020) and UDP query port (27015) |
 | Avorion | `rconPassword`, `rconPort` and `rconIp=0.0.0.0` in the galaxy's `server.ini`, while the server is stopped | TCP RCON port (27015) and UDP query port (27003) |
+| Conan Exiles | `RconEnabled=1`, `RconPassword` and `RconPort` under `[RconPlugin]` in `Game.ini` | TCP RCON port (25575) and UDP query port (27015) |
+| Insurgency: Sandstorm | `-Rcon -RconPassword=… -RconListenPort=27015` | TCP RCON port (27015) and UDP query port (27131) |
+| Operation: Harsh Doorstop | `-EnableRCON -RCONPort=7779 -RCONPassword=…` | TCP RCON port (7779) and UDP query port (27005) |
 | Palworld | `AdminPassword`, `RESTAPIEnabled=True` in `PalWorldSettings.ini` | TCP REST API port (8212) |
 | Project Zomboid | `RCONPort` and `RCONPassword` in the server's `.ini` | TCP RCON port (27015) and UDP game port (16261) |
 | Rust | `+rcon.web 1 +rcon.port 28016 +rcon.password …` | TCP RCON port (28016) and UDP query port (28017) |
@@ -70,7 +74,9 @@ the scan sends:
 | Quake II, QuakeWorld | UDP broadcast to 27910–27913; 27500–27503 and 28501–28504 |
 | Warfork, Xonotic, Quake Live | UDP broadcast to 44400–44403; 26000–26003; 27960–27963, then the Steam query |
 | Minecraft: Java Edition | UDP broadcast to 25565–25569, then the query |
+| ARK, Conan Exiles | UDP broadcast to 27015 |
 | Avorion | UDP broadcast to 27003 |
+| Insurgency: Sandstorm, Operation: Harsh Doorstop | UDP broadcast to 27131; 27005 |
 | Project Zomboid | UDP broadcast to 16261 |
 | Rust | UDP broadcast to 28015–28017 |
 | ElDewrito | UDP broadcast to 11774, then HTTP to the status port (11775) |

@@ -1,17 +1,51 @@
-# Avorion, Project Zomboid, Palworld, Rust
+# ARK, Avorion, Conan Exiles, Project Zomboid, Palworld, Rust
 
-Measured on 2026-12-31 on Linux: Avorion 2.6, Project Zomboid 42.23.0, Palworld 1.1.1 (`v1.1.1.106792`), Rust 2638. **No
-players were on the servers**, because all four games need an account that owns them. What a list with players looks like was
+Measured on 2026-12-31 on Linux: ARK 361.7, Avorion 2.6, Conan Exiles (Enhanced, Unreal Engine 5), Project Zomboid 42.23.0, Palworld 1.1.1 (`v1.1.1.106792`), Rust 2638. **No
+players were on the servers**, because all these games need an account that owns them. What a list with players looks like was
 read in the servers' programs or in the maker's documentation, and says so.
 
 | Game | Status without a password | Remote control |
 |---|---|---|
+| ARK: Survival Evolved | A2S, UDP 27015 (`-QueryPort`) | Source RCON, TCP 27020 (`RCONPort`) |
 | Avorion | its own query, UDP 27003 (`--query-port`) | Source RCON, TCP 27015 (`rconPort`) |
+| Conan Exiles | A2S, UDP 27015 (`-QueryPort`) | Source RCON, TCP 25575 (`RconPort`), with ids of its own |
 | Project Zomboid | A2S on the game port, UDP 16261 | Source RCON, TCP 27015 (`RCONPort`) |
 | Palworld | – | REST API, TCP 8212 (`RESTAPIPort`); Source RCON, TCP 25575, deprecated |
 | Rust | A2S on its own port, UDP 28017 (`server.queryport`) | WebRcon (WebSocket), TCP 28016 (`rcon.port`) |
 
 All passwords travel in clear text.
+
+## ARK: Survival Evolved
+
+### Status
+
+A2S_INFO without a challenge, also as a broadcast. The folder is `ark_survival_evolved`, the app id 0, the long one at the end 346110. The
+version is behind the name:
+
+```
+< FF FF FF FF 49 11 "LANPilot test - (v361.7)" 00 "TheIsland" 00 "ark_survival_evolved" 00 "ARK: Survival Evolved" 00 …
+```
+
+opengsq reads it with `Source`.
+
+### RCON
+
+- The login is answered with one packet of type 2, id -1 for a wrong password; then the connection closes. The same without a login.
+- **One packet at a time.** Of packets that arrive together, none was answered. A command in two pieces is fine.
+- Every answer is one packet, however long (6785 bytes were seen), and ends with ` \n `. Without an output: `Server received, But no response!! \n `, also for
+  commands the server does not know. While it is busy (`SaveWorld`, `DestroyWildDinos`) the answer takes seconds.
+- Text is read byte by byte: `ä` in UTF-8 becomes two broken letters.
+
+| Command | Answer |
+|---|---|
+| `ListPlayers` | `No Players Connected`, else `0. <name>, <id>` per line (read in the program) |
+| `KickPlayer <id>`, `BanPlayer <id>`, `UnbanPlayer <id>` | `<id> Kicked`, `Banned`, `Unbanned`, **whether the player exists or not** |
+| `ServerChat <text>` | none; `GetChat` then shows `SERVER: <text>`, and everything only once |
+| `SaveWorld` | `World Saved` |
+| `DoExit` | the server ends, without saving first |
+
+Recorded for seven minutes: UDP from the port behind the game port to Steam's servers (27017), and one connection to TCP 80. The server is on the
+public list; no switch against it was found.
 
 ## Avorion
 
@@ -72,6 +106,41 @@ opengsq does not know this query.
 | `/stop [seconds] [message]` | empty line, the server saves and ends. `/stop x` ends it at once |
 
 `server.ini` is written again when the server ends: change it while the server is stopped.
+
+## Conan Exiles
+
+### Status
+
+A2S_INFO without a challenge, also as a broadcast. **The folder is empty**; tell the game by its title and the long app id at the end, 440900.
+
+```
+< FF FF FF FF 49 02 "LANPilot test" 00 "ConanSandbox" 00 00 "Conan Exiles" 00 00 00 00 08 00 64 6C 00 00 00 81 D3 1E 44 BA 06 …
+```
+
+The version is empty, and the flag for a password is 0 with one set. A2S_RULES and A2S_PLAYER had no answer. opengsq reads it with `Source`.
+
+### RCON
+
+- **Every answer has the id of the packet before**, and type 2: 0 for the login, the login's id for the first command, and so on.
+- The login is answered with `Authenticated.` or, id -1, `Authentication failed.`; then the connection closes.
+- **One command at a time**; two together: `Still processing previous command.` Answers take 0.5 to 1 second and are one packet each,
+  however long (10 KB were seen). A command in two pieces gets no answer.
+- **Karma:** about one command per second. Beyond a stock of 60 (`RconMaxKarma`): `Too many commands, try again later.`, for logins too, there with
+  the id 42.
+- Unknown commands: `Couldn't find the command: x. Try "help"`.
+
+| Command | Answer |
+|---|---|
+| `listplayers` | `Idx \| Char name \| Player name \| User ID \| Platform ID \| Platform Name`, then a line per player, all columns filled up with blanks (read in the program) |
+| `kickplayer userid <id> <message>`, `banplayer …` | `No player with user id x.`; also `index`, `name`, `platformid`, `player` |
+| `listbans` | `Successfully executed: listbans`, and nothing else |
+| `broadcast <text>` | `Message has been broadcast.` |
+| `help` | `\t<command>\n\t\tUsage: <usage>\n` each |
+| `GetServerSetting <name>` | `<name>=<value>`, **passwords too** |
+| `sql <query>` | runs it on the world's database |
+| `shutdown`, `restart` | `Successfully executed: …`; the server ends, which took up to five minutes, in which it accepts logins but answers nothing |
+
+Recorded for seven minutes: one connection to TCP 7003, some to HTTPS, no UDP.
 
 ## Project Zomboid
 

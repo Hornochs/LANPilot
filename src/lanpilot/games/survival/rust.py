@@ -36,15 +36,8 @@ from lanpilot.core.adapters import (
 from lanpilot.core.adapters.base import answer_lines
 from lanpilot.core.transports import a2s
 from lanpilot.core.transports.webrcon import WebRcon
-from lanpilot.games.survival.common import (
-    QUERY_TIMEOUT_SECONDS,
-    ConsoleAdapter,
-    WorldConnection,
-    clean_reason,
-    find_by_a2s,
-    number,
-    shown,
-)
+from lanpilot.games.common import QUERY_TIMEOUT_SECONDS, clean_reason, find_by_a2s, shown
+from lanpilot.games.survival.common import ConsoleAdapter, WorldConnection, number
 from lanpilot.i18n import M
 
 QUERY_PORT = 28017

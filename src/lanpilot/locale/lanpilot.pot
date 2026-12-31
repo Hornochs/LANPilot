@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: LANPilot VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-31 12:38+0100\n"
+"POT-Creation-Date: 2026-12-31 14:30+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -587,6 +587,7 @@ msgstr ""
 #: src/lanpilot/core/transports/quake3.py:103
 #: src/lanpilot/games/quake/quakelive.py:247
 #: src/lanpilot/games/unreal/common.py:62
+#: src/lanpilot/games/unreal4/harshdoorstop.py:143
 msgid "The server's status answer could not be read."
 msgstr ""
 
@@ -613,6 +614,7 @@ msgstr ""
 #: src/lanpilot/core/transports/avorion.py:109
 #: src/lanpilot/core/transports/minecraft.py:179
 #: src/lanpilot/games/unreal/common.py:60
+#: src/lanpilot/games/unreal4/sandstorm.py:242
 msgid "The server did not answer the status query."
 msgstr ""
 
@@ -629,14 +631,14 @@ msgstr ""
 #: src/lanpilot/core/transports/dewrito.py:146
 #: src/lanpilot/core/transports/goldsrc_rcon.py:245
 #: src/lanpilot/core/transports/quake3.py:349
-#: src/lanpilot/core/transports/source_rcon.py:181
+#: src/lanpilot/core/transports/source_rcon.py:204
 #: src/lanpilot/core/transports/webrcon.py:88
 #: src/lanpilot/core/transports/zmtp.py:123
 msgid "The server refused the RCON password."
 msgstr ""
 
 #: src/lanpilot/core/transports/dewrito.py:129
-#: src/lanpilot/core/transports/source_rcon.py:170
+#: src/lanpilot/core/transports/source_rcon.py:191
 #: src/lanpilot/core/transports/webrcon.py:93
 msgid "Nothing accepts RCON connections on that port."
 msgstr ""
@@ -647,7 +649,7 @@ msgid "The server's RCON port does not speak ElDewrito's RCON protocol."
 msgstr ""
 
 #: src/lanpilot/core/transports/dewrito.py:149
-#: src/lanpilot/core/transports/source_rcon.py:185
+#: src/lanpilot/core/transports/source_rcon.py:208
 msgid "The server did not confirm the RCON login."
 msgstr ""
 
@@ -660,7 +662,7 @@ msgstr ""
 
 #: src/lanpilot/core/transports/dewrito.py:175
 #: src/lanpilot/core/transports/quake3.py:330
-#: src/lanpilot/core/transports/source_rcon.py:200
+#: src/lanpilot/core/transports/source_rcon.py:223
 #: src/lanpilot/core/transports/webrcon.py:110
 #: src/lanpilot/games/toxikk/adapter.py:530
 msgid "The command is empty, too long or contains a line break."
@@ -669,19 +671,19 @@ msgstr ""
 #: src/lanpilot/core/transports/dewrito.py:180
 #: src/lanpilot/core/transports/goldsrc_rcon.py:230
 #: src/lanpilot/core/transports/quake3.py:335
-#: src/lanpilot/core/transports/source_rcon.py:205
+#: src/lanpilot/core/transports/source_rcon.py:228
 #: src/lanpilot/core/transports/webrcon.py:114
 msgid "The server refused the RCON password. Edit the server to enter another one."
 msgstr ""
 
 #: src/lanpilot/core/transports/dewrito.py:200
-#: src/lanpilot/core/transports/source_rcon.py:225
+#: src/lanpilot/core/transports/source_rcon.py:248
 #: src/lanpilot/core/transports/webrcon.py:135
 msgid "The server stopped answering over RCON."
 msgstr ""
 
 #: src/lanpilot/core/transports/dewrito.py:204
-#: src/lanpilot/core/transports/source_rcon.py:229
+#: src/lanpilot/core/transports/source_rcon.py:252
 #: src/lanpilot/core/transports/webrcon.py:139
 msgid "The RCON connection was closed by the server."
 msgstr ""
@@ -721,12 +723,12 @@ msgstr ""
 
 #: src/lanpilot/core/transports/gbxremote.py:191
 #: src/lanpilot/core/transports/palworld.py:76
-#: src/lanpilot/core/transports/source_rcon.py:262
-#: src/lanpilot/core/transports/source_rcon.py:287
-#: src/lanpilot/core/transports/source_rcon.py:304
-#: src/lanpilot/core/transports/source_rcon.py:324
-#: src/lanpilot/core/transports/source_rcon.py:332
-#: src/lanpilot/core/transports/source_rcon.py:357
+#: src/lanpilot/core/transports/source_rcon.py:285
+#: src/lanpilot/core/transports/source_rcon.py:310
+#: src/lanpilot/core/transports/source_rcon.py:328
+#: src/lanpilot/core/transports/source_rcon.py:348
+#: src/lanpilot/core/transports/source_rcon.py:356
+#: src/lanpilot/core/transports/source_rcon.py:381
 #: src/lanpilot/core/transports/ue3net.py:716
 #: src/lanpilot/core/transports/webrcon.py:175
 msgid "The server's answer is too long."
@@ -783,7 +785,7 @@ msgstr ""
 #: src/lanpilot/core/transports/palworld.py:50
 #: src/lanpilot/core/transports/palworld.py:81
 #: src/lanpilot/core/transports/quake.py:174
-#: src/lanpilot/games/survival/rust.py:92
+#: src/lanpilot/games/survival/rust.py:85
 msgid "The server's answer could not be read."
 msgstr ""
 
@@ -804,7 +806,7 @@ msgid "The server refused the admin password."
 msgstr ""
 
 #: src/lanpilot/core/transports/palworld.py:86
-#: src/lanpilot/games/survival/avorion.py:154
+#: src/lanpilot/games/survival/avorion.py:149
 msgid "The server refused the request."
 msgstr ""
 
@@ -825,11 +827,11 @@ msgstr ""
 msgid "The remote console takes the password, but does not answer. Restart the game server."
 msgstr ""
 
-#: src/lanpilot/core/transports/source_rcon.py:118
+#: src/lanpilot/core/transports/source_rcon.py:127
 msgid "The RCON password is empty or contains a null character, which the protocol cannot carry."
 msgstr ""
 
-#: src/lanpilot/core/transports/source_rcon.py:159
+#: src/lanpilot/core/transports/source_rcon.py:180
 msgid "The server sent a malformed RCON packet."
 msgstr ""
 
@@ -1112,8 +1114,12 @@ msgstr ""
 
 #: src/lanpilot/games/demo.py:275 src/lanpilot/games/quake3/commands.py:42
 #: src/lanpilot/games/quake3/commands.py:68
+#: src/lanpilot/games/survival/ark.py:206
+#: src/lanpilot/games/survival/ark.py:207
+#: src/lanpilot/games/survival/ark.py:210
 #: src/lanpilot/games/unreal/commands.py:13
 #: src/lanpilot/games/unreal/commands.py:63
+#: src/lanpilot/games/unreal4/harshdoorstop.py:306
 #: src/lanpilot/games/valve/commands.py:78
 #: src/lanpilot/games/valve/commands.py:118
 msgid "<text>"
@@ -1140,9 +1146,13 @@ msgstr ""
 #: src/lanpilot/games/factorio/adapter.py:159
 #: src/lanpilot/games/minecraft/adapter.py:91
 #: src/lanpilot/games/quake/quakelive.py:152
-#: src/lanpilot/games/survival/avorion.py:60
-#: src/lanpilot/games/survival/rust.py:76
-#: src/lanpilot/games/survival/zomboid.py:65
+#: src/lanpilot/games/survival/ark.py:64
+#: src/lanpilot/games/survival/avorion.py:55
+#: src/lanpilot/games/survival/conan.py:65
+#: src/lanpilot/games/survival/rust.py:69
+#: src/lanpilot/games/survival/zomboid.py:59
+#: src/lanpilot/games/unreal4/harshdoorstop.py:157
+#: src/lanpilot/games/unreal4/sandstorm.py:163
 msgid "RCON port"
 msgstr ""
 
@@ -1163,9 +1173,12 @@ msgstr ""
 #: src/lanpilot/games/minecraft/adapter.py:97
 #: src/lanpilot/games/quake/quakelive.py:158
 #: src/lanpilot/games/quake3/common.py:109
-#: src/lanpilot/games/survival/avorion.py:66
-#: src/lanpilot/games/survival/rust.py:82
-#: src/lanpilot/games/survival/zomboid.py:71
+#: src/lanpilot/games/survival/avorion.py:61
+#: src/lanpilot/games/survival/conan.py:71
+#: src/lanpilot/games/survival/rust.py:75
+#: src/lanpilot/games/survival/zomboid.py:65
+#: src/lanpilot/games/unreal4/common.py:46
+#: src/lanpilot/games/unreal4/sandstorm.py:169
 #: src/lanpilot/games/valve/goldsrc.py:124
 #: src/lanpilot/games/valve/source.py:118
 msgid "RCON password"
@@ -1236,7 +1249,7 @@ msgstr ""
 
 #: src/lanpilot/games/factorio/adapter.py:164
 #: src/lanpilot/games/minecraft/adapter.py:84
-#: src/lanpilot/games/survival/zomboid.py:58
+#: src/lanpilot/games/survival/zomboid.py:52
 #: src/lanpilot/games/toxikk/adapter.py:158
 msgid "Game port"
 msgstr ""
@@ -1275,9 +1288,11 @@ msgstr ""
 
 #: src/lanpilot/games/factorio/adapter.py:328
 #: src/lanpilot/games/minecraft/adapter.py:206
-#: src/lanpilot/games/survival/palworld.py:83
-#: src/lanpilot/games/survival/rust.py:173
-#: src/lanpilot/games/survival/zomboid.py:139
+#: src/lanpilot/games/survival/ark.py:143
+#: src/lanpilot/games/survival/palworld.py:77
+#: src/lanpilot/games/survival/rust.py:166
+#: src/lanpilot/games/survival/zomboid.py:133
+#: src/lanpilot/games/unreal4/sandstorm.py:237
 msgid "Version"
 msgstr ""
 
@@ -1313,19 +1328,23 @@ msgstr ""
 
 #: src/lanpilot/games/factorio/adapter.py:368
 #: src/lanpilot/games/minecraft/adapter.py:250
-#: src/lanpilot/games/survival/avorion.py:142
-#: src/lanpilot/games/survival/palworld.py:130
-#: src/lanpilot/games/survival/rust.py:208
-#: src/lanpilot/games/survival/zomboid.py:172
+#: src/lanpilot/games/survival/avorion.py:137
+#: src/lanpilot/games/survival/palworld.py:124
+#: src/lanpilot/games/survival/rust.py:201
+#: src/lanpilot/games/survival/zomboid.py:166
 msgid "This player name cannot be sent to the server."
 msgstr ""
 
 #: src/lanpilot/games/factorio/adapter.py:371
 #: src/lanpilot/games/minecraft/adapter.py:253
-#: src/lanpilot/games/survival/avorion.py:145
-#: src/lanpilot/games/survival/palworld.py:136
-#: src/lanpilot/games/survival/rust.py:213
-#: src/lanpilot/games/survival/zomboid.py:177
+#: src/lanpilot/games/survival/ark.py:168
+#: src/lanpilot/games/survival/avorion.py:140
+#: src/lanpilot/games/survival/conan.py:168
+#: src/lanpilot/games/survival/palworld.py:130
+#: src/lanpilot/games/survival/rust.py:206
+#: src/lanpilot/games/survival/zomboid.py:171
+#: src/lanpilot/games/unreal4/harshdoorstop.py:270
+#: src/lanpilot/games/unreal4/sandstorm.py:294
 #, python-brace-format
 msgid "No player named {name} is online."
 msgstr ""
@@ -1361,7 +1380,7 @@ msgid "The value of rcon.port. RCON needs enable-rcon=true."
 msgstr ""
 
 #: src/lanpilot/games/minecraft/adapter.py:97
-#: src/lanpilot/games/survival/rust.py:82
+#: src/lanpilot/games/survival/rust.py:75
 msgid "The value of rcon.password."
 msgstr ""
 
@@ -1370,7 +1389,7 @@ msgid "The server is started again automatically after stop"
 msgstr ""
 
 #: src/lanpilot/games/minecraft/adapter.py:103
-#: src/lanpilot/games/survival/common.py:53
+#: src/lanpilot/games/survival/common.py:45
 msgid "For example by systemd with Restart=always or by a start script with a loop. Only then may LANPilot restart it."
 msgstr ""
 
@@ -1385,9 +1404,13 @@ msgid "Difficulty"
 msgstr ""
 
 #: src/lanpilot/games/minecraft/adapter.py:240
-#: src/lanpilot/games/survival/avorion.py:133
-#: src/lanpilot/games/survival/palworld.py:101
-#: src/lanpilot/games/survival/zomboid.py:84
+#: src/lanpilot/games/survival/ark.py:90 src/lanpilot/games/survival/ark.py:94
+#: src/lanpilot/games/survival/avorion.py:128
+#: src/lanpilot/games/survival/conan.py:80
+#: src/lanpilot/games/survival/conan.py:87
+#: src/lanpilot/games/survival/palworld.py:95
+#: src/lanpilot/games/survival/zomboid.py:78
+#: src/lanpilot/games/unreal4/sandstorm.py:127
 msgid "The server's list of players could not be read."
 msgstr ""
 
@@ -1396,9 +1419,11 @@ msgid "LANPilot does not stop Minecraft servers from the console. Use Restart, w
 msgstr ""
 
 #: src/lanpilot/games/minecraft/adapter.py:283
-#: src/lanpilot/games/survival/avorion.py:169
-#: src/lanpilot/games/survival/rust.py:225
-#: src/lanpilot/games/survival/zomboid.py:192
+#: src/lanpilot/games/survival/avorion.py:164
+#: src/lanpilot/games/survival/conan.py:184
+#: src/lanpilot/games/survival/rust.py:218
+#: src/lanpilot/games/survival/zomboid.py:186
+#: src/lanpilot/games/unreal4/sandstorm.py:307
 msgid "The server's list of commands could not be read."
 msgstr ""
 
@@ -1530,6 +1555,8 @@ msgstr ""
 #: src/lanpilot/games/minecraft/commands.py:53
 #: src/lanpilot/games/quake3/commands.py:55
 #: src/lanpilot/games/quake3/commands.py:60
+#: src/lanpilot/games/survival/ark.py:203
+#: src/lanpilot/games/unreal4/harshdoorstop.py:295
 #: src/lanpilot/games/valve/commands.py:84
 msgid "Remove a player from the server"
 msgstr ""
@@ -1793,6 +1820,7 @@ msgstr ""
 #: src/lanpilot/games/quake3/common.py:421
 #: src/lanpilot/games/quake3/common.py:581
 #: src/lanpilot/games/quake3/wolfenstein.py:199
+#: src/lanpilot/games/unreal4/harshdoorstop.py:238
 #: src/lanpilot/games/valve/common.py:343
 #: src/lanpilot/games/valve/gametypes.py:62
 #: src/lanpilot/games/valve/garrysmod.py:123
@@ -1895,6 +1923,7 @@ msgstr ""
 #: src/lanpilot/games/quake3/commands.py:89
 #: src/lanpilot/games/quake3/commands.py:95
 #: src/lanpilot/games/unreal/commands.py:39
+#: src/lanpilot/games/unreal4/harshdoorstop.py:307
 #: src/lanpilot/games/valve/commands.py:73
 #: src/lanpilot/games/valve/commands.py:81
 #: src/lanpilot/games/valve/commands.py:101
@@ -2078,6 +2107,7 @@ msgid "Captures that end the match; 0: no limit"
 msgstr ""
 
 #: src/lanpilot/games/quake3/commands.py:35
+#: src/lanpilot/games/unreal4/harshdoorstop.py:297
 msgid "Remove a player, by the number in status"
 msgstr ""
 
@@ -2101,6 +2131,7 @@ msgstr ""
 
 #: src/lanpilot/games/quake3/commands.py:38
 #: src/lanpilot/games/quake3/commands.py:57
+#: src/lanpilot/games/unreal4/harshdoorstop.py:293
 #: src/lanpilot/games/valve/commands.py:75
 #: src/lanpilot/games/valve/commands.py:90
 #: src/lanpilot/games/valve/conflictvietnam.py:74
@@ -2435,83 +2466,184 @@ msgstr ""
 msgid "The server was started without bots (omnibot_enable 0)."
 msgstr ""
 
-#: src/lanpilot/games/survival/avorion.py:53
-#: src/lanpilot/games/survival/rust.py:69
+#: src/lanpilot/games/survival/ark.py:57
+#: src/lanpilot/games/survival/avorion.py:48
+#: src/lanpilot/games/survival/conan.py:58
+#: src/lanpilot/games/survival/rust.py:62
 #: src/lanpilot/games/unreal/ut2004.py:85 src/lanpilot/games/unreal/ut99.py:80
 #: src/lanpilot/games/unreal/webadmin.py:82
+#: src/lanpilot/games/unreal4/harshdoorstop.py:150
+#: src/lanpilot/games/unreal4/sandstorm.py:156
 msgid "Query port"
 msgstr ""
 
-#: src/lanpilot/games/survival/avorion.py:54
-msgid "UDP port for the status, 27003 unless the server starts with --query-port."
+#: src/lanpilot/games/survival/ark.py:58
+#: src/lanpilot/games/survival/conan.py:59
+#: src/lanpilot/games/unreal4/harshdoorstop.py:151
+#: src/lanpilot/games/unreal4/sandstorm.py:157
+msgid "The value of -QueryPort on the server's command line."
 msgstr ""
 
-#: src/lanpilot/games/survival/avorion.py:61
-msgid "The value of rconPort in the galaxy's server.ini."
+#: src/lanpilot/games/survival/ark.py:65
+msgid "The value of RCONPort in GameUserSettings.ini."
 msgstr ""
 
-#: src/lanpilot/games/survival/avorion.py:67
-msgid "The value of rconPassword. Without one the server has no RCON."
-msgstr ""
-
-#: src/lanpilot/games/survival/avorion.py:149
-msgid "Only players with a Steam account can be banned."
-msgstr ""
-
-#: src/lanpilot/games/survival/common.py:51
-msgid "The server is started again automatically when it ends"
-msgstr ""
-
-#: src/lanpilot/games/survival/common.py:113
-msgid "Restarting is switched off for this server. Enable it in the server's settings if the server is started again automatically when it ends."
-msgstr ""
-
-#: src/lanpilot/games/survival/common.py:176
-msgid "LANPilot does not end this server from the console. Use Restart, which is offered only for servers that are started again automatically."
-msgstr ""
-
+#: src/lanpilot/games/survival/ark.py:70
 #: src/lanpilot/games/survival/palworld.py:44
-msgid "REST API port"
-msgstr ""
-
-#: src/lanpilot/games/survival/palworld.py:45
-msgid "The value of RESTAPIPort. The API needs RESTAPIEnabled=True."
-msgstr ""
-
-#: src/lanpilot/games/survival/palworld.py:50
 #: src/lanpilot/games/toxikk/adapter.py:166
 msgid "Admin password"
 msgstr ""
 
-#: src/lanpilot/games/survival/palworld.py:51
+#: src/lanpilot/games/survival/ark.py:71
+msgid "The value of ServerAdminPassword in GameUserSettings.ini."
+msgstr ""
+
+#: src/lanpilot/games/survival/ark.py:166
+#: src/lanpilot/games/survival/conan.py:164
+#: src/lanpilot/games/unreal4/harshdoorstop.py:266
+#: src/lanpilot/games/unreal4/sandstorm.py:290
+msgid "This player cannot be removed over RCON."
+msgstr ""
+
+#: src/lanpilot/games/survival/ark.py:174
+msgid "This game can only show messages in Latin letters."
+msgstr ""
+
+#: src/lanpilot/games/survival/ark.py:202
+msgid "Players on the server with their ids"
+msgstr ""
+
+#: src/lanpilot/games/survival/ark.py:203
+#: src/lanpilot/games/survival/ark.py:204
+#: src/lanpilot/games/survival/ark.py:205
+msgid "<id>"
+msgstr ""
+
+#: src/lanpilot/games/survival/ark.py:204
+#: src/lanpilot/games/unreal4/harshdoorstop.py:299
+#: src/lanpilot/games/unreal4/harshdoorstop.py:300
+msgid "Ban a player"
+msgstr ""
+
+#: src/lanpilot/games/survival/ark.py:205
+msgid "Lift a ban"
+msgstr ""
+
+#: src/lanpilot/games/survival/ark.py:206
+#: src/lanpilot/games/unreal4/harshdoorstop.py:306
+#: src/lanpilot/web/templates/server.html:161
+msgid "Message to everyone"
+msgstr ""
+
+#: src/lanpilot/games/survival/ark.py:207
+msgid "Message in a window everyone has to close"
+msgstr ""
+
+#: src/lanpilot/games/survival/ark.py:208
+msgid "What was said since the last question"
+msgstr ""
+
+#: src/lanpilot/games/survival/ark.py:209
+msgid "Save the world"
+msgstr ""
+
+#: src/lanpilot/games/survival/ark.py:210
+msgid "Message people see when they join"
+msgstr ""
+
+#: src/lanpilot/games/survival/ark.py:211
+msgid "Show that message to everyone"
+msgstr ""
+
+#: src/lanpilot/games/survival/ark.py:212
+msgid "<hour>:<minute>"
+msgstr ""
+
+#: src/lanpilot/games/survival/ark.py:212
+msgid "Set the time of day"
+msgstr ""
+
+#: src/lanpilot/games/survival/ark.py:214
+msgid "Remove all wild creatures; new ones come"
+msgstr ""
+
+#: src/lanpilot/games/survival/avorion.py:49
+msgid "UDP port for the status, 27003 unless the server starts with --query-port."
+msgstr ""
+
+#: src/lanpilot/games/survival/avorion.py:56
+msgid "The value of rconPort in the galaxy's server.ini."
+msgstr ""
+
+#: src/lanpilot/games/survival/avorion.py:62
+msgid "The value of rconPassword. Without one the server has no RCON."
+msgstr ""
+
+#: src/lanpilot/games/survival/avorion.py:144
+msgid "Only players with a Steam account can be banned."
+msgstr ""
+
+#: src/lanpilot/games/survival/common.py:43
+msgid "The server is started again automatically when it ends"
+msgstr ""
+
+#: src/lanpilot/games/survival/common.py:74
+msgid "Restarting is switched off for this server. Enable it in the server's settings if the server is started again automatically when it ends."
+msgstr ""
+
+#: src/lanpilot/games/survival/common.py:137
+msgid "LANPilot does not end this server from the console. Use Restart, which is offered only for servers that are started again automatically."
+msgstr ""
+
+#: src/lanpilot/games/survival/conan.py:66
+msgid "The value of RconPort in Game.ini."
+msgstr ""
+
+#: src/lanpilot/games/survival/conan.py:72
+msgid "The value of RconPassword in Game.ini, which also needs RconEnabled=1."
+msgstr ""
+
+#: src/lanpilot/games/survival/conan.py:135
+msgid "The server takes no more commands for now. Try again in a minute."
+msgstr ""
+
+#: src/lanpilot/games/survival/palworld.py:38
+msgid "REST API port"
+msgstr ""
+
+#: src/lanpilot/games/survival/palworld.py:39
+msgid "The value of RESTAPIPort. The API needs RESTAPIEnabled=True."
+msgstr ""
+
+#: src/lanpilot/games/survival/palworld.py:45
 msgid "The value of AdminPassword."
 msgstr ""
 
-#: src/lanpilot/games/survival/palworld.py:85
+#: src/lanpilot/games/survival/palworld.py:79
 msgid "Day in the game"
 msgstr ""
 
-#: src/lanpilot/games/survival/rust.py:70
+#: src/lanpilot/games/survival/rust.py:63
 msgid "The value of server.queryport, 28017 unless it is set."
 msgstr ""
 
-#: src/lanpilot/games/survival/rust.py:77
+#: src/lanpilot/games/survival/rust.py:70
 msgid "The value of rcon.port. RCON needs rcon.web 1."
 msgstr ""
 
-#: src/lanpilot/games/survival/zomboid.py:59
+#: src/lanpilot/games/survival/zomboid.py:53
 msgid "The value of DefaultPort in the server's ini file."
 msgstr ""
 
-#: src/lanpilot/games/survival/zomboid.py:66
+#: src/lanpilot/games/survival/zomboid.py:60
 msgid "The value of RCONPort."
 msgstr ""
 
-#: src/lanpilot/games/survival/zomboid.py:72
+#: src/lanpilot/games/survival/zomboid.py:66
 msgid "The value of RCONPassword. Without one the server has no RCON."
 msgstr ""
 
-#: src/lanpilot/games/survival/zomboid.py:179
+#: src/lanpilot/games/survival/zomboid.py:173
 msgid "The server protects this player."
 msgstr ""
 
@@ -2792,6 +2924,7 @@ msgid "List the loaded configuration files"
 msgstr ""
 
 #: src/lanpilot/games/unreal/commands.py:39
+#: src/lanpilot/games/unreal4/harshdoorstop.py:307
 msgid "Add bots"
 msgstr ""
 
@@ -2986,6 +3119,112 @@ msgstr ""
 
 #: src/lanpilot/games/unreal/webadmin.py:255
 msgid "The WebAdmin's player page does not add up; a player name may be forged."
+msgstr ""
+
+#: src/lanpilot/games/unreal4/common.py:109
+msgid "LANPilot does not end this server from the console."
+msgstr ""
+
+#: src/lanpilot/games/unreal4/harshdoorstop.py:159
+msgid "The value of -RCONPort on the server's command line, which also needs -EnableRCON."
+msgstr ""
+
+#: src/lanpilot/games/unreal4/harshdoorstop.py:192
+#: src/lanpilot/games/valve/sourcemods.py:177
+msgid "As configured on the server"
+msgstr ""
+
+#: src/lanpilot/games/unreal4/harshdoorstop.py:195
+msgid "An empty server sleeps and removes its bots. While LANPilot keeps bots, it stays awake, and they play on their own."
+msgstr ""
+
+#: src/lanpilot/games/unreal4/harshdoorstop.py:241
+#: src/lanpilot/games/unreal4/sandstorm.py:212
+msgid "The server is loading a map. Try again in a few seconds."
+msgstr ""
+
+#: src/lanpilot/games/unreal4/harshdoorstop.py:245
+#: src/lanpilot/games/unreal4/sandstorm.py:270
+msgid "The server does not have this map."
+msgstr ""
+
+#: src/lanpilot/games/unreal4/harshdoorstop.py:252
+#: src/lanpilot/games/unreal4/sandstorm.py:226
+#: src/lanpilot/games/valve/insurgency.py:96
+#: src/lanpilot/games/valve/source.py:229
+msgid "The server did not report which map is running."
+msgstr ""
+
+#: src/lanpilot/games/unreal4/harshdoorstop.py:292
+msgid "Server, map and players"
+msgstr ""
+
+#: src/lanpilot/games/unreal4/harshdoorstop.py:293
+msgid "Change the map"
+msgstr ""
+
+#: src/lanpilot/games/unreal4/harshdoorstop.py:294
+msgid "Next map of MapCycle.cfg"
+msgstr ""
+
+#: src/lanpilot/games/unreal4/harshdoorstop.py:295
+msgid "<name> [reason]"
+msgstr ""
+
+#: src/lanpilot/games/unreal4/harshdoorstop.py:297
+msgid "<number> [reason]"
+msgstr ""
+
+#: src/lanpilot/games/unreal4/harshdoorstop.py:299
+msgid "<name> [reason] [minutes]"
+msgstr ""
+
+#: src/lanpilot/games/unreal4/harshdoorstop.py:300
+msgid "<number> [reason] [minutes]"
+msgstr ""
+
+#: src/lanpilot/games/unreal4/harshdoorstop.py:303
+msgid "list, add <name> or remove <name>"
+msgstr ""
+
+#: src/lanpilot/games/unreal4/harshdoorstop.py:304
+msgid "Show or change who is administrator"
+msgstr ""
+
+#: src/lanpilot/games/unreal4/harshdoorstop.py:308
+msgid "<team 0 or 1> <number>"
+msgstr ""
+
+#: src/lanpilot/games/unreal4/harshdoorstop.py:308
+msgid "Add bots to a team"
+msgstr ""
+
+#: src/lanpilot/games/unreal4/harshdoorstop.py:310
+msgid "Whether an empty server sleeps, without bots"
+msgstr ""
+
+#: src/lanpilot/games/unreal4/harshdoorstop.py:312
+msgid "Fill up with bots"
+msgstr ""
+
+#: src/lanpilot/games/unreal4/harshdoorstop.py:313
+msgid "Friendly fire"
+msgstr ""
+
+#: src/lanpilot/games/unreal4/sandstorm.py:164
+msgid "The value of -RconListenPort on the server's command line."
+msgstr ""
+
+#: src/lanpilot/games/unreal4/sandstorm.py:171
+msgid "The value of -RconPassword on the server's command line. After three wrong passwords the server refuses LANPilot for 30 minutes."
+msgstr ""
+
+#: src/lanpilot/games/unreal4/sandstorm.py:255
+msgid "The server's map list could not be read."
+msgstr ""
+
+#: src/lanpilot/games/unreal4/sandstorm.py:264
+msgid "The server does not have this map with this game type."
 msgstr ""
 
 #: src/lanpilot/games/valve/commands.py:26
@@ -3341,11 +3580,6 @@ msgstr ""
 msgid "Put this file into the game's folder on the server, next to server.cfg (e.g. cstrike/mapcycle.txt)."
 msgstr ""
 
-#: src/lanpilot/games/valve/insurgency.py:96
-#: src/lanpilot/games/valve/source.py:229
-msgid "The server did not report which map is running."
-msgstr ""
-
 #: src/lanpilot/games/valve/insurgency.py:142
 msgid "Put this file into the game's folder on the server (insurgency or doi) and leave sv_playlist empty in server.cfg: a playlist lets only its own maps through."
 msgstr ""
@@ -3381,10 +3615,6 @@ msgstr ""
 
 #: src/lanpilot/games/valve/sourcegames.py:103
 msgid "The game's bots wait until a person joins (tf_bot_join_after_player), and play only on maps with a navigation mesh."
-msgstr ""
-
-#: src/lanpilot/games/valve/sourcemods.py:177
-msgid "As configured on the server"
 msgstr ""
 
 #: src/lanpilot/games/valve/sourcemods.py:180
@@ -4530,10 +4760,6 @@ msgstr ""
 
 #: src/lanpilot/web/templates/server.html:152
 msgid "LANPilot then forgets these limits. The server's own ones return with a map change or a restart of the server at the latest."
-msgstr ""
-
-#: src/lanpilot/web/templates/server.html:161
-msgid "Message to everyone"
 msgstr ""
 
 #: src/lanpilot/web/templates/server.html:164

@@ -163,6 +163,9 @@ Avorion, Palworld, Project Zomboid and Rust (7.12) followed on the same day: eve
 restart included ([games/survival.md](games/survival.md)). Avorion's LAN query, documented nowhere, is described in
 [protocols/survival.md](protocols/survival.md).
 
+ARK: Survival Evolved, Conan Exiles, Insurgency: Sandstorm and Operation: Harsh Doorstop (7.12) followed on the same day, the restart of
+the first two included ([games/survival.md](games/survival.md), [games/unreal4.md](games/unreal4.md)).
+
 **In progress:** 7.12, the games LinuxGSM can install. Release 1.0.1 (with 7.1, 7.4, 7.5 and ElDewrito of 7.2), prepared on its own branch; releases are
 published by the maintainer.
 
@@ -364,7 +367,8 @@ Player management should be checked with real players at the next LAN party (see
   Fistful of Frags, Team Fortress 2 Classified, Codename CURE, Dystopia, Empires, IOSoccer, Jabroni Brawl: Episode 3,
   Military Conflict: Vietnam, Pirates, Vikings and Knights II, SourceForts Classic, Zombie Master: Reborn and BrainBread 2;
   Return to Castle Wolfenstein, Enemy Territory, ET: Legacy, Soldier of Fortune II, Medal of Honor: Allied Assault, Quake II,
-  QuakeWorld, Quake Live, Warfork, Xonotic; Minecraft: Java Edition; Avorion, Palworld, Project Zomboid, Rust.
+  QuakeWorld, Quake Live, Warfork, Xonotic; Minecraft: Java Edition; Avorion, Palworld, Project Zomboid, Rust; ARK: Survival Evolved,
+  Conan Exiles, Insurgency: Sandstorm, Operation: Harsh Doorstop.
 
 ### Phase 8 – Hardening and 1.0
 

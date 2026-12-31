@@ -16,33 +16,25 @@ import re
 import time
 from abc import abstractmethod
 from collections.abc import Sequence
-from ipaddress import IPv4Network
 from typing import ClassVar, Protocol
 
 from pydantic import Field
 
-from lanpilot.core import discovery
 from lanpilot.core.adapters import (
     AdapterError,
     CommandRejectedError,
     ConnectionSettings,
-    DiscoveredServer,
     GameAdapter,
     MapRef,
     RestartMode,
     ServerStatus,
     ServerUnreachableError,
 )
-from lanpilot.core.transports import a2s
 from lanpilot.i18n import M
 
 WORLD = MapRef("world", name="World")
-MAX_NAME_LENGTH = 100
-MAX_REASON_LENGTH = 100
-QUERY_TIMEOUT_SECONDS = 2.0
 # After a query without an answer the console alone is asked for a while.
 QUERY_PAUSE_SECONDS = 60.0
-A2S_ANSWERS = (b"\xff\xff\xff\xffA", b"\xff\xff\xff\xffI")
 
 
 class WorldConnection(ConnectionSettings):
@@ -56,42 +48,11 @@ class WorldConnection(ConnectionSettings):
     )
 
 
-def clean_reason(text: str, dropped: str = "") -> str:
-    """A reason as one short printable line without the characters in ``dropped``."""
-    kept = "".join(ch if ch.isprintable() else " " for ch in text if ch not in dropped)
-    return " ".join(kept.split())[:MAX_REASON_LENGTH].strip()
-
-
-def shown(text: object, fallback: str = "") -> str:
-    """A text of the server for the user interface: printable and short."""
-    return discovery.clean_text(text, MAX_NAME_LENGTH) or fallback
-
-
 def number(value: object) -> float:
     """A number from a server's JSON; 0 for anything that is none, negative or absurd."""
     if isinstance(value, bool) or not isinstance(value, int | float) or not 0 <= value < 1e9:
         return 0.0
     return float(value)
-
-
-async def find_by_a2s(
-    adapter_id: str,
-    folder: str,
-    networks: Sequence[IPv4Network],
-    wait: float,
-    ports: Sequence[int],
-) -> list[DiscoveredServer]:
-    """Servers that answer the Steam query with the given game folder."""
-    replies = await discovery.broadcast(networks, [(a2s.QUERY, port) for port in ports], wait)
-    senders = {(item.host, item.port) for item in replies if item.data.startswith(A2S_ANSWERS)}
-
-    async def look(host: str, port: int) -> DiscoveredServer | None:
-        info = await a2s.query_info(host, port, QUERY_TIMEOUT_SECONDS)
-        if info.folder != folder:
-            return None
-        return DiscoveredServer(adapter_id, host, port, name=discovery.clean_text(info.name))
-
-    return await discovery.gather_found(look(host, port) for host, port in sorted(senders))
 
 
 class WorldAdapter(GameAdapter):

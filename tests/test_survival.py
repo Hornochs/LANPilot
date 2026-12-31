@@ -1,4 +1,4 @@
-"""Avorion, Project Zomboid, Palworld and Rust (docs/games/survival.md)."""
+"""ARK, Avorion, Conan Exiles, Project Zomboid, Palworld and Rust (docs/games/survival.md)."""
 
 from __future__ import annotations
 
@@ -23,16 +23,22 @@ from lanpilot.core.commands import clean_commands
 from lanpilot.core.transports import avorion, webrcon
 from lanpilot.core.transports.source_rcon import SourceRcon
 from lanpilot.core.transports.webrcon import NoAnswerError, WebRcon
-from lanpilot.games.survival import common, rust, zomboid
+from lanpilot.games.common import clean_reason
+from lanpilot.games.survival import ark, common, conan, rust, zomboid
+from lanpilot.games.survival.ark import ArkAdapter, ArkConnection, in_ascii
 from lanpilot.games.survival.avorion import AvorionAdapter, AvorionConnection
-from lanpilot.games.survival.common import clean_reason, number
+from lanpilot.games.survival.common import number
+from lanpilot.games.survival.conan import ConanAdapter, ConanConnection
 from lanpilot.games.survival.palworld import PalworldAdapter, PalworldConnection
 from lanpilot.games.survival.rust import RustAdapter, RustConnection, parse_commands
 from lanpilot.games.survival.zomboid import ZomboidAdapter, ZomboidConnection
 from lanpilot.testing.contract import check_adapter
 from lanpilot.testing.survival import (
+    ArkSimulator,
     AvorionSimulator,
+    ConanSimulator,
     PalworldSimulator,
+    RconSimulator,
     RustSimulator,
     ZomboidSimulator,
 )
@@ -40,7 +46,14 @@ from lanpilot.testing.survival import (
 HERE = [IPv4Network("127.0.0.1/32")]
 PASSWORD = "secret-word"
 ANNA, BERND = "76561197960265729", "76561197960265730"
-Simulator = AvorionSimulator | ZomboidSimulator | PalworldSimulator | RustSimulator
+Simulator = (
+    ArkSimulator
+    | AvorionSimulator
+    | ConanSimulator
+    | ZomboidSimulator
+    | PalworldSimulator
+    | RustSimulator
+)
 
 
 def adapter(server: Simulator, password: str = PASSWORD, *, restarts: bool = False) -> GameAdapter:
@@ -52,9 +65,15 @@ def adapter(server: Simulator, password: str = PASSWORD, *, restarts: bool = Fal
             )
         )
     adapter_class: type[GameAdapter]
-    connection: type[AvorionConnection | ZomboidConnection | RustConnection]
-    if isinstance(server, AvorionSimulator):
+    connection: type[
+        ArkConnection | AvorionConnection | ConanConnection | ZomboidConnection | RustConnection
+    ]
+    if isinstance(server, ArkSimulator):
+        adapter_class, connection = ArkAdapter, ArkConnection
+    elif isinstance(server, AvorionSimulator):
         adapter_class, connection = AvorionAdapter, AvorionConnection
+    elif isinstance(server, ConanSimulator):
+        adapter_class, connection = ConanAdapter, ConanConnection
     elif isinstance(server, ZomboidSimulator):
         adapter_class, connection = ZomboidAdapter, ZomboidConnection
     else:
@@ -71,8 +90,13 @@ def adapter(server: Simulator, password: str = PASSWORD, *, restarts: bool = Fal
 
 
 def make(game: str) -> Simulator:
+    if game == "ark":
+        return ArkSimulator(password=PASSWORD, players={"Anna": ANNA, "Bernd B": BERND})
     if game == "avorion":
         return AvorionSimulator(password=PASSWORD, players={"Anna": ANNA, "Bernd B": BERND})
+    if game == "conan":
+        people = {"Anna": ("anna#1", "A1B2"), "Bernd B": ("bb#22", "C3D4")}
+        return ConanSimulator(password=PASSWORD, players=people)
     if game == "zomboid":
         return ZomboidSimulator(password=PASSWORD, players=("Anna", "Bernd B"))
     if game == "palworld":
@@ -81,11 +105,11 @@ def make(game: str) -> Simulator:
     return RustSimulator(password=PASSWORD, players={"Anna": ANNA, "Bernd B": BERND})
 
 
-GAMES = ("avorion", "palworld", "rust", "zomboid")
-CONSOLES = ("avorion", "rust", "zomboid")
+GAMES = ("ark", "avorion", "conan", "palworld", "rust", "zomboid")
+CONSOLES = ("ark", "avorion", "conan", "rust", "zomboid")
 
 
-# --- all four ------------------------------------------------------------------------------
+# --- all of them ------------------------------------------------------------------------------
 
 
 @pytest.mark.parametrize("game", GAMES)
@@ -99,7 +123,14 @@ async def test_the_contract(game: str) -> None:
 
 def test_they_are_registered() -> None:
     registry = load_registry()
-    for item in (AvorionAdapter, PalworldAdapter, RustAdapter, ZomboidAdapter):
+    for item in (
+        ArkAdapter,
+        AvorionAdapter,
+        ConanAdapter,
+        PalworldAdapter,
+        RustAdapter,
+        ZomboidAdapter,
+    ):
         assert registry.get(item.id) is item
 
 
@@ -168,7 +199,7 @@ async def test_status_works_without_the_password(game: str) -> None:
 async def test_the_console_replaces_a_query_without_an_answer(
     game: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    for module in ("avorion", "rust", "zomboid"):
+    for module in CONSOLES:
         name = f"lanpilot.games.survival.{module}.QUERY_TIMEOUT_SECONDS"
         monkeypatch.setattr(name, 0.05)
     async with make(game) as server:
@@ -176,7 +207,7 @@ async def test_the_console_replaces_a_query_without_an_answer(
         client = adapter(server)
         status = await client.query()
         assert status.players == 2
-        assert status.max_players == (0 if game == "avorion" else 10)
+        assert status.max_players == (0 if game in ("ark", "avorion", "conan") else 10)
         assert isinstance(client, common.ConsoleAdapter)
         # The query is left alone for a while, but not when the server is gone altogether.
         monkeypatch.setattr(client, "_status_by_query", None)
@@ -191,9 +222,14 @@ async def test_the_console_replaces_a_query_without_an_answer(
 @pytest.mark.parametrize(
     ("game", "line"),
     [
+        ("ark", "DoExit"),
+        ("ark", " doexit now"),
+        ("ark", "quit_x"),
         ("avorion", "/stop"),
         ("avorion", " STOP 5"),
         ("avorion", '"/stop"'),
+        ("conan", "shutdown"),
+        ("conan", " RESTART"),
         ("rust", "quit"),
         ("rust", "Global.Quit"),
         ("rust", "restart 5"),
@@ -218,7 +254,7 @@ async def test_a_kept_connection_that_was_closed_is_opened_again(game: str) -> N
         await client.list_players()
         other = adapter(server, restarts=True)
         await other.restart(RestartMode.HARD)  # its connection ends, this one is kept
-        if isinstance(server, AvorionSimulator | ZomboidSimulator):
+        if isinstance(server, RconSimulator):
             server.hang_up()
         assert len(await client.list_players()) == 2
         await client.close()
@@ -230,6 +266,105 @@ def test_reasons_and_numbers() -> None:
     assert number(12.5) == 12.5
     bad = (True, -1, "5", None, float("nan"), float("inf"), 1e30)
     assert [number(value) for value in bad] == [0.0] * len(bad)
+
+
+# --- ARK ------------------------------------------------------------------------------------
+
+
+async def test_ark_status_and_ids() -> None:
+    async with ArkSimulator(password=PASSWORD, players={"Anna, 1. B, 76": ANNA}) as server:
+        client = adapter(server)
+        status = await client.query()
+        assert (status.name, status.map and status.map.name) == ("My ARK", "TheIsland")
+        assert status.details == {"Version": "361.7"}
+        (player,) = await client.list_players()
+        assert (player.id, player.name) == (ANNA, "Anna, 1. B, 76")
+        server.players.clear()
+        assert await client.list_players() == []
+        await client.close()
+
+
+async def test_ark_does_not_believe_the_answer_to_a_kick() -> None:
+    async with make("ark") as server:
+        client = adapter(server)
+        with pytest.raises(CommandRejectedError):
+            await client.ban(Player(id="1", name="Nobody"))
+        with pytest.raises(CommandRejectedError):
+            await client.kick(Player(id="1 2", name="Nobody"))
+        assert server.banned == {}
+        await client.close()
+
+
+async def test_ark_messages_and_answers() -> None:
+    async with make("ark") as server:
+        client = adapter(server)
+        await client.say("Grüße für 5 € … Zoë 🦖")
+        assert server.messages == ["Gruesse fuer 5 EUR ... Zoe"]
+        with pytest.raises(CommandRejectedError):
+            await client.say("🦖")
+        assert await client.console("Slomo 1") == ""
+        await client.close()
+    assert in_ascii("ÄÖÜß") == "AeOeUess"
+
+
+async def test_ark_saves_the_world_before_it_ends() -> None:
+    async with ArkSimulator(password=PASSWORD) as server:
+        client = adapter(server, restarts=True)
+        await client.restart(RestartMode.HARD)
+        assert (server.saves, server.stops) == (1, 1)
+        await client.close()
+
+
+@pytest.mark.parametrize("answer", ["", "0. Anna", "junk"])
+def test_ark_lists_that_cannot_be_read(answer: str) -> None:
+    with pytest.raises(ProtocolError):
+        ark.parse_players(answer)
+
+
+# --- Conan Exiles ---------------------------------------------------------------------------
+
+
+async def test_conan_lists_names_with_bars() -> None:
+    people = {"A | B": ("a#1", "A1"), "A character with a long name": ("somebody#22", "B2")}
+    async with ConanSimulator(password=PASSWORD, players=people) as server:
+        client = adapter(server)
+        first, second = await client.list_players()
+        assert (first.id, first.name) == ("A1", "A")
+        assert (second.id, second.name) == ("B2", "A character with a long name")
+        with pytest.raises(CommandRejectedError):
+            await client.kick(Player(id="A1 x", name="A"))
+        await client.close()
+
+
+async def test_conan_refuses_commands_for_a_while() -> None:
+    people = {"Anna": ("anna#1", "A1B2"), "Bernd B": ("bb#22", "C3D4")}
+    async with ConanSimulator(password=PASSWORD, players=people) as server:
+        client = adapter(server)
+        await client.list_players()
+        server.tired = True
+        with pytest.raises(CommandRejectedError, match="no more commands"):
+            await client.list_players()
+        assert (await client.query()).players == 2
+        await client.close()
+        with pytest.raises(ProtocolError):  # not taken for a wrong password
+            await client.list_players()
+        server.tired = False
+        assert len(await client.list_players()) == 2
+        await client.close()
+
+
+@pytest.mark.parametrize("answer", ["", "junk", "Idx | Char name\n"])
+def test_conan_lists_that_cannot_be_read(answer: str) -> None:
+    with pytest.raises(ProtocolError):
+        conan.parse_players(answer)
+
+
+async def test_conan_offers_no_commands_that_end_the_server() -> None:
+    async with make("conan") as server:
+        client = adapter(server)
+        found = clean_commands(await client.list_commands()).commands
+        assert [item.name for item in found] == ["BanPlayer", "listplayers"]
+        await client.close()
 
 
 # --- RCON with a mirrored end marker --------------------------------------------------------

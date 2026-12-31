@@ -116,7 +116,11 @@ console.
 | ElDewrito (Halo Online) | WebSocket RCON + HTTP status | **supported** ([details](docs/games/eldewrito.md)) |
 | Factorio | Source RCON (TCP) + LAN announcement | **supported**: status, players, kick/ban, chat message, console (refuses commands that disable achievements), opt-in restart, LAN scan ([details](docs/games/factorio.md)) |
 | Minecraft: Java Edition (original server, Paper) | Source RCON (TCP) + server list ping | **supported**: status with load, players, kick/ban, chat message, console, opt-in restart, LAN scan ([details](docs/games/minecraft.md)) |
+| ARK: Survival Evolved | Source RCON (TCP) + A2S (UDP) | **supported**, tried without players: status, players, kick/ban, chat message, console, opt-in restart, LAN scan ([details](docs/games/survival.md#ark-survival-evolved)) |
 | Avorion | Source RCON (TCP) + its LAN query (UDP) | **supported**, tried without players: status, players, kick/ban, chat message, console, opt-in restart, LAN scan ([details](docs/games/survival.md#avorion)) |
+| Conan Exiles | Source RCON (TCP) + A2S (UDP) | **supported**, tried without players: status, players, kick/ban, chat message, console, opt-in restart, LAN scan ([details](docs/games/survival.md#conan-exiles)) |
+| Insurgency: Sandstorm | Source RCON (TCP) + A2S (UDP) | **supported**, tried without players: status, map and game type change, restart, players, kick/ban, chat message, console, LAN scan ([details](docs/games/unreal4.md#insurgency-sandstorm)) |
+| Operation: Harsh Doorstop | Source RCON (TCP) + A2S (UDP) | **supported**, tried with bots only: status, map change, restart, bots, players, kick/ban, chat message, console, LAN scan ([details](docs/games/unreal4.md#operation-harsh-doorstop)) |
 | Palworld | REST API (HTTP) | **supported**, tried without players: status with load, players, kick/ban, chat message, opt-in restart ([details](docs/games/survival.md#palworld)) |
 | Project Zomboid | Source RCON (TCP) + A2S (UDP) | **supported**, tried without players: status, players, kick/ban, chat message, console, opt-in restart, LAN scan ([details](docs/games/survival.md#project-zomboid)) |
 | Rust | WebRcon (WebSocket) + A2S (UDP) | **supported**, tried without players: status with load, players, kick/ban, chat message, console, opt-in restart, LAN scan ([details](docs/games/survival.md#rust)) |
@@ -158,7 +162,9 @@ console.
 | TrackMania Forever (`tmforever`), Original/Sunrise/Nations ESWC (`tmsunrise`) | ✔ | – | ✔ | set again | ✔ |
 | TOXIKK (`toxikk`) | ✔ | ✔ | ✔ | – | ✔ |
 | ElDewrito (`eldewrito`) | ✔ | – | – | – | ✔ |
-| Avorion (`avorion`), Factorio (`factorio`), Minecraft: Java Edition (`minecraft`), Palworld (`palworld`), Project Zomboid (`zomboid`), Rust (`rust`) | – | – | – | – | ✔ |
+| Operation: Harsh Doorstop (`harshdoorstop`) | – | ✔ | – | – | ✔ |
+| Insurgency: Sandstorm (`sandstorm`) | ✔ | – | – | – | ✔ |
+| ARK (`ark`), Avorion (`avorion`), Conan Exiles (`conan`), Factorio (`factorio`), Minecraft: Java Edition (`minecraft`), Palworld (`palworld`), Project Zomboid (`zomboid`), Rust (`rust`) | – | – | – | – | ✔ |
 
 Map rotation:
 
@@ -167,10 +173,10 @@ Map rotation:
 - **steered**: LANPilot names the next map after every map change. Without LANPilot the server
   follows its own list, and LANPilot does not notice when somebody changes that one.
 - **file only**: LANPilot shows the list and provides the file; you put it on the server.
-- **–**: the players choose the next map (TOXIKK, ElDewrito, Quake Live, QuakeWorld), a win or a defeat ends the map (Base Defense), the server only follows its own file (Dystopia, Soldier of Fortune II), or there are no matches (Avorion, Factorio, Minecraft, Palworld, Project Zomboid, Rust).
+- **–**: the players choose the next map (TOXIKK, ElDewrito, Quake Live, QuakeWorld), a win or a defeat ends the map (Base Defense), the server only follows its own file (Dystopia, Soldier of Fortune II, Insurgency: Sandstorm, Operation: Harsh Doorstop), or there are no matches (ARK, Avorion, Conan Exiles, Factorio, Minecraft, Palworld, Project Zomboid, Rust).
 
 Every game can restart the match or the level and has a player list with kick;
-all but these six change maps.
+all but these eight change maps.
 
 ### TOXIKK
 

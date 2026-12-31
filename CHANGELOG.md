@@ -44,6 +44,12 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Avorion, Palworld, Project Zomboid and Rust: status, players, kick, ban, message and a restart for servers that are started
   again automatically; console with the server's own command list on all but Palworld, load on Palworld and Rust, LAN scan on
   all but Palworld. Tried on real servers without players; see [docs/games/survival.md](docs/games/survival.md).
+- ARK: Survival Evolved and Conan Exiles: status, players, kick, ban, message, console, LAN scan, and a restart for servers
+  that are started again automatically. Tried on real servers without players; see
+  [docs/games/survival.md](docs/games/survival.md).
+- Insurgency: Sandstorm and Operation: Harsh Doorstop: status, map change, restart, players, kick, ban, message, console and
+  LAN scan; game types on Sandstorm, bots on Harsh Doorstop. Tried on real servers without players; see
+  [docs/games/unreal4.md](docs/games/unreal4.md).
 - [docs/protocols/](docs/protocols/README.md): what the servers send, for other projects.
 
 ### Changed

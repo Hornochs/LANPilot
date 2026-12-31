@@ -33,6 +33,13 @@ The protocol, as measured against CS2, CS:GO and CS:Source (see docs/games/count
 * **Avorion and Project Zomboid call an empty command unknown** and say so in its answer. An empty
   RESPONSE_VALUE packet they send back twice, in turn with the answers to commands.
   ``mirrored_marker=True`` uses it as the end marker. Facts: docs/protocols/survival.md.
+* **Insurgency: Sandstorm and Operation: Harsh Doorstop do not answer an empty command**, but
+  answer commands in the order they came. ``marker_command="…"`` sends that harmless command, which
+  must have an answer, behind every command: its answer marks the end. Facts:
+  docs/protocols/unreal4.md.
+* **Conan Exiles gives every answer the id of the packet before**: 0 for the login, the login's id
+  for the first command. ``previous_id=True`` expects that, and implies ``single_packet_answers``.
+  Facts: docs/protocols/survival.md.
 
 The connection is kept open between commands and opened again after a minute of idleness,
 so a connection the server dropped silently is never relied on. **CS:GO closes RCON
@@ -110,6 +117,8 @@ class SourceRcon:
         avoid_tls_byte: bool = False,
         one_at_a_time: bool = False,
         mirrored_marker: bool = False,
+        marker_command: str = "",
+        previous_id: bool = False,
     ) -> None:
         if not password or "\x00" in password:
             # Checked here rather than by the server: the body is a null-terminated string.
@@ -123,10 +132,17 @@ class SourceRcon:
         self._password = password
         self._timeout = timeout_seconds
         self._quiet = quiet_seconds
-        self._single_packet = single_packet_answers
+        self._single_packet = single_packet_answers or previous_id
+        self._previous_id = previous_id
+        self._last_sent = 0  # the id of the last packet on this connection
         self._avoid_tls_byte = avoid_tls_byte
         self._one_at_a_time = one_at_a_time
-        self._mirrored_marker = mirrored_marker
+        # An end marker the server answers with its id: packet type and body.
+        self._marker: tuple[int, str] | None = None
+        if mirrored_marker:
+            self._marker = (RESPONSE_VALUE, "")
+        elif marker_command:
+            self._marker = (EXECCOMMAND, marker_command)
         self._reader: asyncio.StreamReader | None = None
         self._writer: asyncio.StreamWriter | None = None
         self._last_used = 0.0
@@ -147,6 +163,11 @@ class SourceRcon:
             self._ids = itertools.count(1)
             packet_id = next(self._ids)
         return packet_id
+
+    def _answer_id(self, packet_id: int) -> int:
+        """The id the answer to a packet sent with ``packet_id`` will have."""
+        previous, self._last_sent = self._last_sent, packet_id
+        return previous if self._previous_id else packet_id
 
     def _encode(self, packet_id: int, packet_type: int, body: str) -> bytes:
         return encode(packet_id, packet_type, body, avoid_tls_byte=self._avoid_tls_byte)
@@ -170,8 +191,10 @@ class SourceRcon:
                 M("Nothing accepts RCON connections on that port.")
             ) from exc
 
+        self._last_sent = 0
         auth_id = self._next_id()
         self._writer.write(self._encode(auth_id, AUTH, self._password))
+        auth_id = self._answer_id(auth_id)
         for _ in range(MAX_AUTH_PACKETS):
             packet_id, packet_type, _body = await self._read_packet(self._timeout)
             if packet_type != AUTH_RESPONSE:
@@ -241,8 +264,8 @@ class SourceRcon:
             return await self._exchange_single(command)
         if self._one_at_a_time:
             return await self._exchange_in_turn(command)
-        if self._mirrored_marker:
-            return await self._exchange_mirrored(command)
+        if self._marker is not None:
+            return await self._exchange_marked(command, *self._marker)
         command_id, marker_id = self._next_id(), self._next_id()
         self._answered = False
         self._writer.write(self._encode(command_id, EXECCOMMAND, command))
@@ -295,10 +318,11 @@ class SourceRcon:
         self._answered = False
         self._writer.write(self._encode(command_id, EXECCOMMAND, command))
         await self._writer.drain()
+        command_id = self._answer_id(command_id)
         for _ in range(MAX_PACKETS):
             packet_id, packet_type, body = await self._read_packet(self._timeout)
             self._answered = True
-            if packet_id == command_id and packet_type == RESPONSE_VALUE:
+            if packet_id == command_id and (packet_type == RESPONSE_VALUE or self._previous_id):
                 return body.decode("utf-8", errors="replace")
             # left over from an earlier exchange
         raise ProtocolError(M("The server's answer is too long."))
@@ -332,14 +356,14 @@ class SourceRcon:
             raise ProtocolError(M("The server's answer is too long."))
         return b"".join(chunks).decode("utf-8", errors="replace")
 
-    async def _exchange_mirrored(self, command: str) -> str:
-        """Send ``command`` and an end marker the server sends back. It arrives twice; the second
-        one is skipped by its id during the next exchange."""
+    async def _exchange_marked(self, command: str, marker_type: int, marker: str) -> str:
+        """Send ``command`` and an end marker the server answers with the marker's id. A mirrored
+        one arrives twice; the second is skipped by its id during the next exchange."""
         assert self._writer is not None  # noqa: S101 - _connect() succeeded
         command_id, marker_id = self._next_id(), self._next_id()
         self._answered = False
         self._writer.write(self._encode(command_id, EXECCOMMAND, command))
-        self._writer.write(self._encode(marker_id, RESPONSE_VALUE, ""))
+        self._writer.write(self._encode(marker_id, marker_type, marker))
         await self._writer.drain()
         chunks: list[bytes] = []
         size = 0

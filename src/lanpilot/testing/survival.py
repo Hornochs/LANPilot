@@ -1,15 +1,19 @@
-"""Simulators of the servers of Avorion, Project Zomboid, Palworld and Rust for tests.
+"""Simulators of the servers of ARK, Avorion, Conan Exiles, Project Zomboid, Palworld and Rust.
 
 They behave like the measured servers (docs/games/survival.md, docs/protocols/survival.md):
 
+* ``ArkSimulator``: the Steam query (UDP) and RCON, which reads one packet at a time, says so if a
+  command has no answer, and "kicks" people who are not there.
 * ``AvorionSimulator``: the status query of the game's LAN browser (UDP) and RCON.
+* ``ConanSimulator``: the Steam query without a folder, and RCON whose answers carry the id of the
+  packet before. With ``tired`` it refuses commands and logins.
 * ``ZomboidSimulator``: the Steam query (UDP, off with ``steam=False``) and RCON, which answers in
   packets of 4086 bytes and sends nothing for an empty answer.
 * ``PalworldSimulator``: the REST API.
 * ``RustSimulator``: the Steam query and WebRcon. It hangs up on a wrong password without an HTTP
   answer, does not answer unknown commands, and mixes its log into everything.
 
-Both RCON servers call an empty command unknown and send an empty RESPONSE_VALUE packet back twice.
+Avorion and Zomboid call an empty command unknown and send an empty RESPONSE_VALUE packet twice.
 A server that was told to stop "comes back" at once, as under a service manager.
 
     async with AvorionSimulator(password="secret") as server:
@@ -26,6 +30,7 @@ A server that was told to stop "comes back" at once, as under a service manager.
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import json
 import re
 import shlex
@@ -134,11 +139,20 @@ class _Simulator(ABC):
 # --- RCON: Avorion and Project Zomboid ------------------------------------------------------
 
 
-class _RconSimulator(_Simulator):
+class RconSimulator(_Simulator):
     #: The body of the second packet that answers an end marker.
     mirror_body = b""
     #: Whether a command without output gets a packet.
     answers_empty = True
+    #: Whether an empty packet of type 0 comes back, and an empty command is answered.
+    mirrors = True
+    #: Whether a second packet that arrives together with the first is dropped.
+    one_at_a_time = False
+    #: Whether an answer carries the id of the packet before, and type 2.
+    previous_id = False
+    #: Whether the server has had enough commands for now.
+    tired = False
+    TIRED = b"Too many commands, try again later."
     split_at = 1 << 20
 
     def __init__(self, password: str, players: dict[str, str]) -> None:
@@ -169,7 +183,11 @@ class _RconSimulator(_Simulator):
         logged_in = False
         stops = self.stops
 
+        previous = 0
+
         def send(packet_id: int, packet_type: int, body: bytes = b"") -> None:
+            if self.previous_id and packet_id != -1:
+                packet_id, packet_type = previous, AUTH_RESPONSE
             data = struct.pack("<ii", packet_id, packet_type) + body + b"\x00\x00"
             writer.write(struct.pack("<i", len(data)) + data)
 
@@ -177,15 +195,28 @@ class _RconSimulator(_Simulator):
             while self.stops == stops:
                 (size,) = struct.unpack("<i", await reader.readexactly(4))
                 data = await reader.readexactly(size)
+                if self.one_at_a_time:
+                    with contextlib.suppress(TimeoutError):
+                        async with asyncio.timeout(0.01):
+                            await reader.read(1 << 16)
                 packet_id, packet_type = struct.unpack_from("<ii", data)
                 body = data[8:-2].decode(errors="replace")
-                if packet_type == AUTH:
+                if self.previous_id and packet_type == AUTH and body == self.password:
+                    if self.tired:
+                        packet_id = previous = 42
+                    logged_in = not self.tired
+                    text = self.TIRED if self.tired else b"Authenticated."
+                    send(packet_id, AUTH_RESPONSE, text)
+                elif packet_type == AUTH:
                     logged_in = body == self.password
                     self.bad_passwords += not logged_in
-                    send(packet_id, RESPONSE_VALUE)
+                    if not self.previous_id:
+                        send(packet_id, RESPONSE_VALUE)
                     send(packet_id if logged_in else -1, AUTH_RESPONSE)
                 if not logged_in:
                     return
+                if not self.mirrors and not body:
+                    continue
                 if packet_type == RESPONSE_VALUE:
                     send(packet_id, RESPONSE_VALUE)
                     send(packet_id, RESPONSE_VALUE, self.mirror_body)
@@ -197,6 +228,7 @@ class _RconSimulator(_Simulator):
                             part = answer[start : start + self.split_at]
                             send(packet_id, RESPONSE_VALUE, part)
                 await writer.drain()
+                previous = packet_id
         except (asyncio.IncompleteReadError, ConnectionError):
             pass
         finally:
@@ -204,7 +236,53 @@ class _RconSimulator(_Simulator):
             writer.close()
 
 
-class AvorionSimulator(_RconSimulator):
+class ArkSimulator(RconSimulator):
+    mirrors = False
+    one_at_a_time = True
+
+    def __init__(
+        self,
+        *,
+        password: str = "secret",  # noqa: S107 - default of a test double
+        players: dict[str, str] | None = None,
+        name: str = "My ARK",
+    ) -> None:
+        """``players``: name -> Steam id."""
+        super().__init__(password, dict(players or {}))
+        self.name = name
+        self.saves = 0
+
+    def answer_query(self, data: bytes) -> bytes | None:
+        if not self.query or not data.startswith(A2S_QUERY):
+            return None
+        count, most = len(self.players), self.max_players
+        tags = ",OWNINGID:90300000000000001,NUMOPENPUBCONN:8,LEGACY_i:0"
+        title = f"{self.name} - (v361.7)"
+        return a2s_info(title, "TheIsland", "ark_survival_evolved", count, most, "1.0.0.0", tags)
+
+    def run(self, command: str) -> str:
+        name, _, rest = command.partition(" ")
+        name = name.lower()
+        if name == "listplayers":
+            lines = [f"{at}. {who}, {key}" for at, (who, key) in enumerate(self.players.items())]
+            return "\n" + "\n".join(lines) + " \n " if lines else "No Players Connected \n "
+        if name in ("kickplayer", "banplayer"):
+            gone = self.remove(rest)
+            if name == "banplayer":
+                self.banned[gone or rest] = ""
+            return f"{rest} {'Banned' if name == 'banplayer' else 'Kicked'} \n "
+        if name == "serverchat":
+            self.messages.append(rest)
+        elif name == "saveworld":
+            self.saves += 1
+            return "World Saved \n "
+        elif name == "doexit":
+            self.stops += 1
+            return "Exiting... \n "
+        return "Server received, But no response!! \n "
+
+
+class AvorionSimulator(RconSimulator):
     mirror_body = b"\x00\x00\x00\x01\x00\x00\x00\x00"
 
     def __init__(
@@ -280,7 +358,73 @@ class AvorionSimulator(_RconSimulator):
         return f'Unknown command: "{name}". To see all available commands type "/help"\n'
 
 
-class ZomboidSimulator(_RconSimulator):
+class ConanSimulator(RconSimulator):
+    mirrors = False
+    one_at_a_time = True
+    previous_id = True
+
+    def __init__(
+        self,
+        *,
+        password: str = "secret",  # noqa: S107 - default of a test double
+        players: dict[str, tuple[str, str]] | None = None,
+        name: str = "My Conan",
+    ) -> None:
+        """``players``: name of the character -> name and id of the account."""
+        people = dict(players or {})
+        super().__init__(password, {who: key for who, (_, key) in people.items()})
+        self.accounts = {who: account for who, (account, _) in people.items()}
+        self.name = name
+
+    def answer_query(self, data: bytes) -> bytes | None:
+        if not self.query or not data.startswith(A2S_QUERY):
+            return None
+        texts = f"{self.name}\0ConanSandbox\0\0Conan Exiles\0".encode()
+        counts = struct.pack("<HBBB", 0, len(self.players), self.max_players, 0)
+        return b"\xff\xff\xff\xffI\x02" + texts + counts + b"dl\x00\x00\x00\x00"
+
+    def run(self, command: str) -> str:
+        name, _, rest = command.partition(" ")
+        name = name.lower()
+        if self.tired:
+            return self.TIRED.decode()
+        if name == "listplayers":
+            heading = ("Char name", "Player name", "User ID", "Platform ID", "Platform Name")
+            rows = [
+                (who, self.accounts[who], key, "76561197960265729", "Steam")
+                for who, key in self.players.items()
+            ]
+            widths = [max(map(len, column)) for column in zip(heading, *rows, strict=True)]
+            return "".join(
+                f"{number:>3} | " + " | ".join(map(str.ljust, row, widths)) + "\n"
+                for number, row in zip(
+                    ("Idx", *map(str, range(99))), (heading, *rows), strict=False
+                )
+            )
+        if name in ("kickplayer", "banplayer") and rest.startswith("userid "):
+            _, wanted, *reason = rest.split(" ", 2)
+            gone = self.remove(wanted, "".join(reason))
+            if gone is None:
+                return f"No player with user id {wanted}."
+            if name == "banplayer":
+                self.banned[gone] = "".join(reason)
+            return f"Successfully executed: {name}"
+        if name == "broadcast":
+            self.messages.append(rest)
+            return "Message has been broadcast."
+        if name == "help":
+            return (
+                "Commands:\n\tShutdown\n\t\tUsage: shutdown\n\trestart\n\t\tUsage: restart\n"
+                "\tlistplayers\n\t\tUsage: listplayers\n\tBanPlayer\n\t\tUsage: banplayer "
+                "(index|name|userid|platformid|player) <identification> <message>"
+            )
+        if name == "shutdown":
+            self.stops += 1
+            return "Successfully executed: shutdown"
+        return "Couldn't find the command: " + name + '. Try "help"'
+
+
+class ZomboidSimulator(RconSimulator):
     answers_empty = False
     split_at = 4086
 

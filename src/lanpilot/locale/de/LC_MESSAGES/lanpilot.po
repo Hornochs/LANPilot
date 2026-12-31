@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: LANPilot VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-31 08:59+0100\n"
+"POT-Creation-Date: 2026-12-31 09:05+0100\n"
 "PO-Revision-Date: 2026-10-20 17:12+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -158,7 +158,7 @@ msgid "The server runs another game type by now. Check the limits and try again.
 msgstr "Auf dem Server läuft inzwischen ein anderer Spielmodus. Bitte die Limits prüfen und erneut versuchen."
 
 #: src/lanpilot/core/actions.py:454 src/lanpilot/core/actions.py:821
-#: src/lanpilot/core/actions.py:912 src/lanpilot/core/runtime.py:714
+#: src/lanpilot/core/actions.py:912 src/lanpilot/core/runtime.py:718
 msgid "The server did not answer in time."
 msgstr "Der Server hat nicht rechtzeitig geantwortet."
 
@@ -436,42 +436,42 @@ msgstr "{key} steht nicht in der Map-Liste dieses Servers."
 msgid "Every map can be in the rotation only once."
 msgstr "Jede Map kann nur einmal in der Reihenfolge stehen."
 
-#: src/lanpilot/core/runtime.py:67
+#: src/lanpilot/core/runtime.py:68
 msgid "Internal error while talking to the server; see the LANPilot log."
 msgstr "Interner Fehler bei der Kommunikation mit dem Server; siehe LANPilot-Log."
 
-#: src/lanpilot/core/runtime.py:210
+#: src/lanpilot/core/runtime.py:211
 msgid "The server does not keep the bot settings. LANPilot tries again after the next map change."
 msgstr "Der Server behält die Bot-Einstellungen nicht. LANPilot versucht es nach dem nächsten Map-Wechsel erneut."
 
-#: src/lanpilot/core/runtime.py:228
+#: src/lanpilot/core/runtime.py:229
 #, python-brace-format
 msgid "LANPilot could not set the bots: {reason}"
 msgstr "LANPilot konnte die Bots nicht einstellen: {reason}"
 
-#: src/lanpilot/core/runtime.py:238
+#: src/lanpilot/core/runtime.py:239
 msgid "The server does not keep the limits. LANPilot tries again after the next map change."
 msgstr "Der Server behält die Limits nicht. LANPilot versucht es nach dem nächsten Map-Wechsel erneut."
 
-#: src/lanpilot/core/runtime.py:262
+#: src/lanpilot/core/runtime.py:263
 #, python-brace-format
 msgid "LANPilot could not set the limits: {reason}"
 msgstr "LANPilot konnte die Limits nicht einstellen: {reason}"
 
-#: src/lanpilot/core/runtime.py:275
+#: src/lanpilot/core/runtime.py:276
 msgid "The server does not keep the map rotation. LANPilot tries again after the next map change."
 msgstr "Der Server behält die Map-Reihenfolge nicht. LANPilot versucht es nach dem nächsten Map-Wechsel noch einmal."
 
-#: src/lanpilot/core/runtime.py:318
+#: src/lanpilot/core/runtime.py:319
 #, python-brace-format
 msgid "LANPilot could not set the map rotation: {reason}"
 msgstr "LANPilot konnte die Map-Reihenfolge nicht setzen: {reason}"
 
-#: src/lanpilot/core/runtime.py:450
+#: src/lanpilot/core/runtime.py:454
 msgid "The adapter for this game is not installed."
 msgstr "Der Adapter für dieses Spiel ist nicht installiert."
 
-#: src/lanpilot/core/runtime.py:798 src/lanpilot/core/servers.py:295
+#: src/lanpilot/core/runtime.py:802 src/lanpilot/core/servers.py:295
 #, python-brace-format
 msgid "No answer within {seconds} seconds."
 msgstr "Keine Antwort innerhalb von {seconds} Sekunden."

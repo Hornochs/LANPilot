@@ -50,6 +50,8 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - GoldSrc: on a busy server LANPilot could take the first part of the map list for the whole list.
 - Map rotation on servers with ReHLDS (common for Counter-Strike 1.6): LANPilot could not read the server's list.
 - The LAN scan showed at most 8 servers of one host; now it is 32.
+- With several dozen servers some map lists stayed empty after a start ("database is locked"). LANPilot now stores
+  them one after the other and tries again if the database is busy.
 
 ## [1.3.1] - 2026-12-29
 

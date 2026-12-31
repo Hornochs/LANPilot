@@ -25,6 +25,7 @@ import re
 import struct
 import uuid
 from types import TracebackType
+from typing import cast
 
 AUTH = 3
 AUTH_RESPONSE = 2
@@ -81,8 +82,8 @@ class _Udp(asyncio.DatagramProtocol):
         self.transport: asyncio.DatagramTransport | None = None
 
     def connection_made(self, transport: asyncio.BaseTransport) -> None:
-        assert isinstance(transport, asyncio.DatagramTransport)
-        self.transport = transport
+        # No isinstance(): on Python 3.11 the transport is no DatagramTransport.
+        self.transport = cast(asyncio.DatagramTransport, transport)
 
     def datagram_received(self, data: bytes, addr: tuple[str, int]) -> None:
         answer = self.server.answer_query(data, addr)

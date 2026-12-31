@@ -25,6 +25,11 @@ The protocol, as measured against CS2, CS:GO and CS:Source (see docs/games/count
   for the start of a TLS handshake ("tried to get banned using the HTTP(S) request to RCON"). That
   is every packet of 22 bytes, so every command and every password of 12 characters, and of
   278 bytes. ``avoid_tls_byte=True`` makes such a packet one null byte longer.
+* **Minecraft reads one packet at a time** and closes the connection when two arrive together, or
+  one in pieces, so the end marker cannot follow the command at once. It cuts long answers after
+  4096 characters. ``one_at_a_time=True`` sends the command alone; only if its first packet is
+  that long, an end marker follows, a packet of an unknown type, which the server answers with
+  "Unknown request 64". Facts: docs/protocols/minecraft.md.
 
 The connection is kept open between commands and opened again after a minute of idleness,
 so a connection the server dropped silently is never relied on. **CS:GO closes RCON
@@ -54,6 +59,7 @@ AUTH = 3
 AUTH_RESPONSE = 2
 EXECCOMMAND = 2
 RESPONSE_VALUE = 0
+UNKNOWN_REQUEST = 100  # no server knows it; Minecraft says so, which marks the end of an answer
 
 HEADER = struct.Struct("<iii")
 TLS_HANDSHAKE = 0x16
@@ -67,6 +73,9 @@ MAX_PACKETS = 4096
 PACKET_OVERHEAD = HEADER.size + 2  # counted per packet, so empty ones add up too
 MAX_COMMAND_LENGTH = 1000
 MAX_AUTH_PACKETS = 4
+# Minecraft: the characters in one packet of a long answer, and the longest command it reads.
+FULL_PACKET = 4096
+MAX_BYTES_ONE_AT_A_TIME = 1446
 IDLE_RECONNECT_SECONDS = 60.0
 LOG_LINE = re.compile(rb"L \d{2}/\d{2}/\d{4} - \d{2}:\d{2}:\d{2}: ")
 
@@ -96,6 +105,7 @@ class SourceRcon:
         quiet_seconds: float = 0.3,
         single_packet_answers: bool = False,
         avoid_tls_byte: bool = False,
+        one_at_a_time: bool = False,
     ) -> None:
         if not password or "\x00" in password:
             # Checked here rather than by the server: the body is a null-terminated string.
@@ -111,6 +121,7 @@ class SourceRcon:
         self._quiet = quiet_seconds
         self._single_packet = single_packet_answers
         self._avoid_tls_byte = avoid_tls_byte
+        self._one_at_a_time = one_at_a_time
         self._reader: asyncio.StreamReader | None = None
         self._writer: asyncio.StreamWriter | None = None
         self._last_used = 0.0
@@ -178,6 +189,7 @@ class SourceRcon:
             not command.strip()
             or len(command) > MAX_COMMAND_LENGTH
             or any(ch in command for ch in "\r\n\x00")
+            or (self._one_at_a_time and len(command.encode()) > MAX_BYTES_ONE_AT_A_TIME)
         ):
             raise CommandRejectedError(
                 M("The command is empty, too long or contains a line break.")
@@ -222,6 +234,8 @@ class SourceRcon:
         assert self._writer is not None  # noqa: S101 - _connect() succeeded
         if self._single_packet:
             return await self._exchange_single(command)
+        if self._one_at_a_time:
+            return await self._exchange_in_turn(command)
         command_id, marker_id = self._next_id(), self._next_id()
         self._answered = False
         self._writer.write(self._encode(command_id, EXECCOMMAND, command))
@@ -281,3 +295,32 @@ class SourceRcon:
                 return body.decode("utf-8", errors="replace")
             # left over from an earlier exchange
         raise ProtocolError(M("The server's answer is too long."))
+
+    async def _exchange_in_turn(self, command: str) -> str:
+        """Send ``command`` alone, and an end marker only if there may be more of its answer."""
+        assert self._writer is not None  # noqa: S101 - _connect() succeeded
+        command_id, marker_id = self._next_id(), self._next_id()
+        self._answered = False
+        self._writer.write(self._encode(command_id, EXECCOMMAND, command))
+        await self._writer.drain()
+        chunks: list[bytes] = []
+        size = 0
+        for _ in range(MAX_PACKETS):
+            packet_id, _type, body = await self._read_packet(self._timeout)
+            self._answered = True
+            if packet_id == marker_id:
+                break
+            if packet_id != command_id:
+                continue  # left over from an earlier exchange
+            size += len(body) + PACKET_OVERHEAD
+            if size > MAX_RESPONSE_BYTES:
+                raise ProtocolError(M("The server's answer is too long."))
+            chunks.append(body)
+            if len(chunks) == 1:
+                if len(body) < FULL_PACKET:  # bytes; a full packet has as many characters
+                    break
+                self._writer.write(self._encode(marker_id, UNKNOWN_REQUEST, ""))
+                await self._writer.drain()
+        else:
+            raise ProtocolError(M("The server's answer is too long."))
+        return b"".join(chunks).decode("utf-8", errors="replace")

@@ -37,6 +37,10 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   on Quake Live, Warfork and Xonotic, ban on all but Quake Live. The passwords of QuakeWorld and Xonotic do not
   travel over the network. Quake Live's console is reached by ZeroMQ, without a new dependency. Tried on real servers, on
   Quake II with players; see [docs/games/quake.md](docs/games/quake.md).
+- Minecraft: Java Edition, on the original server and Paper: status with ticks per second, players, kick, ban, message,
+  console with the server's own command list, LAN scan, and a restart for servers that are started again automatically.
+  Tried on real servers with small test clients, the wording also on versions back to 1.7.10; see
+  [docs/games/minecraft.md](docs/games/minecraft.md).
 - [docs/protocols/](docs/protocols/README.md): what the servers send, for other projects.
 
 ### Changed

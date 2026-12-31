@@ -155,6 +155,10 @@ Quake II, QuakeWorld, Quake Live, Warfork and Xonotic (7.12) followed on the sam
 the end of a match on the three that have one, bots on Quake Live, Warfork and Xonotic, and on Quake II two real clients
 without a screen that were kicked and banned ([games/quake.md](games/quake.md)).
 
+Minecraft: Java Edition (7.12) followed on the same day, on the original server and Paper: players, kick, ban and message with
+small test clients, the restart on Paper, and the wording of versions back to 1.7.10
+([games/minecraft.md](games/minecraft.md)).
+
 **In progress:** 7.12, the games LinuxGSM can install. Release 1.0.1 (with 7.1, 7.4, 7.5 and ElDewrito of 7.2), prepared on its own branch; releases are
 published by the maintainer.
 
@@ -354,7 +358,9 @@ Player management should be checked with real players at the next LAN party (see
   Half-Life, BrainBread, Base Defense and Vampire Slayer, Counter-Strike 1.5 and Half-Life Deathmatch without Steam; the Source games Garry's Mod, Left 4 Dead 1 and 2,
   Insurgency, Day of Infamy, Black Mesa, Half-Life Deathmatch: Source, No More Room in Hell, Zombie Panic! Source,
   Fistful of Frags, Team Fortress 2 Classified, Codename CURE, Dystopia, Empires, IOSoccer, Jabroni Brawl: Episode 3,
-  Military Conflict: Vietnam, Pirates, Vikings and Knights II, SourceForts Classic, Zombie Master: Reborn and BrainBread 2.
+  Military Conflict: Vietnam, Pirates, Vikings and Knights II, SourceForts Classic, Zombie Master: Reborn and BrainBread 2;
+  Return to Castle Wolfenstein, Enemy Territory, ET: Legacy, Soldier of Fortune II, Medal of Honor: Allied Assault, Quake II,
+  QuakeWorld, Quake Live, Warfork, Xonotic; Minecraft: Java Edition.
 
 ### Phase 8 – Hardening and 1.0
 

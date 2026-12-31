@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: LANPilot VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-31 09:26+0100\n"
+"POT-Creation-Date: 2026-12-31 10:14+0100\n"
 "PO-Revision-Date: 2026-10-20 17:12+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -576,6 +576,12 @@ msgstr "Die Status-Antwort des Servers ist abgeschnitten."
 #: src/lanpilot/core/transports/dewrito.py:81
 #: src/lanpilot/core/transports/dewrito.py:85
 #: src/lanpilot/core/transports/dewrito.py:87
+#: src/lanpilot/core/transports/minecraft.py:96
+#: src/lanpilot/core/transports/minecraft.py:104
+#: src/lanpilot/core/transports/minecraft.py:110
+#: src/lanpilot/core/transports/minecraft.py:151
+#: src/lanpilot/core/transports/minecraft.py:164
+#: src/lanpilot/core/transports/minecraft.py:176
 #: src/lanpilot/core/transports/quake.py:80
 #: src/lanpilot/core/transports/quake.py:91
 #: src/lanpilot/core/transports/quake3.py:103
@@ -592,6 +598,7 @@ msgstr "Die Adresse des Servers ist nicht erreichbar."
 
 #: src/lanpilot/core/transports/a2s.py:191
 #: src/lanpilot/core/transports/goldsrc_rcon.py:170
+#: src/lanpilot/core/transports/minecraft.py:188
 #: src/lanpilot/core/transports/quake3.py:197
 msgid "Nothing answers on the server's port."
 msgstr "Auf dem Port des Servers antwortet nichts."
@@ -601,6 +608,7 @@ msgid "The server sent a split status answer."
 msgstr "Der Server hat eine geteilte Status-Antwort gesendet."
 
 #: src/lanpilot/core/transports/a2s.py:202
+#: src/lanpilot/core/transports/minecraft.py:179
 #: src/lanpilot/games/unreal/common.py:60
 msgid "The server did not answer the status query."
 msgstr "Der Server hat die Statusabfrage nicht beantwortet."
@@ -618,13 +626,13 @@ msgstr "Der Status-Port des Servers ist nicht erreichbar."
 #: src/lanpilot/core/transports/dewrito.py:146
 #: src/lanpilot/core/transports/goldsrc_rcon.py:245
 #: src/lanpilot/core/transports/quake3.py:349
-#: src/lanpilot/core/transports/source_rcon.py:165
+#: src/lanpilot/core/transports/source_rcon.py:176
 #: src/lanpilot/core/transports/zmtp.py:123
 msgid "The server refused the RCON password."
 msgstr "Der Server hat das RCON-Passwort abgelehnt."
 
 #: src/lanpilot/core/transports/dewrito.py:129
-#: src/lanpilot/core/transports/source_rcon.py:154
+#: src/lanpilot/core/transports/source_rcon.py:165
 msgid "Nothing accepts RCON connections on that port."
 msgstr "Auf diesem Port nimmt nichts RCON-Verbindungen an."
 
@@ -634,7 +642,7 @@ msgid "The server's RCON port does not speak ElDewrito's RCON protocol."
 msgstr "Auf dem RCON-Port des Servers läuft nicht das RCON-Protokoll von ElDewrito."
 
 #: src/lanpilot/core/transports/dewrito.py:149
-#: src/lanpilot/core/transports/source_rcon.py:169
+#: src/lanpilot/core/transports/source_rcon.py:180
 msgid "The server did not confirm the RCON login."
 msgstr "Der Server hat die RCON-Anmeldung nicht bestätigt."
 
@@ -644,7 +652,7 @@ msgstr "Der Server hat eine fehlerhafte RCON-Antwort geschickt."
 
 #: src/lanpilot/core/transports/dewrito.py:175
 #: src/lanpilot/core/transports/quake3.py:330
-#: src/lanpilot/core/transports/source_rcon.py:183
+#: src/lanpilot/core/transports/source_rcon.py:195
 #: src/lanpilot/games/toxikk/adapter.py:530
 msgid "The command is empty, too long or contains a line break."
 msgstr "Der Befehl ist leer, zu lang oder enthält einen Zeilenumbruch."
@@ -652,17 +660,17 @@ msgstr "Der Befehl ist leer, zu lang oder enthält einen Zeilenumbruch."
 #: src/lanpilot/core/transports/dewrito.py:180
 #: src/lanpilot/core/transports/goldsrc_rcon.py:230
 #: src/lanpilot/core/transports/quake3.py:335
-#: src/lanpilot/core/transports/source_rcon.py:188
+#: src/lanpilot/core/transports/source_rcon.py:200
 msgid "The server refused the RCON password. Edit the server to enter another one."
 msgstr "Der Server hat das RCON-Passwort abgelehnt. Den Server bearbeiten, um ein anderes einzugeben."
 
 #: src/lanpilot/core/transports/dewrito.py:200
-#: src/lanpilot/core/transports/source_rcon.py:208
+#: src/lanpilot/core/transports/source_rcon.py:220
 msgid "The server stopped answering over RCON."
 msgstr "Der Server antwortet nicht mehr über RCON."
 
 #: src/lanpilot/core/transports/dewrito.py:204
-#: src/lanpilot/core/transports/source_rcon.py:212
+#: src/lanpilot/core/transports/source_rcon.py:224
 msgid "The RCON connection was closed by the server."
 msgstr "Die RCON-Verbindung wurde vom Server geschlossen."
 
@@ -700,9 +708,11 @@ msgid "The server refused the login or password."
 msgstr "Der Server hat das Login oder das Passwort abgelehnt."
 
 #: src/lanpilot/core/transports/gbxremote.py:191
-#: src/lanpilot/core/transports/source_rcon.py:241
-#: src/lanpilot/core/transports/source_rcon.py:266
-#: src/lanpilot/core/transports/source_rcon.py:283
+#: src/lanpilot/core/transports/source_rcon.py:255
+#: src/lanpilot/core/transports/source_rcon.py:280
+#: src/lanpilot/core/transports/source_rcon.py:297
+#: src/lanpilot/core/transports/source_rcon.py:317
+#: src/lanpilot/core/transports/source_rcon.py:325
 #: src/lanpilot/core/transports/ue3net.py:716
 msgid "The server's answer is too long."
 msgstr "Die Antwort des Servers ist zu lang."
@@ -746,6 +756,14 @@ msgstr "Die Liste ist zu lang für die Fernsteuerung dieses Spiels ({length} von
 msgid "The server keeps rejecting the RCON challenge."
 msgstr "Der Server weist die RCON-Challenge immer wieder zurück."
 
+#: src/lanpilot/core/transports/minecraft.py:106
+msgid "The server is still starting."
+msgstr "Der Server startet noch."
+
+#: src/lanpilot/core/transports/minecraft.py:183
+msgid "The server closed the connection without a status. It may be starting, or enable-status is off in its server.properties."
+msgstr "Der Server hat die Verbindung ohne Status geschlossen. Vielleicht startet er gerade, oder enable-status ist in seiner server.properties aus."
+
 #: src/lanpilot/core/transports/quake.py:118
 msgid "The server refused the RCON password. Check also that its clock is right: it only takes commands that are less than a minute old."
 msgstr "Der Server hat das RCON-Passwort abgelehnt. Bitte auch prüfen, ob seine Uhr richtig geht: Er nimmt nur Befehle an, die weniger als eine Minute alt sind."
@@ -762,11 +780,11 @@ msgstr "Das RCON-Passwort ist leer oder enthält ein Leerzeichen oder ein Anfüh
 msgid "The remote console takes the password, but does not answer. Restart the game server."
 msgstr "Die Fernsteuerung nimmt das Passwort an, antwortet aber nicht. Bitte den Spieleserver neu starten."
 
-#: src/lanpilot/core/transports/source_rcon.py:104
+#: src/lanpilot/core/transports/source_rcon.py:114
 msgid "The RCON password is empty or contains a null character, which the protocol cannot carry."
 msgstr "Das RCON-Passwort ist leer oder enthält ein Nullzeichen, was das Protokoll nicht übertragen kann."
 
-#: src/lanpilot/core/transports/source_rcon.py:143
+#: src/lanpilot/core/transports/source_rcon.py:154
 msgid "The server sent a malformed RCON packet."
 msgstr "Der Server hat ein fehlerhaftes RCON-Paket gesendet."
 
@@ -992,19 +1010,22 @@ msgstr "'slow' antwortet mit Verzögerung, 'offline' antwortet gar nicht."
 msgid "Simulated players"
 msgstr "Simulierte Spieler"
 
-#: src/lanpilot/games/demo.py:122 src/lanpilot/games/quake/warfork.py:144
+#: src/lanpilot/games/demo.py:122 src/lanpilot/games/minecraft/adapter.py:67
+#: src/lanpilot/games/quake/warfork.py:144
 #: src/lanpilot/games/valve/common.py:382
 msgid "Easy"
 msgstr "Leicht"
 
-#: src/lanpilot/games/demo.py:122 src/lanpilot/games/quake/warfork.py:144
+#: src/lanpilot/games/demo.py:122 src/lanpilot/games/minecraft/adapter.py:68
+#: src/lanpilot/games/valve/common.py:382
+msgid "Normal"
+msgstr "Normal"
+
+#: src/lanpilot/games/demo.py:122 src/lanpilot/games/minecraft/adapter.py:69
+#: src/lanpilot/games/quake/warfork.py:144
 #: src/lanpilot/games/valve/common.py:382
 msgid "Hard"
 msgstr "Schwer"
-
-#: src/lanpilot/games/demo.py:122 src/lanpilot/games/valve/common.py:382
-msgid "Normal"
-msgstr "Normal"
 
 #: src/lanpilot/games/demo.py:122 src/lanpilot/games/valve/common.py:382
 msgid "Expert"
@@ -1059,6 +1080,7 @@ msgstr "Die Map und die Zahl der Spieler anzeigen"
 
 #: src/lanpilot/games/eldewrito.py:121
 #: src/lanpilot/games/factorio/adapter.py:159
+#: src/lanpilot/games/minecraft/adapter.py:91
 #: src/lanpilot/games/quake/quakelive.py:152
 msgid "RCON port"
 msgstr "RCON-Port"
@@ -1077,6 +1099,7 @@ msgstr "Server.Port in der dewrito_prefs.cfg des Servers: sein HTTP-Status-Serve
 
 #: src/lanpilot/games/eldewrito.py:137
 #: src/lanpilot/games/factorio/adapter.py:161
+#: src/lanpilot/games/minecraft/adapter.py:97
 #: src/lanpilot/games/quake/quakelive.py:158
 #: src/lanpilot/games/quake3/common.py:109
 #: src/lanpilot/games/valve/goldsrc.py:124
@@ -1148,6 +1171,7 @@ msgid "The value of --rcon-password on the server's command line."
 msgstr "Der Wert von --rcon-password in der Befehlszeile des Servers."
 
 #: src/lanpilot/games/factorio/adapter.py:164
+#: src/lanpilot/games/minecraft/adapter.py:84
 #: src/lanpilot/games/toxikk/adapter.py:158
 msgid "Game port"
 msgstr "Spielport"
@@ -1187,6 +1211,7 @@ msgid "The server's answer has an unexpected format."
 msgstr "Die Antwort des Servers hat ein unerwartetes Format."
 
 #: src/lanpilot/games/factorio/adapter.py:328
+#: src/lanpilot/games/minecraft/adapter.py:206
 msgid "Version"
 msgstr "Version"
 
@@ -1221,10 +1246,12 @@ msgid "every {minutes} min"
 msgstr "alle {minutes} min"
 
 #: src/lanpilot/games/factorio/adapter.py:368
+#: src/lanpilot/games/minecraft/adapter.py:250
 msgid "This player name cannot be sent to the server."
 msgstr "Dieser Spielername kann nicht an den Server geschickt werden."
 
 #: src/lanpilot/games/factorio/adapter.py:371
+#: src/lanpilot/games/minecraft/adapter.py:253
 #, python-brace-format
 msgid "No player named {name} is online."
 msgstr "Es ist kein Spieler namens {name} online."
@@ -1246,6 +1273,375 @@ msgstr "Der Server konnte die Map nicht speichern, darum wurde er nicht gestoppt
 #: src/lanpilot/games/factorio/adapter.py:451
 msgid "A message must not start with /."
 msgstr "Eine Nachricht darf nicht mit / beginnen."
+
+#: src/lanpilot/games/minecraft/adapter.py:66
+msgid "Peaceful"
+msgstr "Friedlich"
+
+#: src/lanpilot/games/minecraft/adapter.py:85
+msgid "The value of server-port in the server's server.properties."
+msgstr "Der Wert von server-port in der server.properties des Servers."
+
+#: src/lanpilot/games/minecraft/adapter.py:92
+msgid "The value of rcon.port. RCON needs enable-rcon=true."
+msgstr "Der Wert von rcon.port. RCON braucht enable-rcon=true."
+
+#: src/lanpilot/games/minecraft/adapter.py:97
+msgid "The value of rcon.password."
+msgstr "Der Wert von rcon.password."
+
+#: src/lanpilot/games/minecraft/adapter.py:101
+msgid "The server is started again automatically after stop"
+msgstr "Der Server wird nach stop automatisch wieder gestartet"
+
+#: src/lanpilot/games/minecraft/adapter.py:103
+msgid "For example by systemd with Restart=always or by a start script with a loop. Only then may LANPilot restart it."
+msgstr "Zum Beispiel von systemd mit Restart=always oder von einem Startskript mit einer Schleife. Nur dann darf LANPilot ihn neu starten."
+
+#: src/lanpilot/games/minecraft/adapter.py:194
+#, python-brace-format
+msgid "The server does not know the command “{command}”."
+msgstr "Der Server kennt den Befehl „{command}“ nicht."
+
+#: src/lanpilot/games/minecraft/adapter.py:214
+#: src/lanpilot/web/templates/server.html:197
+msgid "Difficulty"
+msgstr "Schwierigkeit"
+
+#: src/lanpilot/games/minecraft/adapter.py:240
+msgid "The server's list of players could not be read."
+msgstr "Die Spielerliste des Servers konnte nicht gelesen werden."
+
+#: src/lanpilot/games/minecraft/adapter.py:265
+msgid "LANPilot does not stop Minecraft servers from the console. Use Restart, which is offered only for servers that are started again automatically."
+msgstr "LANPilot stoppt Minecraft-Server nicht über die Konsole. Nutze Neustarten; das gibt es nur für Server, die automatisch wieder gestartet werden."
+
+#: src/lanpilot/games/minecraft/adapter.py:283
+msgid "The server's list of commands could not be read."
+msgstr "Die Befehlsliste des Servers konnte nicht gelesen werden."
+
+#: src/lanpilot/games/minecraft/adapter.py:301
+msgid "Restarting is switched off for this server. Enable it in the server's settings if the server is started again automatically after stop."
+msgstr "Neustarten ist für diesen Server ausgeschaltet. Schalte es in den Einstellungen des Servers ein, wenn der Server nach stop automatisch wieder gestartet wird."
+
+#: src/lanpilot/games/minecraft/commands.py:24
+#: src/lanpilot/games/minecraft/commands.py:99
+#: src/lanpilot/games/minecraft/commands.py:100
+msgid "Show the server's version"
+msgstr "Die Version des Servers anzeigen"
+
+#: src/lanpilot/games/minecraft/commands.py:25
+msgid "Give advancements to players or take them away"
+msgstr "Spielern Fortschritte geben oder nehmen"
+
+#: src/lanpilot/games/minecraft/commands.py:26
+msgid "Show or change an attribute of a creature, such as its health"
+msgstr "Eine Eigenschaft eines Wesens anzeigen oder ändern, zum Beispiel seine Gesundheit"
+
+#: src/lanpilot/games/minecraft/commands.py:27
+#: src/lanpilot/games/quake3/commands.py:31
+msgid "Ban a player for good, by name"
+msgstr "Einen Spieler dauerhaft bannen, nach Name"
+
+#: src/lanpilot/games/minecraft/commands.py:28
+msgid "Ban an address for good"
+msgstr "Eine Adresse dauerhaft bannen"
+
+#: src/lanpilot/games/minecraft/commands.py:29
+msgid "Show who is banned"
+msgstr "Anzeigen, wer gebannt ist"
+
+#: src/lanpilot/games/minecraft/commands.py:30
+msgid "Show and change bars at the top of the screen"
+msgstr "Balken am oberen Bildschirmrand anzeigen und ändern"
+
+#: src/lanpilot/games/minecraft/commands.py:31
+msgid "Empty the inventory of players"
+msgstr "Das Inventar von Spielern leeren"
+
+#: src/lanpilot/games/minecraft/commands.py:32
+msgid "Copy blocks from one place to another"
+msgstr "Blöcke von einem Ort an einen anderen kopieren"
+
+#: src/lanpilot/games/minecraft/commands.py:33
+msgid "Hurt a creature or a player"
+msgstr "Einem Wesen oder Spieler Schaden zufügen"
+
+#: src/lanpilot/games/minecraft/commands.py:34
+msgid "Show or change the data of blocks and creatures"
+msgstr "Die Daten von Blöcken und Wesen anzeigen oder ändern"
+
+#: src/lanpilot/games/minecraft/commands.py:35
+msgid "List data packs, switch them on and off"
+msgstr "Datenpakete auflisten, ein- und ausschalten"
+
+#: src/lanpilot/games/minecraft/commands.py:36
+msgid "Record what the server spends its time on"
+msgstr "Aufzeichnen, womit der Server seine Zeit verbringt"
+
+#: src/lanpilot/games/minecraft/commands.py:37
+msgid "Game mode for players who are new"
+msgstr "Spielmodus für neue Spieler"
+
+#: src/lanpilot/games/minecraft/commands.py:38
+msgid "Take operator rights away from a player"
+msgstr "Einem Spieler die Operator-Rechte nehmen"
+
+#: src/lanpilot/games/minecraft/commands.py:39
+msgid "Show or set the difficulty"
+msgstr "Die Schwierigkeit anzeigen oder einstellen"
+
+#: src/lanpilot/games/minecraft/commands.py:40
+msgid "Give effects to creatures and players, or end them"
+msgstr "Wesen und Spielern Effekte geben oder sie beenden"
+
+#: src/lanpilot/games/minecraft/commands.py:41
+msgid "Enchant what a player holds"
+msgstr "Verzaubern, was ein Spieler in der Hand hält"
+
+#: src/lanpilot/games/minecraft/commands.py:42
+msgid "Run a command as somebody else, somewhere else or under a condition"
+msgstr "Einen Befehl als jemand anderes, an einem anderen Ort oder unter einer Bedingung ausführen"
+
+#: src/lanpilot/games/minecraft/commands.py:43
+msgid "Give experience to players or take it away"
+msgstr "Spielern Erfahrung geben oder nehmen"
+
+#: src/lanpilot/games/minecraft/commands.py:44
+msgid "Fill an area with a block"
+msgstr "Einen Bereich mit einem Block füllen"
+
+#: src/lanpilot/games/minecraft/commands.py:45
+msgid "Change the biome of an area"
+msgstr "Das Biom eines Bereichs ändern"
+
+#: src/lanpilot/games/minecraft/commands.py:46
+msgid "Keep parts of the world loaded without players"
+msgstr "Teile der Welt auch ohne Spieler geladen lassen"
+
+#: src/lanpilot/games/minecraft/commands.py:47
+msgid "Run a function from a data pack"
+msgstr "Eine Funktion aus einem Datenpaket ausführen"
+
+#: src/lanpilot/games/minecraft/commands.py:48
+msgid "Set a player's game mode"
+msgstr "Den Spielmodus eines Spielers einstellen"
+
+#: src/lanpilot/games/minecraft/commands.py:49
+msgid "Show or set a rule of the game, such as keep_inventory"
+msgstr "Eine Spielregel anzeigen oder einstellen, zum Beispiel keep_inventory"
+
+#: src/lanpilot/games/minecraft/commands.py:50
+msgid "Give items to players"
+msgstr "Spielern Gegenstände geben"
+
+#: src/lanpilot/games/minecraft/commands.py:51
+#: src/lanpilot/games/quake3/commands.py:36
+#: src/lanpilot/games/valve/commands.py:76
+msgid "List the commands"
+msgstr "Die Befehle auflisten"
+
+#: src/lanpilot/games/minecraft/commands.py:52
+msgid "Change items in inventories and chests"
+msgstr "Gegenstände in Inventaren und Truhen ändern"
+
+#: src/lanpilot/games/minecraft/commands.py:53
+#: src/lanpilot/games/quake3/commands.py:55
+#: src/lanpilot/games/quake3/commands.py:60
+#: src/lanpilot/games/valve/commands.py:84
+msgid "Remove a player from the server"
+msgstr "Einen Spieler vom Server entfernen"
+
+#: src/lanpilot/games/minecraft/commands.py:54
+msgid "Kill creatures or players"
+msgstr "Wesen oder Spieler töten"
+
+#: src/lanpilot/games/minecraft/commands.py:55
+msgid "Show the players"
+msgstr "Die Spieler anzeigen"
+
+#: src/lanpilot/games/minecraft/commands.py:56
+msgid "Find the nearest structure, biome or place of interest"
+msgstr "Das nächste Bauwerk, Biom oder den nächsten besonderen Ort finden"
+
+#: src/lanpilot/games/minecraft/commands.py:57
+msgid "Hand out what a chest or a creature would drop"
+msgstr "Ausgeben, was eine Truhe oder ein Wesen fallen lassen würde"
+
+#: src/lanpilot/games/minecraft/commands.py:58
+msgid "Tell everyone what you are doing"
+msgstr "Allen mitteilen, was du gerade tust"
+
+#: src/lanpilot/games/minecraft/commands.py:59
+#: src/lanpilot/games/minecraft/commands.py:92
+msgid "Send a message to one player"
+msgstr "Einem Spieler eine Nachricht schicken"
+
+#: src/lanpilot/games/minecraft/commands.py:60
+msgid "Show how long the server needs for a tick"
+msgstr "Anzeigen, wie lange der Server für einen Tick braucht"
+
+#: src/lanpilot/games/minecraft/commands.py:61
+msgid "Give a player operator rights"
+msgstr "Einem Spieler Operator-Rechte geben"
+
+#: src/lanpilot/games/minecraft/commands.py:62
+msgid "Lift a player's ban"
+msgstr "Den Bann eines Spielers aufheben"
+
+#: src/lanpilot/games/minecraft/commands.py:63
+msgid "Lift the ban of an address"
+msgstr "Den Bann einer Adresse aufheben"
+
+#: src/lanpilot/games/minecraft/commands.py:64
+msgid "Show particles"
+msgstr "Partikel anzeigen"
+
+#: src/lanpilot/games/minecraft/commands.py:65
+#: src/lanpilot/games/minecraft/commands.py:68
+msgid "List the plugins"
+msgstr "Die Plugins auflisten"
+
+#: src/lanpilot/games/minecraft/commands.py:66
+msgid "Place a structure or a feature of the landscape"
+msgstr "Ein Bauwerk oder ein Landschaftsmerkmal setzen"
+
+#: src/lanpilot/games/minecraft/commands.py:67
+msgid "Play a sound to players"
+msgstr "Spielern einen Ton vorspielen"
+
+#: src/lanpilot/games/minecraft/commands.py:69
+msgid "Roll a random number"
+msgstr "Eine Zufallszahl ziehen"
+
+#: src/lanpilot/games/minecraft/commands.py:70
+msgid "Unlock recipes for players or lock them"
+msgstr "Rezepte für Spieler freischalten oder sperren"
+
+#: src/lanpilot/games/minecraft/commands.py:71
+msgid "Load data packs again; on Paper and Spigot better restart the server"
+msgstr "Datenpakete neu laden; bei Paper und Spigot besser den Server neu starten"
+
+#: src/lanpilot/games/minecraft/commands.py:72
+msgid "Put a creature on another one, or take it off"
+msgstr "Ein Wesen auf ein anderes setzen oder absteigen lassen"
+
+#: src/lanpilot/games/minecraft/commands.py:73
+msgid "Save the world now"
+msgstr "Die Welt jetzt speichern"
+
+#: src/lanpilot/games/minecraft/commands.py:74
+msgid "Stop saving the world automatically"
+msgstr "Die Welt nicht mehr automatisch speichern"
+
+#: src/lanpilot/games/minecraft/commands.py:75
+msgid "Save the world automatically again"
+msgstr "Die Welt wieder automatisch speichern"
+
+#: src/lanpilot/games/minecraft/commands.py:76
+msgid "Write to everyone"
+msgstr "An alle schreiben"
+
+#: src/lanpilot/games/minecraft/commands.py:77
+msgid "Run a function later"
+msgstr "Eine Funktion später ausführen"
+
+#: src/lanpilot/games/minecraft/commands.py:78
+msgid "Points and teams' scores"
+msgstr "Punkte und Punktestände von Teams"
+
+#: src/lanpilot/games/minecraft/commands.py:79
+msgid "Show the seed of the world"
+msgstr "Den Startwert (Seed) der Welt anzeigen"
+
+#: src/lanpilot/games/minecraft/commands.py:80
+msgid "Change one block"
+msgstr "Einen Block ändern"
+
+#: src/lanpilot/games/minecraft/commands.py:81
+msgid "Remove players who do nothing for so many minutes; 0: never"
+msgstr "Spieler entfernen, die so viele Minuten nichts tun; 0: nie"
+
+#: src/lanpilot/games/minecraft/commands.py:82
+msgid "Where new players start"
+msgstr "Wo neue Spieler starten"
+
+#: src/lanpilot/games/minecraft/commands.py:83
+msgid "Where a player comes back after dying"
+msgstr "Wo ein Spieler nach dem Tod wieder erscheint"
+
+#: src/lanpilot/games/minecraft/commands.py:84
+msgid "Let a spectator look through somebody's eyes"
+msgstr "Einen Zuschauer durch die Augen von jemandem sehen lassen"
+
+#: src/lanpilot/games/minecraft/commands.py:85
+msgid "Spread players over an area"
+msgstr "Spieler über einen Bereich verteilen"
+
+#: src/lanpilot/games/minecraft/commands.py:86
+msgid "End a sound"
+msgstr "Einen Ton beenden"
+
+#: src/lanpilot/games/minecraft/commands.py:87
+msgid "Create a creature"
+msgstr "Ein Wesen erschaffen"
+
+#: src/lanpilot/games/minecraft/commands.py:88
+msgid "Mark creatures and players"
+msgstr "Wesen und Spieler markieren"
+
+#: src/lanpilot/games/minecraft/commands.py:89
+msgid "Create teams and put players into them"
+msgstr "Teams anlegen und Spieler hineinsetzen"
+
+#: src/lanpilot/games/minecraft/commands.py:90
+msgid "Send a message to the own team"
+msgstr "Dem eigenen Team eine Nachricht schicken"
+
+#: src/lanpilot/games/minecraft/commands.py:91
+msgid "Move players or creatures to another place"
+msgstr "Spieler oder Wesen an einen anderen Ort bringen"
+
+#: src/lanpilot/games/minecraft/commands.py:93
+msgid "Send a formatted message to players"
+msgstr "Spielern eine formatierte Nachricht schicken"
+
+#: src/lanpilot/games/minecraft/commands.py:94
+msgid "Show the load, or change the speed of the game"
+msgstr "Die Auslastung anzeigen oder das Spieltempo ändern"
+
+#: src/lanpilot/games/minecraft/commands.py:95
+msgid "Show or set the time of day"
+msgstr "Die Tageszeit anzeigen oder einstellen"
+
+#: src/lanpilot/games/minecraft/commands.py:96
+msgid "Show a large text on the screen"
+msgstr "Einen großen Text auf dem Bildschirm anzeigen"
+
+#: src/lanpilot/games/minecraft/commands.py:97
+msgid "Show how many ticks per second the server manages; 20 is normal"
+msgstr "Anzeigen, wie viele Ticks pro Sekunde der Server schafft; 20 ist normal"
+
+#: src/lanpilot/games/minecraft/commands.py:98
+msgid "Send players to another server"
+msgstr "Spieler auf einen anderen Server schicken"
+
+#: src/lanpilot/games/minecraft/commands.py:101
+msgid "Set the weather"
+msgstr "Das Wetter einstellen"
+
+#: src/lanpilot/games/minecraft/commands.py:102
+msgid "Who may join while the whitelist is on"
+msgstr "Wer mitspielen darf, solange die Whitelist an ist"
+
+#: src/lanpilot/games/minecraft/commands.py:103
+msgid "Show or move the border of the world"
+msgstr "Die Weltgrenze anzeigen oder verschieben"
+
+#: src/lanpilot/games/minecraft/commands.py:118
+#, python-brace-format
+msgid "Same as {name}"
+msgstr "Dasselbe wie {name}"
 
 #: src/lanpilot/games/quake/quake2.py:56
 #: src/lanpilot/games/quake/quakeworld.py:77
@@ -1587,10 +1983,6 @@ msgstr "Aus anderen Befehlen einen neuen machen"
 msgid "Ban a player for good, by the number in status"
 msgstr "Einen Spieler dauerhaft bannen, nach der Nummer in status"
 
-#: src/lanpilot/games/quake3/commands.py:31
-msgid "Ban a player for good, by name"
-msgstr "Einen Spieler dauerhaft bannen, nach Name"
-
 #: src/lanpilot/games/quake3/commands.py:32
 msgid "Whether bots can play"
 msgstr "Ob Bots mitspielen können"
@@ -1614,11 +2006,6 @@ msgstr "Einen Spieler entfernen, nach der Nummer in status"
 #: src/lanpilot/games/valve/commands.py:77
 msgid "[beginning]"
 msgstr "[Anfang]"
-
-#: src/lanpilot/games/quake3/commands.py:36
-#: src/lanpilot/games/valve/commands.py:76
-msgid "List the commands"
-msgstr "Die Befehle auflisten"
 
 #: src/lanpilot/games/quake3/commands.py:37
 #: src/lanpilot/games/quake3/commands.py:41
@@ -1704,12 +2091,6 @@ msgstr "Tempo der Spieler"
 #: src/lanpilot/games/valve/commands.py:82
 msgid "Report to the master server at once"
 msgstr "Sofort beim Master-Server melden"
-
-#: src/lanpilot/games/quake3/commands.py:55
-#: src/lanpilot/games/quake3/commands.py:60
-#: src/lanpilot/games/valve/commands.py:84
-msgid "Remove a player from the server"
-msgstr "Einen Spieler vom Server entfernen"
 
 #: src/lanpilot/games/quake3/commands.py:56
 #: src/lanpilot/games/valve/commands.py:120
@@ -4044,10 +4425,6 @@ msgstr "Beim Auffüllen zählen Bots als Spieler und machen Platz für Menschen,
 #: src/lanpilot/web/templates/server.html:195
 msgid "0 means no bots."
 msgstr "0 bedeutet keine Bots."
-
-#: src/lanpilot/web/templates/server.html:197
-msgid "Difficulty"
-msgstr "Schwierigkeit"
 
 #: src/lanpilot/web/templates/server.html:200
 msgid "Please choose"

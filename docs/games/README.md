@@ -18,6 +18,7 @@ unverified starting point.
 | [`valve.md`](valve.md) | Half-Life DM, TFC, Day of Defeat, Opposing Force, CS: Condition Zero, DoD: Source, HL2: Deathmatch, Team Fortress 2; Ricochet, Deathmatch Classic, Sven Co-op, Natural Selection, The Specialists, Action Half-Life, BrainBread, Base Defense, Vampire Slayer; Counter-Strike 1.5 and Half-Life DM without Steam; Garry's Mod, Left 4 Dead, Left 4 Dead 2, Insurgency, Day of Infamy, Black Mesa, Half-Life Deathmatch: Source, No More Room in Hell, Zombie Panic! Source, Fistful of Frags, Team Fortress 2 Classified, Codename CURE, Dystopia, Empires, IOSoccer, Jabroni Brawl: Episode 3, Pirates, Vikings and Knights II, SourceForts Classic, Zombie Master: Reborn, BrainBread 2, Military Conflict: Vietnam (verified, without human players) | 7.5 ✔, 7.12 |
 | [`eldewrito.md`](eldewrito.md) | ElDewrito 0.7.1 (verified, without players) | 7.2 (ElDewrito ✔) |
 | [`factorio.md`](factorio.md) | Factorio 2.1 (verified) | 7.6 ✔ |
+| [`minecraft.md`](minecraft.md) | Minecraft: Java Edition, original server and Paper (verified, with test clients) | 7.12 |
 | [`toxikk.md`](toxikk.md) | TOXIKK 1.2 (verified, without players on real clients) | 7.7 ✔ |
 
 Player lists, kick and ban (phase 5) could not be tried with real players on any of the test

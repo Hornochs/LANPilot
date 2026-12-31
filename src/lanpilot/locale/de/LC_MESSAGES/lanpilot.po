@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: LANPilot VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-31 03:59+0100\n"
+"POT-Creation-Date: 2026-12-31 04:48+0100\n"
 "PO-Revision-Date: 2026-10-20 17:12+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -245,7 +245,7 @@ msgstr "IP-Adresse oder Hostname des Gameservers."
 #: src/lanpilot/core/adapters/base.py:300 src/lanpilot/games/demo.py:78
 #: src/lanpilot/games/quake3/callofduty.py:137
 #: src/lanpilot/games/quake3/common.py:84
-#: src/lanpilot/games/valve/goldsrc.py:121
+#: src/lanpilot/games/valve/goldsrc.py:122
 #: src/lanpilot/games/valve/source.py:112
 msgid "Port"
 msgstr "Port"
@@ -557,14 +557,14 @@ msgstr "Fernsteuerung fehlgeschlagen: {reason}"
 msgid "Status query failed: {reason}"
 msgstr "Statusabfrage fehlgeschlagen: {reason}"
 
-#: src/lanpilot/core/transports/a2s.py:62
-#: src/lanpilot/core/transports/a2s.py:79
+#: src/lanpilot/core/transports/a2s.py:66
+#: src/lanpilot/core/transports/a2s.py:83
 msgid "The server's status answer is truncated."
 msgstr "Die Status-Antwort des Servers ist abgeschnitten."
 
-#: src/lanpilot/core/transports/a2s.py:92
-#: src/lanpilot/core/transports/a2s.py:98
-#: src/lanpilot/core/transports/a2s.py:201
+#: src/lanpilot/core/transports/a2s.py:96
+#: src/lanpilot/core/transports/a2s.py:102
+#: src/lanpilot/core/transports/a2s.py:205
 #: src/lanpilot/core/transports/dewrito.py:77
 #: src/lanpilot/core/transports/dewrito.py:81
 #: src/lanpilot/core/transports/dewrito.py:85
@@ -574,23 +574,23 @@ msgstr "Die Status-Antwort des Servers ist abgeschnitten."
 msgid "The server's status answer could not be read."
 msgstr "Die Status-Antwort des Servers konnte nicht gelesen werden."
 
-#: src/lanpilot/core/transports/a2s.py:179
+#: src/lanpilot/core/transports/a2s.py:183
 #: src/lanpilot/core/transports/goldsrc_rcon.py:157
 #: src/lanpilot/core/transports/quake3.py:135
 msgid "The server's address cannot be reached."
 msgstr "Die Adresse des Servers ist nicht erreichbar."
 
-#: src/lanpilot/core/transports/a2s.py:187
+#: src/lanpilot/core/transports/a2s.py:191
 #: src/lanpilot/core/transports/goldsrc_rcon.py:170
 #: src/lanpilot/core/transports/quake3.py:148
 msgid "Nothing answers on the server's port."
 msgstr "Auf dem Port des Servers antwortet nichts."
 
-#: src/lanpilot/core/transports/a2s.py:189
+#: src/lanpilot/core/transports/a2s.py:193
 msgid "The server sent a split status answer."
 msgstr "Der Server hat eine geteilte Status-Antwort gesendet."
 
-#: src/lanpilot/core/transports/a2s.py:198
+#: src/lanpilot/core/transports/a2s.py:202
 #: src/lanpilot/games/unreal/common.py:60
 msgid "The server did not answer the status query."
 msgstr "Der Server hat die Statusabfrage nicht beantwortet."
@@ -859,7 +859,7 @@ msgstr "Diese Datei auf dem Server in den Ordner csgo legen und ihn mit '+mapgro
 #: src/lanpilot/games/quake3/callofduty.py:51
 #: src/lanpilot/games/quake3/quake3.py:56
 #: src/lanpilot/games/unreal/limits.py:22
-#: src/lanpilot/games/valve/common.py:272
+#: src/lanpilot/games/valve/common.py:288
 #: src/lanpilot/games/valve/sourcemods.py:208
 msgid "minutes"
 msgstr "Minuten"
@@ -868,7 +868,7 @@ msgstr "Minuten"
 #: src/lanpilot/games/quake3/quake3.py:56
 #: src/lanpilot/games/trackmania/common.py:59
 #: src/lanpilot/games/unreal/limits.py:22
-#: src/lanpilot/games/valve/common.py:272
+#: src/lanpilot/games/valve/common.py:288
 #: src/lanpilot/games/valve/sourcegames.py:84
 #: src/lanpilot/games/valve/sourcemods.py:208
 msgid "Time limit"
@@ -877,7 +877,7 @@ msgstr "Zeitlimit"
 #: src/lanpilot/games/demo.py:62 src/lanpilot/games/demo.py:63
 #: src/lanpilot/games/quake3/quake3.py:57
 #: src/lanpilot/games/unreal/limits.py:24
-#: src/lanpilot/games/valve/common.py:273
+#: src/lanpilot/games/valve/common.py:289
 msgid "Frag limit"
 msgstr "Fraglimit"
 
@@ -911,19 +911,19 @@ msgstr "'slow' antwortet mit Verzögerung, 'offline' antwortet gar nicht."
 msgid "Simulated players"
 msgstr "Simulierte Spieler"
 
-#: src/lanpilot/games/demo.py:122 src/lanpilot/games/valve/common.py:366
+#: src/lanpilot/games/demo.py:122 src/lanpilot/games/valve/common.py:382
 msgid "Easy"
 msgstr "Leicht"
 
-#: src/lanpilot/games/demo.py:122 src/lanpilot/games/valve/common.py:366
+#: src/lanpilot/games/demo.py:122 src/lanpilot/games/valve/common.py:382
 msgid "Normal"
 msgstr "Normal"
 
-#: src/lanpilot/games/demo.py:122 src/lanpilot/games/valve/common.py:366
+#: src/lanpilot/games/demo.py:122 src/lanpilot/games/valve/common.py:382
 msgid "Hard"
 msgstr "Schwer"
 
-#: src/lanpilot/games/demo.py:122 src/lanpilot/games/valve/common.py:366
+#: src/lanpilot/games/demo.py:122 src/lanpilot/games/valve/common.py:382
 msgid "Expert"
 msgstr "Experte"
 
@@ -994,7 +994,7 @@ msgstr "Server.Port in der dewrito_prefs.cfg des Servers: sein HTTP-Status-Serve
 #: src/lanpilot/games/eldewrito.py:137
 #: src/lanpilot/games/factorio/adapter.py:161
 #: src/lanpilot/games/quake3/common.py:90
-#: src/lanpilot/games/valve/goldsrc.py:123
+#: src/lanpilot/games/valve/goldsrc.py:124
 #: src/lanpilot/games/valve/source.py:118
 msgid "RCON password"
 msgstr "RCON-Passwort"
@@ -1021,7 +1021,7 @@ msgstr "Der Server kann den Spielmodus {name} nicht laden."
 
 #: src/lanpilot/games/eldewrito.py:293 src/lanpilot/games/quake3/common.py:380
 #: src/lanpilot/games/unreal/webadmin.py:342
-#: src/lanpilot/games/valve/goldsrc.py:182
+#: src/lanpilot/games/valve/goldsrc.py:185
 #, python-brace-format
 msgid "The server does not have the map {key}."
 msgstr "Der Server hat die Map {key} nicht."
@@ -1035,7 +1035,7 @@ msgid "The server could not start the game."
 msgstr "Der Server konnte das Spiel nicht starten."
 
 #: src/lanpilot/games/eldewrito.py:388 src/lanpilot/games/quake3/common.py:415
-#: src/lanpilot/games/valve/common.py:458
+#: src/lanpilot/games/valve/common.py:474
 msgid "This player cannot be named in a command."
 msgstr "Dieser Spieler kann nicht in einem Befehl angegeben werden."
 
@@ -1051,7 +1051,7 @@ msgid "The server did not remove the player."
 msgstr "Der Server hat den Spieler nicht entfernt."
 
 #: src/lanpilot/games/eldewrito.py:405 src/lanpilot/games/quake3/common.py:558
-#: src/lanpilot/games/valve/common.py:264
+#: src/lanpilot/games/valve/common.py:280
 msgid "The server did not report this player's IP address, so it cannot ban it."
 msgstr "Der Server hat die IP-Adresse dieses Spielers nicht gemeldet, daher kann sie nicht gebannt werden."
 
@@ -1170,7 +1170,7 @@ msgid "Score limit"
 msgstr "Punktelimit"
 
 #: src/lanpilot/games/quake3/callofduty.py:53
-#: src/lanpilot/games/valve/common.py:275
+#: src/lanpilot/games/valve/common.py:291
 msgid "Rounds to win"
 msgstr "Gewonnene Runden zum Sieg"
 
@@ -1181,8 +1181,8 @@ msgstr "Die Reihenfolge ist zu lang für die Fernsteuerung dieses Spiels ({lengt
 
 #: src/lanpilot/games/quake3/callofduty.py:105
 #: src/lanpilot/games/quake3/quake3.py:106 src/lanpilot/games/unreal/ut3.py:361
-#: src/lanpilot/games/valve/common.py:299
-#: src/lanpilot/games/valve/common.py:418
+#: src/lanpilot/games/valve/common.py:315
+#: src/lanpilot/games/valve/common.py:434
 #: src/lanpilot/games/valve/sourcemods.py:188
 #, python-brace-format
 msgid "The server did not tell the value of {name}."
@@ -1623,10 +1623,10 @@ msgstr "Der Wert von rconpassword (bei CoD4 rcon_password) in der Konfiguration 
 
 #: src/lanpilot/games/quake3/common.py:343
 #: src/lanpilot/games/quake3/common.py:492
-#: src/lanpilot/games/valve/common.py:327
+#: src/lanpilot/games/valve/common.py:343
 #: src/lanpilot/games/valve/gametypes.py:62
 #: src/lanpilot/games/valve/garrysmod.py:123
-#: src/lanpilot/games/valve/goldsrc.py:179
+#: src/lanpilot/games/valve/goldsrc.py:182
 #: src/lanpilot/games/valve/source.py:204
 msgid "This map name cannot be sent to the server."
 msgstr "Dieser Map-Name kann nicht an den Server gesendet werden."
@@ -1647,7 +1647,7 @@ msgstr "Der Server hat diesen Spieler mehrfach gemeldet, daher unternimmt LANPil
 #: src/lanpilot/games/quake3/common.py:465
 #: src/lanpilot/games/trackmania/common.py:390
 #: src/lanpilot/games/unreal/limits.py:68
-#: src/lanpilot/games/valve/common.py:308
+#: src/lanpilot/games/valve/common.py:324
 msgid "These limits cannot be sent to the server."
 msgstr "Diese Limits können nicht an den Server gesendet werden."
 
@@ -1667,7 +1667,7 @@ msgstr "Der Server holt oder entfernt alle zehn Sekunden einen Bot. Auf einem le
 #: src/lanpilot/games/toxikk/adapter.py:473
 #: src/lanpilot/games/unreal/ut2004.py:217 src/lanpilot/games/unreal/ut3.py:382
 #: src/lanpilot/games/unreal/webadmin.py:387
-#: src/lanpilot/games/valve/common.py:444
+#: src/lanpilot/games/valve/common.py:460
 #: src/lanpilot/games/valve/sourcemods.py:194
 msgid "These bot settings cannot be sent to the server."
 msgstr "Diese Bot-Einstellungen können nicht an den Server gesendet werden."
@@ -1721,7 +1721,7 @@ msgstr "Die Map-Liste des Servers nennt eine Map, die er nicht hat. Ein TOXIKK-S
 #: src/lanpilot/games/toxikk/adapter.py:372
 #: src/lanpilot/games/unreal/ut3.py:294
 #: src/lanpilot/games/unreal/webadmin.py:196
-#: src/lanpilot/games/valve/goldsrc.py:188
+#: src/lanpilot/games/valve/goldsrc.py:191
 #: src/lanpilot/games/valve/source.py:223
 #, python-brace-format
 msgid "{game} cannot restart only the round"
@@ -2480,19 +2480,19 @@ msgstr "Die gebannten Spieler in einer Datei speichern"
 msgid "Save the banned IP addresses to a file"
 msgstr "Die gebannten IP-Adressen in einer Datei speichern"
 
-#: src/lanpilot/games/valve/common.py:259
+#: src/lanpilot/games/valve/common.py:275
 msgid "The server reported this player more than once, so it cannot ban it."
 msgstr "Der Server hat diesen Spieler mehrfach gemeldet, daher kann er nicht gebannt werden."
 
-#: src/lanpilot/games/valve/common.py:274
+#: src/lanpilot/games/valve/common.py:290
 msgid "Rounds per match"
 msgstr "Runden pro Match"
 
-#: src/lanpilot/games/valve/common.py:367
+#: src/lanpilot/games/valve/common.py:383
 msgid "The game's bots wait until a person joins (bot_join_after_player)."
 msgstr "Die Bots des Spiels warten, bis ein Mensch beitritt (bot_join_after_player)."
 
-#: src/lanpilot/games/valve/common.py:369
+#: src/lanpilot/games/valve/common.py:385
 msgid "The game's bots wait until a person joins (bot_join_after_player). With a difficulty set here, the game no longer adapts them to the players after every round (sv_auto_adjust_bot_difficulty)."
 msgstr "Die Bots des Spiels warten, bis ein Mensch beitritt (bot_join_after_player). Mit einer hier gesetzten Schwierigkeit passt das Spiel sie nicht mehr nach jeder Runde an die Spieler an (sv_auto_adjust_bot_difficulty)."
 
@@ -2500,28 +2500,28 @@ msgstr "Die Bots des Spiels warten, bis ein Mensch beitritt (bot_join_after_play
 msgid "Map that is played next"
 msgstr "Map, die als Nächstes gespielt wird"
 
-#: src/lanpilot/games/valve/goldsrc.py:124
+#: src/lanpilot/games/valve/goldsrc.py:125
 #: src/lanpilot/games/valve/source.py:119
 msgid "The value of rcon_password in the server's configuration (server.cfg)."
 msgstr "Der Wert von rcon_password in der Konfiguration des Servers (server.cfg)."
 
-#: src/lanpilot/games/valve/goldsrc.py:252
+#: src/lanpilot/games/valve/goldsrc.py:255
 msgid "The server's mapcyclefile is not a plain text file LANPilot can use."
 msgstr "Der mapcyclefile des Servers nennt keine einfache Textdatei, die LANPilot verwenden kann."
 
-#: src/lanpilot/games/valve/goldsrc.py:272
+#: src/lanpilot/games/valve/goldsrc.py:275
 msgid "Somebody else is using the server's console right now. Please try again."
 msgstr "Jemand anderes benutzt gerade die Konsole des Servers. Bitte erneut versuchen."
 
-#: src/lanpilot/games/valve/goldsrc.py:286
+#: src/lanpilot/games/valve/goldsrc.py:289
 msgid "The server did not show its map cycle file."
 msgstr "Der Server hat seine Mapcycle-Datei nicht gezeigt."
 
-#: src/lanpilot/games/valve/goldsrc.py:312
+#: src/lanpilot/games/valve/goldsrc.py:315
 msgid "The server needs at least one map."
 msgstr "Der Server braucht mindestens eine Map."
 
-#: src/lanpilot/games/valve/goldsrc.py:326
+#: src/lanpilot/games/valve/goldsrc.py:329
 msgid "Put this file into the game's folder on the server, next to server.cfg (e.g. cstrike/mapcycle.txt)."
 msgstr "Diese Datei auf dem Server in den Ordner des Spiels legen, neben die server.cfg (z. B. cstrike/mapcycle.txt)."
 

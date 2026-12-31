@@ -9,5 +9,5 @@ How LANPilot uses a protocol is described in [../games/](../games/README.md).
 
 | File | Protocol | Games |
 |---|---|---|
-| [`goldsrc.md`](goldsrc.md) | A2S_INFO and RCON on the GoldSrc engine: telling mods apart, two kinds of fragments, ReHLDS | Half-Life, its mods, Sven Co-op |
+| [`goldsrc.md`](goldsrc.md) | A2S_INFO and RCON on the GoldSrc engine: telling mods apart, two kinds of fragments, ReHLDS; the older queries (`details`) of servers from before Steam | Half-Life, its mods, Sven Co-op, Counter-Strike 1.5 |
 | [`source.md`](source.md) | A2S_INFO and RCON on the Source engine: telling games and game types apart, Garry's Mod and the byte 0x16 | Garry's Mod, Left 4 Dead 1 and 2, Insurgency, Day of Infamy, Black Mesa, Half-Life Deathmatch: Source; No More Room in Hell, Zombie Panic! Source, Fistful of Frags, Team Fortress 2 Classified, Codename CURE, Dystopia, Empires, IOSoccer, Jabroni Brawl: Episode 3, Pirates, Vikings and Knights II, SourceForts Classic, Zombie Master: Reborn, BrainBread 2, Military Conflict: Vietnam |

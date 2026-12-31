@@ -120,6 +120,21 @@ def test_old_goldsrc_layout() -> None:
     assert (info.players, info.max_players, info.bots, info.password) == (5, 20, 2, False)
 
 
+async def test_a_server_from_before_steam_is_asked_with_the_older_query() -> None:
+    # As a Counter-Strike 1.5 server sent it (name changed).
+    answer = bytes.fromhex("ffffffff6d") + (
+        b"0.0.0.0:27015\x00Old LAN\x00de_dust2\x00cstrike\x00CounterStrike\x00\x01\x10.dl\x00"
+        b"\x01www.counter-strike.net\x00\x00\x00\x01\x00\x00\x00\x00\x9e\xf7\x0a\x00\x01\x00\x00"
+    )
+    transport, _, port = await serve(lambda data: [answer] if data == HEADER + b"details\n" else [])
+    try:
+        info = await a2s.query_info("127.0.0.1", port, 1.0, a2s.DETAILS_QUERY)
+    finally:
+        transport.close()
+    assert (info.name, info.folder, info.app_id, info.protocol) == ("Old LAN", "cstrike", None, 46)
+    assert (info.players, info.max_players, info.bots, info.password) == (1, 16, 0, False)
+
+
 async def test_split_and_compressed_answers_are_refused_without_inflating() -> None:
     bomb = bz2.compress(b"\x00" * 50_000_000)  # a few kilobytes that inflate to 50 MB
     split = (

@@ -63,6 +63,7 @@ from lanpilot.games.valve.sourcemods import (
     ZombieMasterRebornAdapter,
     ZombiePanicAdapter,
 )
+from lanpilot.games.valve.won import CounterStrike15Adapter, HalfLifeWonAdapter
 from lanpilot.testing.contract import check_adapter
 from lanpilot.testing.goldsrc import GoldSrcSimulator
 from lanpilot.testing.source import DEFAULT_MAPS, SourceSimulator
@@ -205,6 +206,62 @@ async def test_a_new_order_on_brainbread_counts_one_map_later() -> None:
         assert server.current_map == picked
         server.end_match()
         assert server.current_map == "cs_italy"
+
+
+WON_GAMES = [
+    (CounterStrike15Adapter, "cstrike", "CounterStrike"),
+    (HalfLifeWonAdapter, "valve", "Half-Life"),
+]
+
+
+def won_simulator(folder: str, game: str) -> GoldSrcSimulator:
+    return GoldSrcSimulator(
+        password=PASSWORD, folder=folder, game=game, hostname=f"{game} server", engine="won"
+    )
+
+
+@pytest.mark.parametrize(("cls", "folder", "game"), WON_GAMES)
+async def test_game_without_steam_fulfils_the_contract(
+    cls: type[GoldSrcEngine], folder: str, game: str
+) -> None:
+    assert load_registry().get(cls.id) is cls
+    async with won_simulator(folder, game) as server:
+        adapter = goldsrc_adapter(cls, server)
+        await check_adapter(adapter)
+        status = await adapter.query()
+    assert (status.name, status.players, status.max_players) == (f"{game} server", 3, 16)
+    assert status.map is not None
+
+
+async def test_a_kick_without_steam_has_a_space_before_the_user_id() -> None:
+    async with won_simulator("cstrike", "CounterStrike") as server:
+        adapter = goldsrc_adapter(CounterStrike15Adapter, server)
+        player, *others = await adapter.list_players()
+
+        await adapter.kick(player, "too; loud")
+
+        assert server.commands[-1] == f"kick # {player.id} too loud"
+        assert [item.id for item in await adapter.list_players()] == [item.id for item in others]
+
+
+async def test_the_scan_tells_games_without_steam_from_the_later_ones(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async with (
+        won_simulator("cstrike", "CounterStrike") as cs15,
+        won_simulator("valve", "Half-Life") as hlwon,
+        won_simulator("some_mod", "Some mod") as mod,
+        goldsrc_simulator("cstrike", "Counter-Strike", 10) as cs16,
+        goldsrc_simulator("valve", "Half-Life", 70) as hldm,
+    ):
+        servers = {"cs15": cs15, "hlwon": hlwon, "cs16": cs16, "hldm": hldm}
+        ports = (*(server.port for server in servers.values()), mod.port)
+        monkeypatch.setattr(common, "QUERY_PORTS", ports)
+        found = await common.find_servers(LOCAL, 0.2)
+
+    assert {item.adapter_id: item.port for item in found} == {
+        adapter_id: server.port for adapter_id, server in servers.items()
+    }
 
 
 async def test_rehlds_shows_the_map_cycle_file() -> None:

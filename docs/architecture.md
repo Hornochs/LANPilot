@@ -387,12 +387,12 @@ operator lets the server decide.
 
 | Game | Limits | Take effect |
 |---|---|---|
-| CS 1.6, Condition Zero, CS:Source, TF2, TF2 Classified | `mp_timelimit`, `mp_maxrounds`, `mp_winlimit` | at once |
+| CS 1.5, CS 1.6, Condition Zero, CS:Source, TF2, TF2 Classified | `mp_timelimit`, `mp_maxrounds`, `mp_winlimit` | at once |
 | CS:GO, CS2 | `mp_timelimit`, `mp_maxrounds` (not in Arms Race and Deathmatch; none in Danger Zone) | at once |
 | Insurgency, Day of Infamy | `mp_timelimit`, `mp_maxrounds`, `mp_winlimit` (not when the people play together); the game type sets the rounds with every map | at once |
 | Dystopia | `mp_timelimit`, `mp_rounds` | at once |
 | Black Mesa | `mp_timelimit` in seconds, `mp_fraglimit` | with the next match |
-| Half-Life DM, HL DM: Source, Opposing Force, TFC, HL2:DM, Ricochet, Deathmatch Classic, The Specialists, Action Half-Life, BrainBread | `mp_timelimit`, `mp_fraglimit` | at once |
+| Half-Life DM (also WON), HL DM: Source, Opposing Force, TFC, HL2:DM, Ricochet, Deathmatch Classic, The Specialists, Action Half-Life, BrainBread | `mp_timelimit`, `mp_fraglimit` | at once |
 | Day of Defeat, DoD:S, Sven Co-op, Natural Selection, Vampire Slayer, No More Room in Hell, Zombie Panic!, Fistful of Frags, Codename CURE, Empires, Jabroni Brawl, Pirates, Vikings and Knights II, SourceForts Classic | `mp_timelimit` | at once |
 | IOSoccer | `mp_timelimit_match` | at once |
 | Zombie Master: Reborn | `mp_timelimit`, `zm_mp_roundlimit` | at once |
@@ -425,7 +425,7 @@ How the list gets to the server (`RotationStorage`):
 
 | Storage | Games | Way | Without LANPilot |
 |---|---|---|---|
-| `FILE` | CS 1.6, Condition Zero, Half-Life DM, TFC, Day of Defeat, Opposing Force, Ricochet, Deathmatch Classic, Sven Co-op, Natural Selection, The Specialists, Action Half-Life, BrainBread, Vampire Slayer | `motd_write` into `mapcycle.txt` | stays |
+| `FILE` | CS 1.5, CS 1.6, Condition Zero, Half-Life DM (also WON), TFC, Day of Defeat, Opposing Force, Ricochet, Deathmatch Classic, Sven Co-op, Natural Selection, The Specialists, Action Half-Life, BrainBread, Vampire Slayer | `motd_write` into `mapcycle.txt` | stays |
 | `FILE` | UT99, UT2004 | map lists of the WebAdmin, per game type; the game writes its ini file | stays |
 | `MEMORY` | Call of Duty (all) | `sv_mapRotation`, `sv_mapRotationCurrent` | until the server restarts |
 | `MEMORY` | TrackMania Forever and Sunrise | `RemoveChallengeList`, `AddChallengeList` | until the server restarts |
@@ -616,12 +616,14 @@ leaves out what needs an answer from the console); a game is a subclass that
 sets `id`, `name`, `family`, `image_lookup` and its round restart (`soft_restart_command`,
 with `Capability.RESTART_SOFT`; `None` and no capability for Half-Life, TFC and Opposing
 Force, which have none). `halflife.py` holds `hldm`, `tfc`, `dod`, `opfor` and `czero`, `goldsrcmods.py` `ricochet`, `dmc`,
-`svencoop`, `ns`, `ts`, `ahl`, `brainbread`, `bdef` and `vs`,
+`svencoop`, `ns`, `ts`, `ahl`, `brainbread`, `bdef` and `vs`, `won.py` `cs15` and `hlwon` (the server from before
+Steam, with another status query, `status_query`, and another form of `kick`),
 `sourcegames.py` `dods`, `hl2dm`, `tf2`, `hldms` and `blackmesa`, `sourcemods.py` `nmrih`, `zps`, `fof`, `tf2c`, `cure`,
 `dystopia`, `empires`, `iosoccer`, `pvkii`, `sfclassic`, `zmr` and `brainbread2`, `jabroni.py` `jbep3`,
 `conflictvietnam.py` `mcv`, `games/counterstrike/` the four Counter-Strike
-games. The LAN scan classifies A2S answers by app id (GoldSrc also by folder; free mods answer with Half-Life's app id) in
-`common.classify()`, one broadcast for all of them; see [games/valve.md](games/valve.md).
+games. The LAN scan classifies A2S answers by app id (GoldSrc also by folder; free mods answer with Half-Life's app id; an answer without app id and with network
+protocol 46 or less comes from before Steam) in `common.classify()`, one broadcast for all of them with two queries per
+port, A2S_INFO and the older `details`; see [games/valve.md](games/valve.md).
 
 Games that load a map *with* a game type (`insurgency`, `doi`, `l4d`, `l4d2`, `jbep3`, `mcv`) are `GameTypesInStatus`: a table of the
 game types and their maps, the running one read from the status answer, and per game the way to
@@ -760,7 +762,7 @@ server-supplied names to 64 printable characters. Packets and parsers come from 
 
 | Adapters | How they are found |
 |---|---|
-| `cs16`, `css`, `csgo`, `cs2` | A2S_INFO broadcast, then `Source.get_info()` per answering address; `classify()` picks the game; one shared broadcast per scan (`find_servers()` joins concurrent calls) |
+| `cs16`, `css`, `csgo`, `cs2` and the other Valve games; `cs15`, `hlwon` by `details`, whose answer already is the info | A2S_INFO broadcast, then `Source.get_info()` per answering address; `classify()` picks the game; one shared broadcast per scan (`find_servers()` joins concurrent calls) |
 | `tmforever` | UDP session query (`TmForever`, Forever's checksum key) to 2350–2353, then the TCP info on the announced port |
 | `tmsunrise` | the same per game id of Original, Sunrise and Nations ESWC, with Sunrise's key |
 | `ut99` | `REPORTQUERY` to 8777–8786, then GameSpy on the announced query port |

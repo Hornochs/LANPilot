@@ -4,6 +4,7 @@ Half-Life Deathmatch, Team Fortress Classic, Day of Defeat, Opposing Force and
 Counter-Strike: Condition Zero (GoldSrc), Day of Defeat: Source, Half-Life 2: Deathmatch
 and Team Fortress 2 (Source). Ricochet, Deathmatch Classic, Sven Co-op and six free mods have a
 section of their own: [Half-Life mods](#half-life-mods), and so have
+[Half-Life and Counter-Strike 1.5 on the server from before Steam](#half-life-and-counter-strike-without-steam),
 [Garry's Mod, Left 4 Dead, Insurgency, Black Mesa and more](#garrys-mod-left-4-dead-insurgency-black-mesa-and-more)
 and fourteen free games and mods on the Source engine: [Source mods](#source-mods).
 
@@ -155,6 +156,44 @@ Running the servers:
   `LD_PRELOAD` on the 32-bit `libstdc++.so.6` of the system.
 - Vampire Slayer crashed about once in twenty map changes ("Segmentation fault"), after `changelevel` as well
   as after `restart`. Let a service manager start it again.
+
+## Half-Life and Counter-Strike without Steam
+
+Before Steam, Half-Life used the service WON for its server list and its keys. LAN parties still run
+Counter-Strike 1.5 this way, today mostly through the community's replacement WON2. Measured on 2026-12-31 with the
+two servers LinuxGSM installs (`cswon`, `hlwon`): HLDS 3.1.1.1, build 2615 of 2003, network protocol 46, started with
+`-insecure -noipx` and `sv_lan 1`. The contract test of LANPilot passed on both.
+
+| Adapter id | Game | Folder | Soft restart | Limits | Map rotation | Images |
+|---|---|---|---|---|---|---|
+| `cs15` | Counter-Strike 1.5 | `cstrike` | `sv_restart 1` | time, rounds, wins | ✔ | those of CS 1.6 |
+| `hlwon` | Half-Life Deathmatch (WON) | `valve` | – | time, frags | ✔ | those of `hldm` |
+
+Code: `games/valve/won.py`. What is different from the Steam version:
+
+- **The status query is another one.** The server does not answer A2S_INFO, only the older `details`; the fifteen
+  current GoldSrc servers tried at the same time do not answer that one. The LAN scan therefore asks both. The answer is
+  in [../protocols/goldsrc.md](../protocols/goldsrc.md#servers-from-before-steam).
+- **`kick #5` does nothing, and the server does not say so.** It wants a space: `kick # 5`. Tried with an HLTV proxy:
+  the first form left it on the server, the second removed it. With a message the server's log shows the whole command
+  as the reason.
+- **`motd_write` without a text crashes the server** and empties the file `motdfile` names (three of three). LANPilot
+  always sends the maps with it, but nobody should type it into the console.
+
+The same as on the Steam version: `maps *`, `changelevel` (also the refusal of an unknown map), `restart`, `stats`, `say`,
+`addip`, `listip`, `writeip`, the map cycle over `motd_write`, the longest line (510 bytes were answered, 511 not),
+`cmdlist` and `cvarlist`, and a server that writes the password into its log with every command.
+
+- **Time limit:** on the empty servers the next map came late with `mp_timelimit 1`: after three minutes on Half-Life
+  and after five on Counter-Strike 1.5, once `mp_timeleft` had long been 0. Both games then went on with the maps LANPilot had
+  set, in that order. LinuxGSM's configuration sets `mp_timelimit` again with every map; LANPilot puts kept limits back.
+- **Round restart:** the log of the empty CS 1.5 server shows `Restart_Round_(1_second)` and `Round_Start`.
+- An HLTV proxy counts as a player in the status answer. The player list leaves it out, as on the Steam version.
+- No bots: neither game registers variables for them.
+- Not seen: a player in the list, a ban, and the teams of CS 1.5, which LANPilot reads from the player's model as on
+  CS 1.6 (`user <id>` prints the same lines).
+- Other games on this server (Team Fortress Classic, Ricochet and Deathmatch Classic come along) were not tried, and
+  the scan does not list them.
 
 ## Source games
 

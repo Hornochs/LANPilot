@@ -99,6 +99,7 @@ console.
 | Counter-Strike: Source, CS:GO, CS2 | Source RCON (TCP) | **supported** ([details](docs/games/counter-strike.md)) |
 | Half-Life Deathmatch, Team Fortress Classic, Day of Defeat, Opposing Force, CS: Condition Zero | GoldSrc RCON (UDP) | **supported** ([details](docs/games/valve.md)) |
 | Ricochet, Deathmatch Classic, Sven Co-op, Natural Selection, The Specialists, Action Half-Life, BrainBread, Base Defense, Vampire Slayer | GoldSrc RCON (UDP) | **supported** ([details](docs/games/valve.md#half-life-mods)) |
+| Counter-Strike 1.5, Half-Life Deathmatch (WON) on the server from before Steam | GoldSrc RCON (UDP) | **supported** ([details](docs/games/valve.md#half-life-and-counter-strike-without-steam)) |
 | Day of Defeat: Source, Half-Life 2: Deathmatch, Team Fortress 2 | Source RCON (TCP) | **supported** ([details](docs/games/valve.md)) |
 | Garry's Mod, Left 4 Dead, Left 4 Dead 2, Insurgency, Day of Infamy, Black Mesa, Half-Life Deathmatch: Source | Source RCON (TCP) | **supported** ([details](docs/games/valve.md#garrys-mod-left-4-dead-insurgency-black-mesa-and-more)) |
 | No More Room in Hell, Zombie Panic! Source, Fistful of Frags, Team Fortress 2 Classified, Codename CURE, Dystopia, Empires, IOSoccer, Jabroni Brawl: Episode 3, Pirates, Vikings and Knights II, SourceForts Classic, Zombie Master: Reborn, BrainBread 2 | Source RCON (TCP) | **supported** ([details](docs/games/valve.md#source-mods)) |
@@ -118,9 +119,9 @@ console.
 
 | Game | Game types | Bots | Limits | Map rotation | Message |
 |---|---|---|---|---|---|
-| Counter-Strike 1.6 (`cs16`) | – | – | ✔ | saved | ✔ |
+| Counter-Strike 1.5 (`cs15`), Counter-Strike 1.6 (`cs16`) | – | – | ✔ | saved | ✔ |
 | Counter-Strike: Condition Zero (`czero`) | – | ✔ | ✔ | saved | ✔ |
-| Half-Life Deathmatch (`hldm`), Opposing Force (`opfor`), Team Fortress Classic (`tfc`), Day of Defeat (`dod`) | – | – | ✔ | saved | ✔ |
+| Half-Life Deathmatch (`hldm`), Half-Life Deathmatch (WON) (`hlwon`), Opposing Force (`opfor`), Team Fortress Classic (`tfc`), Day of Defeat (`dod`) | – | – | ✔ | saved | ✔ |
 | Ricochet (`ricochet`), Deathmatch Classic (`dmc`), Sven Co-op (`svencoop`), Natural Selection (`ns`), The Specialists (`ts`), Action Half-Life (`ahl`), BrainBread (`brainbread`), Vampire Slayer (`vs`) | – | – | ✔ | saved | ✔ |
 | Base Defense (`bdef`) | – | – | – | – | ✔ |
 | Counter-Strike: Source (`css`), Team Fortress 2 (`tf2`), Team Fortress 2 Classified (`tf2c`) | – | ✔ | ✔ | steered | ✔ |

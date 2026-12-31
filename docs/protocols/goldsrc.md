@@ -10,7 +10,7 @@ what is not there.
 
 Status and RCON share the UDP game port, by default 27015. `FF FF FF FF` + `TSource Engine Query` + `00`
 also works as a broadcast. Servers answer with the info or first with a challenge (`FF FF FF FF 41` + 4
-bytes), which has to be appended to a second query.
+bytes), which has to be appended to a second query. Servers from before Steam need [another query](#servers-from-before-steam).
 
 ## Which game is it?
 
@@ -88,8 +88,62 @@ Pitfalls:
   round; `/motd.txt` works and means the same file. `motd_write` works with the plain name.
 - The server writes every RCON command into its console and log, **with the password**.
 
+## Servers from before Steam
+
+Measured on 2026-12-31 on Counter-Strike 1.5 and Half-Life with HLDS 3.1.1.1 (build 2615, network protocol 46), the
+version WON2 communities use. It does not answer `TSource Engine Query`, `U` or `V` (players and rules of A2S) at all, but
+older queries in plain text. They need no challenge and also work as a broadcast. A line feed, a zero byte or nothing may
+end them.
+
+| Query after `FF FF FF FF` | Answer after `FF FF FF FF` |
+|---|---|
+| `details` | `m`, see below |
+| `info` | `C`: address, name, map, folder, game (texts), players, most players, protocol |
+| `infostring` | `infostringresponse` `00` and `\key\value` pairs: `protocol`, `address`, `players`, `proxytarget`, `lan`, `max`, `bots`, `gamedir`, `description`, `hostname`, `map`, `type`, `password`, `os`, `secure`, on a mod also `mod`, `modversion`, `svonly`, `cldll` |
+| `players` | `D`: count, then per player a number, name, frags (4 bytes), seconds (float) |
+| `rules` | `E`: count (2 bytes), then name and value of every variable |
+| `ping` | `j` `00` |
+
+Current GoldSrc servers (HLDS 10211, 8684, 6153, ReHLDS, Sven Co-op; Condition Zero, Day of Defeat, Counter-Strike 1.6 and
+others) answered neither `details` nor `infostring`. An answer to `details` with a protocol of 46 or less is therefore a
+server from before Steam; Counter-Strike 1.6 on Steam is known to have begun with 47 (not measured), today it is 48.
+
+The answer of Counter-Strike 1.5 to `details` (name changed):
+
+```
+FF FF FF FF 6D                                       header, "m"
+30 2E 30 2E 30 2E 30 3A 32 37 30 31 35 00            address "0.0.0.0:27015": what the server is bound to, no use
+4F 6C 64 20 4C 41 4E 00                              name "Old LAN"
+64 65 5F 64 75 73 74 32 00                           map "de_dust2"
+63 73 74 72 69 6B 65 00                              folder "cstrike"
+43 6F 75 6E 74 65 72 53 74 72 69 6B 65 00            game "CounterStrike"
+00 10 2E                                             0 of 16 players, protocol 46
+64 6C                                                "d" dedicated, "l" Linux
+00                                                   no password
+01                                                   a mod: the seven fields that follow; 00 on Half-Life, without them
+77 77 77 2E 63 6F 75 6E 74 65 72 2D 73 74 72 69 6B 65 2E 6E 65 74 00
+                                                     web page "www.counter-strike.net"
+00                                                   download page ""
+00                                                   an empty text
+01 00 00 00                                          version of the mod, 1
+00 9E F7 0A                                          its size, 184000000 bytes
+00                                                   1: only the server needs the mod
+01                                                   1: the mod has a library of its own for players
+00                                                   1: secured by VAC
+00                                                   bots
+```
+
+An HLTV proxy counts as a player here, and `proxytarget` in `infostring` says how many there are. `status` over RCON shows
+it with `hltv:0/128 delay:30` where players have their frags.
+
+RCON is the one described above, with print packets of up to 1406 bytes. `kick #<user id>` is ignored without a word;
+this server needs `kick # <user id>`. `motd_write` without a text crashes it.
+
 ## opengsq
 
 opengsq-python reads A2S_INFO, so all nine games can be queried with its `Source` protocol. It returns the
 app id as the 16-bit field; for Sven Co-op and Base Defense use the game id from the extra data, for the
 mods the folder. GoldSrc RCON was not compared.
+
+Servers from before Steam do not answer `Source`. opengsq has the class `WON` for them (`details`, `players`, `rules`), which
+read both servers correctly. It is not made for finding out which of the two protocols a server speaks.

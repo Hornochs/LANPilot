@@ -12,6 +12,9 @@ accepts exactly that and nothing else:
   ``FF FF FF FF 6D`` (the old GoldSrc layout); split packets (``FE FF FF FF``) are refused;
 * the whole exchange has one deadline and reads at most a few datagrams.
 
+GoldSrc servers from before Steam know only the older query ``details`` (:data:`DETAILS_QUERY`).
+They answer it at once, without a challenge, in the old GoldSrc layout.
+
 Measured answers: docs/games/counter-strike.md.
 """
 
@@ -29,6 +32,7 @@ from lanpilot.i18n import M
 HEADER = b"\xff\xff\xff\xff"
 SPLIT = b"\xfe\xff\xff\xff"
 QUERY = HEADER + b"TSource Engine Query\x00"
+DETAILS_QUERY = HEADER + b"details\n"
 CHALLENGE, SOURCE_INFO, GOLDSRC_INFO = 0x41, 0x49, 0x6D
 MAX_DATAGRAMS = 4
 MAX_DATAGRAM_BYTES = 1400  # what servers put into one packet; larger means split
@@ -168,7 +172,7 @@ class _Datagrams(asyncio.DatagramProtocol):
         self.queue.put_nowait(exc if isinstance(exc, OSError) else OSError(str(exc)))
 
 
-async def query_info(host: str, port: int, seconds: float) -> ServerInfo:
+async def query_info(host: str, port: int, seconds: float, query: bytes = QUERY) -> ServerInfo:
     """Ask one server; ``seconds`` bounds the whole exchange."""
     loop = asyncio.get_running_loop()
     try:
@@ -179,7 +183,7 @@ async def query_info(host: str, port: int, seconds: float) -> ServerInfo:
         raise ServerUnreachableError(M("The server's address cannot be reached.")) from exc
     try:
         async with asyncio.timeout(seconds):
-            transport.sendto(QUERY)
+            transport.sendto(query)
             challenges = 0
             for _ in range(MAX_DATAGRAMS):
                 answer = await protocol.queue.get()
@@ -191,7 +195,7 @@ async def query_info(host: str, port: int, seconds: float) -> ServerInfo:
                     challenges += 1
                     if challenges > MAX_CHALLENGES:
                         break
-                    transport.sendto(QUERY + answer[5:9])
+                    transport.sendto(query + answer[5:9])
                     continue
                 return parse_info(answer)
     except TimeoutError as exc:

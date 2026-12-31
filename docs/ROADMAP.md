@@ -143,6 +143,9 @@ IOSoccer, Jabroni Brawl: Episode 3, Military Conflict: Vietnam, Pirates, Vikings
 Zombie Master: Reborn and BrainBread 2 (7.12) were run the same way (2026-12-31), every map and every game mode once.
 The server of Military Conflict: Vietnam for Linux answers no command, so LANPilot offers only what works without.
 
+Counter-Strike 1.5 and Half-Life Deathmatch on the server from before Steam (7.12) followed on the same day: also a
+kick, with an HLTV proxy as the one who was kicked, two map changes by the time limit in the order that was set, and every map once.
+
 **In progress:** 7.12, the games LinuxGSM can install. Release 1.0.1 (with 7.1, 7.4, 7.5 and ElDewrito of 7.2), prepared on its own branch; releases are
 published by the maintainer.
 
@@ -339,7 +342,7 @@ Player management should be checked with real players at the next LAN party (see
 - **7.12** The games [LinuxGSM](https://linuxgsm.com/servers/) can install, as far as their servers can be
   controlled remotely, family by family; notes for other projects in [protocols/](protocols/README.md).
   Done: the GoldSrc games Ricochet, Deathmatch Classic, Sven Co-op, Natural Selection, The Specialists, Action
-  Half-Life, BrainBread, Base Defense and Vampire Slayer; the Source games Garry's Mod, Left 4 Dead 1 and 2,
+  Half-Life, BrainBread, Base Defense and Vampire Slayer, Counter-Strike 1.5 and Half-Life Deathmatch without Steam; the Source games Garry's Mod, Left 4 Dead 1 and 2,
   Insurgency, Day of Infamy, Black Mesa, Half-Life Deathmatch: Source, No More Room in Hell, Zombie Panic! Source,
   Fistful of Frags, Team Fortress 2 Classified, Codename CURE, Dystopia, Empires, IOSoccer, Jabroni Brawl: Episode 3,
   Military Conflict: Vietnam, Pirates, Vikings and Knights II, SourceForts Classic, Zombie Master: Reborn and BrainBread 2.

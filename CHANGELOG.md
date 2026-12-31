@@ -25,6 +25,9 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   on Jabroni Brawl also game modes and bots. Military Conflict: Vietnam: status, map change with game modes, restart,
   message and LAN scan, because its server for Linux answers no command. Tried on real servers without players; see
   [docs/games/valve.md](docs/games/valve.md#source-mods).
+- Counter-Strike 1.5 and Half-Life Deathmatch on the dedicated server from before Steam (WON, WON2): status, map change,
+  restart, limits, map rotation, players, kick, ban, message, console and LAN scan. Tried on real servers without
+  players; see [docs/games/valve.md](docs/games/valve.md#half-life-and-counter-strike-without-steam).
 - [docs/protocols/](docs/protocols/README.md): what the servers send, for other projects.
 
 ### Changed

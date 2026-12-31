@@ -5,7 +5,8 @@ including the way long output is cut into packets, follow what a real Counter-St
 server sent when it was measured (docs/games/counter-strike.md). ``folder``, ``game`` and
 ``app_id`` make it answer the status query as another GoldSrc game (docs/games/valve.md), and
 ``engine`` as another version of the engine: ``rehlds`` shows a text file only under a name with a
-slash, ``svencoop`` numbers fragments with two bytes and does not shorten the names of commands.
+slash, ``svencoop`` numbers fragments with two bytes and does not shorten the names of commands,
+``won`` is the server from before Steam with its older status query and kick.
 
     async with GoldSrcSimulator(password="secret") as server:
         adapter = CounterStrike16Adapter(
@@ -47,7 +48,7 @@ class GoldSrcSimulator(asyncio.DatagramProtocol):
         folder: str = "cstrike",
         game: str = "Counter-Strike",
         app_id: int = 10,
-        engine: Literal["hlds", "rehlds", "svencoop"] = "hlds",
+        engine: Literal["hlds", "rehlds", "svencoop", "won"] = "hlds",
     ) -> None:
         self.engine = engine
         self.password = password
@@ -137,7 +138,9 @@ class GoldSrcSimulator(asyncio.DatagramProtocol):
         if self.silent or not data.startswith(HEADER) or self._transport is None:
             return
         body = data[4:]
-        if body.startswith(b"TSource Engine Query"):
+        if self.engine == "won" and body.startswith(b"details"):
+            self._transport.sendto(self._details(), addr)
+        elif self.engine != "won" and body.startswith(b"TSource Engine Query"):
             self._transport.sendto(self._info(), addr)
         elif body.startswith(b"challenge rcon"):
             self.new_challenges += 1
@@ -165,6 +168,21 @@ class GoldSrcSimulator(asyncio.DatagramProtocol):
             + bytes([0, 1])
             + text("1.1.2.7/Stdio")
             + bytes([0])
+        )
+
+    def _details(self) -> bytes:
+        """The answer to the query from before Steam; a mod adds seven fields to it."""
+        mod = b"\x01www.example.org\x00\x00\x00" + struct.pack("<IIBB", 1, 184000000, 0, 1)
+        texts = ("0.0.0.0:27015", self.hostname, self.current_map, self.folder, self.game)
+        return (
+            HEADER
+            + b"m"
+            + b"".join(text.encode() + b"\x00" for text in texts)
+            + bytes([self.players, self.max_players, 46])
+            + b"dl"
+            + b"\x00"  # no password
+            + (b"\x00" if self.folder == "valve" else mod)
+            + bytes([0, 0])  # not secure, no bots
         )
 
     def _rcon(self, body: bytes, addr: tuple[str, int]) -> None:
@@ -200,6 +218,7 @@ class GoldSrcSimulator(asyncio.DatagramProtocol):
                 return f"Unable to open {file} (contains illegal characters)\n"
             return f"motd:{self.files.get(file.lstrip('/'), '')}\n"
         if name == "motd_write":
+            assert argument, "a server without Steam crashes at motd_write without a text"
             self.files[self.match.values["motdfile"]] = argument
             return "Done.\n"
         if name == "status":
@@ -236,7 +255,8 @@ class GoldSrcSimulator(asyncio.DatagramProtocol):
         if answer is not None:
             return answer
         if name == "kick":
-            if argument.startswith("#"):
+            # The old server ignores "#5" and does not say so.
+            if argument.startswith("# " if self.engine == "won" else "#"):
                 self.player_commands.kick(argument[1:].strip())
             return ""  # also for an unknown user id (measured)
         if name == "addip":

@@ -24,7 +24,8 @@ from lanpilot.core.adapters import (
     ProtocolError,
     ServerStatus,
 )
-from lanpilot.core.transports.a2s import ServerInfo, query_info
+from lanpilot.core.transports import a2s
+from lanpilot.core.transports.a2s import ServerInfo, parse_info, query_info
 from lanpilot.i18n import M
 
 # Map names as they occur in practice. Everything that goes into a console command is
@@ -40,12 +41,12 @@ MAX_MESSAGE_LENGTH = 64
 USER_ID = re.compile(r"[0-9]{1,9}")
 
 
-async def query_status(host: str, port: int) -> ServerStatus:
+async def query_status(host: str, port: int, query: bytes = a2s.QUERY) -> ServerStatus:
     """Status from the server query (A2S_INFO), which needs no password.
 
     A wrong remote-control password therefore never makes a server look offline.
     """
-    return status_of(await query_info(host, port, QUERY_TIMEOUT_SECONDS))
+    return status_of(await query_info(host, port, QUERY_TIMEOUT_SECONDS, query))
 
 
 def status_of(info: ServerInfo) -> ServerStatus:
@@ -59,10 +60,15 @@ def status_of(info: ServerInfo) -> ServerStatus:
 
 
 # Discovery: A2S_INFO broadcast to the usual query ports. Servers answer with a challenge
-# (or, over loopback, the info right away); the info is then asked from each of them.
+# (or, over loopback, the info right away); the info is then asked from each of them. Servers from
+# before Steam know only "details" and answer it with the info; nothing newer that was tried does.
 QUERY_PORTS = (*range(27015, 27021), *range(26900, 26906))
 A2S_INFO = b"\xff\xff\xff\xffTSource Engine Query\x00"
-A2S_ANSWERS = (b"\xff\xff\xff\xffA", b"\xff\xff\xff\xffI", b"\xff\xff\xff\xffm")
+OLD_ANSWER = b"\xff\xff\xff\xffm"
+A2S_ANSWERS = (b"\xff\xff\xff\xffA", b"\xff\xff\xff\xffI", OLD_ANSWER)
+# The last network protocol before Steam; Counter-Strike 1.6 began with 47.
+WON_PROTOCOL = 46
+WON_GAMES = {"cstrike": "cs15", "valve": "hlwon"}
 # GoldSrc games by app id and by game folder (the old GoldSrc answer names no app id).
 GOLDSRC_GAMES = {
     10: ("cstrike", "cs16"),
@@ -129,6 +135,8 @@ def classify(info: ServerInfo) -> str | None:
     """The adapter id for a server's A2S_INFO answer, ``None`` for other games."""
     folder = info.folder.lower()
     if info.app_id is None:
+        if info.protocol is not None and info.protocol <= WON_PROTOCOL:
+            return WON_GAMES.get(folder)
         return GOLDSRC_FOLDERS.get(folder)
     if info.app_id in APPS_OF_MODS and folder in GOLDSRC_MODS:
         return GOLDSRC_MODS[folder]
@@ -162,17 +170,25 @@ async def find_servers(networks: Sequence[IPv4Network], wait: float) -> list[Dis
 
 
 async def _find_servers(networks: Sequence[IPv4Network], wait: float) -> list[DiscoveredServer]:
-    replies = await discovery.broadcast(networks, [(A2S_INFO, port) for port in QUERY_PORTS], wait)
-    senders = {(r.host, r.port): None for r in replies if r.data.startswith(A2S_ANSWERS)}
+    queries = [(query, port) for port in QUERY_PORTS for query in (A2S_INFO, a2s.DETAILS_QUERY)]
+    replies = await discovery.broadcast(networks, queries, wait)
+    senders: dict[tuple[str, int], bytes] = {}
+    for reply in replies:
+        if reply.data.startswith(A2S_ANSWERS):
+            senders[reply.host, reply.port] = reply.data
 
-    async def detail(host: str, port: int) -> DiscoveredServer | None:
-        info = await query_info(host, port, QUERY_TIMEOUT_SECONDS)
+    async def detail(host: str, port: int, answer: bytes) -> DiscoveredServer | None:
+        info = parse_info(answer) if answer.startswith(OLD_ANSWER) else None
+        if info is None or info.protocol is None or info.protocol > WON_PROTOCOL:
+            info = await query_info(host, port, QUERY_TIMEOUT_SECONDS)
         adapter_id = classify(info)
         if adapter_id is None:
             return None
         return DiscoveredServer(adapter_id, host, port, name=discovery.clean_text(info.name))
 
-    return await discovery.gather_found(detail(host, port) for host, port in senders)
+    return await discovery.gather_found(
+        detail(*sender, answer) for sender, answer in senders.items()
+    )
 
 
 class DiscoverValve:

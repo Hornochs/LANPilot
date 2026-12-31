@@ -36,6 +36,7 @@ from lanpilot.core.adapters import (
     UnsupportedError,
     answer_lines,
 )
+from lanpilot.core.transports import a2s
 from lanpilot.core.transports.goldsrc_rcon import GoldSrcRcon
 from lanpilot.games.valve.commands import parse_goldsrc_lists
 from lanpilot.games.valve.common import (
@@ -135,6 +136,8 @@ class GoldSrcEngine(DiscoverValve, RconPlayerControl, RconChat, RconCommands, Ga
     connection_schema = GoldSrcConnection
     #: The command that restarts the round or match; ``None`` when the game has none.
     soft_restart_command: ClassVar[str | None] = None
+    #: What the server answers with its status.
+    status_query: ClassVar[bytes] = a2s.QUERY
     #: Player model -> name of the team, where the game's models tell it.
     team_models: ClassVar[Mapping[str, str]] = {}
 
@@ -155,7 +158,7 @@ class GoldSrcEngine(DiscoverValve, RconPlayerControl, RconChat, RconCommands, Ga
         return self._rcon_client
 
     async def query(self) -> ServerStatus:
-        status = await query_status(self._host, self._port)
+        status = await query_status(self._host, self._port, self.status_query)
         return dataclasses.replace(status, load=await self._current_load())
 
     async def _current_load(self) -> dict[str, float]:

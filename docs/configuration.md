@@ -112,8 +112,8 @@ is stored. An image an administrator removes is not fetched again automatically.
 
 Administrators start a scan under "Server setup" → "Scan the network" (or with
 `lanpilot scan`); it runs once, never in the background, and takes a few seconds. It
-finds Counter-Strike 1.6, CS:Source, CS:GO, CS2, the other GoldSrc and Source games
-(Half-Life DM, TFC, Day of Defeat, Opposing Force, Condition Zero, DoD: Source, HL2:
+finds Counter-Strike 1.5 and 1.6, CS:Source, CS:GO, CS2, the other GoldSrc and Source games
+(Half-Life DM, also the version without Steam, TFC, Day of Defeat, Opposing Force, Condition Zero, DoD: Source, HL2:
 Deathmatch, TF2; Ricochet, Deathmatch Classic, Sven Co-op, Natural Selection, The Specialists, Action
 Half-Life, BrainBread, Base Defense, Vampire Slayer; Garry's Mod, Left 4 Dead 1 and 2, Insurgency, Day
 of Infamy, Black Mesa, Half-Life Deathmatch: Source, No More Room in Hell, Zombie Panic! Source, Fistful of

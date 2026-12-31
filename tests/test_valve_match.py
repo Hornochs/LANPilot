@@ -45,6 +45,8 @@ async def modern(request: pytest.FixtureRequest) -> AsyncIterator[tuple[GameAdap
         ("css", [TIME, ROUNDS, WINS]),
         ("tf2", [TIME, ROUNDS, WINS]),
         ("hldm", [TIME, FRAGS]),
+        ("cs15", [TIME, ROUNDS, WINS]),
+        ("hlwon", [TIME, FRAGS]),
         ("opfor", [TIME, FRAGS]),
         ("tfc", [TIME, FRAGS]),
         ("hl2dm", [TIME, FRAGS]),

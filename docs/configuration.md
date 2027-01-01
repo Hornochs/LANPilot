@@ -122,7 +122,7 @@ Brawl: Episode 3, Military Conflict: Vietnam, Pirates, Vikings and Knights II, S
 Master: Reborn, BrainBread 2, Action: Source), TrackMania Forever, TrackMania
 Original/Sunrise/Nations ESWC, UT99, UT2004, UT3, Killing Floor 2, Chivalry: Medieval Warfare, Natural Selection 2, NS2: Combat, Battlefield 1942, Battlefield Vietnam, San Andreas Multiplayer, open.mp, Multi Theft Auto, Teeworlds, Project CARS, Quake III Arena, Call of Duty (1, United
 Offensive, 2, 4, World at War), Return to Castle Wolfenstein, Enemy Territory, ET: Legacy, Soldier of Fortune II,
-Medal of Honor: Allied Assault, Quake II, QuakeWorld, Quake Live, Warfork, Xonotic, Minecraft (with `enable-query=true`), ARK, Avorion, Colony Survival, Conan Exiles, Project Zomboid, Rust, Insurgency: Sandstorm, Operation: Harsh Doorstop, MORDHAU, Soulmask, Squad 44, The Front, Arma Reforger, 7 Days to Die, Satisfactory, Wurm Unlimited, ElDewrito and TOXIKK servers without a password and lists
+Medal of Honor: Allied Assault, Quake II, QuakeWorld, Quake Live, Warfork, Xonotic, Minecraft (with `enable-query=true`), ARK, Avorion, Colony Survival, Conan Exiles, Necesse, Project Zomboid, Rust, Insurgency: Sandstorm, Operation: Harsh Doorstop, MORDHAU, Soulmask, Squad 44, The Front, Arma Reforger, 7 Days to Die, Satisfactory, Wurm Unlimited, ElDewrito and TOXIKK servers without a password and lists
 name, game, game type and address; "Add" opens the server form with these values, and the
 passwords are entered there.
 

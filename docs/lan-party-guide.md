@@ -71,6 +71,7 @@ text):
 | Rust | `+rcon.web 1 +rcon.port 28016 +rcon.password …` | TCP RCON port (28016) and UDP query port (28017) |
 | Satisfactory | claim the server in the game and choose an admin password | TCP and UDP game port (7777) |
 | Colony Survival | `RCONPassword` in the server's JSON settings | TCP game port (27005); LANPilot hears the status on UDP 27101 |
+| Necesse | `-owner <random number>` in the start line, and one place more than you have players ([how](games/survival.md#necesse)) | UDP game port (14159) |
 | Wurm Unlimited | `USE_INCOMING_RMI=true` in `wurm.ini` and a password in the database ([how](games/survival.md#wurm-unlimited)) | TCP RMI ports (7221 and 7220) and UDP query port (27016) |
 | Soulmask | `-rconpsw=… -rconport=19000 -rconaddr=0.0.0.0`, and LANPilot's address as `IP=…` under `[Server.SafeIP]` in `Engine.ini` | TCP RCON port (19000) and UDP query port (27015) |
 | Squad, Squad 44 | `Port` and `Password` in `ServerConfig/Rcon.cfg` | TCP RCON port (21114); Squad 44 also UDP query port (10037) |
@@ -101,6 +102,7 @@ the scan sends:
 | Multi Theft Auto | UDP broadcast to 34219 and 22126 |
 | Teeworlds | UDP broadcast to 8303 to 8310 |
 | Project CARS, Wurm Unlimited | UDP broadcast to 27016 |
+| Necesse | UDP broadcast to 14159, 55169, 51868, 49745, 54198, 60631, 58737 and 61410 |
 | Colony Survival | nothing; listens on UDP 27101 |
 | Quake III Arena, Call of Duty (1, UO, 2, 4, WaW) | UDP broadcast to 27960–27963 and 28960–28963 |
 | Return to Castle Wolfenstein, Enemy Territory, ET: Legacy, Soldier of Fortune II, Medal of Honor: Allied Assault | UDP broadcast to 27960–27963, 20100–20103 and 12203–12206 |

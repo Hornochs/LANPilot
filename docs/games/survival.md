@@ -1,4 +1,4 @@
-# Survival and building games: 7 Days to Die, ARK, Avorion, Colony Survival, Conan Exiles, Eco, HumanitZ, Palworld, Project Zomboid, Rust, Satisfactory, Soulmask, The Front, The Isle, Wurm Unlimited
+# Survival and building games: 7 Days to Die, ARK, Avorion, Colony Survival, Conan Exiles, Eco, HumanitZ, Necesse, Palworld, Project Zomboid, Rust, Satisfactory, Soulmask, The Front, The Isle, Wurm Unlimited
 
 | Game | Adapter | State |
 |---|---|---|
@@ -9,6 +9,7 @@
 | Conan Exiles | `conan` | implemented, verified against a real server without players |
 | Eco | `eco` | implemented, verified against a real server without players |
 | HumanitZ | `humanitz` | implemented, verified against a real server without players |
+| Necesse | `necesse` | implemented, verified against a real server with test clients |
 | Palworld | `palworld` | implemented, verified against a real server without players |
 | Project Zomboid | `zomboid` | implemented, verified against a real server without players |
 | Rust | `rust` | implemented, verified against a real server without players |
@@ -38,7 +39,7 @@ people who were not there.
   ```
 
   Measured with such a loop on a slow machine: Avorion was back after 14 seconds, Palworld after 38, Project Zomboid after three
-  minutes, Rust after 36 seconds, ARK after four minutes, Conan Exiles after six, HumanitZ after 48 seconds, Soulmask after five minutes, Satisfactory after 72 seconds, 7 Days to Die after two and a half minutes, Eco after four minutes. LANPilot does not end the server from the console.
+  minutes, Rust after 36 seconds, ARK after four minutes, Conan Exiles after six, HumanitZ after 48 seconds, Soulmask after five minutes, Satisfactory after 72 seconds, 7 Days to Die after two and a half minutes, Eco after four minutes, Necesse after 33 seconds. LANPilot does not end the server from the console.
 - **Status without a password** on all but Palworld, HumanitZ and Satisfactory. If the query does not answer, LANPilot asks the remote console instead,
   and tries the query again after a minute.
 - The passwords travel in clear text, and the remote control has full power over the server: keep its port away from the players' network
@@ -373,9 +374,40 @@ With `"NetworkType": "SteamOnline"` and without `ServerListPublicly` the server 
 
 Tried with two test clients on LANPilot's own test server: list, message, ban by name and the refusal when the banned client came back. **Not tried:** the real game.
 
+## Necesse
+
+Server 1.4.1, measured on 2027-01-01. Bytes and examples: [../protocols/necesse.md](../protocols/necesse.md).
+
+Necesse has no remote console. Administrators join the game and type commands into the chat, and LANPilot does the same, without the game and without Steam. Start the server with a number of your choice:
+
+```
+StartServer-nogui.sh -world <name> -owner <random number with 12 to 18 digits>
+```
+
+and enter the same number in LANPilot, and the password for players if `cfg/server.cfg` has one.
+
+- **The number works like a password.** Whoever joins with it owns the server, and the server asks for nothing else. So do not use your Steam ID, which is public (LANPilot refuses it), and not a name: everybody can choose a name. The number crosses the
+  network in clear text, the server writes it into its log, moderators can see it with `/playernames`, and **a player with a manipulated game can read it while LANPilot is connected**. That is how the game works; LANPilot keeps its visits below a
+  second and hides the number in everything it shows. Choose another one when you no longer trust it.
+- **LANPilot needs a free player's place** for a moment whenever it lists players or sends something. On a full server it can only show the status. Set `slots` one higher than the number of people you expect. Players do not see LANPilot: it has no character.
+- **Status:** players, places, version, difficulty, without joining. The servers have no name.
+- **Players** with their ping. Somebody who is still choosing a character is called `player` and their number.
+- **Kick** goes by name. If two people have the same name, only the first can be kicked.
+- **A ban** holds for the player's number, which is the Steam ID, and is lifted with `unban <number>`; `bans` shows them. The server believes the number a client sends, so somebody with a manipulated game can come back with another one.
+- **Message to everyone:** appears as `Server: …`. `"` becomes `'`.
+- **Console:** with or without `/`. Cheats have to be sent twice; the server explains why: they switch off achievements in this world. The list of commands comes from the server.
+- **Restart** (if the server is started again automatically): the server saves and ends.
+- **LAN scan:** a question to the game port and to the ports the game itself searches.
+- **After an update of the game** LANPilot tries whether chat still works as it knows it, before it sends a command. If not, only the status is left until LANPilot learns the new version.
+- **Mods** change the connection; LANPilot repeats the sum the server tells. Not tried.
+- **Memory:** 0.7 to 0.8 GB without players.
+
+Tried with up to six test clients on LANPilot's own test server: list, kick, ban, the refusal when the banned client came back, message, a full server, two players of the same name. **Not tried:** the real game.
+
 ## Simulators
 
 `lanpilot.testing.survival` has `ArkSimulator`, `AvorionSimulator`, `ConanSimulator`, `HumanitzSimulator`, `PalworldSimulator`, `RustSimulator`,
 `SoulmaskSimulator` and `ZomboidSimulator`; `lanpilot.testing.own_rcon` has `FrontSimulator` and `IsleSimulator`;
 `lanpilot.testing.survival_own` has `EcoSimulator`, `SatisfactorySimulator` and `SevenDaysSimulator`.
-`lanpilot.testing.wurm` has `WurmSimulator`, `lanpilot.testing.colonysurvival` has `ColonySurvivalSimulator`.
+`lanpilot.testing.wurm` has `WurmSimulator`, `lanpilot.testing.colonysurvival` has `ColonySurvivalSimulator`,
+`lanpilot.testing.necesse` has `NecesseSimulator`.

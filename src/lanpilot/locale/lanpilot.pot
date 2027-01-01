@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: LANPilot VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2027-01-01 13:11+0100\n"
+"POT-Creation-Date: 2027-01-01 13:48+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -220,7 +220,7 @@ msgstr ""
 msgid "{name} cannot be banned on this server."
 msgstr ""
 
-#: src/lanpilot/core/actions.py:863
+#: src/lanpilot/core/actions.py:863 src/lanpilot/games/survival/necesse.py:193
 #, python-brace-format
 msgid "{name} cannot be kicked on this server."
 msgstr ""
@@ -587,6 +587,7 @@ msgstr ""
 #: src/lanpilot/core/transports/minecraft.py:151
 #: src/lanpilot/core/transports/minecraft.py:164
 #: src/lanpilot/core/transports/minecraft.py:176
+#: src/lanpilot/core/transports/necesse.py:263
 #: src/lanpilot/core/transports/quake.py:80
 #: src/lanpilot/core/transports/quake.py:91
 #: src/lanpilot/core/transports/quake3.py:103
@@ -611,6 +612,7 @@ msgstr ""
 #: src/lanpilot/core/transports/a2s.py:204
 #: src/lanpilot/core/transports/avorion.py:97
 #: src/lanpilot/core/transports/goldsrc_rcon.py:157
+#: src/lanpilot/core/transports/necesse.py:415
 #: src/lanpilot/core/transports/quake3.py:174
 #: src/lanpilot/core/transports/samp.py:234
 msgid "The server's address cannot be reached."
@@ -622,6 +624,7 @@ msgstr ""
 #: src/lanpilot/core/transports/consolesocket.py:83
 #: src/lanpilot/core/transports/goldsrc_rcon.py:170
 #: src/lanpilot/core/transports/minecraft.py:188
+#: src/lanpilot/core/transports/necesse.py:321
 #: src/lanpilot/core/transports/quake3.py:197
 #: src/lanpilot/core/transports/samp.py:201
 #: src/lanpilot/core/transports/samp.py:222
@@ -750,6 +753,7 @@ msgid "The server sent a malformed RCON answer."
 msgstr ""
 
 #: src/lanpilot/core/transports/chivalry.py:122
+#: src/lanpilot/core/transports/necesse.py:368
 #: src/lanpilot/core/transports/refractor.py:101
 #: src/lanpilot/core/transports/samp.py:243
 #: src/lanpilot/core/transports/ue3net.py:507
@@ -813,6 +817,7 @@ msgstr ""
 #: src/lanpilot/core/transports/mta.py:107
 #: src/lanpilot/core/transports/mta.py:109
 #: src/lanpilot/core/transports/mta.py:137
+#: src/lanpilot/core/transports/necesse.py:453
 #: src/lanpilot/core/transports/palworld.py:48
 #: src/lanpilot/core/transports/palworld.py:50
 #: src/lanpilot/core/transports/palworld.py:81
@@ -1005,6 +1010,66 @@ msgstr ""
 msgid "Nothing answers on the HTTP port of the server."
 msgstr ""
 
+#: src/lanpilot/core/transports/necesse.py:332
+#: src/lanpilot/core/transports/necesse.py:381
+#: src/lanpilot/core/transports/necesse.py:403
+msgid "The server does not answer."
+msgstr ""
+
+#: src/lanpilot/core/transports/necesse.py:366
+#: src/lanpilot/core/transports/refractor.py:99
+#: src/lanpilot/core/transports/samp.py:240
+#: src/lanpilot/games/sanandreas/mta.py:401
+msgid "This cannot be sent to the server as one command."
+msgstr ""
+
+#: src/lanpilot/core/transports/necesse.py:374
+#: src/lanpilot/core/transports/necesse.py:394
+msgid "The server does not react to chat. LANPilot may not know this version."
+msgstr ""
+
+#: src/lanpilot/core/transports/necesse.py:438
+msgid "The server has a password for players. LANPilot needs it as well."
+msgstr ""
+
+#: src/lanpilot/core/transports/necesse.py:440
+msgid "The server refused LANPilot because of its mods."
+msgstr ""
+
+#: src/lanpilot/core/transports/necesse.py:458
+msgid "The owner number belongs to somebody who plays on this server. LANPilot needs a number of its own."
+msgstr ""
+
+#: src/lanpilot/core/transports/necesse.py:466
+msgid "The server does not know this number as its owner. It has to be the one behind -owner on the server's command line."
+msgstr ""
+
+#: src/lanpilot/core/transports/necesse.py:477
+msgid "The server refused the password for players."
+msgstr ""
+
+#: src/lanpilot/core/transports/necesse.py:479
+msgid "The owner number is banned on this server."
+msgstr ""
+
+#: src/lanpilot/core/transports/necesse.py:483
+msgid "Somebody is on the server with the owner number. If it was LANPilot, the server lets go of it after about half a minute."
+msgstr ""
+
+#: src/lanpilot/core/transports/necesse.py:490
+msgid "The server is full. LANPilot needs a free place for a moment; give the server one more than you have players."
+msgstr ""
+
+#: src/lanpilot/core/transports/necesse.py:495
+#, python-brace-format
+msgid "The server refused the connection (reason {code})."
+msgstr ""
+
+#: src/lanpilot/core/transports/necesse.py:517
+#: src/lanpilot/core/transports/ue3net.py:649
+msgid "The server ended the connection."
+msgstr ""
+
 #: src/lanpilot/core/transports/palworld.py:79
 msgid "Nothing answers on the REST API's port."
 msgstr ""
@@ -1012,6 +1077,7 @@ msgstr ""
 #: src/lanpilot/core/transports/palworld.py:86
 #: src/lanpilot/core/transports/projectcars.py:62
 #: src/lanpilot/games/survival/avorion.py:149
+#: src/lanpilot/games/survival/necesse.py:219
 #: src/lanpilot/games/survival/wurm.py:172
 msgid "The server refused the request."
 msgstr ""
@@ -1052,12 +1118,6 @@ msgstr ""
 
 #: src/lanpilot/core/transports/refractor.py:96
 msgid "This server only understands Western European letters."
-msgstr ""
-
-#: src/lanpilot/core/transports/refractor.py:99
-#: src/lanpilot/core/transports/samp.py:240
-#: src/lanpilot/games/sanandreas/mta.py:401
-msgid "This cannot be sent to the server as one command."
 msgstr ""
 
 #: src/lanpilot/core/transports/refractor.py:112
@@ -1271,10 +1331,6 @@ msgstr ""
 msgid "The server sent a malformed packet."
 msgstr ""
 
-#: src/lanpilot/core/transports/ue3net.py:649
-msgid "The server ended the connection."
-msgstr ""
-
 #: src/lanpilot/core/transports/ue3net.py:675
 msgid "The server runs another version of the game."
 msgstr ""
@@ -1370,6 +1426,7 @@ msgstr ""
 #: src/lanpilot/games/survival/eco.py:151
 #: src/lanpilot/games/survival/eco.py:157
 #: src/lanpilot/games/survival/humanitz.py:96
+#: src/lanpilot/games/survival/necesse.py:98
 #: src/lanpilot/games/survival/palworld.py:95
 #: src/lanpilot/games/survival/sevendays.py:93
 #: src/lanpilot/games/survival/sevendays.py:98
@@ -1914,6 +1971,7 @@ msgstr ""
 
 #: src/lanpilot/games/eldewrito.py:399 src/lanpilot/games/eldewrito.py:410
 #: src/lanpilot/games/spark/common.py:323
+#: src/lanpilot/games/survival/necesse.py:203
 #: src/lanpilot/games/toxikk/adapter.py:444
 #: src/lanpilot/games/unreal/ue3admin.py:73
 #: src/lanpilot/games/unreal/webadmin.py:219
@@ -2055,6 +2113,7 @@ msgid "The server does not know the command “{command}”."
 msgstr ""
 
 #: src/lanpilot/games/minecraft/adapter.py:214
+#: src/lanpilot/games/survival/necesse.py:158
 #: src/lanpilot/games/unreal/killingfloor2.py:174
 #: src/lanpilot/games/unreal4/hypercharge.py:175
 #: src/lanpilot/web/templates/server.html:197
@@ -2068,6 +2127,7 @@ msgstr ""
 #: src/lanpilot/games/minecraft/adapter.py:283
 #: src/lanpilot/games/survival/avorion.py:164
 #: src/lanpilot/games/survival/conan.py:184
+#: src/lanpilot/games/survival/necesse.py:244
 #: src/lanpilot/games/survival/rust.py:218
 #: src/lanpilot/games/survival/soulmask.py:192
 #: src/lanpilot/games/survival/zomboid.py:186
@@ -2496,6 +2556,7 @@ msgstr ""
 #: src/lanpilot/games/survival/ark.py:132
 #: src/lanpilot/games/survival/colonysurvival.py:132
 #: src/lanpilot/games/survival/eco.py:134
+#: src/lanpilot/games/survival/necesse.py:156
 #: src/lanpilot/games/survival/palworld.py:77
 #: src/lanpilot/games/survival/rust.py:166
 #: src/lanpilot/games/survival/satisfactory.py:152
@@ -2537,6 +2598,7 @@ msgstr ""
 #: src/lanpilot/games/survival/conan.py:168
 #: src/lanpilot/games/survival/eco.py:179
 #: src/lanpilot/games/survival/humanitz.py:184
+#: src/lanpilot/games/survival/necesse.py:188
 #: src/lanpilot/games/survival/palworld.py:130
 #: src/lanpilot/games/survival/rust.py:206
 #: src/lanpilot/games/survival/sevendays.py:190
@@ -4195,6 +4257,7 @@ msgstr ""
 
 #: src/lanpilot/games/survival/common.py:141
 #: src/lanpilot/games/survival/eco.py:206
+#: src/lanpilot/games/survival/necesse.py:232
 #: src/lanpilot/games/survival/satisfactory.py:209
 #: src/lanpilot/games/survival/thefront.py:157
 #: src/lanpilot/games/survival/theisle.py:235
@@ -4357,6 +4420,38 @@ msgstr ""
 
 #: src/lanpilot/games/survival/humanitz.py:242
 msgid "Stop zombies and animals"
+msgstr ""
+
+#: src/lanpilot/games/survival/necesse.py:59
+msgid "The value of port in server.cfg (UDP)."
+msgstr ""
+
+#: src/lanpilot/games/survival/necesse.py:64
+msgid "Owner number"
+msgstr ""
+
+#: src/lanpilot/games/survival/necesse.py:66
+msgid "The number behind -owner on the server's command line. Choose a random one with 12 to 18 digits. It works like a password: whoever knows it owns the server."
+msgstr ""
+
+#: src/lanpilot/games/survival/necesse.py:72
+msgid "Password for players"
+msgstr ""
+
+#: src/lanpilot/games/survival/necesse.py:73
+msgid "The value of password in server.cfg, if the server has one."
+msgstr ""
+
+#: src/lanpilot/games/survival/necesse.py:81
+msgid "must be a number"
+msgstr ""
+
+#: src/lanpilot/games/survival/necesse.py:83
+msgid "must have 12 to 18 digits"
+msgstr ""
+
+#: src/lanpilot/games/survival/necesse.py:85
+msgid "must not be a Steam ID, which is public"
 msgstr ""
 
 #: src/lanpilot/games/survival/palworld.py:38
@@ -4692,6 +4787,7 @@ msgstr ""
 #: src/lanpilot/games/factorio/adapter.py:164
 #: src/lanpilot/games/minecraft/adapter.py:84
 #: src/lanpilot/games/survival/colonysurvival.py:47
+#: src/lanpilot/games/survival/necesse.py:58
 #: src/lanpilot/games/survival/zomboid.py:52 src/lanpilot/games/teeworlds.py:98
 #: src/lanpilot/games/toxikk/adapter.py:158
 #: src/lanpilot/games/unreal/chivalry.py:99

@@ -153,6 +153,7 @@ Trackmania, Chivalry, Project CARS and Wurm Unlimited have no console.
 | Squad 44 (Post Scriptum) | Source RCON (TCP) + A2S (UDP) | **supported**, tried without players, so the map change is untested: status, restart, next map, players, kick/ban, message, console, LAN scan ([details](docs/games/unreal4.md#squad-44)) |
 | The Front | its service port (TCP) + A2S (UDP) | **supported**, tried without players: status, console, opt-in restart, LAN scan; no list of players ([details](docs/games/survival.md#the-front)) |
 | The Isle (Evrima) | its own RCON (TCP) | **supported**, tried without players: status, players, kick/ban, chat message, console, opt-in restart ([details](docs/games/survival.md#the-isle)) |
+| Unreal Tournament 4 (`-Lan`) | the game's own connection, its beacon and LAN search (UDP) | **supported**, tried with bots and test clients, not with the real game: status, map and game type change, restart, bots, limits, chat message, players, kick, console without output, LAN scan ([details](docs/games/unreal-tournament-4.md)) |
 | TOXIKK (LAN mode) | the game's own connection (UDP) + LAN beacon | **supported**: status, map and game type change, restart, bots, limits, chat message, players, kick, console without output, LAN scan, bundled map pictures ([details](docs/games/toxikk.md)) |
 | Battlefield 2, Halo 1, Serious Sam | game-specific | planned |
 | Renegade X, and games without any remote control | none usable ([why](docs/research/remote-control-protocols.md#other-games)) | not supported |
@@ -199,6 +200,7 @@ Trackmania, Chivalry, Project CARS and Wurm Unlimited have no console.
 | OpenRA: Red Alert (`openra_ra`), Tiberian Dawn (`openra_cnc`), Dune 2000 (`openra_d2k`) | – | ✔ | – | steered | ✔ |
 | Call of Duty (`cod`), United Offensive (`coduo`), 2 (`cod2`), 4 (`cod4`), World at War (`codwaw`) | ✔ | – | ✔ | set again | ✔ |
 | TrackMania Forever (`tmforever`), Original/Sunrise/Nations ESWC (`tmsunrise`) | ✔ | – | ✔ | set again | ✔ |
+| Unreal Tournament 4 (`ut4`) | ✔ | ✔ | ✔ | – | ✔ |
 | TOXIKK (`toxikk`) | ✔ | ✔ | ✔ | – | ✔ |
 | ElDewrito (`eldewrito`) | ✔ | – | – | – | ✔ |
 | MORDHAU (`mordhau`) | ✔ | ✔ | – | saved | ✔ |
@@ -220,7 +222,7 @@ Map rotation:
 - **steered**: LANPilot names the next map after every map change. Without LANPilot the server
   follows its own list, and LANPilot does not notice when somebody changes that one.
 - **file only**: LANPilot shows the list and provides the file; you put it on the server.
-- **–**: the players choose the next map (TOXIKK, ElDewrito, Quake Live, QuakeWorld), a win or a defeat ends the map (Base Defense), the server only follows its own file (Dystopia, Soldier of Fortune II, Insurgency: Sandstorm, Operation: Harsh Doorstop, HYPERCHARGE: Unboxed), a scenario goes on until somebody loads another one (Arma Reforger), an add-on of the server has the list (Project CARS), the game builds its level anew (SCP: Secret Laboratory), or there are no matches (7 Days to Die, ARK, Avorion, Colony Survival, Conan Exiles, Eco, Factorio, HumanitZ, Luanti, Minecraft, Necesse, Palworld, Project Zomboid, Rust, Satisfactory, Soulmask, The Front, The Isle, Vintage Story, Wurm Unlimited).
+- **–**: the players choose the next map (TOXIKK, Unreal Tournament 4, ElDewrito, Quake Live, QuakeWorld), a win or a defeat ends the map (Base Defense), the server only follows its own file (Dystopia, Soldier of Fortune II, Insurgency: Sandstorm, Operation: Harsh Doorstop, HYPERCHARGE: Unboxed), a scenario goes on until somebody loads another one (Arma Reforger), an add-on of the server has the list (Project CARS), the game builds its level anew (SCP: Secret Laboratory), or there are no matches (7 Days to Die, ARK, Avorion, Colony Survival, Conan Exiles, Eco, Factorio, HumanitZ, Luanti, Minecraft, Necesse, Palworld, Project Zomboid, Rust, Satisfactory, Soulmask, The Front, The Isle, Vintage Story, Wurm Unlimited).
 
 Every game except Project CARS and OpenRA can restart the match, the level or the server, and has a player list with kick (Colony Survival, Soulmask, Wurm Unlimited: ban only; The Front:
 no list, kick in the console; HYPERCHARGE: Unboxed: a list, but no kick; Satisfactory: neither); all but these nineteen and SCP: Secret Laboratory change maps, or saved games on Satisfactory.

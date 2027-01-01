@@ -13,6 +13,7 @@ unverified starting point.
 | [`counter-strike.md`](counter-strike.md) | Counter-Strike 1.6, Source, CS:GO, CS2 (all verified) | 2.2 ✔, 2.3 ✔ |
 | [`trackmania.md`](trackmania.md) | TrackMania Forever, Sunrise, Nations ESWC (verified), Original; TM2, Trackmania (2020) (planned) | 3.2 ✔, 3.5 ✔ |
 | [`unreal-tournament.md`](unreal-tournament.md) | UT99, UT2004, UT3 (verified); UT2003 dropped | 4.1 ✔ |
+| [`unreal-tournament-4.md`](unreal-tournament-4.md) | Unreal Tournament 4 (verified with bots and test clients, not with the real game) | 7.12 |
 | [`killing-floor-2.md`](killing-floor-2.md) | Killing Floor 2 (verified, with a simulated player) | 7.12 |
 | [`chivalry.md`](chivalry.md) | Chivalry: Medieval Warfare (verified, with bots and a simulated player) | 7.12 |
 | [`natural-selection-2.md`](natural-selection-2.md) | Natural Selection 2, NS2: Combat (verified, without people) | 7.12 |

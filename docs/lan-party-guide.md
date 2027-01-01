@@ -82,6 +82,7 @@ text):
 | The Isle | `bRconEnabled=true`, `RconPassword` and `RconPort` in `Game.ini` | TCP RCON port (8888) |
 | ElDewrito | `Server.RconPassword` in `dewrito_prefs.cfg` (not in `server.json`) | TCP RCON port (11776) and status port (11775) |
 | TOXIKK | LAN mode (`?bIsLanMatch=true` in the start line), `AdminPassword` in `UDKGame.ini`; custom maps in the map vote (`UDKMapList.ini`) | UDP game port (7777) and UDP 14001, from the same network segment |
+| Unreal Tournament 4 | `-Lan` in the start line, `RconPassword` in `Engine.ini`, `bSkipReportingMatchResults=True` in `Game.ini` ([why](games/unreal-tournament-4.md)) | UDP game port (7777), UDP 7787 and UDP 14808, from the same network segment |
 
 Details per game, as measured: [games/](games/).
 
@@ -97,6 +98,7 @@ the scan sends:
 | UT99 | UDP broadcast to 8777–8786, then the GameSpy query |
 | UT2004 | UDP broadcast to 10777; the answer and a follow-up query use the query port (game port + 1) |
 | UT3, TOXIKK | UDP broadcast from and to 14001 |
+| Unreal Tournament 4 | UDP broadcast to and from 14808 |
 | Killing Floor 2 | UDP broadcast to 27015 and 27016; not in LAN mode |
 | Chivalry: Medieval Warfare | UDP broadcast to 27015, 27016 and 7779, and from and to 14001 |
 | Natural Selection 2, NS2: Combat | UDP broadcast to 27016 to 27021; not with `-hidden` |
@@ -127,7 +129,7 @@ the scan sends:
 
 A firewall on the game servers has to let these in; on the LANPilot host the answers are
 replies and pass a stateful firewall. TOXIKK and Chivalry in LAN mode are the exception: they answer scan and status
-queries with a broadcast to UDP 14001, which a firewall on the LANPilot host has to let in.
+queries with a broadcast to UDP 14001, which a firewall on the LANPilot host has to let in, and Unreal Tournament 4 with one to UDP 14808.
 
 **Map images** come from the internet. If the event has no internet access, load them
 beforehand: add the servers at home or the day before, let LANPilot read their map lists,

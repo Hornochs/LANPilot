@@ -112,6 +112,7 @@ src/lanpilot/
     transports/uweb.py ✔          WebAdmin of Unreal servers: HTTP Basic auth, form parsing
     transports/chivalry.py ✔      Chivalry: Medieval Warfare: its own RCon (TCP), one connection per call
     transports/spark.py ✔         Natural Selection 2, NS2: Combat: web interface (HTTP Digest, JSON), one connection per request
+    transports/refractor.py ✔     Battlefield 1942 and Vietnam: their remote console (TCP), open until a map is loaded
     transports/quake3.py ✔        getstatus and RCON of id Tech 3 servers (UDP)
     transports/quake.py ✔         its relatives: QuakeWorld and DarkPlaces RCON, status of Quake II and QuakeWorld
     transports/zmtp.py ✔          a ZeroMQ DEALER socket with name and password (ZMTP 3.0, TCP)
@@ -138,6 +139,7 @@ src/lanpilot/
   testing/uweb.py ✔         simulators of the UT99/UT2004 WebAdmin + GameSpy query, and UT3
   testing/killingfloor2.py ✔  simulator of Killing Floor 2's WebAdmin, on top of the one of UT3
   testing/chivalry.py ✔     simulator of a Chivalry server (RCon, Steam query and LAN beacon)
+  testing/battlefield.py ✔  simulator of both Battlefield servers (remote console and GameSpy query)
   testing/spark.py ✔        simulator of a Spark server (web interface and Steam query)
   testing/lan.py ✔          simulators of the LAN discovery answers of Trackmania and Unreal
   testing/rcon_players.py ✔ players, kicks and bans for the RCON simulators
@@ -205,6 +207,8 @@ src/lanpilot/
   games/unreal/killingfloor2.py ✔   Killing Floor 2 (the same, with the map cycle in the server's file)
   games/unreal/chivalry.py ✔        Chivalry: Medieval Warfare (Steam query or LAN beacon, its own RCon)
   games/unreal/discovery.py ✔       LAN beacons of UT99, UT2004 and UT3 (and TOXIKK, Chivalry: find_beacons())
+  games/battlefield/common.py ✔     BattlefieldAdapter: what both Battlefield games share
+  games/battlefield/bf1942.py ✔, vietnam.py ✔, maps.py ✔, commands.py ✔   the two games, their stock maps and console commands
   games/spark/common.py ✔           SparkAdapter: what Natural Selection 2 and NS2: Combat share
   games/spark/adapter.py ✔          the two games: bots, which map comes next, known console commands
   games/quake3/common.py ✔          Quake3FamilyAdapter, IpBanAdapter, NextMapRotation, status parsing, LAN scan
@@ -454,6 +458,7 @@ operator lets the server decide.
 | Xonotic | `timelimit`, `fraglimit`, and both with `_override` for the next maps | at once |
 | Quake Live | `timelimit` and `fraglimit`, `capturelimit`, `roundlimit` or `scorelimit` | at once; every map change brings the factory's own |
 | Call of Duty (all) | `scr_<type>_timelimit`, `scr_<type>_scorelimit` | at once; the score of United Offensive's own game types with the next match |
+| Battlefield 1942, Battlefield Vietnam | `admin.timeLimit` in seconds, for one round | at once; every map change brings the server's own |
 | UT2004 (stock game types except Assault, Invasion, Last Man Standing) | `?TimeLimit=`, `?GoalScore=` | with the next map LANPilot loads |
 | UT99 (all but Assault) | `?TimeLimit=`, `?FragLimit=` or `?GoalTeamScore=` | with the next map LANPilot loads |
 | UT3 (the six stock game types) | `?TimeLimit=`, `?GoalScore=` | with the next map LANPilot loads |
@@ -489,6 +494,7 @@ How the list gets to the server (`RotationStorage`):
 | `STEERED` | CS:Source, HL2:DM, DoD:S, TF2, HL DM: Source, TF2 Classified, Fistful of Frags | a map cycle file written by the console command `script`, named in `mapcyclefile` again after every map change; `nextlevel` would end the match with the first round | the server follows its own list, or goes on in LANPilot's order if its configuration leaves `mapcyclefile` alone |
 | `STEERED` | CS:GO, CS2, Black Mesa, No More Room in Hell, Zombie Panic!, Codename CURE, Empires, IOSoccer, Jabroni Brawl, Pirates, Vikings and Knights II, SourceForts Classic, Zombie Master: Reborn, BrainBread 2, Insurgency, Day of Infamy | `nextlevel`, named again after every map change; on the last two with the game type and an empty `sv_playlist` | the server follows its own list |
 | `STEERED` | Quake III Arena, Return to Castle Wolfenstein, Enemy Territory, ET: Legacy | `nextmap`, named again after every map change; `nextcampaign` while a campaign runs | the server follows its own list |
+| `STEERED` | Battlefield 1942, Battlefield Vietnam | `admin.setNextLevel`, named again after every map change; the server cannot be asked for it, so the adapter remembers it until the console's connection ends, which every map change does | the server goes on in its own list behind the map it was told |
 | `MEMORY` | Medal of Honor | `sv_maplist`, and `nextmap` for the first one | until the server restarts |
 | `MEMORY` | Quake II | `sv_maplist` | until the server restarts |
 | `MEMORY` | Warfork | `g_maplist` with `g_maprotation 1` | until the next `map` command, which LANPilot follows up |
@@ -574,6 +580,7 @@ measured._
 | UWeb WebAdmin (HTTP) | UT99, UT2004, UT3, Killing Floor 2 | `core/transports/uweb.py` (aiohttp, `html.parser`) | ✔ |
 | Own RCon (TCP, binary) + A2S_INFO or LAN beacon | Chivalry: Medieval Warfare | `core/transports/chivalry.py`, `udk_beacon.py` | ✔ (with a simulated player) |
 | Web interface (HTTP Digest, JSON) + A2S_INFO | Natural Selection 2, NS2: Combat | `core/transports/spark.py` (aiohttp), `a2s.py` | ✔ |
+| Own remote console (TCP, binary) + GameSpy query (UDP) | Battlefield 1942, Battlefield Vietnam | `core/transports/refractor.py`, `opengsq` `GameSpy1` | ✔ (without players) |
 | GameSpy query (UDP) | UT99, UT2004 | `opengsq` `GameSpy1` | used by `ut99`, `ut2004` |
 | Quake 3 RCON + getstatus (UDP) | Quake III Arena, Call of Duty 1, UO, 2, 4, World at War, Return to Castle Wolfenstein, Enemy Territory, ET: Legacy, Soldier of Fortune II, Medal of Honor | `core/transports/quake3.py` | ✔ |
 | Quake II, QuakeWorld, Warfork and DarkPlaces RCON + status (UDP) | Quake II, QuakeWorld, Warfork, Xonotic | `core/transports/quake.py` | ✔ |
@@ -727,6 +734,12 @@ player is gone. The number of places comes from the Steam query, asked at most e
 it and sent back whole, so mods and unknown fields stay. For Natural Selection 2 `read_rotation()` names the first map as the next one, as the server acts; after a map change that
 is the wrong one, and the usual check sets the rotation again with the right map in front. `read_bots()` returns the mode `None` until LANPilot has set bots on the running map
 (told by `uptime`), because with every map the server fills up by itself again.
+
+**Battlefield 1942 and Battlefield Vietnam** (`games/battlefield/`). `BattlefieldAdapter` holds everything, the two games add names and how to tell them. `RefractorConsole` keeps its
+connection open and counts the connections: the server closes them all when it loads a map, so another number means that the map named with `admin.setNextLevel` has
+been used up. It looks at the server's key before it sends the login and asks for another one if the server would misread the password. A map is a
+name, a game type and a mod; the keys of maps from mods that do not come with the game carry the mod in front. The server ignores maps it does not have, so a
+map has to be in its own list or in `maps.py`, the stock maps with their game types, and `change_map()` waits until the status says that the round is over. The status has titles instead of names; for Battlefield Vietnam the catalogue translates them.
 
 **GoldSrc and Source games** (`games/valve/`, step 7.5). The engine code that came with
 Counter-Strike is shared by every game on these engines. `GoldSrcAdapter`
@@ -916,6 +929,7 @@ server-supplied names to 64 printable characters. Packets and parsers come from 
 | `kf2` | A2S_INFO to UDP 27015 and 27016, told by the folder; the WebAdmin's port stays open |
 | `chivalry` | A2S_INFO to UDP 27015, 27016 and 7779, told by the folder, and the beacon of `ut3` in version 7; both name the game port |
 | `ns2`, `ns2combat` | A2S_INFO to UDP 27016 to 27021, told by the folder; fills in the query port, the port of the web interface stays open |
+| `bf1942`, `bfvietnam` | the GameSpy query to UDP 23000 to 23009; `gamename` or `nva_team_ratio` tells the game; fills in the query port, the port of the console stays open |
 | `minecraft` | the GameSpy 4 handshake to UDP 25565–25569, then the full status from each server that answered; needs `enable-query=true` |
 | `avorion` | the question of the game's LAN browser to UDP 27003; the answer has everything |
 | `zomboid`, `rust`, `ark`, `soulmask`, `mordhau`, `sandstorm`, `harshdoorstop`, `squad44` | A2S_INFO to UDP 16261, 28015–28017, 27015 (three games), 27131, 27005 and 10037, told by the game folder |

@@ -72,6 +72,9 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   port. Eco: status, players, kick, ban, message and console over RCON and its web server. Satisfactory: status, change between saved games, console and LAN
   scan over its HTTPS API. All with a restart for servers that are started again automatically. Tried on real servers without players; see
   [docs/games/survival.md](docs/games/survival.md).
+- Battlefield 1942 and Battlefield Vietnam: status, map and game type change, restart, map rotation, time limit, players, kick, ban,
+  message, console and LAN scan over the remote console both servers have. Tried on real servers with bots, without people; see
+  [docs/games/battlefield.md](docs/games/battlefield.md).
 - [docs/protocols/](docs/protocols/README.md): what the servers send, for other projects.
 
 ### Changed

@@ -59,6 +59,7 @@ def test_which_games_can_do_it() -> None:
         *("ut99", "ut2004", "kf2", "mordhau", "pavlov", "ns2", "ns2combat"),
     }
     assert kinds[RotationStorage.STEERED] == {
+        *("bf1942", "bfvietnam"),
         *("css", "csgo", "cs2", "hl2dm", "dods", "tf2"),
         *("hldms", "blackmesa", "insurgency", "doi"),
         *("nmrih", "zps", "fof", "tf2c", "cure", "empires"),

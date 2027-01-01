@@ -120,7 +120,7 @@ of Infamy, Black Mesa, Half-Life Deathmatch: Source, No More Room in Hell, Zombi
 Frags, Team Fortress 2 Classified, Codename CURE, Dystopia, Empires, IOSoccer, Jabroni
 Brawl: Episode 3, Military Conflict: Vietnam, Pirates, Vikings and Knights II, SourceForts Classic, Zombie
 Master: Reborn, BrainBread 2), TrackMania Forever, TrackMania
-Original/Sunrise/Nations ESWC, UT99, UT2004, UT3, Killing Floor 2, Chivalry: Medieval Warfare, Natural Selection 2, NS2: Combat, Quake III Arena, Call of Duty (1, United
+Original/Sunrise/Nations ESWC, UT99, UT2004, UT3, Killing Floor 2, Chivalry: Medieval Warfare, Natural Selection 2, NS2: Combat, Battlefield 1942, Battlefield Vietnam, Quake III Arena, Call of Duty (1, United
 Offensive, 2, 4, World at War), Return to Castle Wolfenstein, Enemy Territory, ET: Legacy, Soldier of Fortune II,
 Medal of Honor: Allied Assault, Quake II, QuakeWorld, Quake Live, Warfork, Xonotic, Minecraft (with `enable-query=true`), ARK, Avorion, Conan Exiles, Project Zomboid, Rust, Insurgency: Sandstorm, Operation: Harsh Doorstop, MORDHAU, Soulmask, Squad 44, The Front, Arma Reforger, 7 Days to Die, Satisfactory, ElDewrito and TOXIKK servers without a password and lists
 name, game, game type and address; "Add" opens the server form with these values, and the

@@ -42,6 +42,7 @@ text):
 | Killing Floor 2 | `bEnabled=true` in `KFWeb.ini`, `AdminPassword` in the server's `KFGame.ini` | TCP WebAdmin port (8080) |
 | Chivalry: Medieval Warfare | `AdminPassword` in `[Engine.AccessControl]` of `UDKGame.ini`; **without one the console is open to everybody** | TCP RCON port (27960), UDP query port (27015); in LAN mode UDP 14001, from the same network segment |
 | Natural Selection 2, NS2: Combat | `-webadmin -webdomain <address> -webuser admin -webpassword <password>` on the command line; NS2: Combat needs the server's own address, not `0.0.0.0` | TCP web interface port (80, LinuxGSM 8080), UDP query port (game port + 1, 27016) |
+| Battlefield 1942, Battlefield Vietnam | `admin.enableRemoteConsole <user> <password> 4711` in `adminsettings.con`; at most 31 characters each, and **almost in clear text on the network** | TCP port of that line (4711), UDP GameSpy port (23000) |
 | Quake III Arena, Call of Duty (1, UO, 2, 4, WaW) | `rconpassword` (CoD 2, CoD4 and WaW: `rcon_password`) in the server's config, without spaces or quotes | UDP game port (27960, 28960) |
 | Return to Castle Wolfenstein, Enemy Territory, ET: Legacy, Soldier of Fortune II, Medal of Honor: Allied Assault | `rconpassword` in the server's config, without spaces or quotes; LinuxGSM's configs for Enemy Territory and ET: Legacy have no such line | UDP game port (27960; 20100 for Soldier of Fortune II, 12203 for Medal of Honor) |
 | Quake II, QuakeWorld, Warfork, Xonotic | `rcon_password` in the server's config, without spaces or quotes; QuakeWorld also needs a right clock | UDP game port (27910, 27500, 44400, 26000) |
@@ -86,6 +87,7 @@ the scan sends:
 | Killing Floor 2 | UDP broadcast to 27015 and 27016; not in LAN mode |
 | Chivalry: Medieval Warfare | UDP broadcast to 27015, 27016 and 7779, and from and to 14001 |
 | Natural Selection 2, NS2: Combat | UDP broadcast to 27016 to 27021; not with `-hidden` |
+| Battlefield 1942, Battlefield Vietnam | UDP broadcast to 23000 to 23009 |
 | Quake III Arena, Call of Duty (1, UO, 2, 4, WaW) | UDP broadcast to 27960–27963 and 28960–28963 |
 | Return to Castle Wolfenstein, Enemy Territory, ET: Legacy, Soldier of Fortune II, Medal of Honor: Allied Assault | UDP broadcast to 27960–27963, 20100–20103 and 12203–12206 |
 | Quake II, QuakeWorld | UDP broadcast to 27910–27913; 27500–27503 and 28501–28504 |

@@ -61,7 +61,7 @@ people who were not there.
 - **LAN scan:** the same search the game uses, UDP 11000. Of several servers on one computer it finds only one. The telnet port is not part of
   the answer, so check it in the form.
 - After ten wrong passwords the server blocks the address for ten seconds. LANPilot asks only once.
-- `ServerVisibility` 0 keeps the server out of the public list. At its start it still wants an identity from Epic, and ends if it gets none;
+- `ServerVisibility` 0 keeps the server out of the public list. Recorded for ten minutes like that: one connection to Steam (TCP 27019), no UDP. At its start it still wants an identity from Epic, and ends if it gets none;
   that happened in this test. `crossplatform=None` in `platform.cfg` together with `EACEnabled` false started it without; whether players can join such a
   server was not tried.
 - **Memory:** 2 to 3 GB with the world Navezgane and nobody on it.

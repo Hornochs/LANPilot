@@ -127,6 +127,7 @@ Accepted, and what the operator can do about them:
 | Risk | What helps |
 |---|---|
 | Game-server passwords travel in clear text (not to QuakeWorld and Xonotic) | a separate network for LANPilot and the game servers' admin ports; a password per server |
+| The certificate of a Satisfactory server is its own and not checked: somebody who can pose as the server gets its admin password | the same separate network |
 | Plain HTTP between browsers and LANPilot | HTTPS through the reverse proxy |
 | A hostile player on UT99 can make the player list unusable (it is refused, not guessed) | kick through the game's own WebAdmin or console |
 | UT3 discovery shares UDP 14001 for the scan's wait (2 s); unicast datagrams to a UT3 server on the same host land on LANPilot during that time | run UT3 servers on another host |

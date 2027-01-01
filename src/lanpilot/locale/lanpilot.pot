@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: LANPilot VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2027-01-01 09:34+0100\n"
+"POT-Creation-Date: 2027-01-01 10:42+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -650,10 +650,11 @@ msgstr ""
 #: src/lanpilot/core/transports/dewrito.py:175
 #: src/lanpilot/core/transports/pavlov.py:86
 #: src/lanpilot/core/transports/quake3.py:330
+#: src/lanpilot/core/transports/scpsl.py:197
 #: src/lanpilot/core/transports/sevendays.py:107
 #: src/lanpilot/core/transports/source_rcon.py:240
 #: src/lanpilot/core/transports/teeworlds.py:225
-#: src/lanpilot/core/transports/textconsole.py:37
+#: src/lanpilot/core/transports/textconsole.py:38
 #: src/lanpilot/core/transports/theisle.py:81
 #: src/lanpilot/core/transports/webrcon.py:110
 #: src/lanpilot/games/toxikk/adapter.py:530
@@ -706,8 +707,10 @@ msgstr ""
 #: src/lanpilot/core/transports/mta.py:128
 #: src/lanpilot/core/transports/palworld.py:76
 #: src/lanpilot/core/transports/pavlov.py:171
+#: src/lanpilot/core/transports/projectcars.py:86
 #: src/lanpilot/core/transports/refractor.py:155
 #: src/lanpilot/core/transports/satisfactory.py:208
+#: src/lanpilot/core/transports/scpsl.py:170
 #: src/lanpilot/core/transports/sevendays.py:170
 #: src/lanpilot/core/transports/sevendays.py:187
 #: src/lanpilot/core/transports/source_rcon.py:302
@@ -717,8 +720,8 @@ msgstr ""
 #: src/lanpilot/core/transports/source_rcon.py:375
 #: src/lanpilot/core/transports/source_rcon.py:400
 #: src/lanpilot/core/transports/spark.py:130
-#: src/lanpilot/core/transports/textconsole.py:133
-#: src/lanpilot/core/transports/textconsole.py:149
+#: src/lanpilot/core/transports/textconsole.py:138
+#: src/lanpilot/core/transports/textconsole.py:154
 #: src/lanpilot/core/transports/thefront.py:95
 #: src/lanpilot/core/transports/thefront.py:110
 #: src/lanpilot/core/transports/theisle.py:155
@@ -841,6 +844,8 @@ msgstr ""
 #: src/lanpilot/core/transports/palworld.py:48
 #: src/lanpilot/core/transports/palworld.py:50
 #: src/lanpilot/core/transports/palworld.py:81
+#: src/lanpilot/core/transports/projectcars.py:68
+#: src/lanpilot/core/transports/projectcars.py:91
 #: src/lanpilot/core/transports/quake.py:174
 #: src/lanpilot/core/transports/satisfactory.py:158
 #: src/lanpilot/core/transports/satisfactory.py:217
@@ -855,7 +860,8 @@ msgid "The server's answer could not be read."
 msgstr ""
 
 #: src/lanpilot/core/transports/gbxremote.py:101
-#: src/lanpilot/core/transports/textconsole.py:87
+#: src/lanpilot/core/transports/projectcars.py:52
+#: src/lanpilot/core/transports/textconsole.py:90
 msgid "The server refused the password. Edit the server to enter another one."
 msgstr ""
 
@@ -968,6 +974,7 @@ msgid "Nothing answers on the REST API's port."
 msgstr ""
 
 #: src/lanpilot/core/transports/palworld.py:86
+#: src/lanpilot/core/transports/projectcars.py:62
 #: src/lanpilot/games/survival/avorion.py:149
 msgid "The server refused the request."
 msgstr ""
@@ -980,6 +987,18 @@ msgstr ""
 #: src/lanpilot/core/transports/pavlov.py:107
 #: src/lanpilot/core/transports/webrcon.py:147
 msgid "The server did not answer this command. It probably does not know it."
+msgstr ""
+
+#: src/lanpilot/core/transports/projectcars.py:45
+msgid "This user name cannot be sent to the server."
+msgstr ""
+
+#: src/lanpilot/core/transports/projectcars.py:59
+msgid "The server refused the user name or the password, or the user is no admin."
+msgstr ""
+
+#: src/lanpilot/core/transports/projectcars.py:89
+msgid "Nothing answers on the port of the HTTP API."
 msgstr ""
 
 #: src/lanpilot/core/transports/quake.py:118
@@ -1053,6 +1072,14 @@ msgstr ""
 msgid "Nothing answers on the server's API port. It does not while it loads a game."
 msgstr ""
 
+#: src/lanpilot/core/transports/scpsl.py:111
+msgid "Too many others are connected to the server."
+msgstr ""
+
+#: src/lanpilot/core/transports/scpsl.py:202
+msgid "This is not the query port of SCP: Secret Laboratory."
+msgstr ""
+
 #: src/lanpilot/core/transports/sevendays.py:62
 msgid "The server does not tell its status on the game port."
 msgstr ""
@@ -1060,6 +1087,7 @@ msgstr ""
 #: src/lanpilot/core/transports/sevendays.py:66
 #: src/lanpilot/core/transports/soldat.py:82
 #: src/lanpilot/core/transports/teeworlds.py:162
+#: src/lanpilot/games/scpsl.py:116 src/lanpilot/games/scpsl.py:144
 #: src/lanpilot/games/survival/sevendays.py:148
 msgid "The server's status could not be read."
 msgstr ""
@@ -1136,19 +1164,19 @@ msgstr ""
 msgid "This is not the external console of Teeworlds."
 msgstr ""
 
-#: src/lanpilot/core/transports/textconsole.py:48
+#: src/lanpilot/core/transports/textconsole.py:51
 msgid "The password is empty or contains a line break, which cannot be sent."
 msgstr ""
 
-#: src/lanpilot/core/transports/textconsole.py:81
+#: src/lanpilot/core/transports/textconsole.py:84
 msgid "The server refused the password."
 msgstr ""
 
-#: src/lanpilot/core/transports/textconsole.py:105
+#: src/lanpilot/core/transports/textconsole.py:108
 msgid "The server stopped answering on its console port."
 msgstr ""
 
-#: src/lanpilot/core/transports/textconsole.py:119
+#: src/lanpilot/core/transports/textconsole.py:124
 msgid "Nothing answers on the console port."
 msgstr ""
 
@@ -1323,25 +1351,6 @@ msgstr ""
 #: src/lanpilot/games/unreal4/squad.py:126
 #: src/lanpilot/games/unreal4/squad.py:139
 msgid "The server's list of players could not be read."
-msgstr ""
-
-#: src/lanpilot/games/arma/reforger.py:187
-#: src/lanpilot/games/battlefield/common.py:99
-#: src/lanpilot/games/sanandreas/mta.py:117
-#: src/lanpilot/games/spark/common.py:95 src/lanpilot/games/survival/ark.py:52
-#: src/lanpilot/games/survival/avorion.py:48
-#: src/lanpilot/games/survival/conan.py:58
-#: src/lanpilot/games/survival/rust.py:62
-#: src/lanpilot/games/survival/soulmask.py:58
-#: src/lanpilot/games/survival/thefront.py:56
-#: src/lanpilot/games/unreal/chivalry.py:106
-#: src/lanpilot/games/unreal/ut2004.py:85 src/lanpilot/games/unreal/ut99.py:80
-#: src/lanpilot/games/unreal/webadmin.py:82
-#: src/lanpilot/games/unreal4/harshdoorstop.py:150
-#: src/lanpilot/games/unreal4/mordhau.py:211
-#: src/lanpilot/games/unreal4/sandstorm.py:156
-#: src/lanpilot/games/unreal4/squad.py:87
-msgid "Query port"
 msgstr ""
 
 #: src/lanpilot/games/arma/reforger.py:188
@@ -1544,15 +1553,6 @@ msgstr ""
 msgid "The last value of admin.enableRemoteConsole in the server's settings."
 msgstr ""
 
-#: src/lanpilot/games/battlefield/common.py:85
-#: src/lanpilot/games/sanandreas/mta.py:103
-#: src/lanpilot/web/templates/account.html:7
-#: src/lanpilot/web/templates/admin/users.html:11
-#: src/lanpilot/web/templates/admin/users.html:65
-#: src/lanpilot/web/templates/login.html:11
-msgid "User name"
-msgstr ""
-
 #: src/lanpilot/games/battlefield/common.py:86
 msgid "The first value of admin.enableRemoteConsole."
 msgstr ""
@@ -1610,7 +1610,7 @@ msgid "Put this file into the csgo folder on the server and start the server wit
 msgstr ""
 
 #: src/lanpilot/games/battlefield/common.py:69 src/lanpilot/games/demo.py:60
-#: src/lanpilot/games/quake/quake2.py:109
+#: src/lanpilot/games/projectcars.py:45 src/lanpilot/games/quake/quake2.py:109
 #: src/lanpilot/games/quake/quakelive.py:129
 #: src/lanpilot/games/quake/quakeworld.py:186
 #: src/lanpilot/games/quake/warfork.py:211
@@ -2351,6 +2351,164 @@ msgstr ""
 #: src/lanpilot/games/minecraft/commands.py:118
 #, python-brace-format
 msgid "Same as {name}"
+msgstr ""
+
+#: src/lanpilot/games/projectcars.py:44
+msgid "Length of the race"
+msgstr ""
+
+#: src/lanpilot/games/projectcars.py:44
+msgid "laps"
+msgstr ""
+
+#: src/lanpilot/games/projectcars.py:49
+msgid "Lobby"
+msgstr ""
+
+#: src/lanpilot/games/projectcars.py:50
+msgid "Loading"
+msgstr ""
+
+#: src/lanpilot/games/projectcars.py:51
+msgid "Race"
+msgstr ""
+
+#: src/lanpilot/games/projectcars.py:52
+msgid "After the race"
+msgstr ""
+
+#: src/lanpilot/games/projectcars.py:53
+msgid "Back to the lobby"
+msgstr ""
+
+#: src/lanpilot/games/projectcars.py:60
+msgid "API port"
+msgstr ""
+
+#: src/lanpilot/games/projectcars.py:62
+msgid "httpApiPort in server.cfg (TCP). It needs enableHttpApi : true, and httpApiInterface set to \"\" so that LANPilot reaches it."
+msgstr ""
+
+#: src/lanpilot/games/battlefield/common.py:85
+#: src/lanpilot/games/projectcars.py:70
+#: src/lanpilot/games/sanandreas/mta.py:103
+#: src/lanpilot/web/templates/account.html:7
+#: src/lanpilot/web/templates/admin/users.html:11
+#: src/lanpilot/web/templates/admin/users.html:65
+#: src/lanpilot/web/templates/login.html:11
+msgid "User name"
+msgstr ""
+
+#: src/lanpilot/games/projectcars.py:71
+msgid "From httpApiUsers; the user has to be in both groups, private and admin."
+msgstr ""
+
+#: src/lanpilot/games/battlefield/common.py:91
+#: src/lanpilot/games/projectcars.py:76
+#: src/lanpilot/games/sanandreas/mta.py:112 src/lanpilot/games/teeworlds.py:91
+#: src/lanpilot/games/trackmania/common.py:115
+#: src/lanpilot/web/templates/admin/users.html:68
+#: src/lanpilot/web/templates/login.html:14
+msgid "Password"
+msgstr ""
+
+#: src/lanpilot/games/projectcars.py:77
+msgid "The user's password. It crosses the network in plain text."
+msgstr ""
+
+#: src/lanpilot/games/arma/reforger.py:187
+#: src/lanpilot/games/battlefield/common.py:99
+#: src/lanpilot/games/projectcars.py:82
+#: src/lanpilot/games/sanandreas/mta.py:117 src/lanpilot/games/scpsl.py:58
+#: src/lanpilot/games/spark/common.py:95 src/lanpilot/games/survival/ark.py:52
+#: src/lanpilot/games/survival/avorion.py:48
+#: src/lanpilot/games/survival/conan.py:58
+#: src/lanpilot/games/survival/rust.py:62
+#: src/lanpilot/games/survival/soulmask.py:58
+#: src/lanpilot/games/survival/thefront.py:56
+#: src/lanpilot/games/unreal/chivalry.py:106
+#: src/lanpilot/games/unreal/ut2004.py:85 src/lanpilot/games/unreal/ut99.py:80
+#: src/lanpilot/games/unreal/webadmin.py:82
+#: src/lanpilot/games/unreal4/harshdoorstop.py:150
+#: src/lanpilot/games/unreal4/mordhau.py:211
+#: src/lanpilot/games/unreal4/sandstorm.py:156
+#: src/lanpilot/games/unreal4/squad.py:87
+msgid "Query port"
+msgstr ""
+
+#: src/lanpilot/games/projectcars.py:83
+msgid "queryPort in server.cfg (UDP)."
+msgstr ""
+
+#: src/lanpilot/games/projectcars.py:158
+msgid "Begins when somebody joins"
+msgstr ""
+
+#: src/lanpilot/games/projectcars.py:158 src/lanpilot/games/projectcars.py:160
+msgid "Session"
+msgstr ""
+
+#: src/lanpilot/games/arma/reforger.py:276
+#: src/lanpilot/games/battlefield/common.py:233
+#: src/lanpilot/games/factorio/adapter.py:328
+#: src/lanpilot/games/minecraft/adapter.py:206
+#: src/lanpilot/games/projectcars.py:162
+#: src/lanpilot/games/sanandreas/mta.py:218
+#: src/lanpilot/games/sanandreas/samp.py:183
+#: src/lanpilot/games/survival/ark.py:132
+#: src/lanpilot/games/survival/eco.py:134
+#: src/lanpilot/games/survival/palworld.py:77
+#: src/lanpilot/games/survival/rust.py:166
+#: src/lanpilot/games/survival/satisfactory.py:152
+#: src/lanpilot/games/survival/sevendays.py:149
+#: src/lanpilot/games/survival/zomboid.py:133
+#: src/lanpilot/games/teeworlds.py:163
+#: src/lanpilot/games/unreal4/sandstorm.py:237
+msgid "Version"
+msgstr ""
+
+#: src/lanpilot/games/projectcars.py:190
+#: src/lanpilot/games/sanandreas/mta.py:285 src/lanpilot/games/soldat.py:220
+#: src/lanpilot/games/spark/common.py:244 src/lanpilot/games/teeworlds.py:232
+#: src/lanpilot/games/unreal4/harshdoorstop.py:245
+#: src/lanpilot/games/unreal4/hypercharge.py:196
+#: src/lanpilot/games/unreal4/hypercharge.py:239
+#: src/lanpilot/games/unreal4/mordhau.py:346
+#: src/lanpilot/games/unreal4/sandstorm.py:270
+#: src/lanpilot/games/unreal4/squad.py:172
+msgid "The server does not have this map."
+msgstr ""
+
+#: src/lanpilot/games/projectcars.py:194
+msgid "The server did not take over the map."
+msgstr ""
+
+#: src/lanpilot/games/arma/reforger.py:331
+#: src/lanpilot/games/battlefield/common.py:463
+#: src/lanpilot/games/factorio/adapter.py:371
+#: src/lanpilot/games/minecraft/adapter.py:253
+#: src/lanpilot/games/projectcars.py:254
+#: src/lanpilot/games/sanandreas/mta.py:363
+#: src/lanpilot/games/sanandreas/samp.py:322
+#: src/lanpilot/games/sanandreas/samp.py:325 src/lanpilot/games/scpsl.py:171
+#: src/lanpilot/games/soldat.py:282 src/lanpilot/games/survival/ark.py:157
+#: src/lanpilot/games/survival/avorion.py:140
+#: src/lanpilot/games/survival/conan.py:168
+#: src/lanpilot/games/survival/eco.py:179
+#: src/lanpilot/games/survival/humanitz.py:184
+#: src/lanpilot/games/survival/palworld.py:130
+#: src/lanpilot/games/survival/rust.py:206
+#: src/lanpilot/games/survival/sevendays.py:190
+#: src/lanpilot/games/survival/sevendays.py:197
+#: src/lanpilot/games/survival/zomboid.py:171
+#: src/lanpilot/games/teeworlds.py:319
+#: src/lanpilot/games/unreal4/harshdoorstop.py:270
+#: src/lanpilot/games/unreal4/mordhau.py:406
+#: src/lanpilot/games/unreal4/pavlov.py:387
+#: src/lanpilot/games/unreal4/sandstorm.py:294
+#: src/lanpilot/games/unreal4/squad.py:212
+#, python-brace-format
+msgid "No player named {name} is online."
 msgstr ""
 
 #: src/lanpilot/games/quake/quake2.py:56
@@ -3130,6 +3288,38 @@ msgstr ""
 msgid "This command would stop the server, and LANPilot cannot start it again."
 msgstr ""
 
+#: src/lanpilot/games/scpsl.py:59
+msgid "TCP. The game port plus query_port_shift, which is 0 by default."
+msgstr ""
+
+#: src/lanpilot/games/scpsl.py:64
+msgid "Query password"
+msgstr ""
+
+#: src/lanpilot/games/scpsl.py:66
+msgid "The value of query_administrator_password in config_gameplay.txt, at least 8 characters; enable_query has to be true. The connection is encrypted with it."
+msgstr ""
+
+#: src/lanpilot/games/scpsl.py:128
+msgid "Round time"
+msgstr ""
+
+#: src/lanpilot/games/scpsl.py:130
+msgid "Round"
+msgstr ""
+
+#: src/lanpilot/games/scpsl.py:130
+msgid "Not started yet"
+msgstr ""
+
+#: src/lanpilot/games/scpsl.py:132
+msgid "Whitelist"
+msgstr ""
+
+#: src/lanpilot/games/scpsl.py:132
+msgid "on"
+msgstr ""
+
 #: src/lanpilot/games/soldat.py:55
 msgid "Alpha"
 msgstr ""
@@ -3223,46 +3413,8 @@ msgstr ""
 msgid "The server does not have this game type."
 msgstr ""
 
-#: src/lanpilot/games/sanandreas/mta.py:285 src/lanpilot/games/soldat.py:220
-#: src/lanpilot/games/spark/common.py:244 src/lanpilot/games/teeworlds.py:232
-#: src/lanpilot/games/unreal4/harshdoorstop.py:245
-#: src/lanpilot/games/unreal4/hypercharge.py:196
-#: src/lanpilot/games/unreal4/hypercharge.py:239
-#: src/lanpilot/games/unreal4/mordhau.py:346
-#: src/lanpilot/games/unreal4/sandstorm.py:270
-#: src/lanpilot/games/unreal4/squad.py:172
-msgid "The server does not have this map."
-msgstr ""
-
 #: src/lanpilot/games/soldat.py:227
 msgid "Soldat knows only one kind of restart."
-msgstr ""
-
-#: src/lanpilot/games/arma/reforger.py:331
-#: src/lanpilot/games/battlefield/common.py:463
-#: src/lanpilot/games/factorio/adapter.py:371
-#: src/lanpilot/games/minecraft/adapter.py:253
-#: src/lanpilot/games/sanandreas/mta.py:363
-#: src/lanpilot/games/sanandreas/samp.py:322
-#: src/lanpilot/games/sanandreas/samp.py:325 src/lanpilot/games/soldat.py:282
-#: src/lanpilot/games/survival/ark.py:157
-#: src/lanpilot/games/survival/avorion.py:140
-#: src/lanpilot/games/survival/conan.py:168
-#: src/lanpilot/games/survival/eco.py:179
-#: src/lanpilot/games/survival/humanitz.py:184
-#: src/lanpilot/games/survival/palworld.py:130
-#: src/lanpilot/games/survival/rust.py:206
-#: src/lanpilot/games/survival/sevendays.py:190
-#: src/lanpilot/games/survival/sevendays.py:197
-#: src/lanpilot/games/survival/zomboid.py:171
-#: src/lanpilot/games/teeworlds.py:319
-#: src/lanpilot/games/unreal4/harshdoorstop.py:270
-#: src/lanpilot/games/unreal4/mordhau.py:406
-#: src/lanpilot/games/unreal4/pavlov.py:387
-#: src/lanpilot/games/unreal4/sandstorm.py:294
-#: src/lanpilot/games/unreal4/squad.py:212
-#, python-brace-format
-msgid "No player named {name} is online."
 msgstr ""
 
 #: src/lanpilot/games/soldat.py:286
@@ -4420,14 +4572,6 @@ msgstr ""
 msgid "The value of ec_port (TCP). The console is off without ec_port and ec_password, and answers only the server itself unless ec_bindaddr is 0.0.0.0."
 msgstr ""
 
-#: src/lanpilot/games/battlefield/common.py:91
-#: src/lanpilot/games/sanandreas/mta.py:112 src/lanpilot/games/teeworlds.py:91
-#: src/lanpilot/games/trackmania/common.py:115
-#: src/lanpilot/web/templates/admin/users.html:68
-#: src/lanpilot/web/templates/login.html:14
-msgid "Password"
-msgstr ""
-
 #: src/lanpilot/games/teeworlds.py:93
 msgid "The value of ec_password, not sv_rcon_password. It crosses the network in plain text."
 msgstr ""
@@ -4446,24 +4590,6 @@ msgstr ""
 
 #: src/lanpilot/games/teeworlds.py:133
 msgid "The server plays sv_matches_per_map matches on a map before the next one comes. The game type stays the same. Maps with a blank in the name cannot be in the list."
-msgstr ""
-
-#: src/lanpilot/games/arma/reforger.py:276
-#: src/lanpilot/games/battlefield/common.py:233
-#: src/lanpilot/games/factorio/adapter.py:328
-#: src/lanpilot/games/minecraft/adapter.py:206
-#: src/lanpilot/games/sanandreas/mta.py:218
-#: src/lanpilot/games/sanandreas/samp.py:183
-#: src/lanpilot/games/survival/ark.py:132
-#: src/lanpilot/games/survival/eco.py:134
-#: src/lanpilot/games/survival/palworld.py:77
-#: src/lanpilot/games/survival/rust.py:166
-#: src/lanpilot/games/survival/satisfactory.py:152
-#: src/lanpilot/games/survival/sevendays.py:149
-#: src/lanpilot/games/survival/zomboid.py:133
-#: src/lanpilot/games/teeworlds.py:163
-#: src/lanpilot/games/unreal4/sandstorm.py:237
-msgid "Version"
 msgstr ""
 
 #: src/lanpilot/games/battlefield/common.py:336

@@ -60,6 +60,8 @@ text):
 | Eco | `RconPassword` and `RconServerPort` in `Configs/Network.eco` | TCP RCON port (3002) and TCP web port (3001) |
 | HumanitZ | `RCONEnabled=true`, `RConPort` and `RCONPass` in `GameServerSettings.ini` | TCP RCON port (8888) |
 | HYPERCHARGE: Unboxed | `-UseConsoleSocket ConsoleSocketIP=<address of the server> ConsoleSocketPort=37015`; **there is no password**, so let only LANPilot's address reach the port | TCP console port (37015) |
+| SCP: Secret Laboratory | `enable_query: true` and `query_administrator_password` (at least 8 characters) in `config_gameplay.txt` | TCP game port (7777) |
+| Project CARS | `enableHttpApi`, `httpApiInterface : ""` and a user in both groups in `server.cfg` ([how](games/projectcars.md)) | TCP API port (9000) and UDP query port (27016) |
 | Insurgency: Sandstorm | `-Rcon -RconPassword=… -RconListenPort=27015` | TCP RCON port (27015) and UDP query port (27131) |
 | MORDHAU | `RconPassword` and `RconPort` in `Game.ini`, while the server is stopped | TCP RCON port and UDP query port (27015) |
 | Operation: Harsh Doorstop | `-EnableRCON -RCONPort=7779 -RCONPassword=…` | TCP RCON port (7779) and UDP query port (27005) |
@@ -96,6 +98,7 @@ the scan sends:
 | San Andreas Multiplayer, open.mp | UDP broadcast to 7777 to 7784 |
 | Multi Theft Auto | UDP broadcast to 34219 and 22126 |
 | Teeworlds | UDP broadcast to 8303 to 8310 |
+| Project CARS | UDP broadcast to 27016 |
 | Quake III Arena, Call of Duty (1, UO, 2, 4, WaW) | UDP broadcast to 27960–27963 and 28960–28963 |
 | Return to Castle Wolfenstein, Enemy Territory, ET: Legacy, Soldier of Fortune II, Medal of Honor: Allied Assault | UDP broadcast to 27960–27963, 20100–20103 and 12203–12206 |
 | Quake II, QuakeWorld | UDP broadcast to 27910–27913; 27500–27503 and 28501–28504 |

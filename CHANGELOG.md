@@ -83,6 +83,10 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   [docs/games/soldat.md](docs/games/soldat.md) and [docs/games/teeworlds.md](docs/games/teeworlds.md).
 - HYPERCHARGE: Unboxed: status, map change with game types, restart, list of players and console, over the server's console socket, which has no
   password. Tried on a real server with its bots; see [docs/games/hypercharge.md](docs/games/hypercharge.md).
+- SCP: Secret Laboratory: status, restart of the round and of the server, players, kick, ban, message and console with the server's own list of commands, over its
+  encrypted query. Tried on a real server with dummies; see [docs/games/scpsl.md](docs/games/scpsl.md).
+- Project CARS: status, choice of the track, length of the race, players, kick, ban, message and LAN scan, over its HTTP API and the Steam query. Tried on a real
+  server without players; see [docs/games/projectcars.md](docs/games/projectcars.md).
 - [docs/protocols/](docs/protocols/README.md): what the servers send, for other projects.
 
 ### Changed

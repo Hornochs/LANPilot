@@ -1,4 +1,5 @@
 """What the consoles of Soldat and Teeworlds have in common: lines of text over TCP.
+The one of SCP: Secret Laboratory shares how the connection is kept.
 
 Both greet, want the password as the first line, and then send **everything that happens on the
 server** to everybody who is logged in, in between the answers. Two things follow from that:
@@ -41,6 +42,8 @@ class TextConsole(ABC):
     """One connection to a server, opened when it is needed. Used by one task at a time."""
 
     encoding = "utf-8"
+    #: For a server that itself hangs up earlier than after ``IDLE_SECONDS``.
+    idle_seconds: float | None = None
 
     def __init__(self, host: str, port: int, password: str, *, seconds: float = 8.0) -> None:
         if not password.strip() or any(ch in password for ch in "\r\n\x00"):
@@ -107,7 +110,9 @@ class TextConsole(ABC):
         except BaseException:
             await self.close()  # the stream may hold half an answer
             raise
-        self._idle = asyncio.get_running_loop().call_later(IDLE_SECONDS, self._hang_up)
+        self._idle = asyncio.get_running_loop().call_later(
+            self.idle_seconds or IDLE_SECONDS, self._hang_up
+        )
         return result
 
     async def _connect(self) -> None:

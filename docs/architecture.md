@@ -119,6 +119,8 @@ src/lanpilot/
     transports/soldat.py ✔        Soldat: admin console with its binary status (TCP)
     transports/teeworlds.py ✔     Teeworlds 0.7: external console (TCP), information with tokens (UDP)
     transports/consolesocket.py ✔  HYPERCHARGE: Unboxed: console socket with JSON answers (TCP)
+    transports/scpsl.py ✔         SCP: Secret Laboratory: encrypted query (TCP)
+    transports/projectcars.py ✔   Project CARS: HTTP API
     transports/quake3.py ✔        getstatus and RCON of id Tech 3 servers (UDP)
     transports/quake.py ✔         its relatives: QuakeWorld and DarkPlaces RCON, status of Quake II and QuakeWorld
     transports/zmtp.py ✔          a ZeroMQ DEALER socket with name and password (ZMTP 3.0, TCP)
@@ -149,6 +151,8 @@ src/lanpilot/
   testing/sanandreas.py ✔   simulators of SA-MP or open.mp, and of Multi Theft Auto (HTTP and queries)
   testing/textconsole.py ✔  simulators of Soldat and Teeworlds
   testing/hypercharge.py ✔  simulator of HYPERCHARGE: Unboxed, which reads once per frame
+  testing/scpsl.py ✔  simulator of the query of SCP: Secret Laboratory
+  testing/projectcars.py ✔  simulator of a Project CARS server: HTTP API and Steam query
   testing/spark.py ✔        simulator of a Spark server (web interface and Steam query)
   testing/lan.py ✔          simulators of the LAN discovery answers of Trackmania and Unreal
   testing/rcon_players.py ✔ players, kicks and bans for the RCON simulators
@@ -220,6 +224,7 @@ src/lanpilot/
   games/battlefield/bf1942.py ✔, vietnam.py ✔, maps.py ✔, commands.py ✔   the two games, their stock maps and console commands
   games/sanandreas/samp.py ✔, mta.py ✔   San Andreas Multiplayer with open.mp, and Multi Theft Auto
   games/soldat.py ✔, teeworlds.py ✔   Soldat; Teeworlds 0.7
+  games/scpsl.py ✔, projectcars.py ✔   SCP: Secret Laboratory; Project CARS
   games/spark/common.py ✔           SparkAdapter: what Natural Selection 2 and NS2: Combat share
   games/spark/adapter.py ✔          the two games: bots, which map comes next, known console commands
   games/quake3/common.py ✔          Quake3FamilyAdapter, IpBanAdapter, NextMapRotation, status parsing, LAN scan
@@ -613,6 +618,8 @@ measured._
 | Source RCON + HTTP status | Eco | `source_rcon.py`, `core/transports/eco.py` (aiohttp) | ✔ (without players) |
 | Service port (TCP, text) + A2S_RULES | The Front | `core/transports/thefront.py` | ✔ (without players) |
 | Console socket (TCP, JSON, no login) | HYPERCHARGE: Unboxed | `core/transports/consolesocket.py` | ✔ (with bots) |
+| Query (TCP, AES-GCM) | SCP: Secret Laboratory | `core/transports/scpsl.py` | ✔ (with dummies) |
+| HTTP API + A2S | Project CARS | `core/transports/projectcars.py`, `a2s.py` | ✔ (without players) |
 | HTTP status + `dew-rcon` WebSocket (TCP) | ElDewrito | `core/transports/dewrito.py` (aiohttp) | ✔ (without players) |
 | UE3 game connection + LAN beacon (UDP) | TOXIKK | `core/transports/ue3net.py`, `udk_beacon.py` | ✔ (without players on real clients) |
 
@@ -772,6 +779,14 @@ limit counts from the next map on; the adapter sees by the time left that anothe
 `ConsoleSocket` sends nothing before the last answer is there, marks the end with a question about a made-up class, and takes a value only from a line that names the property it asked for. It opens a connection for each
 call of the adapter. There is no status command; the adapter reads the properties of the game's objects, whose path also names the map. Options of a map stay when the next one is loaded, so the way from team deathmatch
 back to deathmatch is `open`, which the adapter uses only while nobody is connected.
+
+**SCP: Secret Laboratory** (`core/transports/scpsl.py`, `games/scpsl.py`). `ScpslConsole` takes from `TextConsole` how a connection is kept, but closes it after seven seconds, before the server does. Messages are sealed with the
+hash of the password and carry the server's own clock, which the greeting tells, so the two machines need not agree. The questions of a status are sent together, because an empty server works once per second, and `help` on a
+random word marks the end. An answer counts for a question only if it begins with the command's name. After a restart command one answer is enough.
+
+**Project CARS** (`core/transports/projectcars.py`, `games/projectcars.py`). The server holds the settings of the next session, and a session exists only while people are there. The API takes every value with "ok" and cannot read the next
+settings back, so the adapter looks into the rules of the Steam query. A change goes to the next session, and to the running one only in the lobby. A refused password is remembered only from the status, because other calls also fail for
+a user without admin rights.
 
 **GoldSrc and Source games** (`games/valve/`, step 7.5). The engine code that came with
 Counter-Strike is shared by every game on these engines. `GoldSrcAdapter`

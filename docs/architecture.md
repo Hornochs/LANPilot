@@ -121,6 +121,7 @@ src/lanpilot/
     transports/consolesocket.py ✔  HYPERCHARGE: Unboxed: console socket with JSON answers (TCP)
     transports/scpsl.py ✔         SCP: Secret Laboratory: encrypted query (TCP)
     transports/projectcars.py ✔   Project CARS: HTTP API
+    transports/colonysurvival.py ✔  Colony Survival: RCON on the game port (TCP), LAN announcement (UDP, LZ4)
     transports/javarmi.py ✔       Java RMI: calls of methods, and a reader that only takes answers apart (TCP)
     transports/quake3.py ✔        getstatus and RCON of id Tech 3 servers (UDP)
     transports/quake.py ✔         its relatives: QuakeWorld and DarkPlaces RCON, status of Quake II and QuakeWorld
@@ -154,6 +155,7 @@ src/lanpilot/
   testing/hypercharge.py ✔  simulator of HYPERCHARGE: Unboxed, which reads once per frame
   testing/scpsl.py ✔  simulator of the query of SCP: Secret Laboratory
   testing/projectcars.py ✔  simulator of a Project CARS server: HTTP API and Steam query
+  testing/colonysurvival.py ✔  simulator of a Colony Survival server: RCON and announcement
   testing/wurm.py ✔  simulator of a Wurm Unlimited server: RMI registry, interface and Steam query
   testing/spark.py ✔        simulator of a Spark server (web interface and Steam query)
   testing/lan.py ✔          simulators of the LAN discovery answers of Trackmania and Unreal
@@ -204,7 +206,7 @@ src/lanpilot/
   games/valve/sourcemods.py ✔       No More Room in Hell, Zombie Panic!, Fistful of Frags, TF2
                                     Classified, Codename CURE, Dystopia, Empires, IOSoccer,
                                     Pirates, Vikings and Knights II, SourceForts Classic,
-                                    Zombie Master: Reborn, BrainBread 2
+                                    Zombie Master: Reborn, BrainBread 2, Action: Source
   games/counterstrike/goldsrc.py ✔  Counter-Strike 1.6
   games/counterstrike/source.py ✔   CS:Source, CS:GO, CS2 (game modes, CS2's workshop maps)
   games/counterstrike/modes.py ✔    the game modes of CS:GO and CS2 and their stock maps
@@ -245,7 +247,7 @@ src/lanpilot/
   games/minecraft/commands.py ✔     its help, and texts for its commands
   games/survival/common.py ✔        one world per server: map list, opt-in restart, console instead of a silent query
   games/common.py ✔                 texts of a server, and the search with the Steam query, for games of several families
-  games/survival/ark.py ✔, avorion.py ✔, conan.py ✔, eco.py ✔, humanitz.py ✔, palworld.py ✔, rust.py ✔, satisfactory.py ✔, sevendays.py ✔, soulmask.py ✔, thefront.py ✔, theisle.py ✔, wurm.py ✔, zomboid.py ✔   one game each
+  games/survival/ark.py ✔, avorion.py ✔, colonysurvival.py ✔, conan.py ✔, eco.py ✔, humanitz.py ✔, palworld.py ✔, rust.py ✔, satisfactory.py ✔, sevendays.py ✔, soulmask.py ✔, thefront.py ✔, theisle.py ✔, wurm.py ✔, zomboid.py ✔   one game each
   games/unreal4/common.py ✔         status from the Steam query and the console, console without the engine's quit
   games/unreal4/sandstorm.py ✔      Insurgency: Sandstorm: scenarios as levels with game types
   games/unreal4/harshdoorstop.py ✔  Operation: Harsh Doorstop: table of its maps, bots
@@ -462,6 +464,7 @@ operator lets the server decide.
 | CS:GO, CS2 | `mp_timelimit`, `mp_maxrounds` (not in Arms Race and Deathmatch; none in Danger Zone) | at once |
 | Insurgency, Day of Infamy | `mp_timelimit`, `mp_maxrounds`, `mp_winlimit` (not when the people play together); the game type sets the rounds with every map | at once |
 | Dystopia | `mp_timelimit`, `mp_rounds` | at once |
+| Action: Source | `mp_timelimit`, `mp_fraglimit`, `mp_maxrounds` | at once |
 | Black Mesa | `mp_timelimit` in seconds, `mp_fraglimit` | with the next match |
 | Half-Life DM (also WON), HL DM: Source, Opposing Force, TFC, HL2:DM, Ricochet, Deathmatch Classic, The Specialists, Action Half-Life, BrainBread | `mp_timelimit`, `mp_fraglimit` | at once |
 | Day of Defeat, DoD:S, Sven Co-op, Natural Selection, Vampire Slayer, No More Room in Hell, Zombie Panic!, Fistful of Frags, Codename CURE, Empires, Jabroni Brawl, Pirates, Vikings and Knights II, SourceForts Classic | `mp_timelimit` | at once |
@@ -511,7 +514,7 @@ How the list gets to the server (`RotationStorage`):
 | `MEMORY` | Call of Duty (all) | `sv_mapRotation`, `sv_mapRotationCurrent` | until the server restarts |
 | `MEMORY` | TrackMania Forever and Sunrise | `RemoveChallengeList`, `AddChallengeList` | until the server restarts |
 | `STEERED` | CS:Source, HL2:DM, DoD:S, TF2, HL DM: Source, TF2 Classified, Fistful of Frags | a map cycle file written by the console command `script`, named in `mapcyclefile` again after every map change; `nextlevel` would end the match with the first round | the server follows its own list, or goes on in LANPilot's order if its configuration leaves `mapcyclefile` alone |
-| `STEERED` | CS:GO, CS2, Black Mesa, No More Room in Hell, Zombie Panic!, Codename CURE, Empires, IOSoccer, Jabroni Brawl, Pirates, Vikings and Knights II, SourceForts Classic, Zombie Master: Reborn, BrainBread 2, Insurgency, Day of Infamy | `nextlevel`, named again after every map change; on the last two with the game type and an empty `sv_playlist` | the server follows its own list |
+| `STEERED` | CS:GO, CS2, Black Mesa, No More Room in Hell, Zombie Panic!, Codename CURE, Empires, IOSoccer, Jabroni Brawl, Pirates, Vikings and Knights II, SourceForts Classic, Zombie Master: Reborn, BrainBread 2, Action: Source, Insurgency, Day of Infamy | `nextlevel`, named again after every map change; on the last two with the game type and an empty `sv_playlist` | the server follows its own list |
 | `STEERED` | Quake III Arena, Return to Castle Wolfenstein, Enemy Territory, ET: Legacy | `nextmap`, named again after every map change; `nextcampaign` while a campaign runs | the server follows its own list |
 | `STEERED` | Battlefield 1942, Battlefield Vietnam | `admin.setNextLevel`, named again after every map change; the server cannot be asked for it, so the adapter remembers it until the console's connection ends, which every map change does | the server goes on in its own list behind the map it was told |
 | `MEMORY` | Medal of Honor | `sv_maplist`, and `nextmap` for the first one | until the server restarts |
@@ -594,7 +597,7 @@ measured._
 |---|---|---|---|
 | Status query | all | `opengsq`; A2S_INFO: `core/transports/a2s.py` | A2S used by every GoldSrc and Source adapter (`games/valve/`, `games/counterstrike/`) |
 | GoldSrc RCON (UDP) | Counter-Strike 1.6, Condition Zero, Half-Life DM, TFC, Day of Defeat, Opposing Force, Sven Co-op and eight more mods | `core/transports/goldsrc_rcon.py` | ✔ |
-| Source RCON (TCP) | CS:Source, CS:GO, CS2, Day of Defeat: Source, HL2: Deathmatch, Team Fortress 2, Garry's Mod, Left 4 Dead 1 and 2, Insurgency, Day of Infamy, Black Mesa, HL Deathmatch: Source, No More Room in Hell, Zombie Panic! Source, Fistful of Frags, Team Fortress 2 Classified, Codename CURE, Dystopia, Empires, IOSoccer, Jabroni Brawl: Episode 3, Pirates, Vikings and Knights II, SourceForts Classic, Zombie Master: Reborn, BrainBread 2, Military Conflict: Vietnam, Factorio, Minecraft, ARK, Avorion, Conan Exiles, Project Zomboid, HumanitZ, Soulmask, Insurgency: Sandstorm, Operation: Harsh Doorstop, MORDHAU, Squad, Squad 44 | `core/transports/source_rcon.py` | ✔ |
+| Source RCON (TCP) | CS:Source, CS:GO, CS2, Day of Defeat: Source, HL2: Deathmatch, Team Fortress 2, Garry's Mod, Left 4 Dead 1 and 2, Insurgency, Day of Infamy, Black Mesa, HL Deathmatch: Source, No More Room in Hell, Zombie Panic! Source, Fistful of Frags, Team Fortress 2 Classified, Codename CURE, Dystopia, Empires, IOSoccer, Jabroni Brawl: Episode 3, Pirates, Vikings and Knights II, SourceForts Classic, Zombie Master: Reborn, BrainBread 2, Action: Source, Military Conflict: Vietnam, Factorio, Minecraft, ARK, Avorion, Conan Exiles, Project Zomboid, HumanitZ, Soulmask, Insurgency: Sandstorm, Operation: Harsh Doorstop, MORDHAU, Squad, Squad 44 | `core/transports/source_rcon.py` | ✔ |
 | GBXRemote / XML-RPC (TCP 5000) | Trackmania | `core/transports/gbxremote.py`, encoding via `xmlrpc.client` | ✔ (TMNF measured) |
 | UWeb WebAdmin (HTTP) | UT99, UT2004, UT3, Killing Floor 2 | `core/transports/uweb.py` (aiohttp, `html.parser`) | ✔ |
 | Own RCon (TCP, binary) + A2S_INFO or LAN beacon | Chivalry: Medieval Warfare | `core/transports/chivalry.py`, `udk_beacon.py` | ✔ (with a simulated player) |
@@ -622,6 +625,7 @@ measured._
 | Console socket (TCP, JSON, no login) | HYPERCHARGE: Unboxed | `core/transports/consolesocket.py` | ✔ (with bots) |
 | Query (TCP, AES-GCM) | SCP: Secret Laboratory | `core/transports/scpsl.py` | ✔ (with dummies) |
 | HTTP API + A2S | Project CARS | `core/transports/projectcars.py`, `a2s.py` | ✔ (without players) |
+| RCON on the game port (TCP) + LAN announcement (UDP) | Colony Survival | `core/transports/colonysurvival.py` | ✔ (with test clients) |
 | Java RMI (TCP) + A2S | Wurm Unlimited | `core/transports/javarmi.py`, `a2s.py` | ✔ (without players) |
 | HTTP status + `dew-rcon` WebSocket (TCP) | ElDewrito | `core/transports/dewrito.py` (aiohttp) | ✔ (without players) |
 | UE3 game connection + LAN beacon (UDP) | TOXIKK | `core/transports/ue3net.py`, `udk_beacon.py` | ✔ (without players on real clients) |
@@ -795,6 +799,10 @@ a user without admin rights.
 into numbers, texts, maps and fields, with limits for depth and size, and never makes an object of a class the server names. The registry tells the port and number of the interface; its host is ignored, so the password
 only goes to the address the operator has entered. After any error the adapter asks the registry again, because a server that was started again has another number.
 
+**Colony Survival** (`core/transports/colonysurvival.py`, `games/survival/colonysurvival.py`). The server cannot be asked for its status; it announces itself in the LAN every half second, so the adapter listens on UDP 27101
+(shared, for up to 1.3 seconds) and otherwise counts the players over RCON. RCON is `TextConsole` with binary packets: answers have no end and the server's log comes in between, so a random word in a harmless command marks the end.
+Chat and commands are the same request, therefore `say()` never lets a message begin with `/`, and a ban is only sent for names that stand for one person.
+
 **GoldSrc and Source games** (`games/valve/`, step 7.5). The engine code that came with
 Counter-Strike is shared by every game on these engines. `GoldSrcAdapter`
 (`goldsrc.py`) and `SourceAdapter` (`source.py`) hold everything (`GoldSrcEngine`, its base class, all but
@@ -806,7 +814,7 @@ Force, which have none). `halflife.py` holds `hldm`, `tfc`, `dod`, `opfor` and `
 `svencoop`, `ns`, `ts`, `ahl`, `brainbread`, `bdef` and `vs`, `won.py` `cs15` and `hlwon` (the server from before
 Steam, with another status query, `status_query`, and another form of `kick`),
 `sourcegames.py` `dods`, `hl2dm`, `tf2`, `hldms` and `blackmesa`, `sourcemods.py` `nmrih`, `zps`, `fof`, `tf2c`, `cure`,
-`dystopia`, `empires`, `iosoccer`, `pvkii`, `sfclassic`, `zmr` and `brainbread2`, `jabroni.py` `jbep3`,
+`dystopia`, `empires`, `iosoccer`, `pvkii`, `sfclassic`, `zmr`, `brainbread2` and `actionsource`, `jabroni.py` `jbep3`,
 `conflictvietnam.py` `mcv`, `games/counterstrike/` the four Counter-Strike
 games. The LAN scan classifies A2S answers by app id (GoldSrc also by folder; free mods answer with Half-Life's app id; an answer without app id and with network
 protocol 46 or less comes from before Steam) in `common.classify()`, one broadcast for all of them with two queries per
@@ -831,7 +839,7 @@ by user id (`kick #<id>` on GoldSrc, `kickid <id>` on Source), ban by IP address
 message is reduced to letters, digits and a few punctuation marks (`safe_message()`) before it
 becomes part of the command; user ids must be ASCII digits. `css` and `csgo` mix it in
 (`Source1PlayerControl`), as do `dods`, `hl2dm`, `tf2`, `hldms`, `tf2c`, `fof`, `iosoccer` and `pvkii`; Black Mesa, Garry's Mod, Insurgency, Left 4 Dead,
-Codename CURE, Dystopia, Empires, `jbep3`, `sfclassic`, `zmr` and `brainbread2` have no `script` command, No More Room in Hell does not show its output; they take
+Codename CURE, Dystopia, Empires, `jbep3`, `sfclassic`, `zmr`, `brainbread2` and `actionsource` have no `script` command, No More Room in Hell does not show its output; they take
 `Source1Players`, without teams and scores (Garry's Mod asks in Lua). Zombie Panic! hides `status`, so its players
 come from `users`, without a ban; `cs2` does not, its `status`
 format is unmeasured. All of them have the console: the command goes to RCON as it is.

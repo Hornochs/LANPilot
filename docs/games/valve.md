@@ -335,7 +335,7 @@ them. Maps LANPilot does not know are offered with every game type.
 ## Source mods
 
 Measured on 2026-12-31 with the servers LinuxGSM installs, `sv_lan 1`, without people. The contract test of
-LANPilot passed on all fourteen, and every map they list was loaded once.
+LANPilot passed on all fifteen, and every map they list was loaded once (Action: Source on 2027-01-01).
 
 | Adapter id | Game | Folder, app id | Server | GameTracker, GameBanana id | Limits | Map rotation | Soft restart | Teams, scores |
 |---|---|---|---|---|---|---|---|---|
@@ -353,19 +353,20 @@ LANPilot passed on all fourteen, and every map they list was loaded once.
 | `sfclassic` | SourceForts Classic 1.0 RC7 | `sfclassic`, 0 | 4630212 | `hl2dm`, 142 | time | `nextlevel` | – | – |
 | `zmr` | Zombie Master: Reborn b6 | `zombie_master_reborn`, 0 | 6630498 | `hl2dm`, 353 | time, rounds | `nextlevel` | `roundrestart` | – |
 | `brainbread2` | BrainBread 2 | `brainbread2`, 0 | 1.0.5.1 | –, 5681 | time per kind of map | `nextlevel` | – | – |
+| `actionsource` | Action: Source | `ahl2`, 0 | 0.0.08 | – | time, frags, rounds | `nextlevel` | – | – |
 
 `maps *`, `changelevel`, `stats`, `say`, `cvarlist`, `kickid` and the refusal of a wrong password are those of
 the engine (but not on Military Conflict: Vietnam). A map change takes 2 to 15 seconds, at most 50.
 
 - **An empty server sleeps**: the clock of the game stands still and bots are thrown out again. On No More Room in
-  Hell, Fistful of Frags, Codename CURE and Empires no way was found to keep it awake, so the end of a match, bots
+  Hell, Fistful of Frags, Codename CURE, Empires and Action: Source no way was found to keep it awake, so the end of a match, bots
   and a round restart were not seen there. `mp_restartgame` stays at 1 on them and LANPilot does not offer it.
 - `nextlevel` was tried with `changelevel_next` and with `mp_mapcycle_empty_timeout_seconds`: No More Room in Hell,
   Zombie Panic!, Codename CURE, Empires and Team Fortress 2 Classified take the map it names, once.
   **Fistful of Frags and Dystopia ignore it** and go on in their map cycle file.
 
   So do IOSoccer, Jabroni Brawl, Pirates, Vikings and Knights II, SourceForts Classic, Zombie Master: Reborn and
-  BrainBread 2.
+  BrainBread 2. Action: Source took it with `changelevel_next`.
 - Pirates, Vikings and Knights II and SourceForts Classic sleep as well: the end of a match and a round restart were not
   seen, the latter is not offered. `mp_mapcycle_empty_timeout_seconds` took the map named in `nextlevel`.
 
@@ -489,6 +490,19 @@ the engine (but not on Military Conflict: Vietnam). A map change takes 2 to 15 s
   `…_objective`, also for Story, `…_deathmatch`, `…_elimination`) of at least 10 minutes; a smaller number is not taken. With bots
   (`bot_add_human`, needs `sv_cheats 1`) the map changed after 10 minutes to the one in `nextlevel`.
   `changelevel_next` did nothing.
+
+### Action: Source
+
+- The Steam download of the server (app 985050) needs no account, although LinuxGSM asks for one: `steamuser="anonymous"` in
+  its configuration is enough.
+- `bot_quota`, `bot_add` and `mp_restartgame` exist, but nothing happens on the empty server, so LANPilot offers neither bots nor
+  a round restart. `mp_timelimit`, `mp_fraglimit` and `mp_maxrounds` take their values; the end of a match was not seen.
+- Modes such as "Capture the Briefcase" (`mp_allowctb`) or VIP (`mp_allowvip`) are switches in the configuration and can be set in the console.
+
+### Not possible without an account: Blade Symphony, Nuclear Dawn
+
+Steam gives their servers (apps 228780 and 111710) to everybody, but not the maps and the rest of the game they need: those belong to
+the game itself (apps 225600 and 17710). So both could not be tried.
 
 ### Not possible: Double Action: Boogaloo
 

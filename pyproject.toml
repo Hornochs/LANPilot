@@ -61,6 +61,7 @@ lanpilot = "lanpilot.cli:main"
 # Game adapters are discovered through this entry point group; third-party packages add
 # their own entries to it.
 [project.entry-points."lanpilot.adapters"]
+actionsource = "lanpilot.games.valve.sourcemods:ActionSourceAdapter"
 ahl = "lanpilot.games.valve.goldsrcmods:ActionHalfLifeAdapter"
 ark = "lanpilot.games.survival.ark:ArkAdapter"
 avorion = "lanpilot.games.survival.avorion:AvorionAdapter"
@@ -80,6 +81,7 @@ cod2 = "lanpilot.games.quake3.callofduty:CallOfDuty2Adapter"
 cod4 = "lanpilot.games.quake3.callofduty:CallOfDuty4Adapter"
 coduo = "lanpilot.games.quake3.callofduty:CallOfDutyUnitedOffensiveAdapter"
 codwaw = "lanpilot.games.quake3.callofduty:CallOfDutyWorldAtWarAdapter"
+colonysurvival = "lanpilot.games.survival.colonysurvival:ColonySurvivalAdapter"
 conan = "lanpilot.games.survival.conan:ConanAdapter"
 cs15 = "lanpilot.games.valve.won:CounterStrike15Adapter"
 cs16 = "lanpilot.games.counterstrike.goldsrc:CounterStrike16Adapter"

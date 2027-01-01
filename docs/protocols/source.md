@@ -3,14 +3,14 @@
 Measured on 2026-12-31 on dedicated servers of Garry's Mod, Left 4 Dead 1 and 2, Insurgency (2014), Day of
 Infamy, Black Mesa, Half-Life Deathmatch: Source, No More Room in Hell, Zombie Panic! Source, Fistful of Frags, Team
 Fortress 2 Classified, Codename CURE, Dystopia, Empires, IOSoccer, Jabroni Brawl: Episode 3, Military Conflict:
-Vietnam, Pirates, Vikings and Knights II, SourceForts Classic, Zombie Master: Reborn and BrainBread 2, without players. The basics are in the [Valve developer
+Vietnam, Pirates, Vikings and Knights II, SourceForts Classic, Zombie Master: Reborn and BrainBread 2, and on 2027-01-01 of Action: Source, without players. The basics are in the [Valve developer
 wiki](https://developer.valvesoftware.com/wiki/Server_queries) (A2S_INFO, Source RCON); this file holds
 what is not there.
 
 ## Ports and search
 
 Status over UDP and RCON over TCP share the game port, by default 27015. `FF FF FF FF` + `TSource Engine Query`
-+ `00` also works as a broadcast. All but Left 4 Dead, Codename CURE, Dystopia, Zombie Master: Reborn and Military Conflict: Vietnam answer with a challenge first
++ `00` also works as a broadcast. All but Left 4 Dead, Codename CURE, Dystopia, Zombie Master: Reborn, Military Conflict: Vietnam and Action: Source answer with a challenge first
 (`FF FF FF FF 41` + 4 bytes), which has to be appended to a second query. While a map loads, nothing is
 answered, for up to 25 seconds.
 
@@ -39,6 +39,7 @@ answered, for up to 25 seconds.
 | SourceForts Classic | `sfclassic` | with the version: `SourceForts Classic V1.0 Release Candidate 7` | **0** | 243750 | `4630212` |
 | Zombie Master: Reborn | `zombie_master_reborn` | with the version: `Zombie Master: Reborn b6` | **0** | 243750 | `6630498` |
 | BrainBread 2 | `brainbread2` | `BrainBread 2` | **0** | 346330 | `1.0.5.1` |
+| Action: Source | `ahl2` | `Action: Source` | **0** | 977050 | `0.0.08` |
 
 An app id above 65535 does not fit: the field is 0 (on Military Conflict: Vietnam the lowest 16 bits, `1012110 & 0xFFFF`), and the full id stands in the extra data (flag `0x01`, 8
 bytes, the lowest 24 bits are the app id). The folder tells the games apart as well, and it is the only way for SourceForts Classic and Zombie

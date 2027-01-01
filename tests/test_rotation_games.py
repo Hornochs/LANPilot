@@ -63,7 +63,7 @@ def test_which_games_can_do_it() -> None:
         *("css", "csgo", "cs2", "hl2dm", "dods", "tf2"),
         *("hldms", "blackmesa", "insurgency", "doi"),
         *("nmrih", "zps", "fof", "tf2c", "cure", "empires"),
-        *("iosoccer", "jbep3", "pvkii", "sfclassic", "zmr", "brainbread2"),
+        *("iosoccer", "jbep3", "pvkii", "sfclassic", "zmr", "brainbread2", "actionsource"),
         *("q3a", "rtcw", "et", "etlegacy", "squad", "squad44"),
     }
     assert {"cod", "coduo", "cod2", "cod4", "codwaw", "mohaa"} <= kinds[RotationStorage.MEMORY]

@@ -129,6 +129,7 @@ async def test_counter_strike_adapters_of_one_scan_share_one_broadcast(
         ({"app_id": 17500, "folder": "zps"}, "zps"),
         ({"app_id": 0, "folder": "iosoccer"}, "iosoccer"),
         ({"app_id": 0, "folder": "sfclassic"}, "sfclassic"),
+        ({"app_id": 0, "folder": "ahl2"}, "actionsource"),
         ({"app_id": 17570, "folder": "pvkii"}, "pvkii"),
         ({"app_id": 29070, "folder": "vietnam"}, "mcv"),  # cut off: 1012110
         ({"app_id": 29070, "folder": "some_game"}, None),

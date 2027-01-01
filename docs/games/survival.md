@@ -1,10 +1,11 @@
-# Survival and building games: 7 Days to Die, ARK, Avorion, Conan Exiles, Eco, HumanitZ, Palworld, Project Zomboid, Rust, Satisfactory, Soulmask, The Front, The Isle, Wurm Unlimited
+# Survival and building games: 7 Days to Die, ARK, Avorion, Colony Survival, Conan Exiles, Eco, HumanitZ, Palworld, Project Zomboid, Rust, Satisfactory, Soulmask, The Front, The Isle, Wurm Unlimited
 
 | Game | Adapter | State |
 |---|---|---|
 | 7 Days to Die | `sevendays` | implemented, verified against a real server without players |
 | ARK: Survival Evolved | `ark` | implemented, verified against a real server without players |
 | Avorion | `avorion` | implemented, verified against a real server without players |
+| Colony Survival | `colonysurvival` | implemented, verified against a real server with test clients |
 | Conan Exiles | `conan` | implemented, verified against a real server without players |
 | Eco | `eco` | implemented, verified against a real server without players |
 | HumanitZ | `humanitz` | implemented, verified against a real server without players |
@@ -342,9 +343,39 @@ LANPilot needs both ports, `rmiport` (7221) and `rmiregport` (7220). The passwor
 
 **Not tried:** real players. A ban was set on an account made for it, and lifted again.
 
+## Colony Survival
+
+Server 0.18.0.11, measured on 2027-01-01. Bytes and examples: [../protocols/colonysurvival.md](../protocols/colonysurvival.md).
+
+The Steam download of the server (app 748090) needs no account, although LinuxGSM asks for one. In the JSON file the server starts with (`+server.config`), under `ServerSettings`:
+
+```json
+"ServerGamePort": 27005,
+"RCONPassword": "<password>",
+"ServerListPublicly": false,
+"ServerListLAN": true,
+"NetworkType": "SteamNonPublic"
+```
+
+With `"NetworkType": "SteamOnline"` and without `ServerListPublicly` the server enters itself in the public list. RCON has no port of its own: it uses the game port, over TCP. Password and commands cross the network in clear text.
+
+- **Status:** the server tells the local network every half second its name, version, people, places and colonists, on UDP 27101. LANPilot listens there, without a password. It cannot be asked, so from another network, or when
+  `ServerListLAN` is off, only the number of players is known, over RCON.
+- **Players:** names only. The list has a place for a number of the player, but the server prints `Players+PlayerID` there, the name of a part of its program.
+- **No kick:** there is no command for it. **A ban** goes by name and counts when the player comes back; who is online stays. LANPilot refuses it for a name that two people on the server have, that is a number (the
+  server would take it for a Steam number) or that contains `"`. The server also looks among the players of earlier days: if one of them has the same name, it may find that one. `/blacklist remove <Steam ID>`
+  in the console lifts a ban.
+- **Message to everyone:** appears as `[Player 1]: …`, the server's own name.
+- **Console:** commands begin with `/`; anything else is a chat message. **What a command answers is not told over RCON**, only that the server knew it. `/whitelist add` with the first entry locks everybody else out.
+- **Restart** (if the server is started again automatically): the server saves and ends at once; it was back after 15 seconds.
+- **LAN scan:** LANPilot listens for the announcements.
+- **Memory:** 0.3 GB without players.
+
+Tried with two test clients on LANPilot's own test server: list, message, ban by name and the refusal when the banned client came back. **Not tried:** the real game.
+
 ## Simulators
 
 `lanpilot.testing.survival` has `ArkSimulator`, `AvorionSimulator`, `ConanSimulator`, `HumanitzSimulator`, `PalworldSimulator`, `RustSimulator`,
 `SoulmaskSimulator` and `ZomboidSimulator`; `lanpilot.testing.own_rcon` has `FrontSimulator` and `IsleSimulator`;
 `lanpilot.testing.survival_own` has `EcoSimulator`, `SatisfactorySimulator` and `SevenDaysSimulator`.
-`lanpilot.testing.wurm` has `WurmSimulator`.
+`lanpilot.testing.wurm` has `WurmSimulator`, `lanpilot.testing.colonysurvival` has `ColonySurvivalSimulator`.

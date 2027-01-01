@@ -111,6 +111,7 @@ SOURCE_GAMES = {
 # Source games whose app id is too long for the answer, by game folder. The answer then says 0, or
 # the last 16 bits of it (Military Conflict: Vietnam).
 SOURCE_FOLDERS = {
+    "ahl2": "actionsource",
     "bms": "blackmesa",
     "brainbread2": "brainbread2",
     "cure": "cure",

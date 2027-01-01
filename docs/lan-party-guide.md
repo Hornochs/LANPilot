@@ -35,7 +35,7 @@ text):
 | Game | Switch on | LANPilot reaches |
 |---|---|---|
 | Counter-Strike 1.5 and 1.6, CS: Condition Zero, Half-Life DM (also the version without Steam), TFC, Day of Defeat, Opposing Force, Ricochet, Deathmatch Classic, Sven Co-op, Natural Selection, The Specialists, Action Half-Life, BrainBread, Base Defense, Vampire Slayer | `rcon_password` in `server.cfg` | UDP game port (27015) |
-| CS:Source, CS:GO, CS2, DoD: Source, HL2: Deathmatch, TF2, Garry's Mod, Left 4 Dead, Left 4 Dead 2, Insurgency, Day of Infamy, Black Mesa, Half-Life Deathmatch: Source, No More Room in Hell, Zombie Panic! Source, Fistful of Frags, Team Fortress 2 Classified, Codename CURE, Dystopia, Empires, IOSoccer, Jabroni Brawl: Episode 3, Pirates, Vikings and Knights II, SourceForts Classic, Zombie Master: Reborn, BrainBread 2, Military Conflict: Vietnam | `rcon_password` | game port, UDP (status) and TCP (RCON); a server on the LANPilot host by its LAN address, not 127.0.0.1 |
+| CS:Source, CS:GO, CS2, DoD: Source, HL2: Deathmatch, TF2, Garry's Mod, Left 4 Dead, Left 4 Dead 2, Insurgency, Day of Infamy, Black Mesa, Half-Life Deathmatch: Source, No More Room in Hell, Zombie Panic! Source, Fistful of Frags, Team Fortress 2 Classified, Codename CURE, Dystopia, Empires, IOSoccer, Jabroni Brawl: Episode 3, Pirates, Vikings and Knights II, SourceForts Classic, Zombie Master: Reborn, BrainBread 2, Action: Source, Military Conflict: Vietnam | `rcon_password` | game port, UDP (status) and TCP (RCON); a server on the LANPilot host by its LAN address, not 127.0.0.1 |
 | TrackMania Forever, Sunrise | `<authorization_levels>` in `dedicated_cfg.txt`; `xmlrpc_allowremote` for LANPilot's address | TCP XML-RPC port (5000) |
 | UT99, UT2004 | WebAdmin (`UWeb.WebServer`, `ListenPort`), `AdminPassword` | TCP WebAdmin port, UDP GameSpy query port (UT99: game port + 1, UT2004: + 10) |
 | UT3 | WebAdmin with `bHttpAuth=true` | TCP WebAdmin port |
@@ -70,6 +70,7 @@ text):
 | Project Zomboid | `RCONPort` and `RCONPassword` in the server's `.ini` | TCP RCON port (27015) and UDP game port (16261) |
 | Rust | `+rcon.web 1 +rcon.port 28016 +rcon.password …` | TCP RCON port (28016) and UDP query port (28017) |
 | Satisfactory | claim the server in the game and choose an admin password | TCP and UDP game port (7777) |
+| Colony Survival | `RCONPassword` in the server's JSON settings | TCP game port (27005); LANPilot hears the status on UDP 27101 |
 | Wurm Unlimited | `USE_INCOMING_RMI=true` in `wurm.ini` and a password in the database ([how](games/survival.md#wurm-unlimited)) | TCP RMI ports (7221 and 7220) and UDP query port (27016) |
 | Soulmask | `-rconpsw=… -rconport=19000 -rconaddr=0.0.0.0`, and LANPilot's address as `IP=…` under `[Server.SafeIP]` in `Engine.ini` | TCP RCON port (19000) and UDP query port (27015) |
 | Squad, Squad 44 | `Port` and `Password` in `ServerConfig/Rcon.cfg` | TCP RCON port (21114); Squad 44 also UDP query port (10037) |
@@ -100,6 +101,7 @@ the scan sends:
 | Multi Theft Auto | UDP broadcast to 34219 and 22126 |
 | Teeworlds | UDP broadcast to 8303 to 8310 |
 | Project CARS, Wurm Unlimited | UDP broadcast to 27016 |
+| Colony Survival | nothing; listens on UDP 27101 |
 | Quake III Arena, Call of Duty (1, UO, 2, 4, WaW) | UDP broadcast to 27960–27963 and 28960–28963 |
 | Return to Castle Wolfenstein, Enemy Territory, ET: Legacy, Soldier of Fortune II, Medal of Honor: Allied Assault | UDP broadcast to 27960–27963, 20100–20103 and 12203–12206 |
 | Quake II, QuakeWorld | UDP broadcast to 27910–27913; 27500–27503 and 28501–28504 |

@@ -50,6 +50,7 @@ from lanpilot.games.valve.sourcegames import (
     TeamFortress2Adapter,
 )
 from lanpilot.games.valve.sourcemods import (
+    ActionSourceAdapter,
     BrainBread2Adapter,
     CodenameCureAdapter,
     DystopiaAdapter,
@@ -304,6 +305,7 @@ SOURCE_GAMES = [
         ("zombie_master_reborn", "Zombie Master: Reborn b6", 0, "6630498"),
     ),
     (BrainBread2Adapter, ("brainbread2", "BrainBread 2", 0, "1.0.5.1")),
+    (ActionSourceAdapter, ("ahl2", "Action: Source", 0, "0.0.08")),
 ]
 #: The command for the round restart, where it is another one than mp_restartgame 1.
 SOFT_RESTARTS = {
@@ -311,7 +313,7 @@ SOFT_RESTARTS = {
     "iosoccer": "sv_restart 0",
     "zmr": "roundrestart",
     **dict.fromkeys(["hldms", "blackmesa", "nmrih", "zps", "fof", "cure", "empires"]),
-    **dict.fromkeys(["pvkii", "sfclassic", "brainbread2"]),
+    **dict.fromkeys(["pvkii", "sfclassic", "brainbread2", "actionsource"]),
 }
 
 
@@ -404,6 +406,7 @@ def test_source_image_sources_name_each_game() -> None:
         "sfclassic": {"gametracker": "hl2dm", "gamebanana": "142"},
         "zmr": {"gametracker": "hl2dm", "gamebanana": "353"},
         "brainbread2": {"gamebanana": "5681"},
+        "actionsource": {},
     }
 
 

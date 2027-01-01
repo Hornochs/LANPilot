@@ -1,6 +1,6 @@
 """Free games and mods on the Source engine: No More Room in Hell, Zombie Panic! Source, Fistful of
 Frags, Team Fortress 2 Classified, Codename CURE, Dystopia, Empires, IOSoccer, Pirates, Vikings and
-Knights II, SourceForts Classic, Zombie Master: Reborn and BrainBread 2.
+Knights II, SourceForts Classic, Zombie Master: Reborn, BrainBread 2 and Action: Source.
 
 What each server does was measured one by one (docs/games/valve.md, "Source mods"). Only some of
 them print what a line of ``script`` says, so only those tell teams and scores. ``mp_restartgame``
@@ -29,6 +29,7 @@ from lanpilot.core.adapters import (
 )
 from lanpilot.games.valve.common import (
     CAMPAIGN_MAPS,
+    FRAG_LIMIT,
     MAX_NAME_LENGTH,
     ROUND_LIMIT,
     TIME_LIMIT,
@@ -47,6 +48,7 @@ from lanpilot.games.valve.sourcegames import TeamFortress2Adapter
 from lanpilot.i18n import M
 
 __all__ = [
+    "ActionSourceAdapter",
     "BrainBread2Adapter",
     "CodenameCureAdapter",
     "DystopiaAdapter",
@@ -80,6 +82,16 @@ class NoMoreRoomInHellAdapter(SteeredMod):
     name = "No More Room in Hell"
     family = "valve"
     image_lookup: ClassVar[Mapping[str, str]] = {"gamebanana": "124"}
+
+
+class ActionSourceAdapter(SteeredMod):
+    """An empty server sleeps and does not act on ``mp_restartgame`` or take bots in, so LANPilot
+    offers neither. GameTracker and GameBanana do not have the game."""
+
+    id = "actionsource"
+    name = "Action: Source"
+    family = "valve"
+    limit_fields = (TIME_LIMIT, FRAG_LIMIT, ROUND_LIMIT)
 
 
 class CodenameCureAdapter(SteeredMod):

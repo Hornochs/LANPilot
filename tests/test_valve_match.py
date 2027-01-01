@@ -70,10 +70,12 @@ async def modern(request: pytest.FixtureRequest) -> AsyncIterator[tuple[GameAdap
         ("empires", [TIME]),
         ("pvkii", [TIME]),
         ("sfclassic", [TIME]),
+        ("actionsource", [TIME, FRAGS, ROUNDS]),
     ],
 )
 async def test_only_limits_that_were_measured_are_offered(game: str, keys: list[str]) -> None:
     source = "css tf2 hl2dm dods hldms blackmesa nmrih zps fof tf2c cure empires pvkii sfclassic"
+    source += " actionsource"
     goldsrc = game not in source.split()
     server: Any = (
         GoldSrcSimulator(password=PASSWORD)

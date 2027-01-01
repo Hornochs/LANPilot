@@ -102,7 +102,7 @@ Trackmania, Chivalry, Project CARS and Wurm Unlimited have no console.
 | Counter-Strike 1.5, Half-Life Deathmatch (WON) on the server from before Steam | GoldSrc RCON (UDP) | **supported** ([details](docs/games/valve.md#half-life-and-counter-strike-without-steam)) |
 | Day of Defeat: Source, Half-Life 2: Deathmatch, Team Fortress 2 | Source RCON (TCP) | **supported** ([details](docs/games/valve.md)) |
 | Garry's Mod, Left 4 Dead, Left 4 Dead 2, Insurgency, Day of Infamy, Black Mesa, Half-Life Deathmatch: Source | Source RCON (TCP) | **supported** ([details](docs/games/valve.md#garrys-mod-left-4-dead-insurgency-black-mesa-and-more)) |
-| No More Room in Hell, Zombie Panic! Source, Fistful of Frags, Team Fortress 2 Classified, Codename CURE, Dystopia, Empires, IOSoccer, Jabroni Brawl: Episode 3, Pirates, Vikings and Knights II, SourceForts Classic, Zombie Master: Reborn, BrainBread 2 | Source RCON (TCP) | **supported** ([details](docs/games/valve.md#source-mods)) |
+| No More Room in Hell, Zombie Panic! Source, Fistful of Frags, Team Fortress 2 Classified, Codename CURE, Dystopia, Empires, IOSoccer, Jabroni Brawl: Episode 3, Pirates, Vikings and Knights II, SourceForts Classic, Zombie Master: Reborn, BrainBread 2, Action: Source | Source RCON (TCP) | **supported** ([details](docs/games/valve.md#source-mods)) |
 | Military Conflict: Vietnam | Source RCON (TCP), without answers on Linux | **supported**: status, map and game mode change, restart, chat message, console without output, LAN scan ([details](docs/games/valve.md#military-conflict-vietnam)) |
 | TrackMania Nations/United Forever, TrackMania Original, Sunrise (eXtreme), Nations ESWC | GBXRemote / XML-RPC | **supported** ([details](docs/games/trackmania.md)) |
 | TrackMania 2, Trackmania (2020) | GBXRemote / XML-RPC | planned, high priority |
@@ -142,6 +142,7 @@ Trackmania, Chivalry, Project CARS and Wurm Unlimited have no console.
 | Project Zomboid | Source RCON (TCP) + A2S (UDP) | **supported**, tried without players: status, players, kick/ban, chat message, console, opt-in restart, LAN scan ([details](docs/games/survival.md#project-zomboid)) |
 | Rust | WebRcon (WebSocket) + A2S (UDP) | **supported**, tried without players: status with load, players, kick/ban, chat message, console, opt-in restart, LAN scan ([details](docs/games/survival.md#rust)) |
 | Satisfactory | HTTPS API (TCP) + its query (UDP) | **supported**, tried without players: status with tick rate, change between saved games, console, opt-in restart, LAN scan; no list of players ([details](docs/games/survival.md#satisfactory)) |
+| Colony Survival | own RCON (TCP) + LAN announcement (UDP) | **supported**, tried with test clients: status, players, ban (no kick), chat message, console without answers, opt-in restart, LAN scan ([details](docs/games/survival.md#colony-survival)) |
 | Wurm Unlimited | Java RMI (TCP) + Steam query | **supported**, tried without players: status, players, ban (no kick), chat message, opt-in restart, LAN scan ([details](docs/games/survival.md#wurm-unlimited)) |
 | Soulmask | Source RCON (TCP) + A2S (UDP) | **supported**, tried without players: status, players, ban, chat message, console, opt-in restart, LAN scan ([details](docs/games/survival.md#soulmask)) |
 | Squad | Source RCON (TCP) | **supported**, tried without players: status, map and game type change, restart, next map, players, kick/ban, message, console ([details](docs/games/unreal4.md#squad)) |
@@ -165,7 +166,7 @@ Trackmania, Chivalry, Project CARS and Wurm Unlimited have no console.
 | Counter-Strike: Global Offensive (`csgo`), Counter-Strike 2 (`cs2`) | ✔ | ✔ | ✔ | steered | ✔ |
 | Day of Defeat: Source (`dods`), Half-Life 2: Deathmatch (`hl2dm`) | – | – | ✔ | steered | ✔ |
 | Half-Life Deathmatch: Source (`hldms`), Black Mesa (`blackmesa`) | – | – | ✔ | steered | ✔ |
-| No More Room in Hell (`nmrih`), Zombie Panic! Source (`zps`), Fistful of Frags (`fof`), Codename CURE (`cure`), Empires (`empires`), IOSoccer (`iosoccer`), Pirates, Vikings and Knights II (`pvkii`), SourceForts Classic (`sfclassic`), Zombie Master: Reborn (`zmr`) | – | – | ✔ | steered | ✔ |
+| No More Room in Hell (`nmrih`), Zombie Panic! Source (`zps`), Fistful of Frags (`fof`), Codename CURE (`cure`), Empires (`empires`), IOSoccer (`iosoccer`), Pirates, Vikings and Knights II (`pvkii`), SourceForts Classic (`sfclassic`), Zombie Master: Reborn (`zmr`), Action: Source (`actionsource`) | – | – | ✔ | steered | ✔ |
 | Dystopia (`dystopia`) | – | ✔ | ✔ | – | ✔ |
 | BrainBread 2 (`brainbread2`) | the map decides | – | ✔ | steered | ✔ |
 | Jabroni Brawl: Episode 3 (`jbep3`) | ✔ | ✔ | ✔ | steered | ✔ |
@@ -204,7 +205,7 @@ Trackmania, Chivalry, Project CARS and Wurm Unlimited have no console.
 | Arma Reforger (`reforger`) | ✔ | – | – | – | – |
 | Operation: Harsh Doorstop (`harshdoorstop`) | – | ✔ | – | – | ✔ |
 | Insurgency: Sandstorm (`sandstorm`) | ✔ | – | – | – | ✔ |
-| 7 Days to Die (`sevendays`), ARK (`ark`), Avorion (`avorion`), Conan Exiles (`conan`), Eco (`eco`), Factorio (`factorio`), HumanitZ (`humanitz`), Minecraft: Java Edition (`minecraft`), Palworld (`palworld`), Project Zomboid (`zomboid`), Rust (`rust`), Soulmask (`soulmask`), The Isle (`theisle`), Wurm Unlimited (`wurm`) | – | – | – | – | ✔ |
+| 7 Days to Die (`sevendays`), ARK (`ark`), Avorion (`avorion`), Colony Survival (`colonysurvival`), Conan Exiles (`conan`), Eco (`eco`), Factorio (`factorio`), HumanitZ (`humanitz`), Minecraft: Java Edition (`minecraft`), Palworld (`palworld`), Project Zomboid (`zomboid`), Rust (`rust`), Soulmask (`soulmask`), The Isle (`theisle`), Wurm Unlimited (`wurm`) | – | – | – | – | ✔ |
 | Satisfactory (`satisfactory`), The Front (`thefront`) | – | – | – | – | – |
 
 Map rotation:
@@ -214,10 +215,10 @@ Map rotation:
 - **steered**: LANPilot names the next map after every map change. Without LANPilot the server
   follows its own list, and LANPilot does not notice when somebody changes that one.
 - **file only**: LANPilot shows the list and provides the file; you put it on the server.
-- **–**: the players choose the next map (TOXIKK, ElDewrito, Quake Live, QuakeWorld), a win or a defeat ends the map (Base Defense), the server only follows its own file (Dystopia, Soldier of Fortune II, Insurgency: Sandstorm, Operation: Harsh Doorstop, HYPERCHARGE: Unboxed), a scenario goes on until somebody loads another one (Arma Reforger), an add-on of the server has the list (Project CARS), the game builds its level anew (SCP: Secret Laboratory), or there are no matches (7 Days to Die, ARK, Avorion, Conan Exiles, Eco, Factorio, HumanitZ, Minecraft, Palworld, Project Zomboid, Rust, Satisfactory, Soulmask, The Front, The Isle, Wurm Unlimited).
+- **–**: the players choose the next map (TOXIKK, ElDewrito, Quake Live, QuakeWorld), a win or a defeat ends the map (Base Defense), the server only follows its own file (Dystopia, Soldier of Fortune II, Insurgency: Sandstorm, Operation: Harsh Doorstop, HYPERCHARGE: Unboxed), a scenario goes on until somebody loads another one (Arma Reforger), an add-on of the server has the list (Project CARS), the game builds its level anew (SCP: Secret Laboratory), or there are no matches (7 Days to Die, ARK, Avorion, Colony Survival, Conan Exiles, Eco, Factorio, HumanitZ, Minecraft, Palworld, Project Zomboid, Rust, Satisfactory, Soulmask, The Front, The Isle, Wurm Unlimited).
 
-Every game except Project CARS can restart the match, the level or the server, and has a player list with kick (Soulmask, Wurm Unlimited: ban only; The Front:
-no list, kick in the console; HYPERCHARGE: Unboxed: a list, but no kick; Satisfactory: neither); all but these fifteen and SCP: Secret Laboratory change maps, or saved games on Satisfactory.
+Every game except Project CARS can restart the match, the level or the server, and has a player list with kick (Colony Survival, Soulmask, Wurm Unlimited: ban only; The Front:
+no list, kick in the console; HYPERCHARGE: Unboxed: a list, but no kick; Satisfactory: neither); all but these sixteen and SCP: Secret Laboratory change maps, or saved games on Satisfactory.
 
 ### TOXIKK
 

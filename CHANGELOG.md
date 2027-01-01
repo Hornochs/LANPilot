@@ -89,6 +89,10 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   server without players; see [docs/games/projectcars.md](docs/games/projectcars.md).
 - Wurm Unlimited: status, players, ban, message, opt-in restart and LAN scan, over its Java RMI interface. Tried on a real server without players; see
   [docs/games/survival.md](docs/games/survival.md#wurm-unlimited).
+- Colony Survival: status, players, ban, message, console, opt-in restart and LAN scan, over the RCON on its game port and its LAN announcement. Tried on a real server with
+  test clients; see [docs/games/survival.md](docs/games/survival.md#colony-survival).
+- Action: Source: status, map change, restart, limits, map rotation, players, kick, ban, message, console and LAN scan. Tried on a real server without players; see
+  [docs/games/valve.md](docs/games/valve.md#source-mods).
 - [docs/protocols/](docs/protocols/README.md): what the servers send, for other projects.
 
 ### Changed

@@ -107,7 +107,7 @@ class SparkSimulator:
         self.password_protected = False
         self.name = "Simulated NS2 Combat" if combat else "Simulated NS2"
         self.folder = "ns2combat" if combat else "Natural Selection 2"
-        self.maps = COMBAT_MAPS if combat else NS2_MAPS
+        self.maps: tuple[tuple[str, str], ...] = COMBAT_MAPS if combat else NS2_MAPS
         self.map = "co_core" if combat else "ns2_summit"
         self.players = [
             SparkPlayer("Ada", 1000001, team=1, score=10),

@@ -811,7 +811,7 @@ first command a harmless one shows that chat still has the packet number LANPilo
 
 **Luanti** (`core/transports/luanti.py`, `games/survival/luanti.py`). Here, too, the adapter joins the game and types into the chat, but it stays, because the server announces every visit to all players. `Link` is one connection: it numbers,
 repeats, acknowledges and puts together, and throws away unread what LANPilot has no use for, above all the descriptions of all blocks. `LuantiServer` keeps the visit: it joins when it is needed first, and again only when the connection has
-ended or the server is silent; a server that is merely busy still acknowledges packets, and is not left. The password is proven with SRP and never sent. A command stands between two marks, which the server answers without counting them as chat
+ended or the server is silent; a server that is merely busy still acknowledges packets, and is not left. The server takes a name only once, so a second adapter with the same address, name and password (the connection test of a server that is being watched) shares the visit. The password is proven with SRP and never sent. A command stands between two marks, which the server answers without counting them as chat
 lines; a line beyond the server's limit is not executed and therefore sent again. There is no ban: the game bans addresses and would throw out LANPilot if it has the same one.
 
 **Colony Survival** (`core/transports/colonysurvival.py`, `games/survival/colonysurvival.py`). The server cannot be asked for its status; it announces itself in the LAN every half second, so the adapter listens on UDP 27101

@@ -452,11 +452,15 @@ class Link(asyncio.DatagramProtocol):
 
 MARK = -1  # in the list of lines: the answer to a mark
 
+Key = tuple[str, int, str, str]  # address, port, name, password
+
 
 class _Visit:
     """One stay on the server."""
 
-    def __init__(self) -> None:
+    def __init__(self, key: Key) -> None:
+        self.key = key
+        self.lock = asyncio.Lock()  # for what reads the chat
         self.link = Link(self._receive, self._ended)
         self.players: list[str] = []
         self.privileges: frozenset[str] = frozenset()
@@ -467,6 +471,8 @@ class _Visit:
         self._changed = asyncio.Event()
 
     def _ended(self) -> None:
+        if _VISITS.get(self.key) is self:
+            del _VISITS[self.key]
         self._changed.set()
 
     def _receive(self, message: int, body: bytes) -> None:
@@ -532,9 +538,13 @@ class _Visit:
         return self.lines[self.lines.index((MARK, first)) + 1 : self.lines.index((MARK, last))]
 
 
+#: Where LANPilot is at the moment. The server takes a name only once, so whoever tests the
+#: connection to a server that is being watched has to share the visit.
+_VISITS: dict[Key, _Visit] = {}
+
+
 class LuantiServer:
-    """LANPilot's player, who joins when they are first needed and stays. Not safe for concurrent
-    use; LANPilot calls an adapter from one task at a time."""
+    """LANPilot's player, who joins when they are first needed and stays."""
 
     def __init__(
         self,
@@ -546,13 +556,13 @@ class LuantiServer:
         seconds: float = 4.0,
         join_seconds: float = 12.0,
     ) -> None:
-        self._address = (host, port)
+        self._key: Key = (host, port, name, password)
         self._name = name
         self._password = password
         self._seconds = seconds
         # The server first sends its whole game, which LANPilot receives but does not read.
         self._join_seconds = join_seconds
-        self._visit: _Visit | None = None
+        self._visit: _Visit | None = None  # only one's own
         self._refused: str | None = None
 
     async def close(self) -> None:
@@ -598,23 +608,22 @@ class LuantiServer:
         )
 
     async def _say(self, visit: _Visit, text: str) -> list[tuple[int, str]]:
-        visit.lines.clear()
-        first = visit.mark()
-        visit.link.send(CHAT, wide_text(text))
-        last = visit.mark()
-        await self._reach(visit, last)
-        return visit.between(first, last)
+        async with visit.lock:
+            visit.lines.clear()
+            first = visit.mark()
+            visit.link.send(CHAT, wide_text(text))
+            last = visit.mark()
+            await self._reach(visit, last)
+            return visit.between(first, last)
 
     async def end(self, command: str) -> None:
         """Run a command that ends the server."""
         visit = await self._there()
         visit.link.send(CHAT, wide_text(command))
-        try:
-            with contextlib.suppress(ServerUnreachableError):
-                if not await visit.until(lambda: False, self._seconds):
-                    raise CommandRejectedError(M("The server did not end."))
-        finally:
-            await self.close()
+        with contextlib.suppress(ServerUnreachableError):
+            if not await visit.until(lambda: False, self._seconds):
+                raise CommandRejectedError(M("The server did not end."))
+        visit.link.end()
 
     async def _reach(self, visit: _Visit, word: str) -> None:
         """Wait for the answer to a mark. LANPilot leaves only if the server was silent: one that
@@ -623,21 +632,23 @@ class LuantiServer:
         try:
             await visit.reach(word, self._seconds)
         except ServerUnreachableError:
-            link = visit.link
-            if not link.open or visit.denied is not None or link.heard < started:
-                await self.close()
+            if visit.denied is not None or visit.link.heard < started:
+                visit.link.goodbye()
             raise
 
     async def _there(self) -> _Visit:
         """The visit, after the server has shown that it still answers."""
         visit = self._visit
+        if visit is None or not visit.link.open:
+            visit = _VISITS.get(self._key)
         if visit is not None:
-            visit.lines.clear()
             try:
-                await self._reach(visit, visit.mark())
+                async with visit.lock:
+                    visit.lines.clear()
+                    await self._reach(visit, visit.mark())
                 return visit
             except ServerUnreachableError:
-                if self._visit is not None:
+                if visit.link.open:
                     raise
         # Not there yet, or the server was restarted, or LANPilot was thrown out.
         return await self._join()
@@ -656,11 +667,11 @@ class LuantiServer:
         return self._visit
 
     async def _enter(self) -> _Visit:
-        visit = _Visit()
+        visit = _Visit(self._key)
         loop = asyncio.get_running_loop()
         try:
             await loop.create_datagram_endpoint(
-                lambda: visit.link, remote_addr=self._address, family=socket.AF_INET
+                lambda: visit.link, remote_addr=self._key[:2], family=socket.AF_INET
             )
         except OSError as exc:
             raise ServerUnreachableError(M("The server's address cannot be reached.")) from exc
@@ -680,6 +691,7 @@ class LuantiServer:
         except BaseException:
             visit.link.goodbye()
             raise
+        _VISITS[self._key] = visit
         return visit
 
     async def _introduce(self, visit: _Visit) -> None:

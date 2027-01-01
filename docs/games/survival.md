@@ -394,7 +394,7 @@ If you want to keep `name` for yourself, LANPilot needs a player of its own with
 - **LANPilot stays on the server.** The game announces everybody who comes or goes, so coming back for every look would fill the chat. Players see the message once, and a figure called `lanpilot` where new players appear. It does nothing and can
   be hit like any other.
 - **It takes a player's place.** LANPilot leaves itself out when it shows players and places, so a server with `max_users = 21` has 20. A full server still lets in the player called `name`, and players with the privilege `server`.
-- **One LANPilot per name.** A second one, or a person who plays under the name, is refused.
+- **One LANPilot per name.** A second installation, or a person who plays under the name, is refused.
 - **Status:** the server's name, game, version, players, places. The map list is the world.
 - **Players:** names only; the game tells neither ping nor address.
 - **Kick** with a reason, which the player reads.

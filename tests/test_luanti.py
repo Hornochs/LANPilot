@@ -242,7 +242,7 @@ async def test_a_silent_server(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 async def test_messages_that_make_no_sense() -> None:
-    visit = transport._Visit()
+    visit = transport._Visit(("192.0.2.1", 1, "a", "b"))
     chance = random.Random(2)  # noqa: S311
     for message in transport.WANTED:
         for length in range(40):
@@ -405,6 +405,33 @@ async def test_a_server_that_was_killed(server: LuantiSimulator) -> None:
     await adapter.query()
     assert server.joins == 2
     await adapter.close()
+
+
+async def test_a_second_connection_shares_the_visit(server: LuantiSimulator) -> None:
+    adapter, test = connect(server), connect(server)
+    await adapter.query()
+    server.enter("ben")
+    answers = await asyncio.gather(
+        *(item.console(f"set a{n}") for n, item in enumerate((adapter, test) * 3))
+    )
+    assert answers == [f"a{n} = <not set>" for n in range(6)]
+    assert (await test.query()).players == 1
+    await test.close()
+    assert (await adapter.query()).players == 1
+    assert server.joins == 1
+    # Another password is not believed because the right one is already there.
+    wrong = connect(server, password="wrong")
+    with pytest.raises(CommandRejectedError, match="under LANPilot's name"):
+        await wrong.query()
+    # The one who shared goes on alone when the other one has left.
+    another = connect(server)
+    await another.query()
+    await adapter.close()
+    await asyncio.sleep(0.05)
+    assert (await another.query()).players == 1
+    assert server.joins == 2
+    await another.close()
+    assert transport._VISITS == {}
 
 
 async def test_a_busy_server_is_not_left(server: LuantiSimulator) -> None:

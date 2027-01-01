@@ -22,6 +22,7 @@ How LANPilot uses a protocol is described in [../games/](../games/README.md).
 | [`sanandreas.md`](sanandreas.md) | The SA-MP query with RCON: answers without an end, changing the game mode, what open.mp does differently; Multi Theft Auto: search in the LAN, All-Seeing Eye query and its limit, functions over HTTP | San Andreas Multiplayer, open.mp, Multi Theft Auto: San Andreas |
 | [`soldat.md`](soldat.md) | Soldat's admin console with its binary status, where an answer ends, and the status without a password on the file server | Soldat |
 | [`teeworlds.md`](teeworlds.md) | Server information with tokens, also by broadcast, and the older form; the external console | Teeworlds 0.7, in parts DDraceNetwork |
+| [`openra.md`](openra.md) | The search in the LAN, also during a match and with several servers on one machine; joining a lobby, its description, commands and where their answer ends; how to control the lobby without being part of the match | OpenRA: Red Alert, Tiberian Dawn, Dune 2000 |
 | [`hypercharge.md`](hypercharge.md) | A console socket of Unreal Engine 4 without a login: one command per frame, answers as JSON without an end, the status from the properties of the game's objects, options that stay | HYPERCHARGE: Unboxed |
 | [`scpsl.md`](scpsl.md) | The encrypted query: frames, login, numbers, kinds of answers, the commands for a status | SCP: Secret Laboratory |
 | [`projectcars.md`](projectcars.md) | The rules in the Steam query, which describe the next race, and the HTTP API | Project CARS |

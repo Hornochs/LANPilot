@@ -204,7 +204,8 @@ without one. The experimental server of DayZ 1.30 for Linux opens its BattlEye p
 
 Necesse (7.12) is the first of the games without a remote control that LANPilot joins itself, as it does with TOXIKK: for a moment, as the server's owner ([protocols/necesse.md](protocols/necesse.md)). Luanti followed on the same day; there
 LANPilot's player stays on the server, because every visit is announced ([protocols/luanti.md](protocols/luanti.md)). Vintage Story, too, has LANPilot's player stay, without entering the world; it has to be a server that does not check accounts
-([protocols/vintagestory.md](protocols/vintagestory.md)). OpenRA and perhaps Unreal Tournament 4 are to follow.
+([protocols/vintagestory.md](protocols/vintagestory.md)). In OpenRA LANPilot is the host of the lobby, and has the server remove it before every match
+([protocols/openra.md](protocols/openra.md)). Perhaps Unreal Tournament 4 is to follow.
 
 **In progress:** 7.12, the games LinuxGSM can install. Release 1.0.1 (with 7.1, 7.4, 7.5 and ElDewrito of 7.2), prepared on its own branch; releases are
 published by the maintainer.
@@ -408,7 +409,7 @@ Player management should be checked with real players at the next LAN party (see
   Military Conflict: Vietnam, Pirates, Vikings and Knights II, SourceForts Classic, Zombie Master: Reborn, BrainBread 2 and Action: Source;
   Return to Castle Wolfenstein, Enemy Territory, ET: Legacy, Soldier of Fortune II, Medal of Honor: Allied Assault, Quake II,
   QuakeWorld, Quake Live, Warfork, Xonotic; Minecraft: Java Edition; Avorion, Palworld, Project Zomboid, Rust; ARK: Survival Evolved,
-  Conan Exiles, Insurgency: Sandstorm, Operation: Harsh Doorstop; MORDHAU, Squad, Squad 44, HumanitZ, Soulmask; Pavlov VR, Arma Reforger, The Isle, The Front; Killing Floor 2, Chivalry: Medieval Warfare; Natural Selection 2, NS2: Combat; 7 Days to Die, Eco, Satisfactory; Battlefield 1942, Battlefield Vietnam; San Andreas Multiplayer, open.mp, Multi Theft Auto: San Andreas; Soldat, Teeworlds; HYPERCHARGE: Unboxed; SCP: Secret Laboratory; Project CARS; Wurm Unlimited; Colony Survival; Necesse, Luanti, Vintage Story.
+  Conan Exiles, Insurgency: Sandstorm, Operation: Harsh Doorstop; MORDHAU, Squad, Squad 44, HumanitZ, Soulmask; Pavlov VR, Arma Reforger, The Isle, The Front; Killing Floor 2, Chivalry: Medieval Warfare; Natural Selection 2, NS2: Combat; 7 Days to Die, Eco, Satisfactory; Battlefield 1942, Battlefield Vietnam; San Andreas Multiplayer, open.mp, Multi Theft Auto: San Andreas; Soldat, Teeworlds; HYPERCHARGE: Unboxed; SCP: Secret Laboratory; Project CARS; Wurm Unlimited; Colony Survival; Necesse, Luanti, Vintage Story, OpenRA.
 
 ### Phase 8 – Hardening and 1.0
 

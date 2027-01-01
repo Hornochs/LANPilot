@@ -89,6 +89,8 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   server without players; see [docs/games/projectcars.md](docs/games/projectcars.md).
 - Wurm Unlimited: status, players, ban, message, opt-in restart and LAN scan, over its Java RMI interface. Tried on a real server without players; see
   [docs/games/survival.md](docs/games/survival.md#wurm-unlimited).
+- OpenRA (Red Alert, Tiberian Dawn, Dune 2000): status, map change, map rotation, bots, players, kick, ban, message, console and LAN scan. The game has no remote console, so LANPilot joins the empty lobby first and is its host. It starts the match when
+  everybody is ready, is not part of it, and puts map, options and bots back afterwards. Nothing can be controlled during a match. Red Alert tried on a real server with the real game; see [docs/games/openra.md](docs/games/openra.md).
 - Vintage Story: status, players, kick, ban, message, console and opt-in restart. The game has no remote console, so LANPilot joins as a player with the right privileges, without entering the world. This only works on servers that do not check
   accounts (`VerifyPlayerAuth` off). Its player counts towards `MaxClients`. Tried on real servers (1.22, 1.21 and 1.20) with test clients; see [docs/games/survival.md](docs/games/survival.md#vintage-story).
   New dependency: `zstandard` (BSD license), because the server compresses what it sends.

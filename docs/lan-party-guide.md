@@ -47,6 +47,7 @@ text):
 | Multi Theft Auto | an account outside the group Admin with the rights `general.http` and `command.srun`, and the resource `runcode` ([how](games/sanandreas.md#multi-theft-auto)) | TCP HTTP port (22005) and UDP query port (22126) |
 | Soldat | `Admin_Password` in `soldat.ini`, section `[NETWORK]` | TCP game port (23073) |
 | Teeworlds 0.7 | `ec_port`, `ec_password` and `ec_bindaddr "0.0.0.0"` ([how](games/teeworlds.md)) | TCP `ec_port` and UDP game port (8303) |
+| OpenRA | nothing but the server itself; `Server.QueryMapRepository=False` shows its maps. Connect LANPilot before the players, so that it is the host ([how](games/openra.md)) | TCP game port (1234) and UDP 35891 |
 | Quake III Arena, Call of Duty (1, UO, 2, 4, WaW) | `rconpassword` (CoD 2, CoD4 and WaW: `rcon_password`) in the server's config, without spaces or quotes | UDP game port (27960, 28960) |
 | Return to Castle Wolfenstein, Enemy Territory, ET: Legacy, Soldier of Fortune II, Medal of Honor: Allied Assault | `rconpassword` in the server's config, without spaces or quotes; LinuxGSM's configs for Enemy Territory and ET: Legacy have no such line | UDP game port (27960; 20100 for Soldier of Fortune II, 12203 for Medal of Honor) |
 | Quake II, QuakeWorld, Warfork, Xonotic | `rcon_password` in the server's config, without spaces or quotes; QuakeWorld also needs a right clock | UDP game port (27910, 27500, 44400, 26000) |
@@ -103,6 +104,7 @@ the scan sends:
 | San Andreas Multiplayer, open.mp | UDP broadcast to 7777 to 7784 |
 | Multi Theft Auto | UDP broadcast to 34219 and 22126 |
 | Teeworlds | UDP broadcast to 8303 to 8310 |
+| OpenRA | UDP broadcast to 35891 |
 | Project CARS, Wurm Unlimited | UDP broadcast to 27016 |
 | Luanti (Minetest) | UDP broadcast to 30000 |
 | Necesse | UDP broadcast to 14159, 55169, 51868, 49745, 54198, 60631, 58737 and 61410 |

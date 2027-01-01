@@ -74,7 +74,7 @@ Enter, or Tab, take one:
 ![The console of a Counter-Strike: Source server with suggestions for "bot_"](docs/images/console.png)
 
 "All commands" shows everything the server's console knows, with a search. Most games provide this list
-themselves; for Unreal Tournament, Killing Floor 2, Natural Selection 2, Battlefield, San Andreas, Soldat, Teeworlds, HYPERCHARGE: Unboxed and TOXIKK, LANPilot brings the commands it knows.
+themselves; for Unreal Tournament, Killing Floor 2, Natural Selection 2, Battlefield, San Andreas, Soldat, Teeworlds, OpenRA, HYPERCHARGE: Unboxed and TOXIKK, LANPilot brings the commands it knows.
 Trackmania, Chivalry, Project CARS and Wurm Unlimited have no console.
 
 ![The overview of all commands, searched for "restart"](docs/images/console-commands.png)
@@ -115,6 +115,7 @@ Trackmania, Chivalry, Project CARS and Wurm Unlimited have no console.
 | Multi Theft Auto: San Andreas | HTTP functions of the official resources + All-Seeing Eye query (UDP) | **supported**, tried without players: status, map and game mode change, restart, players, kick/ban, chat message, console for Lua, LAN scan ([details](docs/games/sanandreas.md#multi-theft-auto)) |
 | Soldat | its admin console (TCP) | **supported**, tried with bots only: status, map and game type change, restart, bots, limits, players, kick/ban, chat message, console ([details](docs/games/soldat.md)) |
 | Teeworlds 0.7 | external console (TCP) + its own query (UDP) | **supported**: status, map and game type change, restart, limits, map rotation, players, kick/ban, chat message, console, LAN scan ([details](docs/games/teeworlds.md)) |
+| OpenRA: Red Alert, Tiberian Dawn, Dune 2000 | game connection (TCP): LANPilot is the host of the lobby; LAN search (UDP) during a match | **supported**, Red Alert tried with the real game: status, map change, map rotation, bots, players, kick/ban, chat message, console, LAN scan; starts the match when everybody is ready, no control during a match ([details](docs/games/openra.md)) |
 | Quake III Arena, Call of Duty, United Offensive, Call of Duty 2, Call of Duty 4 (CoD4X), World at War | Quake 3 RCON + getstatus (UDP) | **supported** ([details](docs/games/quake3.md)) |
 | Return to Castle Wolfenstein, Wolfenstein: Enemy Territory, ET: Legacy, Soldier of Fortune II, Medal of Honor: Allied Assault | Quake 3 RCON + getstatus (UDP) | **supported** ([details](docs/games/quake3.md#wolfenstein-return-to-castle-wolfenstein-enemy-territory-et-legacy)) |
 | Quake II, QuakeWorld (MVDSV with KTX), Warfork | Quake RCON + status query (UDP) | **supported** ([details](docs/games/quake.md)) |
@@ -195,6 +196,7 @@ Trackmania, Chivalry, Project CARS and Wurm Unlimited have no console.
 | San Andreas Multiplayer, open.mp (`samp`) | – | – | – | – | ✔ |
 | Soldat (`soldat`) | ✔ | ✔ | ✔ | – | ✔ |
 | Teeworlds (`teeworlds`) | ✔ | – | ✔ | set again | ✔ |
+| OpenRA: Red Alert (`openra_ra`), Tiberian Dawn (`openra_cnc`), Dune 2000 (`openra_d2k`) | – | ✔ | – | steered | ✔ |
 | Call of Duty (`cod`), United Offensive (`coduo`), 2 (`cod2`), 4 (`cod4`), World at War (`codwaw`) | ✔ | – | ✔ | set again | ✔ |
 | TrackMania Forever (`tmforever`), Original/Sunrise/Nations ESWC (`tmsunrise`) | ✔ | – | ✔ | set again | ✔ |
 | TOXIKK (`toxikk`) | ✔ | ✔ | ✔ | – | ✔ |
@@ -220,7 +222,7 @@ Map rotation:
 - **file only**: LANPilot shows the list and provides the file; you put it on the server.
 - **–**: the players choose the next map (TOXIKK, ElDewrito, Quake Live, QuakeWorld), a win or a defeat ends the map (Base Defense), the server only follows its own file (Dystopia, Soldier of Fortune II, Insurgency: Sandstorm, Operation: Harsh Doorstop, HYPERCHARGE: Unboxed), a scenario goes on until somebody loads another one (Arma Reforger), an add-on of the server has the list (Project CARS), the game builds its level anew (SCP: Secret Laboratory), or there are no matches (7 Days to Die, ARK, Avorion, Colony Survival, Conan Exiles, Eco, Factorio, HumanitZ, Luanti, Minecraft, Necesse, Palworld, Project Zomboid, Rust, Satisfactory, Soulmask, The Front, The Isle, Vintage Story, Wurm Unlimited).
 
-Every game except Project CARS can restart the match, the level or the server, and has a player list with kick (Colony Survival, Soulmask, Wurm Unlimited: ban only; The Front:
+Every game except Project CARS and OpenRA can restart the match, the level or the server, and has a player list with kick (Colony Survival, Soulmask, Wurm Unlimited: ban only; The Front:
 no list, kick in the console; HYPERCHARGE: Unboxed: a list, but no kick; Satisfactory: neither); all but these nineteen and SCP: Secret Laboratory change maps, or saved games on Satisfactory.
 
 ### TOXIKK

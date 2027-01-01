@@ -65,6 +65,7 @@ def test_which_games_can_do_it() -> None:
         *("nmrih", "zps", "fof", "tf2c", "cure", "empires"),
         *("iosoccer", "jbep3", "pvkii", "sfclassic", "zmr", "brainbread2", "actionsource"),
         *("q3a", "rtcw", "et", "etlegacy", "squad", "squad44"),
+        *("openra_ra", "openra_cnc", "openra_d2k"),
     }
     assert {"cod", "coduo", "cod2", "cod4", "codwaw", "mohaa"} <= kinds[RotationStorage.MEMORY]
     assert {"tmforever", "tmsunrise"} <= kinds[RotationStorage.MEMORY]

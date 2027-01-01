@@ -118,6 +118,7 @@ src/lanpilot/
     transports/textconsole.py ✔   what the text consoles of Soldat and Teeworlds share: one line, one connection, hanging up when idle
     transports/soldat.py ✔        Soldat: admin console with its binary status (TCP)
     transports/teeworlds.py ✔     Teeworlds 0.7: external console (TCP), information with tokens (UDP)
+    transports/openra.py ✔        OpenRA: a client in the lobby (TCP), LAN beacon (UDP)
     transports/consolesocket.py ✔  HYPERCHARGE: Unboxed: console socket with JSON answers (TCP)
     transports/scpsl.py ✔         SCP: Secret Laboratory: encrypted query (TCP)
     transports/projectcars.py ✔   Project CARS: HTTP API
@@ -155,6 +156,7 @@ src/lanpilot/
   testing/battlefield.py ✔  simulator of both Battlefield servers (remote console and GameSpy query)
   testing/sanandreas.py ✔   simulators of SA-MP or open.mp, and of Multi Theft Auto (HTTP and queries)
   testing/textconsole.py ✔  simulators of Soldat and Teeworlds
+  testing/openra.py ✔  simulator of an OpenRA server: lobby, start of a match, beacon; a client for tests
   testing/hypercharge.py ✔  simulator of HYPERCHARGE: Unboxed, which reads once per frame
   testing/scpsl.py ✔  simulator of the query of SCP: Secret Laboratory
   testing/projectcars.py ✔  simulator of a Project CARS server: HTTP API and Steam query
@@ -234,6 +236,7 @@ src/lanpilot/
   games/battlefield/bf1942.py ✔, vietnam.py ✔, maps.py ✔, commands.py ✔   the two games, their stock maps and console commands
   games/sanandreas/samp.py ✔, mta.py ✔   San Andreas Multiplayer with open.mp, and Multi Theft Auto
   games/soldat.py ✔, teeworlds.py ✔   Soldat; Teeworlds 0.7
+  games/openra.py ✔                 OpenRA: LANPilot as the host of the lobby; one class per game
   games/scpsl.py ✔, projectcars.py ✔   SCP: Secret Laboratory; Project CARS
   games/spark/common.py ✔           SparkAdapter: what Natural Selection 2 and NS2: Combat share
   games/spark/adapter.py ✔          the two games: bots, which map comes next, known console commands
@@ -523,6 +526,7 @@ How the list gets to the server (`RotationStorage`):
 | `STEERED` | CS:GO, CS2, Black Mesa, No More Room in Hell, Zombie Panic!, Codename CURE, Empires, IOSoccer, Jabroni Brawl, Pirates, Vikings and Knights II, SourceForts Classic, Zombie Master: Reborn, BrainBread 2, Action: Source, Insurgency, Day of Infamy | `nextlevel`, named again after every map change; on the last two with the game type and an empty `sv_playlist` | the server follows its own list |
 | `STEERED` | Quake III Arena, Return to Castle Wolfenstein, Enemy Territory, ET: Legacy | `nextmap`, named again after every map change; `nextcampaign` while a campaign runs | the server follows its own list |
 | `STEERED` | Battlefield 1942, Battlefield Vietnam | `admin.setNextLevel`, named again after every map change; the server cannot be asked for it, so the adapter remembers it until the console's connection ends, which every map change does | the server goes on in its own list behind the map it was told |
+| `STEERED` | OpenRA | the adapter itself loads the map when a new lobby opens after a match, if LANPilot is the host | the server goes back to its first map |
 | `MEMORY` | Medal of Honor | `sv_maplist`, and `nextmap` for the first one | until the server restarts |
 | `MEMORY` | Quake II | `sv_maplist` | until the server restarts |
 | `MEMORY` | Warfork | `g_maplist` with `g_maprotation 1` | until the next `map` command, which LANPilot follows up |
@@ -613,6 +617,7 @@ measured._
 | Resource functions (HTTP Basic, JSON) + All-Seeing Eye query (UDP) | Multi Theft Auto: San Andreas | `core/transports/mta.py` (aiohttp), `opengsq` `ASE` | ✔ (without players) |
 | Admin console (TCP) | Soldat | `core/transports/soldat.py` | ✔ (with bots) |
 | External console (TCP) + information query (UDP) | Teeworlds 0.7 | `core/transports/teeworlds.py` | ✔ (with test clients) |
+| game connection (TCP) + LAN beacon (UDP) | OpenRA | `core/transports/openra.py` | ✔ (with the real game) |
 | GameSpy query (UDP) | UT99, UT2004 | `opengsq` `GameSpy1` | used by `ut99`, `ut2004` |
 | Quake 3 RCON + getstatus (UDP) | Quake III Arena, Call of Duty 1, UO, 2, 4, World at War, Return to Castle Wolfenstein, Enemy Territory, ET: Legacy, Soldier of Fortune II, Medal of Honor | `core/transports/quake3.py` | ✔ |
 | Quake II, QuakeWorld, Warfork and DarkPlaces RCON + status (UDP) | Quake II, QuakeWorld, Warfork, Xonotic | `core/transports/quake.py` | ✔ |
@@ -790,6 +795,11 @@ open, because the server blocks addresses that open twenty in ten seconds. Funct
 connection after half a minute without a command, and each protocol has a mark of its own: behind a command Soldat is asked for its binary status (`REFRESHX`), Teeworlds to repeat a random word (`echo`). So every command on Soldat also
 brings the state behind it. Neither server lists its maps; the adapters know those of the release. Soldat makes spectators of its bots when the game type changes, which `read_bots()` shows as missing bots, so that LANPilot sets them again. Its time
 limit counts from the next map on; the adapter sees by the time left that another match has begun. Teeworlds loads a map between two reads from the network, so the answer to the next command tells whether it worked.
+
+**OpenRA** (`core/transports/openra.py`, `games/openra.py`). The first client in the lobby is its host, so the adapter is a client that stays. `Visit` is one stay: it reads all the time, answers pings, keeps the description of the lobby (`Lobby`) and finds the end of an
+answer with a command the server does not know. Packets with a frame other than 0 come from other clients unchecked and are dropped. `Host` keeps LANPilot's place with a task of its own, which also works between two polls: it says that LANPilot lacks the map, so that the server removes it before a match
+instead of waiting for it in every frame; it starts the match when everybody is ready and hands the bots to a player; afterwards it tries every second to be the first in the new lobby and gives it map, options and bots of the last one. Meanwhile `look()` asks the beacon, from 25 ports if several
+servers share it. The rotation is `STEERED`; the adapter keeps the next map until a lobby opens. Bots that do not fit on a map are `pending`. Some malformed commands end the server, so `console()` has a list of commands with a pattern for each. Removed by another host, LANPilot stays away for ten minutes.
 
 **HYPERCHARGE: Unboxed** (`core/transports/consolesocket.py`, `games/unreal4/hypercharge.py`). The server takes whatever has arrived when a frame begins for one command, and its answers have no end and go to every connection. So
 `ConsoleSocket` sends nothing before the last answer is there, marks the end with a question about a made-up class, and takes a value only from a line that names the property it asked for. It opens a connection for each

@@ -20,6 +20,7 @@ unverified starting point.
 | [`sanandreas.md`](sanandreas.md) | San Andreas Multiplayer, open.mp (verified with bots), Multi Theft Auto (verified without players) | 7.12 |
 | [`soldat.md`](soldat.md) | Soldat (verified with bots) | 7.12 |
 | [`teeworlds.md`](teeworlds.md) | Teeworlds 0.7 (verified with test clients) | 7.12 |
+| [`openra.md`](openra.md) | OpenRA: Red Alert (verified with the real game), Tiberian Dawn, Dune 2000 (verified with test clients) | 7.12 |
 | [`hypercharge.md`](hypercharge.md) | HYPERCHARGE: Unboxed (verified with bots) | 7.12 |
 | [`scpsl.md`](scpsl.md) | SCP: Secret Laboratory (verified with dummies) | 7.12 |
 | [`projectcars.md`](projectcars.md) | Project CARS (verified without players) | 7.12 |

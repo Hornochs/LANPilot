@@ -75,6 +75,9 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Battlefield 1942 and Battlefield Vietnam: status, map and game type change, restart, map rotation, time limit, players, kick, ban,
   message, console and LAN scan over the remote console both servers have. Tried on real servers with bots, without people; see
   [docs/games/battlefield.md](docs/games/battlefield.md).
+- San Andreas Multiplayer with its successor open.mp, and Multi Theft Auto: San Andreas: status, game mode or map change, restart, players, kick,
+  ban, message, console and LAN scan; the first two over RCON in the query protocol, Multi Theft Auto over the HTTP functions of its official
+  resources. Tried on real servers without people; see [docs/games/sanandreas.md](docs/games/sanandreas.md).
 - [docs/protocols/](docs/protocols/README.md): what the servers send, for other projects.
 
 ### Changed

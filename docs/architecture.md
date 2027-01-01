@@ -113,6 +113,8 @@ src/lanpilot/
     transports/chivalry.py ✔      Chivalry: Medieval Warfare: its own RCon (TCP), one connection per call
     transports/spark.py ✔         Natural Selection 2, NS2: Combat: web interface (HTTP Digest, JSON), one connection per request
     transports/refractor.py ✔     Battlefield 1942 and Vietnam: their remote console (TCP), open until a map is loaded
+    transports/samp.py ✔          SA-MP and open.mp: query and RCON in one protocol (UDP)
+    transports/mta.py ✔           Multi Theft Auto: functions of the server's resources over HTTP, one open connection
     transports/quake3.py ✔        getstatus and RCON of id Tech 3 servers (UDP)
     transports/quake.py ✔         its relatives: QuakeWorld and DarkPlaces RCON, status of Quake II and QuakeWorld
     transports/zmtp.py ✔          a ZeroMQ DEALER socket with name and password (ZMTP 3.0, TCP)
@@ -140,6 +142,7 @@ src/lanpilot/
   testing/killingfloor2.py ✔  simulator of Killing Floor 2's WebAdmin, on top of the one of UT3
   testing/chivalry.py ✔     simulator of a Chivalry server (RCon, Steam query and LAN beacon)
   testing/battlefield.py ✔  simulator of both Battlefield servers (remote console and GameSpy query)
+  testing/sanandreas.py ✔   simulators of SA-MP or open.mp, and of Multi Theft Auto (HTTP and queries)
   testing/spark.py ✔        simulator of a Spark server (web interface and Steam query)
   testing/lan.py ✔          simulators of the LAN discovery answers of Trackmania and Unreal
   testing/rcon_players.py ✔ players, kicks and bans for the RCON simulators
@@ -209,6 +212,7 @@ src/lanpilot/
   games/unreal/discovery.py ✔       LAN beacons of UT99, UT2004 and UT3 (and TOXIKK, Chivalry: find_beacons())
   games/battlefield/common.py ✔     BattlefieldAdapter: what both Battlefield games share
   games/battlefield/bf1942.py ✔, vietnam.py ✔, maps.py ✔, commands.py ✔   the two games, their stock maps and console commands
+  games/sanandreas/samp.py ✔, mta.py ✔   San Andreas Multiplayer with open.mp, and Multi Theft Auto
   games/spark/common.py ✔           SparkAdapter: what Natural Selection 2 and NS2: Combat share
   games/spark/adapter.py ✔          the two games: bots, which map comes next, known console commands
   games/quake3/common.py ✔          Quake3FamilyAdapter, IpBanAdapter, NextMapRotation, status parsing, LAN scan
@@ -581,6 +585,8 @@ measured._
 | Own RCon (TCP, binary) + A2S_INFO or LAN beacon | Chivalry: Medieval Warfare | `core/transports/chivalry.py`, `udk_beacon.py` | ✔ (with a simulated player) |
 | Web interface (HTTP Digest, JSON) + A2S_INFO | Natural Selection 2, NS2: Combat | `core/transports/spark.py` (aiohttp), `a2s.py` | ✔ |
 | Own remote console (TCP, binary) + GameSpy query (UDP) | Battlefield 1942, Battlefield Vietnam | `core/transports/refractor.py`, `opengsq` `GameSpy1` | ✔ (without players) |
+| SA-MP query with RCON (UDP) | San Andreas Multiplayer, open.mp | `core/transports/samp.py` | ✔ (with bots) |
+| Resource functions (HTTP Basic, JSON) + All-Seeing Eye query (UDP) | Multi Theft Auto: San Andreas | `core/transports/mta.py` (aiohttp), `opengsq` `ASE` | ✔ (without players) |
 | GameSpy query (UDP) | UT99, UT2004 | `opengsq` `GameSpy1` | used by `ut99`, `ut2004` |
 | Quake 3 RCON + getstatus (UDP) | Quake III Arena, Call of Duty 1, UO, 2, 4, World at War, Return to Castle Wolfenstein, Enemy Territory, ET: Legacy, Soldier of Fortune II, Medal of Honor | `core/transports/quake3.py` | ✔ |
 | Quake II, QuakeWorld, Warfork and DarkPlaces RCON + status (UDP) | Quake II, QuakeWorld, Warfork, Xonotic | `core/transports/quake.py` | ✔ |
@@ -740,6 +746,11 @@ connection open and counts the connections: the server closes them all when it l
 been used up. It looks at the server's key before it sends the login and asks for another one if the server would misread the password. A map is a
 name, a game type and a mod; the keys of maps from mods that do not come with the game carry the mod in front. The server ignores maps it does not have, so a
 map has to be in its own list or in `maps.py`, the stock maps with their game types, and `change_map()` waits until the status says that the round is over. The status has titles instead of names; for Battlefield Vietnam the catalogue translates them.
+
+**San Andreas Multiplayer, open.mp and Multi Theft Auto** (`games/sanandreas/`). Two adapters without a common base. `SampServer` sends a `p` packet behind every RCON command: the servers send one packet per printed line, nothing for
+commands that print nothing, and no end mark. Only that packet is repeated when the answer is missing, never the command. Game modes are the maps. The status has the title of the running mode, not its file, so the adapter finds the file by the titles
+in the catalogue and learns further ones after `change_map()`, in memory only. SA-MP falls silent if the mode exists, which `change_map()` waits for; open.mp gives no sign. `MtaWeb` keeps one connection
+open, because the server blocks addresses that open twenty in ten seconds. Functions that only read are called again if the server has closed it meanwhile, others are not. Text for the chat goes into Lua code with every byte written as a number.
 
 **GoldSrc and Source games** (`games/valve/`, step 7.5). The engine code that came with
 Counter-Strike is shared by every game on these engines. `GoldSrcAdapter`
@@ -930,6 +941,8 @@ server-supplied names to 64 printable characters. Packets and parsers come from 
 | `chivalry` | A2S_INFO to UDP 27015, 27016 and 7779, told by the folder, and the beacon of `ut3` in version 7; both name the game port |
 | `ns2`, `ns2combat` | A2S_INFO to UDP 27016 to 27021, told by the folder; fills in the query port, the port of the web interface stays open |
 | `bf1942`, `bfvietnam` | the GameSpy query to UDP 23000 to 23009; `gamename` or `nva_team_ratio` tells the game; fills in the query port, the port of the console stays open |
+| `samp` | the game's own query to UDP 7777 to 7784 |
+| `mta` | the question of the game's client to UDP 34219, whose answer names the query port, and the short status to UDP 22126; that one fills in the HTTP port |
 | `minecraft` | the GameSpy 4 handshake to UDP 25565–25569, then the full status from each server that answered; needs `enable-query=true` |
 | `avorion` | the question of the game's LAN browser to UDP 27003; the answer has everything |
 | `zomboid`, `rust`, `ark`, `soulmask`, `mordhau`, `sandstorm`, `harshdoorstop`, `squad44` | A2S_INFO to UDP 16261, 28015–28017, 27015 (three games), 27131, 27005 and 10037, told by the game folder |

@@ -30,6 +30,7 @@ import struct
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from typing import cast
 
 from lanpilot.core.adapters import (
     AuthenticationError,
@@ -288,9 +289,9 @@ class Link(asyncio.DatagramProtocol):
     # --- asyncio ---------------------------------------------------------------------------
 
     def connection_made(self, transport: asyncio.BaseTransport) -> None:
-        assert isinstance(transport, asyncio.DatagramTransport)  # noqa: S101 - asyncio's promise
-        self._transport = transport
-        self.start(transport.sendto)
+        # Before Python 3.12 asyncio's transport is not an instance of DatagramTransport.
+        self._transport = cast(asyncio.DatagramTransport, transport)
+        self.start(self._transport.sendto)
 
     def datagram_received(self, data: bytes, addr: object) -> None:
         self.feed(data)

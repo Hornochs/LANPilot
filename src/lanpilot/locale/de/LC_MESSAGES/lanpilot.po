@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: LANPilot VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2027-01-01 10:42+0100\n"
+"POT-Creation-Date: 2027-01-01 10:58+0100\n"
 "PO-Revision-Date: 2026-10-20 17:12+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -705,6 +705,7 @@ msgstr "Der Server hat das RCON-Passwort abgelehnt."
 #: src/lanpilot/core/transports/consolesocket.py:206
 #: src/lanpilot/core/transports/eco.py:44
 #: src/lanpilot/core/transports/gbxremote.py:191
+#: src/lanpilot/core/transports/javarmi.py:321
 #: src/lanpilot/core/transports/mta.py:128
 #: src/lanpilot/core/transports/palworld.py:76
 #: src/lanpilot/core/transports/pavlov.py:171
@@ -839,6 +840,7 @@ msgstr "Auf dem Port des Webservers antwortet nichts."
 #: src/lanpilot/core/transports/eco.py:49
 #: src/lanpilot/core/transports/eco.py:53
 #: src/lanpilot/core/transports/eco.py:55
+#: src/lanpilot/core/transports/javarmi.py:251
 #: src/lanpilot/core/transports/mta.py:107
 #: src/lanpilot/core/transports/mta.py:109
 #: src/lanpilot/core/transports/mta.py:137
@@ -857,12 +859,14 @@ msgstr "Auf dem Port des Webservers antwortet nichts."
 #: src/lanpilot/games/spark/common.py:193
 #: src/lanpilot/games/spark/common.py:225
 #: src/lanpilot/games/survival/rust.py:85
+#: src/lanpilot/games/survival/wurm.py:126
 msgid "The server's answer could not be read."
 msgstr "Die Antwort des Servers konnte nicht gelesen werden."
 
 #: src/lanpilot/core/transports/gbxremote.py:101
 #: src/lanpilot/core/transports/projectcars.py:52
 #: src/lanpilot/core/transports/textconsole.py:90
+#: src/lanpilot/games/survival/wurm.py:101
 msgid "The server refused the password. Edit the server to enter another one."
 msgstr "Der Server hat das Passwort abgelehnt. Den Server bearbeiten, um ein anderes einzugeben."
 
@@ -930,6 +934,25 @@ msgstr "Die Liste ist zu lang für die Fernsteuerung dieses Spiels ({length} von
 msgid "The server keeps rejecting the RCON challenge."
 msgstr "Der Server weist die RCON-Challenge immer wieder zurück."
 
+#: src/lanpilot/core/transports/javarmi.py:259
+#, python-brace-format
+msgid "The server answered with an error: {name}"
+msgstr "Der Server hat mit einem Fehler geantwortet: {name}"
+
+#: src/lanpilot/core/transports/javarmi.py:283
+msgid "The text cannot be sent to the server."
+msgstr "Der Text kann nicht an den Server geschickt werden."
+
+#: src/lanpilot/core/transports/javarmi.py:313
+msgid "Nothing answers on the RMI port."
+msgstr "Auf dem RMI-Port antwortet nichts."
+
+#: src/lanpilot/core/transports/javarmi.py:323
+#: src/lanpilot/core/transports/javarmi.py:329
+#: src/lanpilot/core/transports/javarmi.py:349
+msgid "The server stopped answering on its RMI port."
+msgstr "Der Server antwortet auf seinem RMI-Port nicht mehr."
+
 #: src/lanpilot/core/transports/minecraft.py:106
 msgid "The server is still starting."
 msgstr "Der Server startet noch."
@@ -977,6 +1000,7 @@ msgstr "Auf dem Port der REST-API antwortet nichts."
 #: src/lanpilot/core/transports/palworld.py:86
 #: src/lanpilot/core/transports/projectcars.py:62
 #: src/lanpilot/games/survival/avorion.py:149
+#: src/lanpilot/games/survival/wurm.py:172
 msgid "The server refused the request."
 msgstr "Der Server hat die Anfrage abgelehnt."
 
@@ -1170,6 +1194,7 @@ msgid "The password is empty or contains a line break, which cannot be sent."
 msgstr "Das Passwort ist leer oder enthält einen Zeilenumbruch, der sich nicht senden lässt."
 
 #: src/lanpilot/core/transports/textconsole.py:84
+#: src/lanpilot/games/survival/wurm.py:115
 msgid "The server refused the password."
 msgstr "Der Server hat das Passwort abgelehnt."
 
@@ -2429,6 +2454,7 @@ msgstr "Das Passwort des Benutzers. Es geht im Klartext durch das Netz."
 #: src/lanpilot/games/survival/rust.py:62
 #: src/lanpilot/games/survival/soulmask.py:58
 #: src/lanpilot/games/survival/thefront.py:56
+#: src/lanpilot/games/survival/wurm.py:65
 #: src/lanpilot/games/unreal/chivalry.py:106
 #: src/lanpilot/games/unreal/ut2004.py:85 src/lanpilot/games/unreal/ut99.py:80
 #: src/lanpilot/games/unreal/webadmin.py:82
@@ -2464,6 +2490,7 @@ msgstr "Sitzung"
 #: src/lanpilot/games/survival/rust.py:166
 #: src/lanpilot/games/survival/satisfactory.py:152
 #: src/lanpilot/games/survival/sevendays.py:149
+#: src/lanpilot/games/survival/wurm.py:142
 #: src/lanpilot/games/survival/zomboid.py:133
 #: src/lanpilot/games/teeworlds.py:163
 #: src/lanpilot/games/unreal4/sandstorm.py:237
@@ -2503,6 +2530,7 @@ msgstr "Der Server hat die Map nicht übernommen."
 #: src/lanpilot/games/survival/rust.py:206
 #: src/lanpilot/games/survival/sevendays.py:190
 #: src/lanpilot/games/survival/sevendays.py:197
+#: src/lanpilot/games/survival/wurm.py:163
 #: src/lanpilot/games/survival/zomboid.py:171
 #: src/lanpilot/games/teeworlds.py:319
 #: src/lanpilot/games/unreal4/harshdoorstop.py:270
@@ -4550,6 +4578,26 @@ msgstr "Der Server hat den Bann nicht angenommen."
 #: src/lanpilot/games/survival/theisle.py:228
 msgid "The Isle has no command of this name. The names are LANPilot's, because the server itself has only numbers."
 msgstr "The Isle hat keinen Befehl mit diesem Namen. Die Namen stammen von LANPilot, denn der Server selbst kennt nur Nummern."
+
+#: src/lanpilot/games/survival/wurm.py:47
+msgid "RMI port"
+msgstr "RMI-Port"
+
+#: src/lanpilot/games/survival/wurm.py:49
+msgid "rmiport of the server (TCP). LANPilot also has to reach rmiregport, 7220 by default. USE_INCOMING_RMI=true in the world's wurm.ini switches the interface on."
+msgstr "rmiport des Servers (TCP). LANPilot muss auch rmiregport erreichen, von selbst 7220. USE_INCOMING_RMI=true in der wurm.ini der Welt schaltet die Schnittstelle ein."
+
+#: src/lanpilot/games/survival/wurm.py:57
+msgid "Intra server password"
+msgstr "Intra-Server-Passwort"
+
+#: src/lanpilot/games/survival/wurm.py:59
+msgid "INTRASERVERPASSWORD of the local server in the world's database wurmlogin.db. It is empty at first, so that everybody who reaches the port can do everything."
+msgstr "INTRASERVERPASSWORD des lokalen Servers in der Datenbank wurmlogin.db der Welt. Es ist anfangs leer, dann kann jeder alles, der den Port erreicht."
+
+#: src/lanpilot/games/survival/wurm.py:66
+msgid "queryport of the server (UDP), for the Steam query."
+msgstr "queryport des Servers (UDP), für die Steam-Abfrage."
 
 #: src/lanpilot/games/survival/zomboid.py:53
 msgid "The value of DefaultPort in the server's ini file."

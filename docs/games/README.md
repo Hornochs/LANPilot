@@ -29,7 +29,7 @@ unverified starting point.
 | [`eldewrito.md`](eldewrito.md) | ElDewrito 0.7.1 (verified, without players) | 7.2 (ElDewrito ✔) |
 | [`factorio.md`](factorio.md) | Factorio 2.1 (verified) | 7.6 ✔ |
 | [`minecraft.md`](minecraft.md) | Minecraft: Java Edition, original server and Paper (verified, with test clients) | 7.12 |
-| [`survival.md`](survival.md) | 7 Days to Die, ARK: Survival Evolved, Avorion, Conan Exiles, Eco, HumanitZ, Palworld, Project Zomboid, Rust, Satisfactory, Soulmask, The Front, The Isle (verified, without players) | 7.12 |
+| [`survival.md`](survival.md) | 7 Days to Die, ARK: Survival Evolved, Avorion, Conan Exiles, Eco, HumanitZ, Palworld, Project Zomboid, Rust, Satisfactory, Soulmask, The Front, The Isle, Wurm Unlimited (verified, without players) | 7.12 |
 | [`unreal4.md`](unreal4.md) | Insurgency: Sandstorm, Operation: Harsh Doorstop, MORDHAU, Pavlov VR, Squad, Squad 44 (verified, without players) | 7.12 |
 | [`arma.md`](arma.md) | Arma Reforger (verified, without players) | 7.12 |
 | [`toxikk.md`](toxikk.md) | TOXIKK 1.2 (verified, without players on real clients) | 7.7 ✔ |

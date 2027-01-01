@@ -87,6 +87,8 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   encrypted query. Tried on a real server with dummies; see [docs/games/scpsl.md](docs/games/scpsl.md).
 - Project CARS: status, choice of the track, length of the race, players, kick, ban, message and LAN scan, over its HTTP API and the Steam query. Tried on a real
   server without players; see [docs/games/projectcars.md](docs/games/projectcars.md).
+- Wurm Unlimited: status, players, ban, message, opt-in restart and LAN scan, over its Java RMI interface. Tried on a real server without players; see
+  [docs/games/survival.md](docs/games/survival.md#wurm-unlimited).
 - [docs/protocols/](docs/protocols/README.md): what the servers send, for other projects.
 
 ### Changed

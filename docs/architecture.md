@@ -121,6 +121,7 @@ src/lanpilot/
     transports/consolesocket.py ✔  HYPERCHARGE: Unboxed: console socket with JSON answers (TCP)
     transports/scpsl.py ✔         SCP: Secret Laboratory: encrypted query (TCP)
     transports/projectcars.py ✔   Project CARS: HTTP API
+    transports/javarmi.py ✔       Java RMI: calls of methods, and a reader that only takes answers apart (TCP)
     transports/quake3.py ✔        getstatus and RCON of id Tech 3 servers (UDP)
     transports/quake.py ✔         its relatives: QuakeWorld and DarkPlaces RCON, status of Quake II and QuakeWorld
     transports/zmtp.py ✔          a ZeroMQ DEALER socket with name and password (ZMTP 3.0, TCP)
@@ -153,6 +154,7 @@ src/lanpilot/
   testing/hypercharge.py ✔  simulator of HYPERCHARGE: Unboxed, which reads once per frame
   testing/scpsl.py ✔  simulator of the query of SCP: Secret Laboratory
   testing/projectcars.py ✔  simulator of a Project CARS server: HTTP API and Steam query
+  testing/wurm.py ✔  simulator of a Wurm Unlimited server: RMI registry, interface and Steam query
   testing/spark.py ✔        simulator of a Spark server (web interface and Steam query)
   testing/lan.py ✔          simulators of the LAN discovery answers of Trackmania and Unreal
   testing/rcon_players.py ✔ players, kicks and bans for the RCON simulators
@@ -243,7 +245,7 @@ src/lanpilot/
   games/minecraft/commands.py ✔     its help, and texts for its commands
   games/survival/common.py ✔        one world per server: map list, opt-in restart, console instead of a silent query
   games/common.py ✔                 texts of a server, and the search with the Steam query, for games of several families
-  games/survival/ark.py ✔, avorion.py ✔, conan.py ✔, eco.py ✔, humanitz.py ✔, palworld.py ✔, rust.py ✔, satisfactory.py ✔, sevendays.py ✔, soulmask.py ✔, thefront.py ✔, theisle.py ✔, zomboid.py ✔   one game each
+  games/survival/ark.py ✔, avorion.py ✔, conan.py ✔, eco.py ✔, humanitz.py ✔, palworld.py ✔, rust.py ✔, satisfactory.py ✔, sevendays.py ✔, soulmask.py ✔, thefront.py ✔, theisle.py ✔, wurm.py ✔, zomboid.py ✔   one game each
   games/unreal4/common.py ✔         status from the Steam query and the console, console without the engine's quit
   games/unreal4/sandstorm.py ✔      Insurgency: Sandstorm: scenarios as levels with game types
   games/unreal4/harshdoorstop.py ✔  Operation: Harsh Doorstop: table of its maps, bots
@@ -620,6 +622,7 @@ measured._
 | Console socket (TCP, JSON, no login) | HYPERCHARGE: Unboxed | `core/transports/consolesocket.py` | ✔ (with bots) |
 | Query (TCP, AES-GCM) | SCP: Secret Laboratory | `core/transports/scpsl.py` | ✔ (with dummies) |
 | HTTP API + A2S | Project CARS | `core/transports/projectcars.py`, `a2s.py` | ✔ (without players) |
+| Java RMI (TCP) + A2S | Wurm Unlimited | `core/transports/javarmi.py`, `a2s.py` | ✔ (without players) |
 | HTTP status + `dew-rcon` WebSocket (TCP) | ElDewrito | `core/transports/dewrito.py` (aiohttp) | ✔ (without players) |
 | UE3 game connection + LAN beacon (UDP) | TOXIKK | `core/transports/ue3net.py`, `udk_beacon.py` | ✔ (without players on real clients) |
 
@@ -787,6 +790,10 @@ random word marks the end. An answer counts for a question only if it begins wit
 **Project CARS** (`core/transports/projectcars.py`, `games/projectcars.py`). The server holds the settings of the next session, and a session exists only while people are there. The API takes every value with "ok" and cannot read the next
 settings back, so the adapter looks into the rules of the Steam query. A change goes to the next session, and to the running one only in the lobby. A refused password is remembered only from the status, because other calls also fail for
 a user without admin rights.
+
+**Wurm Unlimited** (`core/transports/javarmi.py`, `games/survival/wurm.py`). The server offers Java methods to other programs. `javarmi` writes a call and reads the answer without Java: `JavaReader` takes the serialized stream apart
+into numbers, texts, maps and fields, with limits for depth and size, and never makes an object of a class the server names. The registry tells the port and number of the interface; its host is ignored, so the password
+only goes to the address the operator has entered. After any error the adapter asks the registry again, because a server that was started again has another number.
 
 **GoldSrc and Source games** (`games/valve/`, step 7.5). The engine code that came with
 Counter-Strike is shared by every game on these engines. `GoldSrcAdapter`

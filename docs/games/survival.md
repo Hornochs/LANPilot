@@ -1,4 +1,4 @@
-# Survival and building games: 7 Days to Die, ARK, Avorion, Conan Exiles, Eco, HumanitZ, Palworld, Project Zomboid, Rust, Satisfactory, Soulmask, The Front, The Isle
+# Survival and building games: 7 Days to Die, ARK, Avorion, Conan Exiles, Eco, HumanitZ, Palworld, Project Zomboid, Rust, Satisfactory, Soulmask, The Front, The Isle, Wurm Unlimited
 
 | Game | Adapter | State |
 |---|---|---|
@@ -15,6 +15,7 @@
 | Soulmask | `soulmask` | implemented, verified against a real server without players |
 | The Front | `thefront` | implemented, verified against a real server without players; no list of players |
 | The Isle | `theisle` | implemented, verified against a real server without players |
+| Wurm Unlimited | `wurm` | implemented, verified against a real server without players |
 
 Measured on 2026-12-31 on Linux: ARK 361.7, Avorion 2.6, Conan Exiles (Enhanced, Unreal Engine 5), Palworld 1.1.1, Project Zomboid 42.23.0, Rust 2638, HumanitZ (build 50), Soulmask 1.1.15, The Isle: Evrima (build of December 2026), The Front 1.5.10; on 2027-01-01: 7 Days to Die 3.5.0, Eco 0.14.3.3,
 Satisfactory (build 588266). Bytes and examples: [../protocols/survival.md](../protocols/survival.md), for the last three
@@ -319,8 +320,31 @@ RconPort=8888
 - There is no LAN mode, and the server needs the internet to start its session. Give it a password (`bServerPassword=true`, `ServerPassword`).
 - **Memory:** 1.6 GB without players.
 
+## Wurm Unlimited
+
+Server 1.9.1.5, measured on 2027-01-01. Bytes and examples: [../protocols/wurm.md](../protocols/wurm.md).
+
+The server has an interface for other programs, Java RMI, which is off by default. Start the server once, end it, then:
+
+1. In `wurm.ini` of the world (`Creative/wurm.ini`), add `USE_INCOMING_RMI=true`.
+2. Choose the password, which is **empty** at first, so that everybody who reaches the port owns the server:
+   `sqlite3 Creative/sqlite/wurmlogin.db "UPDATE SERVERS SET INTRASERVERPASSWORD='<password>' WHERE LOCAL=1"`
+3. `ip` has to be an address LANPilot reaches, not `0.0.0.0` or `127.0.0.1`.
+
+LANPilot needs both ports, `rmiport` (7221) and `rmiregport` (7220). The password crosses the network in clear text, and the game's wiki warns against opening these ports to the internet; a firewall should let only LANPilot through.
+
+- **Status:** by the Steam query: name, people, places, version.
+- **Players:** names only. The server lists everybody without rights, and the members of a kingdom; LANPilot puts both together. Somebody with rights who belongs to a kingdom players have founded is missing.
+- **No kick:** the interface has no method for it. **A ban** marks the account for 30 days and counts when the player comes back; who is online stays. LANPilot cannot lift it, so it ends by itself. It needs a login server (`loginserver=true`, LinuxGSM's default).
+- **Message to everyone**, **restart** (if the server is started again automatically): the players are warned, and after 20 seconds the server saves and ends. A start took 21 seconds.
+- **No console:** the interface has about 130 methods, but takes no commands.
+- **LAN scan:** by the Steam query on UDP 27016. The server logs on to Steam and is in the public list; give it a password.
+
+**Not tried:** real players. A ban was set on an account made for it, and lifted again.
+
 ## Simulators
 
 `lanpilot.testing.survival` has `ArkSimulator`, `AvorionSimulator`, `ConanSimulator`, `HumanitzSimulator`, `PalworldSimulator`, `RustSimulator`,
 `SoulmaskSimulator` and `ZomboidSimulator`; `lanpilot.testing.own_rcon` has `FrontSimulator` and `IsleSimulator`;
 `lanpilot.testing.survival_own` has `EcoSimulator`, `SatisfactorySimulator` and `SevenDaysSimulator`.
+`lanpilot.testing.wurm` has `WurmSimulator`.

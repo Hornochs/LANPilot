@@ -124,7 +124,11 @@ async def broadcast(
         for payload, port in packets:
             for target in targets(networks):
                 try:
-                    transport.sendto(payload, (target, port))
+                    if payload:
+                        transport.sendto(payload, (target, port))
+                    else:
+                        # asyncio drops empty datagrams before Python 3.13.
+                        sock.sendto(payload, (target, port))
                 except OSError as exc:  # e.g. no route to a configured network
                     logger.debug("cannot send to %s:%d: %s", target, port, exc)
         await asyncio.sleep(wait)

@@ -81,6 +81,8 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Soldat and Teeworlds 0.7: status, map change with game types, restart, limits, players, kick, ban, message and console; bots on Soldat, map
   rotation and LAN scan on Teeworlds. Tried on real servers, on Soldat with bots, on Teeworlds with test clients; see
   [docs/games/soldat.md](docs/games/soldat.md) and [docs/games/teeworlds.md](docs/games/teeworlds.md).
+- HYPERCHARGE: Unboxed: status, map change with game types, restart, list of players and console, over the server's console socket, which has no
+  password. Tried on a real server with its bots; see [docs/games/hypercharge.md](docs/games/hypercharge.md).
 - [docs/protocols/](docs/protocols/README.md): what the servers send, for other projects.
 
 ### Changed

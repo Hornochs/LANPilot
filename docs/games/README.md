@@ -20,6 +20,7 @@ unverified starting point.
 | [`sanandreas.md`](sanandreas.md) | San Andreas Multiplayer, open.mp (verified with bots), Multi Theft Auto (verified without players) | 7.12 |
 | [`soldat.md`](soldat.md) | Soldat (verified with bots) | 7.12 |
 | [`teeworlds.md`](teeworlds.md) | Teeworlds 0.7 (verified with test clients) | 7.12 |
+| [`hypercharge.md`](hypercharge.md) | HYPERCHARGE: Unboxed (verified with bots) | 7.12 |
 | [`quake3.md`](quake3.md) | Quake III Arena, Call of Duty, United Offensive, Call of Duty 2, Call of Duty 4 (CoD4X), World at War; Return to Castle Wolfenstein, Enemy Territory, ET: Legacy, Soldier of Fortune II, Medal of Honor: Allied Assault (verified) | 7.1 ✔, 7.4 ✔, 7.12 |
 | [`quake.md`](quake.md) | Quake II, QuakeWorld, Quake Live, Warfork, Xonotic (verified) | 7.12 |
 | [`valve.md`](valve.md) | Half-Life DM, TFC, Day of Defeat, Opposing Force, CS: Condition Zero, DoD: Source, HL2: Deathmatch, Team Fortress 2; Ricochet, Deathmatch Classic, Sven Co-op, Natural Selection, The Specialists, Action Half-Life, BrainBread, Base Defense, Vampire Slayer; Counter-Strike 1.5 and Half-Life DM without Steam; Garry's Mod, Left 4 Dead, Left 4 Dead 2, Insurgency, Day of Infamy, Black Mesa, Half-Life Deathmatch: Source, No More Room in Hell, Zombie Panic! Source, Fistful of Frags, Team Fortress 2 Classified, Codename CURE, Dystopia, Empires, IOSoccer, Jabroni Brawl: Episode 3, Pirates, Vikings and Knights II, SourceForts Classic, Zombie Master: Reborn, BrainBread 2, Military Conflict: Vietnam (verified, without human players) | 7.5 ✔, 7.12 |

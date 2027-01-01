@@ -74,7 +74,7 @@ Enter, or Tab, take one:
 ![The console of a Counter-Strike: Source server with suggestions for "bot_"](docs/images/console.png)
 
 "All commands" shows everything the server's console knows, with a search. Most games provide this list
-themselves; for Unreal Tournament, Killing Floor 2, Natural Selection 2, Battlefield, San Andreas, Soldat, Teeworlds and TOXIKK, LANPilot brings the commands it knows.
+themselves; for Unreal Tournament, Killing Floor 2, Natural Selection 2, Battlefield, San Andreas, Soldat, Teeworlds, HYPERCHARGE: Unboxed and TOXIKK, LANPilot brings the commands it knows.
 Trackmania and Chivalry have no console.
 
 ![The overview of all commands, searched for "restart"](docs/images/console-commands.png)
@@ -131,6 +131,7 @@ Trackmania and Chivalry have no console.
 | Conan Exiles | Source RCON (TCP) + A2S (UDP) | **supported**, tried without players: status, players, kick/ban, chat message, console, opt-in restart, LAN scan ([details](docs/games/survival.md#conan-exiles)) |
 | Eco | Source RCON (TCP) + its web server (HTTP) | **supported**, tried without players: status, players, kick/ban, message, console, opt-in restart ([details](docs/games/survival.md#eco)) |
 | HumanitZ | Source RCON (TCP) | **supported**, tried without players: status with load, players, kick/ban, chat message, console, opt-in restart ([details](docs/games/survival.md#humanitz)) |
+| HYPERCHARGE: Unboxed | its console socket (TCP, no password) | **supported**, tried with bots only: status, map and game type change, restart, list of players, console ([details](docs/games/hypercharge.md)) |
 | Insurgency: Sandstorm | Source RCON (TCP) + A2S (UDP) | **supported**, tried without players: status, map and game type change, restart, players, kick/ban, chat message, console, LAN scan ([details](docs/games/unreal4.md#insurgency-sandstorm)) |
 | MORDHAU | Source RCON (TCP) + A2S (UDP) | **supported**, tried with bots only: status, map and game type change, restart, bots, map list for the players' vote, players, kick/ban, chat message, console, LAN scan ([details](docs/games/unreal4.md#mordhau)) |
 | Operation: Harsh Doorstop | Source RCON (TCP) + A2S (UDP) | **supported**, tried with bots only: status, map change, restart, bots, players, kick/ban, chat message, console, LAN scan ([details](docs/games/unreal4.md#operation-harsh-doorstop)) |
@@ -194,6 +195,7 @@ Trackmania and Chivalry have no console.
 | MORDHAU (`mordhau`) | ✔ | ✔ | – | saved | ✔ |
 | Squad (`squad`), Squad 44 (`squad44`) | ✔ | – | – | steered | ✔ |
 | Pavlov VR (`pavlov`) | ✔ | – | – | saved | – |
+| HYPERCHARGE: Unboxed (`hypercharge`) | ✔ | – | – | – | – |
 | Arma Reforger (`reforger`) | ✔ | – | – | – | – |
 | Operation: Harsh Doorstop (`harshdoorstop`) | – | ✔ | – | – | ✔ |
 | Insurgency: Sandstorm (`sandstorm`) | ✔ | – | – | – | ✔ |
@@ -207,10 +209,10 @@ Map rotation:
 - **steered**: LANPilot names the next map after every map change. Without LANPilot the server
   follows its own list, and LANPilot does not notice when somebody changes that one.
 - **file only**: LANPilot shows the list and provides the file; you put it on the server.
-- **–**: the players choose the next map (TOXIKK, ElDewrito, Quake Live, QuakeWorld), a win or a defeat ends the map (Base Defense), the server only follows its own file (Dystopia, Soldier of Fortune II, Insurgency: Sandstorm, Operation: Harsh Doorstop), a scenario goes on until somebody loads another one (Arma Reforger), or there are no matches (7 Days to Die, ARK, Avorion, Conan Exiles, Eco, Factorio, HumanitZ, Minecraft, Palworld, Project Zomboid, Rust, Satisfactory, Soulmask, The Front, The Isle).
+- **–**: the players choose the next map (TOXIKK, ElDewrito, Quake Live, QuakeWorld), a win or a defeat ends the map (Base Defense), the server only follows its own file (Dystopia, Soldier of Fortune II, Insurgency: Sandstorm, Operation: Harsh Doorstop, HYPERCHARGE: Unboxed), a scenario goes on until somebody loads another one (Arma Reforger), or there are no matches (7 Days to Die, ARK, Avorion, Conan Exiles, Eco, Factorio, HumanitZ, Minecraft, Palworld, Project Zomboid, Rust, Satisfactory, Soulmask, The Front, The Isle).
 
 Every game can restart the match or the level and has a player list with kick (Soulmask: ban only; The Front:
-no list, kick in the console; Satisfactory: neither); all but these fourteen change maps, or saved games on Satisfactory.
+no list, kick in the console; HYPERCHARGE: Unboxed: a list, but no kick; Satisfactory: neither); all but these fourteen change maps, or saved games on Satisfactory.
 
 ### TOXIKK
 

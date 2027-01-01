@@ -118,6 +118,7 @@ src/lanpilot/
     transports/textconsole.py ✔   what the text consoles of Soldat and Teeworlds share: one line, one connection, hanging up when idle
     transports/soldat.py ✔        Soldat: admin console with its binary status (TCP)
     transports/teeworlds.py ✔     Teeworlds 0.7: external console (TCP), information with tokens (UDP)
+    transports/consolesocket.py ✔  HYPERCHARGE: Unboxed: console socket with JSON answers (TCP)
     transports/quake3.py ✔        getstatus and RCON of id Tech 3 servers (UDP)
     transports/quake.py ✔         its relatives: QuakeWorld and DarkPlaces RCON, status of Quake II and QuakeWorld
     transports/zmtp.py ✔          a ZeroMQ DEALER socket with name and password (ZMTP 3.0, TCP)
@@ -147,6 +148,7 @@ src/lanpilot/
   testing/battlefield.py ✔  simulator of both Battlefield servers (remote console and GameSpy query)
   testing/sanandreas.py ✔   simulators of SA-MP or open.mp, and of Multi Theft Auto (HTTP and queries)
   testing/textconsole.py ✔  simulators of Soldat and Teeworlds
+  testing/hypercharge.py ✔  simulator of HYPERCHARGE: Unboxed, which reads once per frame
   testing/spark.py ✔        simulator of a Spark server (web interface and Steam query)
   testing/lan.py ✔          simulators of the LAN discovery answers of Trackmania and Unreal
   testing/rcon_players.py ✔ players, kicks and bans for the RCON simulators
@@ -242,6 +244,7 @@ src/lanpilot/
   games/unreal4/harshdoorstop.py ✔  Operation: Harsh Doorstop: table of its maps, bots
   games/unreal4/mordhau.py ✔        MORDHAU: table of its maps and their titles, map list, bots
   games/unreal4/pavlov.py ✔         Pavlov VR: table of its maps, map rotation in the server's file
+  games/unreal4/hypercharge.py ✔    HYPERCHARGE: Unboxed: table of its maps, status from the game's objects
   games/unreal4/squad.py ✔          Squad (layers, console only) and Squad 44 (table of its maps)
   games/arma/reforger.py ✔          Arma Reforger: table of its scenarios, remembers the one it loaded
   games/toxikk/adapter.py ✔         TOXIKK (status, maps, restart, players, kick, console)
@@ -609,6 +612,7 @@ measured._
 | HTTPS API (JSON) + UDP query | Satisfactory | `core/transports/satisfactory.py` (aiohttp) | ✔ (without players) |
 | Source RCON + HTTP status | Eco | `source_rcon.py`, `core/transports/eco.py` (aiohttp) | ✔ (without players) |
 | Service port (TCP, text) + A2S_RULES | The Front | `core/transports/thefront.py` | ✔ (without players) |
+| Console socket (TCP, JSON, no login) | HYPERCHARGE: Unboxed | `core/transports/consolesocket.py` | ✔ (with bots) |
 | HTTP status + `dew-rcon` WebSocket (TCP) | ElDewrito | `core/transports/dewrito.py` (aiohttp) | ✔ (without players) |
 | UE3 game connection + LAN beacon (UDP) | TOXIKK | `core/transports/ue3net.py`, `udk_beacon.py` | ✔ (without players on real clients) |
 
@@ -763,6 +767,11 @@ open, because the server blocks addresses that open twenty in ten seconds. Funct
 connection after half a minute without a command, and each protocol has a mark of its own: behind a command Soldat is asked for its binary status (`REFRESHX`), Teeworlds to repeat a random word (`echo`). So every command on Soldat also
 brings the state behind it. Neither server lists its maps; the adapters know those of the release. Soldat makes spectators of its bots when the game type changes, which `read_bots()` shows as missing bots, so that LANPilot sets them again. Its time
 limit counts from the next map on; the adapter sees by the time left that another match has begun. Teeworlds loads a map between two reads from the network, so the answer to the next command tells whether it worked.
+
+**HYPERCHARGE: Unboxed** (`core/transports/consolesocket.py`, `games/unreal4/hypercharge.py`). The server takes whatever has arrived when a frame begins for one command, and its answers have no end and go to every connection. So
+`ConsoleSocket` sends nothing before the last answer is there, marks the end with a question about a made-up class, and takes a value only from a line that names the property it asked for. It opens a connection for each
+call of the adapter. There is no status command; the adapter reads the properties of the game's objects, whose path also names the map. Options of a map stay when the next one is loaded, so the way from team deathmatch
+back to deathmatch is `open`, which the adapter uses only while nobody is connected.
 
 **GoldSrc and Source games** (`games/valve/`, step 7.5). The engine code that came with
 Counter-Strike is shared by every game on these engines. `GoldSrcAdapter`

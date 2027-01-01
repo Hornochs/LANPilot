@@ -59,6 +59,7 @@ text):
 | Conan Exiles | `RconEnabled=1`, `RconPassword` and `RconPort` under `[RconPlugin]` in `Game.ini` | TCP RCON port (25575) and UDP query port (27015) |
 | Eco | `RconPassword` and `RconServerPort` in `Configs/Network.eco` | TCP RCON port (3002) and TCP web port (3001) |
 | HumanitZ | `RCONEnabled=true`, `RConPort` and `RCONPass` in `GameServerSettings.ini` | TCP RCON port (8888) |
+| HYPERCHARGE: Unboxed | `-UseConsoleSocket ConsoleSocketIP=<address of the server> ConsoleSocketPort=37015`; **there is no password**, so let only LANPilot's address reach the port | TCP console port (37015) |
 | Insurgency: Sandstorm | `-Rcon -RconPassword=… -RconListenPort=27015` | TCP RCON port (27015) and UDP query port (27131) |
 | MORDHAU | `RconPassword` and `RconPort` in `Game.ini`, while the server is stopped | TCP RCON port and UDP query port (27015) |
 | Operation: Harsh Doorstop | `-EnableRCON -RCONPort=7779 -RCONPassword=…` | TCP RCON port (7779) and UDP query port (27005) |

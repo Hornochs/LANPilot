@@ -41,6 +41,7 @@ dependencies = [
   "python-multipart>=0.0.18",
   "sqlalchemy[asyncio]>=2.0.30",
   "uvicorn>=0.32",
+  "zstandard>=0.22",
 ]
 
 [project.optional-dependencies]
@@ -159,6 +160,7 @@ tmforever = "lanpilot.games.trackmania.forever:TrackmaniaForeverAdapter"
 tmsunrise = "lanpilot.games.trackmania.sunrise:TrackmaniaSunriseAdapter"
 toxikk = "lanpilot.games.toxikk.adapter:ToxikkAdapter"
 ts = "lanpilot.games.valve.goldsrcmods:TheSpecialistsAdapter"
+vintagestory = "lanpilot.games.survival.vintagestory:VintageStoryAdapter"
 ut2004 = "lanpilot.games.unreal.ut2004:UT2004Adapter"
 ut3 = "lanpilot.games.unreal.ut3:UT3Adapter"
 ut99 = "lanpilot.games.unreal.ut99:UT99Adapter"

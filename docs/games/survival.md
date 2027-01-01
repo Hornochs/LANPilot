@@ -1,4 +1,4 @@
-# Survival and building games: 7 Days to Die, ARK, Avorion, Colony Survival, Conan Exiles, Eco, HumanitZ, Luanti, Necesse, Palworld, Project Zomboid, Rust, Satisfactory, Soulmask, The Front, The Isle, Wurm Unlimited
+# Survival and building games: 7 Days to Die, ARK, Avorion, Colony Survival, Conan Exiles, Eco, HumanitZ, Luanti, Necesse, Palworld, Project Zomboid, Rust, Satisfactory, Soulmask, The Front, The Isle, Vintage Story, Wurm Unlimited
 
 | Game | Adapter | State |
 |---|---|---|
@@ -18,6 +18,7 @@
 | Soulmask | `soulmask` | implemented, verified against a real server without players |
 | The Front | `thefront` | implemented, verified against a real server without players; no list of players |
 | The Isle | `theisle` | implemented, verified against a real server without players |
+| Vintage Story | `vintagestory` | implemented, verified against real servers with test clients |
 | Wurm Unlimited | `wurm` | implemented, verified against a real server without players |
 
 Measured on 2026-12-31 on Linux: ARK 361.7, Avorion 2.6, Conan Exiles (Enhanced, Unreal Engine 5), Palworld 1.1.1, Project Zomboid 42.23.0, Rust 2638, HumanitZ (build 50), Soulmask 1.1.15, The Isle: Evrima (build of December 2026), The Front 1.5.10; on 2027-01-01: 7 Days to Die 3.5.0, Eco 0.14.3.3,
@@ -40,8 +41,8 @@ people who were not there.
   ```
 
   Measured with such a loop on a slow machine: Avorion was back after 14 seconds, Palworld after 38, Project Zomboid after three
-  minutes, Rust after 36 seconds, ARK after four minutes, Conan Exiles after six, HumanitZ after 48 seconds, Soulmask after five minutes, Satisfactory after 72 seconds, 7 Days to Die after two and a half minutes, Eco after four minutes, Necesse after 33 seconds, Luanti after six. LANPilot does not end the server from the console.
-- **Status without a password** on all but Palworld, HumanitZ, Luanti and Satisfactory. If the query does not answer, LANPilot asks the remote console instead,
+  minutes, Rust after 36 seconds, ARK after four minutes, Conan Exiles after six, HumanitZ after 48 seconds, Soulmask after five minutes, Satisfactory after 72 seconds, 7 Days to Die after two and a half minutes, Eco after four minutes, Necesse after 33 seconds, Luanti after six, Vintage Story after 79. LANPilot does not end the server from the console.
+- **Status without a password** on all but Palworld, HumanitZ, Luanti, Satisfactory and Vintage Story. If the query does not answer, LANPilot asks the remote console instead,
   and tries the query again after a minute.
 - The passwords travel in clear text (not on Luanti), and the remote control has full power over the server: keep its port away from the players' network
   if you can.
@@ -441,10 +442,46 @@ and enter the same number in LANPilot, and the password for players if `cfg/serv
 
 Tried with up to six test clients on LANPilot's own test server: list, kick, ban, the refusal when the banned client came back, message, a full server, two players of the same name. **Not tried:** the real game.
 
+## Vintage Story
+
+Server 1.22.8, measured on 2027-01-01; joining, status, list, kick, ban, message and commands also on 1.21.6 and 1.20.12. Bytes and examples: [../protocols/vintagestory.md](../protocols/vintagestory.md).
+
+Vintage Story has no remote console. Administrators join the game and type commands into the chat, and LANPilot does the same, without the game and without an account.
+
+**This only works on a server that does not check accounts.** Everybody can then pass themselves off as anybody whose UID they know, administrators included, and the game tells players the UIDs of others. That is how the game works, and may do for a LAN
+party in a closed network. Do not open such a server to the internet. On a server that checks accounts, which is the default, LANPilot is refused.
+
+1. Stop the server and set `"VerifyPlayerAuth": false` in `serverconfig.json`. `MaxClients` should be one higher than the number of players.
+2. Start it. A dedicated server only lets in who is on its whitelist; `/serverconfig whitelistmode off` on its console opens it for all.
+3. Add the server in LANPilot. Make up a UID for LANPilot's player: 16 to 64 random letters and digits. The connection test fails for now, because the player has no rights, but makes the server know it.
+4. On the server's console: `/player LANPilot role sumod`, and for places and restart `/player LANPilot privilege grant controlserver`.
+5. To use the whitelist: `/player LANPilot whitelist on`, then `/serverconfig whitelistmode on`.
+
+- **The UID works like a password**, crosses the network in clear text, and **other players can learn it with a manipulated game**: those near the place where new players appear, and everybody when LANPilot leaves. LANPilot therefore stays, never shows
+  the UID, and should have no more rights than above. Somebody who uses it can kick, ban and, with `controlserver`, end the server. If that happens, `/player LANPilot role suvisitor` on the console takes the rights away; then use another name and UID.
+- **LANPilot stays on the server, but does not enter the world.** Players do not read that it came or went, and the clock of an empty server stands still as it should. An empty server stops for about a second whenever a visitor leaves, another
+  reason to stay.
+- **It takes a player's place.** LANPilot leaves itself out when it shows players and places. With `controlserver` it gets into a full server, too.
+- **One LANPilot per UID.** A second installation with the same one throws out the first, again and again.
+- **Status:** name, version, players; places only with `controlserver`. The map list is the world.
+- **Players** with their ping; versions 1.20 and 1.21 do not tell the ping.
+- **Kick and ban** go by name and hit everybody who has it, because names are not unique on such a server. A ban lasts 100 years, and is lifted with `unban <name>`; `list banned` shows them. It holds for the name and the UID, and whoever chooses another name
+  and UID can come back.
+- **Message to everyone:** appears as `LANPilot: …`. A message that begins with `/` or `.` is put in quotation marks, so that it is no command. One per second; LANPilot waits. `announce <text>` in the console shows a text in orange.
+- **Console:** with or without `/`. Giving others a role or privileges (`/player`, `/op`) is left to the server's own console, because LANPilot's role may not do it. The list of commands comes from the server, those of its mods included.
+- **Restart** (if the server is started again automatically): players read that the server shuts down.
+- **No LAN scan:** the server does not answer anybody who has not joined.
+- **After an update of the game** the server names its version and LANPilot joins with that one. If the connection itself changes, LANPilot has to learn it first.
+- **Mods** were not tried.
+- **Memory:** 1 GB with an empty world.
+
+Tried with up to five test clients on LANPilot's own test servers: list, kick, ban, message, a full server, a wrong password, a player without rights, an old connection with the same UID. **Not tried:** the real game.
+
 ## Simulators
 
 `lanpilot.testing.survival` has `ArkSimulator`, `AvorionSimulator`, `ConanSimulator`, `HumanitzSimulator`, `PalworldSimulator`, `RustSimulator`,
 `SoulmaskSimulator` and `ZomboidSimulator`; `lanpilot.testing.own_rcon` has `FrontSimulator` and `IsleSimulator`;
 `lanpilot.testing.survival_own` has `EcoSimulator`, `SatisfactorySimulator` and `SevenDaysSimulator`.
 `lanpilot.testing.wurm` has `WurmSimulator`, `lanpilot.testing.colonysurvival` has `ColonySurvivalSimulator`,
-`lanpilot.testing.necesse` has `NecesseSimulator`, `lanpilot.testing.luanti` has `LuantiSimulator`.
+`lanpilot.testing.necesse` has `NecesseSimulator`, `lanpilot.testing.luanti` has `LuantiSimulator`,
+`lanpilot.testing.vintagestory` has `VintageStorySimulator`.

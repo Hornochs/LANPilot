@@ -72,6 +72,7 @@ text):
 | Satisfactory | claim the server in the game and choose an admin password | TCP and UDP game port (7777) |
 | Colony Survival | `RCONPassword` in the server's JSON settings | TCP game port (27005); LANPilot hears the status on UDP 27101 |
 | Luanti (Minetest) | `name = lanpilot` in `minetest.conf`, `max_users` one higher than the number of players; connect LANPilot before the players ([how](games/survival.md#luanti)) | UDP game port (30000) |
+| Vintage Story | `"VerifyPlayerAuth": false` in `serverconfig.json`, `MaxClients` one higher than the number of players, and rights for LANPilot's player ([how, and what it means](games/survival.md#vintage-story)) | TCP game port (42420) |
 | Necesse | `-owner <random number>` in the start line, and one place more than you have players ([how](games/survival.md#necesse)) | UDP game port (14159) |
 | Wurm Unlimited | `USE_INCOMING_RMI=true` in `wurm.ini` and a password in the database ([how](games/survival.md#wurm-unlimited)) | TCP RMI ports (7221 and 7220) and UDP query port (27016) |
 | Soulmask | `-rconpsw=… -rconport=19000 -rconaddr=0.0.0.0`, and LANPilot's address as `IP=…` under `[Server.SafeIP]` in `Engine.ini` | TCP RCON port (19000) and UDP query port (27015) |

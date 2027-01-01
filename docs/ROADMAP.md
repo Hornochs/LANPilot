@@ -176,6 +176,9 @@ Killing Floor 2 and Chivalry: Medieval Warfare (7.12) followed on 2027-01-01, th
 the game always had but hardly any guide mentions. A small client that speaks the games' own connection stood in for a player, so the list of
 players, the chat, kick and ban were tried ([protocols/unreal3.md](protocols/unreal3.md)).
 
+Natural Selection 2 and NS2: Combat (7.12) followed on 2027-01-01 over the web interface both games have. After every round Natural Selection 2 begins its map list anew, so
+LANPilot keeps the next map in front of the list ([games/natural-selection-2.md](games/natural-selection-2.md)).
+
 **In progress:** 7.12, the games LinuxGSM can install. Release 1.0.1 (with 7.1, 7.4, 7.5 and ElDewrito of 7.2), prepared on its own branch; releases are
 published by the maintainer.
 
@@ -378,7 +381,7 @@ Player management should be checked with real players at the next LAN party (see
   Military Conflict: Vietnam, Pirates, Vikings and Knights II, SourceForts Classic, Zombie Master: Reborn and BrainBread 2;
   Return to Castle Wolfenstein, Enemy Territory, ET: Legacy, Soldier of Fortune II, Medal of Honor: Allied Assault, Quake II,
   QuakeWorld, Quake Live, Warfork, Xonotic; Minecraft: Java Edition; Avorion, Palworld, Project Zomboid, Rust; ARK: Survival Evolved,
-  Conan Exiles, Insurgency: Sandstorm, Operation: Harsh Doorstop; MORDHAU, Squad, Squad 44, HumanitZ, Soulmask; Pavlov VR, Arma Reforger, The Isle, The Front; Killing Floor 2, Chivalry: Medieval Warfare.
+  Conan Exiles, Insurgency: Sandstorm, Operation: Harsh Doorstop; MORDHAU, Squad, Squad 44, HumanitZ, Soulmask; Pavlov VR, Arma Reforger, The Isle, The Front; Killing Floor 2, Chivalry: Medieval Warfare; Natural Selection 2, NS2: Combat.
 
 ### Phase 8 – Hardening and 1.0
 

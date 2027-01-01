@@ -60,6 +60,8 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   LAN scan over the game's WebAdmin. Chivalry: Medieval Warfare: status, map change, restart, map rotation as a file, players, kick, ban,
   message and LAN scan over the game's own RCon. Tried on real servers with a simulated player; see
   [docs/games/killing-floor-2.md](docs/games/killing-floor-2.md) and [docs/games/chivalry.md](docs/games/chivalry.md).
+- Natural Selection 2 and NS2: Combat: status, map change, restart, map rotation, time on a map, players, kick, ban, message, console and LAN scan over the games'
+  web interface, and bots for Natural Selection 2. Tried on real servers without people; see [docs/games/natural-selection-2.md](docs/games/natural-selection-2.md).
 - Pavlov VR: status, map and game type change, restart, map rotation, players, kick, ban and console. Arma Reforger: status, scenario
   change, restart, players, kick, ban, console and LAN scan over BattlEye RCon. Tried on real servers without players; see
   [docs/games/unreal4.md](docs/games/unreal4.md) and [docs/games/arma.md](docs/games/arma.md).

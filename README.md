@@ -74,7 +74,7 @@ Enter, or Tab, take one:
 ![The console of a Counter-Strike: Source server with suggestions for "bot_"](docs/images/console.png)
 
 "All commands" shows everything the server's console knows, with a search. Most games provide this list
-themselves; for Unreal Tournament, Killing Floor 2 and TOXIKK, LANPilot brings the commands it knows.
+themselves; for Unreal Tournament, Killing Floor 2, Natural Selection 2 and TOXIKK, LANPilot brings the commands it knows.
 Trackmania and Chivalry have no console.
 
 ![The overview of all commands, searched for "restart"](docs/images/console-commands.png)
@@ -109,6 +109,7 @@ Trackmania and Chivalry have no console.
 | Unreal Tournament 99, 2004, 3 | WebAdmin (HTTP) + GameSpy query | **supported** ([details](docs/games/unreal-tournament.md)) |
 | Killing Floor 2 | WebAdmin (HTTP) | **supported**, tried without real players: status with wave, map and game type change, restart, map rotation, players, kick/ban, chat message, console, LAN scan ([details](docs/games/killing-floor-2.md)) |
 | Chivalry: Medieval Warfare | its own RCon (TCP) + A2S or LAN beacon (UDP) | **supported**, tried without real players: status, map change, restart, map rotation as a file, players, kick/ban, chat message, LAN scan ([details](docs/games/chivalry.md)) |
+| Natural Selection 2, NS2: Combat | web interface (HTTP) + A2S (UDP) | **supported**, tried without real players: status, map change, restart, map rotation, time on a map, players, kick/ban, chat message, console without output, LAN scan; Natural Selection 2 also bots ([details](docs/games/natural-selection-2.md)) |
 | Quake III Arena, Call of Duty, United Offensive, Call of Duty 2, Call of Duty 4 (CoD4X), World at War | Quake 3 RCON + getstatus (UDP) | **supported** ([details](docs/games/quake3.md)) |
 | Return to Castle Wolfenstein, Wolfenstein: Enemy Territory, ET: Legacy, Soldier of Fortune II, Medal of Honor: Allied Assault | Quake 3 RCON + getstatus (UDP) | **supported** ([details](docs/games/quake3.md#wolfenstein-return-to-castle-wolfenstein-enemy-territory-et-legacy)) |
 | Quake II, QuakeWorld (MVDSV with KTX), Warfork | Quake RCON + status query (UDP) | **supported** ([details](docs/games/quake.md)) |
@@ -162,6 +163,8 @@ Trackmania and Chivalry have no console.
 | Unreal Tournament 3 (`ut3`) | ✔ | ✔ | ✔ | file only | ✔ |
 | Killing Floor 2 (`kf2`) | ✔ | – | – | saved | ✔ |
 | Chivalry: Medieval Warfare (`chivalry`) | the map decides | – | – | file only | ✔ |
+| Natural Selection 2 (`ns2`) | – | ✔ | ✔ | saved | ✔ |
+| NS2: Combat (`ns2combat`) | the map decides | – | ✔ | saved | ✔ |
 | Quake III Arena (`q3a`) | ✔ | ✔ | ✔ | steered | ✔ |
 | ET: Legacy (`etlegacy`) | ✔ | ✔ | ✔ | steered | ✔ |
 | Return to Castle Wolfenstein (`rtcw`), Wolfenstein: Enemy Territory (`et`) | ✔ | – | ✔ | steered | ✔ |

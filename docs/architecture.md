@@ -111,6 +111,7 @@ src/lanpilot/
     transports/gbxremote.py ✔     GBXRemote 2 (XML-RPC over TCP) for Trackmania
     transports/uweb.py ✔          WebAdmin of Unreal servers: HTTP Basic auth, form parsing
     transports/chivalry.py ✔      Chivalry: Medieval Warfare: its own RCon (TCP), one connection per call
+    transports/spark.py ✔         Natural Selection 2, NS2: Combat: web interface (HTTP Digest, JSON), one connection per request
     transports/quake3.py ✔        getstatus and RCON of id Tech 3 servers (UDP)
     transports/quake.py ✔         its relatives: QuakeWorld and DarkPlaces RCON, status of Quake II and QuakeWorld
     transports/zmtp.py ✔          a ZeroMQ DEALER socket with name and password (ZMTP 3.0, TCP)
@@ -134,6 +135,7 @@ src/lanpilot/
   testing/uweb.py ✔         simulators of the UT99/UT2004 WebAdmin + GameSpy query, and UT3
   testing/killingfloor2.py ✔  simulator of Killing Floor 2's WebAdmin, on top of the one of UT3
   testing/chivalry.py ✔     simulator of a Chivalry server (RCon, Steam query and LAN beacon)
+  testing/spark.py ✔        simulator of a Spark server (web interface and Steam query)
   testing/lan.py ✔          simulators of the LAN discovery answers of Trackmania and Unreal
   testing/rcon_players.py ✔ players, kicks and bans for the RCON simulators
   testing/valve_bots.py ✔   bots of the RCON simulators (bot_quota and so on)
@@ -199,6 +201,8 @@ src/lanpilot/
   games/unreal/killingfloor2.py ✔   Killing Floor 2 (the same, with the map cycle in the server's file)
   games/unreal/chivalry.py ✔        Chivalry: Medieval Warfare (Steam query or LAN beacon, its own RCon)
   games/unreal/discovery.py ✔       LAN beacons of UT99, UT2004 and UT3 (and TOXIKK, Chivalry: find_beacons())
+  games/spark/common.py ✔           SparkAdapter: what Natural Selection 2 and NS2: Combat share
+  games/spark/adapter.py ✔          the two games: bots, which map comes next, known console commands
   games/quake3/common.py ✔          Quake3FamilyAdapter, IpBanAdapter, NextMapRotation, status parsing, LAN scan
   games/quake3/commands.py ✔        cmdlist and cvarlist (dvarlist), texts for the commands
   games/quake3/quake3.py ✔          Quake III Arena
@@ -255,7 +259,7 @@ releases it.
 | `common_game_types` | game types every listed map without a `game_type` can be loaded with |
 | `unplayable_maps` | pattern of maps the server lists although nobody plays them (campaign, tests) |
 | `limits_shared` | whether one set of variables holds the limits of all game types (Quake 3, Soldier of Fortune II, Medal of Honor) |
-| `limits_saved_by_game` | whether the game itself saves its limits in its configuration file (UT99, UT3) |
+| `limits_saved_by_game` | whether the game itself saves its limits in its configuration file (UT99, UT3, Natural Selection 2, NS2: Combat) |
 | `rotation_storage` | `RotationStorage`: where the server keeps the order of its maps; required with `ROTATION`, else `None` |
 | `rotation_scope` | `RotationScope`: one list (`PLAIN`), one whose entries name a game type (`MIXED`) or one list per game type (`PER_GAME_TYPE`) |
 | `rotation_takes_next` | whether `set_rotation()` can say which map comes next (not UT99, UT2004, UT3) |
@@ -475,6 +479,7 @@ How the list gets to the server (`RotationStorage`):
 | `FILE` | CS 1.5, CS 1.6, Condition Zero, Half-Life DM (also WON), TFC, Day of Defeat, Opposing Force, Ricochet, Deathmatch Classic, Sven Co-op, Natural Selection, The Specialists, Action Half-Life, BrainBread, Vampire Slayer | `motd_write` into `mapcycle.txt` | stays |
 | `FILE` | UT99, UT2004 | map lists of the WebAdmin, per game type; the game writes its ini file | stays |
 | `FILE` | Killing Floor 2 | the active map cycle, on a page of the WebAdmin; the game writes its ini file | stays; players vote, too |
+| `FILE` | Natural Selection 2, NS2: Combat | `setmapcycle` of the web interface; the game writes `MapCycle.json` | stays; Natural Selection 2 takes the first map after every round, so LANPilot turns the list after every map change |
 | `MEMORY` | Call of Duty (all) | `sv_mapRotation`, `sv_mapRotationCurrent` | until the server restarts |
 | `MEMORY` | TrackMania Forever and Sunrise | `RemoveChallengeList`, `AddChallengeList` | until the server restarts |
 | `STEERED` | CS:Source, HL2:DM, DoD:S, TF2, HL DM: Source, TF2 Classified, Fistful of Frags | a map cycle file written by the console command `script`, named in `mapcyclefile` again after every map change; `nextlevel` would end the match with the first round | the server follows its own list, or goes on in LANPilot's order if its configuration leaves `mapcyclefile` alone |
@@ -564,6 +569,7 @@ measured._
 | GBXRemote / XML-RPC (TCP 5000) | Trackmania | `core/transports/gbxremote.py`, encoding via `xmlrpc.client` | ✔ (TMNF measured) |
 | UWeb WebAdmin (HTTP) | UT99, UT2004, UT3, Killing Floor 2 | `core/transports/uweb.py` (aiohttp, `html.parser`) | ✔ |
 | Own RCon (TCP, binary) + A2S_INFO or LAN beacon | Chivalry: Medieval Warfare | `core/transports/chivalry.py`, `udk_beacon.py` | ✔ (with a simulated player) |
+| Web interface (HTTP Digest, JSON) + A2S_INFO | Natural Selection 2, NS2: Combat | `core/transports/spark.py` (aiohttp), `a2s.py` | ✔ |
 | GameSpy query (UDP) | UT99, UT2004 | `opengsq` `GameSpy1` | used by `ut99`, `ut2004` |
 | Quake 3 RCON + getstatus (UDP) | Quake III Arena, Call of Duty 1, UO, 2, 4, World at War, Return to Castle Wolfenstein, Enemy Territory, ET: Legacy, Soldier of Fortune II, Medal of Honor | `core/transports/quake3.py` | ✔ |
 | Quake II, QuakeWorld, Warfork and DarkPlaces RCON + status (UDP) | Quake II, QuakeWorld, Warfork, Xonotic | `core/transports/quake.py` | ✔ |
@@ -696,6 +702,13 @@ closes the connection for a wrong password, but also if it was busy for two seco
 end mark (a pause ends it) and names the map the server started with, so the status comes from the Steam query or, in LAN mode, from
 the LAN beacon; the adapter begins with the one that answered last. A change waits for the server's own announcement, a kick for the
 message that the player has left. The map list is the rotation plus the catalogue.
+
+**Natural Selection 2 and NS2: Combat** (`games/spark/`). `SparkWeb` opens a connection per request, because Combat closes each one without saying so, and turns the page
+a loading server sends into `LoadingMapError`. Commands have no answer, so the adapter looks at the status: a change is done when loading begins, a kick when the
+player is gone. The number of places comes from the Steam query, asked at most every 30 seconds, and is 0 for a hidden server. Settings are read from the map cycle, changed in
+it and sent back whole, so mods and unknown fields stay. For Natural Selection 2 `read_rotation()` names the first map as the next one, as the server acts; after a map change that
+is the wrong one, and the usual check sets the rotation again with the right map in front. `read_bots()` returns the mode `None` until LANPilot has set bots on the running map
+(told by `uptime`), because with every map the server fills up by itself again.
 
 **GoldSrc and Source games** (`games/valve/`, step 7.5). The engine code that came with
 Counter-Strike is shared by every game on these engines. `GoldSrcAdapter`
@@ -884,6 +897,7 @@ server-supplied names to 64 printable characters. Packets and parsers come from 
 | `toxikk` | the same beacon as `ut3` with TOXIKK's game id; the answer names the game port |
 | `kf2` | A2S_INFO to UDP 27015 and 27016, told by the folder; the WebAdmin's port stays open |
 | `chivalry` | A2S_INFO to UDP 27015, 27016 and 7779, told by the folder, and the beacon of `ut3` in version 7; both name the game port |
+| `ns2`, `ns2combat` | A2S_INFO to UDP 27016 to 27021, told by the folder; fills in the query port, the port of the web interface stays open |
 | `minecraft` | the GameSpy 4 handshake to UDP 25565–25569, then the full status from each server that answered; needs `enable-query=true` |
 | `avorion` | the question of the game's LAN browser to UDP 27003; the answer has everything |
 | `zomboid`, `rust`, `ark`, `soulmask`, `mordhau`, `sandstorm`, `harshdoorstop`, `squad44` | A2S_INFO to UDP 16261, 28015–28017, 27015 (three games), 27131, 27005 and 10037, told by the game folder |

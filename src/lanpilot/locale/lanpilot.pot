@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: LANPilot VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2027-01-01 00:41+0100\n"
+"POT-Creation-Date: 2027-01-01 01:53+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -144,7 +144,7 @@ msgstr ""
 msgid "This map does not go with that game type."
 msgstr ""
 
-#: src/lanpilot/core/actions.py:290
+#: src/lanpilot/core/actions.py:290 src/lanpilot/games/spark/adapter.py:100
 msgid "The server did not take the bot settings over."
 msgstr ""
 
@@ -686,6 +686,7 @@ msgstr ""
 #: src/lanpilot/core/transports/source_rcon.py:367
 #: src/lanpilot/core/transports/source_rcon.py:375
 #: src/lanpilot/core/transports/source_rcon.py:400
+#: src/lanpilot/core/transports/spark.py:130
 #: src/lanpilot/core/transports/thefront.py:95
 #: src/lanpilot/core/transports/thefront.py:110
 #: src/lanpilot/core/transports/theisle.py:155
@@ -856,6 +857,10 @@ msgstr ""
 #: src/lanpilot/core/transports/palworld.py:50
 #: src/lanpilot/core/transports/palworld.py:81
 #: src/lanpilot/core/transports/quake.py:174
+#: src/lanpilot/core/transports/spark.py:62
+#: src/lanpilot/core/transports/spark.py:96
+#: src/lanpilot/games/spark/common.py:193
+#: src/lanpilot/games/spark/common.py:225
 #: src/lanpilot/games/survival/rust.py:85
 msgid "The server's answer could not be read."
 msgstr ""
@@ -897,6 +902,43 @@ msgstr ""
 
 #: src/lanpilot/core/transports/source_rcon.py:191
 msgid "The server sent a malformed RCON packet."
+msgstr ""
+
+#: src/lanpilot/core/transports/spark.py:58
+#: src/lanpilot/core/transports/spark.py:79
+#: src/lanpilot/games/toxikk/adapter.py:225
+msgid "The server is loading a map and does not answer meanwhile."
+msgstr ""
+
+#: src/lanpilot/core/transports/spark.py:68
+msgid "This command cannot be sent to the server."
+msgstr ""
+
+#: src/lanpilot/core/transports/spark.py:71
+#, python-brace-format
+msgid "The game ignores commands with more than {most} words."
+msgstr ""
+
+#: src/lanpilot/core/transports/spark.py:85
+#: src/lanpilot/core/transports/uweb.py:400
+msgid "The server refused the user name or password. Edit the server to enter other ones."
+msgstr ""
+
+#: src/lanpilot/core/transports/spark.py:93
+msgid "Nothing answers on the port of the web interface."
+msgstr ""
+
+#: src/lanpilot/core/transports/spark.py:100
+msgid "The server refused the user name or password of the web interface."
+msgstr ""
+
+#: src/lanpilot/core/transports/spark.py:103
+msgid "The request is too long for the game's web interface."
+msgstr ""
+
+#: src/lanpilot/core/transports/spark.py:105
+#, python-brace-format
+msgid "The web interface answered with HTTP {status}."
 msgstr ""
 
 #: src/lanpilot/core/transports/thefront.py:58
@@ -982,10 +1024,6 @@ msgstr ""
 
 #: src/lanpilot/core/transports/uweb.py:113
 msgid "The WebAdmin's page is too large to read."
-msgstr ""
-
-#: src/lanpilot/core/transports/uweb.py:400
-msgid "The server refused the user name or password. Edit the server to enter other ones."
 msgstr ""
 
 #: src/lanpilot/core/transports/uweb.py:429
@@ -1079,7 +1117,7 @@ msgid "The server's list of players could not be read."
 msgstr ""
 
 #: src/lanpilot/games/arma/reforger.py:187
-#: src/lanpilot/games/survival/ark.py:57
+#: src/lanpilot/games/spark/common.py:95 src/lanpilot/games/survival/ark.py:57
 #: src/lanpilot/games/survival/avorion.py:48
 #: src/lanpilot/games/survival/conan.py:58
 #: src/lanpilot/games/survival/rust.py:62
@@ -1203,6 +1241,7 @@ msgstr ""
 #: src/lanpilot/games/minecraft/commands.py:53
 #: src/lanpilot/games/quake3/commands.py:55
 #: src/lanpilot/games/quake3/commands.py:60
+#: src/lanpilot/games/spark/adapter.py:129
 #: src/lanpilot/games/survival/ark.py:203
 #: src/lanpilot/games/survival/humanitz.py:221
 #: src/lanpilot/games/survival/theisle.py:62
@@ -1259,7 +1298,7 @@ msgstr ""
 #: src/lanpilot/games/quake3/quake3.py:48 src/lanpilot/games/quake3/sof2.py:22
 #: src/lanpilot/games/quake3/wolfenstein.py:49
 #: src/lanpilot/games/quake3/wolfenstein.py:51
-#: src/lanpilot/games/unreal/limits.py:22
+#: src/lanpilot/games/spark/common.py:71 src/lanpilot/games/unreal/limits.py:22
 #: src/lanpilot/games/valve/common.py:288
 #: src/lanpilot/games/valve/sourcemods.py:208
 msgid "minutes"
@@ -1370,6 +1409,7 @@ msgstr ""
 
 #: src/lanpilot/games/demo.py:275 src/lanpilot/games/quake3/commands.py:42
 #: src/lanpilot/games/quake3/commands.py:68
+#: src/lanpilot/games/spark/adapter.py:126
 #: src/lanpilot/games/survival/ark.py:206
 #: src/lanpilot/games/survival/ark.py:207
 #: src/lanpilot/games/survival/ark.py:210
@@ -1493,6 +1533,7 @@ msgid "The server could not start the game."
 msgstr ""
 
 #: src/lanpilot/games/eldewrito.py:388 src/lanpilot/games/quake3/common.py:501
+#: src/lanpilot/games/spark/common.py:311
 #: src/lanpilot/games/valve/common.py:474
 msgid "This player cannot be named in a command."
 msgstr ""
@@ -1503,6 +1544,7 @@ msgid "The player is no longer on the server."
 msgstr ""
 
 #: src/lanpilot/games/eldewrito.py:399 src/lanpilot/games/eldewrito.py:410
+#: src/lanpilot/games/spark/common.py:323
 #: src/lanpilot/games/toxikk/adapter.py:444
 #: src/lanpilot/games/unreal/ue3admin.py:73
 #: src/lanpilot/games/unreal/webadmin.py:219
@@ -2059,6 +2101,7 @@ msgstr ""
 
 #: src/lanpilot/games/quake/quakelive.py:292
 #: src/lanpilot/games/quake3/common.py:473
+#: src/lanpilot/games/spark/common.py:268
 msgid "The server did not report its current map."
 msgstr ""
 
@@ -2142,6 +2185,9 @@ msgstr ""
 #: src/lanpilot/games/quake3/commands.py:88
 #: src/lanpilot/games/quake3/commands.py:89
 #: src/lanpilot/games/quake3/commands.py:95
+#: src/lanpilot/games/spark/adapter.py:156
+#: src/lanpilot/games/spark/adapter.py:163
+#: src/lanpilot/games/spark/adapter.py:174
 #: src/lanpilot/games/unreal/commands.py:39
 #: src/lanpilot/games/unreal4/harshdoorstop.py:307
 #: src/lanpilot/games/valve/commands.py:73
@@ -2217,6 +2263,7 @@ msgstr ""
 
 #: src/lanpilot/games/quake/warfork.py:85
 #: src/lanpilot/games/quake3/commands.py:78
+#: src/lanpilot/games/spark/adapter.py:166
 #: src/lanpilot/games/valve/commands.py:128
 msgid "Allow cheats"
 msgstr ""
@@ -2283,6 +2330,7 @@ msgstr ""
 #: src/lanpilot/games/quake/xonotic.py:326
 #: src/lanpilot/games/quake3/common.py:554
 #: src/lanpilot/games/quake3/wolfenstein.py:88
+#: src/lanpilot/games/spark/common.py:346
 #: src/lanpilot/games/trackmania/common.py:390
 #: src/lanpilot/games/unreal/limits.py:68
 #: src/lanpilot/games/valve/common.py:324
@@ -2354,6 +2402,7 @@ msgstr ""
 
 #: src/lanpilot/games/quake3/commands.py:38
 #: src/lanpilot/games/quake3/commands.py:57
+#: src/lanpilot/games/spark/adapter.py:123
 #: src/lanpilot/games/unreal4/harshdoorstop.py:293
 #: src/lanpilot/games/valve/commands.py:75
 #: src/lanpilot/games/valve/commands.py:90
@@ -2689,6 +2738,249 @@ msgstr ""
 msgid "The server was started without bots (omnibot_enable 0)."
 msgstr ""
 
+#: src/lanpilot/games/spark/adapter.py:46
+msgid "The server changes the map when a round ends, but not before the map has run for the time on a map that is set under the limits. Without LANPilot this game begins with the first map of its list again after every round."
+msgstr ""
+
+#: src/lanpilot/games/spark/adapter.py:52
+#: src/lanpilot/games/unreal4/harshdoorstop.py:192
+#: src/lanpilot/games/unreal4/mordhau.py:261
+#: src/lanpilot/games/valve/sourcemods.py:177
+msgid "As configured on the server"
+msgstr ""
+
+#: src/lanpilot/games/spark/adapter.py:55
+msgid "The bots leave with every map change; LANPilot then sends as many again. The server itself stops filling up with bots meanwhile (filler_bots in ServerConfig.json)."
+msgstr ""
+
+#: src/lanpilot/games/spark/adapter.py:113
+msgid "The server changes the map when a round ends, but not before the map has run for the time on a map that is set under the limits."
+msgstr ""
+
+#: src/lanpilot/games/spark/adapter.py:123
+#: src/lanpilot/games/unreal4/harshdoorstop.py:293
+msgid "Change the map"
+msgstr ""
+
+#: src/lanpilot/games/spark/adapter.py:124
+msgid "Next map of MapCycle.json"
+msgstr ""
+
+#: src/lanpilot/games/spark/adapter.py:125
+msgid "Restart the round"
+msgstr ""
+
+#: src/lanpilot/games/spark/adapter.py:126
+#: src/lanpilot/games/survival/ark.py:206
+#: src/lanpilot/games/survival/humanitz.py:218
+#: src/lanpilot/games/survival/theisle.py:54
+#: src/lanpilot/games/unreal4/harshdoorstop.py:306
+#: src/lanpilot/web/templates/server.html:161
+msgid "Message to everyone"
+msgstr ""
+
+#: src/lanpilot/games/spark/adapter.py:127
+msgid "<team> <text>"
+msgstr ""
+
+#: src/lanpilot/games/spark/adapter.py:127
+msgid "Message to one team: 1 marines, 2 aliens"
+msgstr ""
+
+#: src/lanpilot/games/spark/adapter.py:128
+msgid "<account> <text>"
+msgstr ""
+
+#: src/lanpilot/games/spark/adapter.py:128
+#: src/lanpilot/games/survival/humanitz.py:219
+#: src/lanpilot/games/survival/theisle.py:55
+msgid "Message to one player"
+msgstr ""
+
+#: src/lanpilot/games/spark/adapter.py:129
+msgid "<account> [reason]"
+msgstr ""
+
+#: src/lanpilot/games/spark/adapter.py:131
+msgid "<account> <minutes> [reason]"
+msgstr ""
+
+#: src/lanpilot/games/spark/adapter.py:131
+#: src/lanpilot/games/valve/commands.py:63
+msgid "Ban a player; 0 minutes: for good"
+msgstr ""
+
+#: src/lanpilot/games/spark/adapter.py:133
+msgid "Take a ban back"
+msgstr ""
+
+#: src/lanpilot/games/spark/adapter.py:133
+#: src/lanpilot/games/spark/adapter.py:134
+#: src/lanpilot/games/spark/adapter.py:140
+#: src/lanpilot/games/spark/adapter.py:161
+msgid "<account>"
+msgstr ""
+
+#: src/lanpilot/games/spark/adapter.py:134
+msgid "Kill a player"
+msgstr ""
+
+#: src/lanpilot/games/spark/adapter.py:137
+msgid "<account> <team>"
+msgstr ""
+
+#: src/lanpilot/games/spark/adapter.py:138
+msgid "Move a player: 0 ready room, 1 marines, 2 aliens, 3 spectators"
+msgstr ""
+
+#: src/lanpilot/games/spark/adapter.py:140
+msgid "Remove the commander from the chair"
+msgstr ""
+
+#: src/lanpilot/games/spark/adapter.py:141
+msgid "Send everyone to the ready room"
+msgstr ""
+
+#: src/lanpilot/games/spark/adapter.py:142
+msgid "Put everyone into a random team"
+msgstr ""
+
+#: src/lanpilot/games/spark/adapter.py:143
+msgid "Balance the teams"
+msgstr ""
+
+#: src/lanpilot/games/spark/adapter.py:144
+msgid "Let both teams hear each other"
+msgstr ""
+
+#: src/lanpilot/games/spark/adapter.py:146
+msgid "Let both teams hear each other before the round"
+msgstr ""
+
+#: src/lanpilot/games/spark/adapter.py:150
+msgid "<true|false> [players] [seconds]"
+msgstr ""
+
+#: src/lanpilot/games/spark/adapter.py:151
+msgid "Balance the teams during the round"
+msgstr ""
+
+#: src/lanpilot/games/spark/adapter.py:154
+msgid "[password]"
+msgstr ""
+
+#: src/lanpilot/games/spark/adapter.py:154
+msgid "Set the password for joining, or take it away"
+msgstr ""
+
+#: src/lanpilot/games/spark/adapter.py:156
+msgid "Keep places free for certain players"
+msgstr ""
+
+#: src/lanpilot/games/spark/adapter.py:158
+msgid "<name> <account>"
+msgstr ""
+
+#: src/lanpilot/games/spark/adapter.py:158
+msgid "Add a player to the reserved places"
+msgstr ""
+
+#: src/lanpilot/games/spark/adapter.py:161
+msgid "Take a player off the reserved places"
+msgstr ""
+
+#: src/lanpilot/games/spark/adapter.py:163
+msgid "Fill up with bots to this many players"
+msgstr ""
+
+#: src/lanpilot/games/spark/adapter.py:164
+#: src/lanpilot/games/spark/adapter.py:165
+msgid "<number> [team]"
+msgstr ""
+
+#: src/lanpilot/games/spark/adapter.py:164
+#: src/lanpilot/games/unreal/commands.py:39
+#: src/lanpilot/games/unreal4/harshdoorstop.py:307
+msgid "Add bots"
+msgstr ""
+
+#: src/lanpilot/games/spark/adapter.py:165
+msgid "Remove bots"
+msgstr ""
+
+#: src/lanpilot/games/spark/adapter.py:172
+msgid "Let only beginners play, with bots as commanders"
+msgstr ""
+
+#: src/lanpilot/games/spark/adapter.py:174
+msgid "Load a mod from the Steam Workshop"
+msgstr ""
+
+#: src/lanpilot/games/spark/common.py:71
+msgid "Time on a map"
+msgstr ""
+
+#: src/lanpilot/games/spark/common.py:77
+msgid "Web interface port"
+msgstr ""
+
+#: src/lanpilot/games/spark/common.py:78
+msgid "The value of -webport. The server also needs -webadmin and -webdomain."
+msgstr ""
+
+#: src/lanpilot/games/spark/common.py:84
+msgid "User of the web interface"
+msgstr ""
+
+#: src/lanpilot/games/spark/common.py:85
+msgid "The value of -webuser on the server's command line."
+msgstr ""
+
+#: src/lanpilot/games/spark/common.py:90
+msgid "Password of the web interface"
+msgstr ""
+
+#: src/lanpilot/games/spark/common.py:91
+msgid "The value of -webpassword on the server's command line."
+msgstr ""
+
+#: src/lanpilot/games/spark/common.py:97
+msgid "One above the game port. Only the number of places comes from here; a hidden server does not answer on it."
+msgstr ""
+
+#: src/lanpilot/games/spark/common.py:108
+msgid "must not contain a colon"
+msgstr ""
+
+#: src/lanpilot/games/spark/common.py:244
+#: src/lanpilot/games/unreal4/harshdoorstop.py:245
+#: src/lanpilot/games/unreal4/mordhau.py:346
+#: src/lanpilot/games/unreal4/sandstorm.py:270
+#: src/lanpilot/games/unreal4/squad.py:172
+msgid "The server does not have this map."
+msgstr ""
+
+#: src/lanpilot/games/spark/common.py:260
+msgid "The server did not change the map."
+msgstr ""
+
+#: src/lanpilot/games/spark/common.py:334
+msgid "The server's map cycle could not be read."
+msgstr ""
+
+#: src/lanpilot/games/spark/common.py:375
+#: src/lanpilot/games/unreal/killingfloor2.py:269
+msgid "This rotation cannot be sent to the server."
+msgstr ""
+
+#: src/lanpilot/games/spark/common.py:415
+msgid "Belongs into the folder named with -config_path on the server's command line. The server reads it when it starts; the time is in minutes."
+msgstr ""
+
+#: src/lanpilot/games/spark/common.py:425
+msgid "Sent. The game's web interface does not return what a command prints, also not whether the command exists."
+msgstr ""
+
 #: src/lanpilot/games/survival/ark.py:58
 #: src/lanpilot/games/survival/conan.py:59
 #: src/lanpilot/games/survival/soulmask.py:59
@@ -2740,14 +3032,6 @@ msgstr ""
 #: src/lanpilot/games/survival/humanitz.py:223
 #: src/lanpilot/games/survival/theisle.py:67
 msgid "Lift a ban"
-msgstr ""
-
-#: src/lanpilot/games/survival/ark.py:206
-#: src/lanpilot/games/survival/humanitz.py:218
-#: src/lanpilot/games/survival/theisle.py:54
-#: src/lanpilot/games/unreal4/harshdoorstop.py:306
-#: src/lanpilot/web/templates/server.html:161
-msgid "Message to everyone"
 msgstr ""
 
 #: src/lanpilot/games/survival/ark.py:207
@@ -2857,11 +3141,6 @@ msgstr ""
 
 #: src/lanpilot/games/survival/humanitz.py:219
 msgid "<player id> <text>"
-msgstr ""
-
-#: src/lanpilot/games/survival/humanitz.py:219
-#: src/lanpilot/games/survival/theisle.py:55
-msgid "Message to one player"
 msgstr ""
 
 #: src/lanpilot/games/survival/humanitz.py:220
@@ -3186,10 +3465,6 @@ msgstr ""
 msgid "The number changes at once. A new difficulty takes effect when LANPilot changes the map or reloads the level."
 msgstr ""
 
-#: src/lanpilot/games/toxikk/adapter.py:225
-msgid "The server is loading a map and does not answer meanwhile."
-msgstr ""
-
 #: src/lanpilot/games/toxikk/adapter.py:327
 #: src/lanpilot/games/toxikk/session.py:272
 #: src/lanpilot/games/toxikk/session.py:279
@@ -3487,11 +3762,6 @@ msgstr ""
 msgid "List the loaded configuration files"
 msgstr ""
 
-#: src/lanpilot/games/unreal/commands.py:39
-#: src/lanpilot/games/unreal4/harshdoorstop.py:307
-msgid "Add bots"
-msgstr ""
-
 #: src/lanpilot/games/unreal/commands.py:40
 msgid "Remove all bots"
 msgstr ""
@@ -3610,10 +3880,6 @@ msgstr ""
 
 #: src/lanpilot/games/unreal/killingfloor2.py:241
 msgid "The WebAdmin's page of map cycles has an unexpected format."
-msgstr ""
-
-#: src/lanpilot/games/unreal/killingfloor2.py:269
-msgid "This rotation cannot be sent to the server."
 msgstr ""
 
 #: src/lanpilot/games/unreal/killingfloor2.py:272
@@ -3755,12 +4021,6 @@ msgstr ""
 msgid "The value of -RCONPort on the server's command line, which also needs -EnableRCON."
 msgstr ""
 
-#: src/lanpilot/games/unreal4/harshdoorstop.py:192
-#: src/lanpilot/games/unreal4/mordhau.py:261
-#: src/lanpilot/games/valve/sourcemods.py:177
-msgid "As configured on the server"
-msgstr ""
-
 #: src/lanpilot/games/unreal4/harshdoorstop.py:195
 msgid "An empty server sleeps and removes its bots. While LANPilot keeps bots, it stays awake, and they play on their own."
 msgstr ""
@@ -3768,13 +4028,6 @@ msgstr ""
 #: src/lanpilot/games/unreal4/harshdoorstop.py:241
 #: src/lanpilot/games/unreal4/sandstorm.py:212
 msgid "The server is loading a map. Try again in a few seconds."
-msgstr ""
-
-#: src/lanpilot/games/unreal4/harshdoorstop.py:245
-#: src/lanpilot/games/unreal4/mordhau.py:346
-#: src/lanpilot/games/unreal4/sandstorm.py:270
-#: src/lanpilot/games/unreal4/squad.py:172
-msgid "The server does not have this map."
 msgstr ""
 
 #: src/lanpilot/games/unreal4/harshdoorstop.py:252
@@ -3787,10 +4040,6 @@ msgstr ""
 
 #: src/lanpilot/games/unreal4/harshdoorstop.py:292
 msgid "Server, map and players"
-msgstr ""
-
-#: src/lanpilot/games/unreal4/harshdoorstop.py:293
-msgid "Change the map"
 msgstr ""
 
 #: src/lanpilot/games/unreal4/harshdoorstop.py:294
@@ -3954,10 +4203,6 @@ msgstr ""
 
 #: src/lanpilot/games/valve/commands.py:63
 msgid "<minutes> <player id> [kick]"
-msgstr ""
-
-#: src/lanpilot/games/valve/commands.py:63
-msgid "Ban a player; 0 minutes: for good"
 msgstr ""
 
 #: src/lanpilot/games/valve/commands.py:64

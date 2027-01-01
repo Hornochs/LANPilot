@@ -40,7 +40,7 @@ PASSWORD = "correct horse"
 # What a real server answered when a test client knocked and logged in. The secret number of the
 # client was this one; the server accepted the proof.
 GIVEN = bytes.fromhex("4f45740300010003ffdc00019146")
-SECRET = 0x1234567890ABCDEF1234567890ABCDEF1234567890ABCDEF1234567890ABCDEF
+CHOSEN = 0x1234567890ABCDEF1234567890ABCDEF1234567890ABCDEF1234567890ABCDEF
 SALT = bytes.fromhex("4d5017b128e60202c00ec7e9b756080f")
 VERIFIER = bytes.fromhex(
     "a759990cc382ffcb8f7844d13a56b5df0eb1432d7a3dd45db9591df1b076708d3b099d119d76d566747637bb"
@@ -118,7 +118,7 @@ def test_knocking_as_measured() -> None:
 
 
 def test_login_as_measured(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(secrets, "randbits", lambda bits: SECRET)
+    monkeypatch.setattr(secrets, "randbits", lambda bits: CHOSEN)
     # The server made this salt and verifier when the name was new ...
     assert verifier("Vector_1", "testtest", SALT) == VERIFIER
     login = SrpClient("Vector_1", "testtest")

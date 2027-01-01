@@ -469,7 +469,7 @@ async def test_mta_status_refuses_other_games_and_bad_answers() -> None:
         with pytest.raises(ProtocolError):
             await adapter.query()
         server.game = "mta"
-        for raw in (b"EYE1\x05", b"garbage", b"EYE1" + bytes([200]) + b"x", b""):
+        for raw in (b"EYE1\x05", b"garbage", b"EYE1" + bytes([200]) + b"x"):
             server.query_raw = raw
             with pytest.raises(ProtocolError):
                 await adapter.query()

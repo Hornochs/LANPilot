@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: LANPilot VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2027-01-01 01:53+0100\n"
+"POT-Creation-Date: 2027-01-01 03:57+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -250,7 +250,10 @@ msgstr ""
 #: src/lanpilot/games/quake3/callofduty.py:128
 #: src/lanpilot/games/quake3/common.py:103
 #: src/lanpilot/games/quake3/medalofhonor.py:55
-#: src/lanpilot/games/quake3/sof2.py:30 src/lanpilot/games/valve/goldsrc.py:122
+#: src/lanpilot/games/quake3/sof2.py:30
+#: src/lanpilot/games/survival/satisfactory.py:65
+#: src/lanpilot/games/survival/sevendays.py:57
+#: src/lanpilot/games/valve/goldsrc.py:122
 #: src/lanpilot/games/valve/source.py:112
 msgid "Port"
 msgstr ""
@@ -633,6 +636,7 @@ msgstr ""
 #: src/lanpilot/core/transports/dewrito.py:175
 #: src/lanpilot/core/transports/pavlov.py:86
 #: src/lanpilot/core/transports/quake3.py:330
+#: src/lanpilot/core/transports/sevendays.py:107
 #: src/lanpilot/core/transports/source_rcon.py:240
 #: src/lanpilot/core/transports/theisle.py:81
 #: src/lanpilot/core/transports/webrcon.py:110
@@ -677,9 +681,13 @@ msgstr ""
 
 #: src/lanpilot/core/transports/battleye.py:216
 #: src/lanpilot/core/transports/chivalry.py:111
+#: src/lanpilot/core/transports/eco.py:44
 #: src/lanpilot/core/transports/gbxremote.py:191
 #: src/lanpilot/core/transports/palworld.py:76
 #: src/lanpilot/core/transports/pavlov.py:171
+#: src/lanpilot/core/transports/satisfactory.py:208
+#: src/lanpilot/core/transports/sevendays.py:170
+#: src/lanpilot/core/transports/sevendays.py:187
 #: src/lanpilot/core/transports/source_rcon.py:302
 #: src/lanpilot/core/transports/source_rcon.py:327
 #: src/lanpilot/core/transports/source_rcon.py:347
@@ -719,6 +727,7 @@ msgstr ""
 
 #: src/lanpilot/core/transports/chivalry.py:168
 #: src/lanpilot/core/transports/palworld.py:59
+#: src/lanpilot/core/transports/satisfactory.py:144
 #: src/lanpilot/games/toxikk/adapter.py:281
 msgid "The server refused the admin password. Edit the server to enter another one."
 msgstr ""
@@ -729,6 +738,7 @@ msgstr ""
 
 #: src/lanpilot/core/transports/chivalry.py:201
 #: src/lanpilot/core/transports/palworld.py:84
+#: src/lanpilot/core/transports/satisfactory.py:154
 #: src/lanpilot/games/toxikk/session.py:184
 #: src/lanpilot/games/toxikk/session.py:453
 #: src/lanpilot/games/toxikk/session.py:485
@@ -770,6 +780,29 @@ msgstr ""
 #: src/lanpilot/core/transports/dewrito.py:149
 #: src/lanpilot/core/transports/source_rcon.py:225
 msgid "The server did not confirm the RCON login."
+msgstr ""
+
+#: src/lanpilot/core/transports/eco.py:47
+msgid "Nothing answers on the web server's port."
+msgstr ""
+
+#: src/lanpilot/core/transports/eco.py:49
+#: src/lanpilot/core/transports/eco.py:53
+#: src/lanpilot/core/transports/eco.py:55
+#: src/lanpilot/core/transports/palworld.py:48
+#: src/lanpilot/core/transports/palworld.py:50
+#: src/lanpilot/core/transports/palworld.py:81
+#: src/lanpilot/core/transports/quake.py:174
+#: src/lanpilot/core/transports/satisfactory.py:158
+#: src/lanpilot/core/transports/satisfactory.py:217
+#: src/lanpilot/core/transports/satisfactory.py:223
+#: src/lanpilot/core/transports/satisfactory.py:225
+#: src/lanpilot/core/transports/spark.py:62
+#: src/lanpilot/core/transports/spark.py:96
+#: src/lanpilot/games/spark/common.py:193
+#: src/lanpilot/games/spark/common.py:225
+#: src/lanpilot/games/survival/rust.py:85
+msgid "The server's answer could not be read."
 msgstr ""
 
 #: src/lanpilot/core/transports/gbxremote.py:101
@@ -853,18 +886,6 @@ msgstr ""
 msgid "The server closed the connection without a status. It may be starting, or enable-status is off in its server.properties."
 msgstr ""
 
-#: src/lanpilot/core/transports/palworld.py:48
-#: src/lanpilot/core/transports/palworld.py:50
-#: src/lanpilot/core/transports/palworld.py:81
-#: src/lanpilot/core/transports/quake.py:174
-#: src/lanpilot/core/transports/spark.py:62
-#: src/lanpilot/core/transports/spark.py:96
-#: src/lanpilot/games/spark/common.py:193
-#: src/lanpilot/games/spark/common.py:225
-#: src/lanpilot/games/survival/rust.py:85
-msgid "The server's answer could not be read."
-msgstr ""
-
 #: src/lanpilot/core/transports/palworld.py:79
 msgid "Nothing answers on the REST API's port."
 msgstr ""
@@ -894,6 +915,58 @@ msgstr ""
 
 #: src/lanpilot/core/transports/quakelive.py:77
 msgid "The remote console takes the password, but does not answer. Restart the game server."
+msgstr ""
+
+#: src/lanpilot/core/transports/satisfactory.py:138
+#: src/lanpilot/core/transports/satisfactory.py:151
+msgid "The server's API stopped answering."
+msgstr ""
+
+#: src/lanpilot/core/transports/satisfactory.py:166
+msgid "The password gives no admin rights. Enter the admin password of the server."
+msgstr ""
+
+#: src/lanpilot/core/transports/satisfactory.py:172
+#: src/lanpilot/games/survival/eco.py:259
+#, python-brace-format
+msgid "The server refused the request: {reason}"
+msgstr ""
+
+#: src/lanpilot/core/transports/satisfactory.py:214
+msgid "Nothing answers on the server's API port. It does not while it loads a game."
+msgstr ""
+
+#: src/lanpilot/core/transports/sevendays.py:62
+msgid "The server does not tell its status on the game port."
+msgstr ""
+
+#: src/lanpilot/core/transports/sevendays.py:66
+#: src/lanpilot/games/survival/sevendays.py:148
+msgid "The server's status could not be read."
+msgstr ""
+
+#: src/lanpilot/core/transports/sevendays.py:81
+msgid "The telnet password is empty or contains a line break, which cannot be sent."
+msgstr ""
+
+#: src/lanpilot/core/transports/sevendays.py:112
+msgid "The server refused the telnet password. Edit the server to enter another one."
+msgstr ""
+
+#: src/lanpilot/core/transports/sevendays.py:129
+msgid "The server stopped answering on its telnet port."
+msgstr ""
+
+#: src/lanpilot/core/transports/sevendays.py:152
+msgid "Nothing answers on the telnet port."
+msgstr ""
+
+#: src/lanpilot/core/transports/sevendays.py:162
+msgid "The server refused the telnet password."
+msgstr ""
+
+#: src/lanpilot/core/transports/sevendays.py:163
+msgid "This is not the telnet port of 7 Days to Die."
 msgstr ""
 
 #: src/lanpilot/core/transports/source_rcon.py:136
@@ -1097,12 +1170,17 @@ msgstr ""
 #: src/lanpilot/games/arma/reforger.py:165
 #: src/lanpilot/games/arma/reforger.py:171
 #: src/lanpilot/games/minecraft/adapter.py:240
-#: src/lanpilot/games/survival/ark.py:90 src/lanpilot/games/survival/ark.py:94
+#: src/lanpilot/games/survival/ark.py:79 src/lanpilot/games/survival/ark.py:83
 #: src/lanpilot/games/survival/avorion.py:128
 #: src/lanpilot/games/survival/conan.py:80
 #: src/lanpilot/games/survival/conan.py:87
+#: src/lanpilot/games/survival/eco.py:151
+#: src/lanpilot/games/survival/eco.py:157
 #: src/lanpilot/games/survival/humanitz.py:96
 #: src/lanpilot/games/survival/palworld.py:95
+#: src/lanpilot/games/survival/sevendays.py:93
+#: src/lanpilot/games/survival/sevendays.py:98
+#: src/lanpilot/games/survival/sevendays.py:102
 #: src/lanpilot/games/survival/soulmask.py:83
 #: src/lanpilot/games/survival/soulmask.py:90
 #: src/lanpilot/games/survival/theisle.py:130
@@ -1117,7 +1195,7 @@ msgid "The server's list of players could not be read."
 msgstr ""
 
 #: src/lanpilot/games/arma/reforger.py:187
-#: src/lanpilot/games/spark/common.py:95 src/lanpilot/games/survival/ark.py:57
+#: src/lanpilot/games/spark/common.py:95 src/lanpilot/games/survival/ark.py:52
 #: src/lanpilot/games/survival/avorion.py:48
 #: src/lanpilot/games/survival/conan.py:58
 #: src/lanpilot/games/survival/rust.py:62
@@ -1148,9 +1226,12 @@ msgstr ""
 #: src/lanpilot/games/arma/reforger.py:276
 #: src/lanpilot/games/factorio/adapter.py:328
 #: src/lanpilot/games/minecraft/adapter.py:206
-#: src/lanpilot/games/survival/ark.py:143
+#: src/lanpilot/games/survival/ark.py:132
+#: src/lanpilot/games/survival/eco.py:134
 #: src/lanpilot/games/survival/palworld.py:77
 #: src/lanpilot/games/survival/rust.py:166
+#: src/lanpilot/games/survival/satisfactory.py:152
+#: src/lanpilot/games/survival/sevendays.py:149
 #: src/lanpilot/games/survival/zomboid.py:133
 #: src/lanpilot/games/unreal4/sandstorm.py:237
 msgid "Version"
@@ -1188,7 +1269,7 @@ msgstr ""
 
 #: src/lanpilot/games/arma/reforger.py:326
 #: src/lanpilot/games/arma/reforger.py:333
-#: src/lanpilot/games/survival/ark.py:166
+#: src/lanpilot/games/survival/ark.py:155
 #: src/lanpilot/games/survival/conan.py:164
 #: src/lanpilot/games/survival/humanitz.py:181
 #: src/lanpilot/games/survival/soulmask.py:168
@@ -1205,12 +1286,15 @@ msgstr ""
 #: src/lanpilot/games/arma/reforger.py:331
 #: src/lanpilot/games/factorio/adapter.py:371
 #: src/lanpilot/games/minecraft/adapter.py:253
-#: src/lanpilot/games/survival/ark.py:168
+#: src/lanpilot/games/survival/ark.py:157
 #: src/lanpilot/games/survival/avorion.py:140
 #: src/lanpilot/games/survival/conan.py:168
+#: src/lanpilot/games/survival/eco.py:179
 #: src/lanpilot/games/survival/humanitz.py:184
 #: src/lanpilot/games/survival/palworld.py:130
 #: src/lanpilot/games/survival/rust.py:206
+#: src/lanpilot/games/survival/sevendays.py:190
+#: src/lanpilot/games/survival/sevendays.py:197
 #: src/lanpilot/games/survival/zomboid.py:171
 #: src/lanpilot/games/unreal4/harshdoorstop.py:270
 #: src/lanpilot/games/unreal4/mordhau.py:406
@@ -1242,7 +1326,7 @@ msgstr ""
 #: src/lanpilot/games/quake3/commands.py:55
 #: src/lanpilot/games/quake3/commands.py:60
 #: src/lanpilot/games/spark/adapter.py:129
-#: src/lanpilot/games/survival/ark.py:203
+#: src/lanpilot/games/survival/ark.py:192
 #: src/lanpilot/games/survival/humanitz.py:221
 #: src/lanpilot/games/survival/theisle.py:62
 #: src/lanpilot/games/unreal4/harshdoorstop.py:295
@@ -1410,9 +1494,9 @@ msgstr ""
 #: src/lanpilot/games/demo.py:275 src/lanpilot/games/quake3/commands.py:42
 #: src/lanpilot/games/quake3/commands.py:68
 #: src/lanpilot/games/spark/adapter.py:126
-#: src/lanpilot/games/survival/ark.py:206
-#: src/lanpilot/games/survival/ark.py:207
-#: src/lanpilot/games/survival/ark.py:210
+#: src/lanpilot/games/survival/ark.py:195
+#: src/lanpilot/games/survival/ark.py:196
+#: src/lanpilot/games/survival/ark.py:199
 #: src/lanpilot/games/survival/humanitz.py:218
 #: src/lanpilot/games/survival/theisle.py:54
 #: src/lanpilot/games/unreal/commands.py:13
@@ -1444,9 +1528,10 @@ msgstr ""
 #: src/lanpilot/games/factorio/adapter.py:159
 #: src/lanpilot/games/minecraft/adapter.py:91
 #: src/lanpilot/games/quake/quakelive.py:152
-#: src/lanpilot/games/survival/ark.py:64
+#: src/lanpilot/games/survival/ark.py:59
 #: src/lanpilot/games/survival/avorion.py:55
 #: src/lanpilot/games/survival/conan.py:65
+#: src/lanpilot/games/survival/eco.py:62
 #: src/lanpilot/games/survival/humanitz.py:54
 #: src/lanpilot/games/survival/rust.py:69
 #: src/lanpilot/games/survival/soulmask.py:65
@@ -1481,6 +1566,7 @@ msgstr ""
 #: src/lanpilot/games/quake3/common.py:109
 #: src/lanpilot/games/survival/avorion.py:61
 #: src/lanpilot/games/survival/conan.py:71
+#: src/lanpilot/games/survival/eco.py:68
 #: src/lanpilot/games/survival/humanitz.py:60
 #: src/lanpilot/games/survival/rust.py:75
 #: src/lanpilot/games/survival/soulmask.py:71
@@ -1634,8 +1720,10 @@ msgstr ""
 #: src/lanpilot/games/factorio/adapter.py:368
 #: src/lanpilot/games/minecraft/adapter.py:250
 #: src/lanpilot/games/survival/avorion.py:137
+#: src/lanpilot/games/survival/eco.py:188
 #: src/lanpilot/games/survival/palworld.py:124
 #: src/lanpilot/games/survival/rust.py:201
+#: src/lanpilot/games/survival/sevendays.py:184
 #: src/lanpilot/games/survival/zomboid.py:166
 msgid "This player name cannot be sent to the server."
 msgstr ""
@@ -2668,6 +2756,7 @@ msgid "The server reported this player more than once, so LANPilot does not act 
 msgstr ""
 
 #: src/lanpilot/games/quake3/common.py:561
+#: src/lanpilot/games/survival/eco.py:196
 msgid "The game cannot show any character of this message."
 msgstr ""
 
@@ -2771,7 +2860,7 @@ msgid "Restart the round"
 msgstr ""
 
 #: src/lanpilot/games/spark/adapter.py:126
-#: src/lanpilot/games/survival/ark.py:206
+#: src/lanpilot/games/survival/ark.py:195
 #: src/lanpilot/games/survival/humanitz.py:218
 #: src/lanpilot/games/survival/theisle.py:54
 #: src/lanpilot/games/unreal4/harshdoorstop.py:306
@@ -2981,7 +3070,7 @@ msgstr ""
 msgid "Sent. The game's web interface does not return what a command prints, also not whether the command exists."
 msgstr ""
 
-#: src/lanpilot/games/survival/ark.py:58
+#: src/lanpilot/games/survival/ark.py:53
 #: src/lanpilot/games/survival/conan.py:59
 #: src/lanpilot/games/survival/soulmask.py:59
 #: src/lanpilot/games/survival/thefront.py:57
@@ -2991,36 +3080,37 @@ msgstr ""
 msgid "The value of -QueryPort on the server's command line."
 msgstr ""
 
-#: src/lanpilot/games/survival/ark.py:65
+#: src/lanpilot/games/survival/ark.py:60
 msgid "The value of RCONPort in GameUserSettings.ini."
 msgstr ""
 
-#: src/lanpilot/games/survival/ark.py:70
+#: src/lanpilot/games/survival/ark.py:65
 #: src/lanpilot/games/survival/palworld.py:44
+#: src/lanpilot/games/survival/satisfactory.py:71
 #: src/lanpilot/games/toxikk/adapter.py:166
 #: src/lanpilot/games/unreal/chivalry.py:119
 msgid "Admin password"
 msgstr ""
 
-#: src/lanpilot/games/survival/ark.py:71
+#: src/lanpilot/games/survival/ark.py:66
 msgid "The value of ServerAdminPassword in GameUserSettings.ini."
 msgstr ""
 
-#: src/lanpilot/games/survival/ark.py:174
+#: src/lanpilot/games/survival/ark.py:163
 msgid "This game can only show messages in Latin letters."
 msgstr ""
 
-#: src/lanpilot/games/survival/ark.py:202
+#: src/lanpilot/games/survival/ark.py:191
 msgid "Players on the server with their ids"
 msgstr ""
 
-#: src/lanpilot/games/survival/ark.py:203
-#: src/lanpilot/games/survival/ark.py:204
-#: src/lanpilot/games/survival/ark.py:205
+#: src/lanpilot/games/survival/ark.py:192
+#: src/lanpilot/games/survival/ark.py:193
+#: src/lanpilot/games/survival/ark.py:194
 msgid "<id>"
 msgstr ""
 
-#: src/lanpilot/games/survival/ark.py:204
+#: src/lanpilot/games/survival/ark.py:193
 #: src/lanpilot/games/survival/humanitz.py:222
 #: src/lanpilot/games/survival/theisle.py:65
 #: src/lanpilot/games/unreal4/harshdoorstop.py:299
@@ -3028,44 +3118,44 @@ msgstr ""
 msgid "Ban a player"
 msgstr ""
 
-#: src/lanpilot/games/survival/ark.py:205
+#: src/lanpilot/games/survival/ark.py:194
 #: src/lanpilot/games/survival/humanitz.py:223
 #: src/lanpilot/games/survival/theisle.py:67
 msgid "Lift a ban"
 msgstr ""
 
-#: src/lanpilot/games/survival/ark.py:207
+#: src/lanpilot/games/survival/ark.py:196
 msgid "Message in a window everyone has to close"
 msgstr ""
 
-#: src/lanpilot/games/survival/ark.py:208
+#: src/lanpilot/games/survival/ark.py:197
 msgid "What was said since the last question"
 msgstr ""
 
-#: src/lanpilot/games/survival/ark.py:209
+#: src/lanpilot/games/survival/ark.py:198
 #: src/lanpilot/games/survival/humanitz.py:217
 #: src/lanpilot/games/survival/thefront.py:197
 #: src/lanpilot/games/survival/theisle.py:60
 msgid "Save the world"
 msgstr ""
 
-#: src/lanpilot/games/survival/ark.py:210
+#: src/lanpilot/games/survival/ark.py:199
 msgid "Message people see when they join"
 msgstr ""
 
-#: src/lanpilot/games/survival/ark.py:211
+#: src/lanpilot/games/survival/ark.py:200
 msgid "Show that message to everyone"
 msgstr ""
 
-#: src/lanpilot/games/survival/ark.py:212
+#: src/lanpilot/games/survival/ark.py:201
 msgid "<hour>:<minute>"
 msgstr ""
 
-#: src/lanpilot/games/survival/ark.py:212
+#: src/lanpilot/games/survival/ark.py:201
 msgid "Set the time of day"
 msgstr ""
 
-#: src/lanpilot/games/survival/ark.py:214
+#: src/lanpilot/games/survival/ark.py:203
 msgid "Remove all wild creatures; new ones come"
 msgstr ""
 
@@ -3094,6 +3184,8 @@ msgid "Restarting is switched off for this server. Enable it in the server's set
 msgstr ""
 
 #: src/lanpilot/games/survival/common.py:141
+#: src/lanpilot/games/survival/eco.py:206
+#: src/lanpilot/games/survival/satisfactory.py:209
 #: src/lanpilot/games/survival/thefront.py:157
 #: src/lanpilot/games/survival/theisle.py:235
 msgid "LANPilot does not end this server from the console. Use Restart, which is offered only for servers that are started again automatically."
@@ -3109,6 +3201,46 @@ msgstr ""
 
 #: src/lanpilot/games/survival/conan.py:135
 msgid "The server takes no more commands for now. Try again in a minute."
+msgstr ""
+
+#: src/lanpilot/games/survival/eco.py:55
+msgid "Web port"
+msgstr ""
+
+#: src/lanpilot/games/survival/eco.py:56
+msgid "The value of WebServerPort in Network.eco. The status comes from there."
+msgstr ""
+
+#: src/lanpilot/games/survival/eco.py:63
+msgid "The value of RconServerPort in Network.eco."
+msgstr ""
+
+#: src/lanpilot/games/survival/eco.py:70
+msgid "The value of RconPassword in Network.eco. Without one the server refuses RCON."
+msgstr ""
+
+#: src/lanpilot/games/survival/eco.py:135
+#: src/lanpilot/games/survival/palworld.py:79
+#: src/lanpilot/games/survival/sevendays.py:153
+msgid "Day in the game"
+msgstr ""
+
+#: src/lanpilot/games/survival/eco.py:138
+msgid "Days until the meteor"
+msgstr ""
+
+#: src/lanpilot/games/survival/eco.py:184
+#, python-brace-format
+msgid "The server did not ban {name}."
+msgstr ""
+
+#: src/lanpilot/games/survival/eco.py:199
+#: src/lanpilot/games/survival/sevendays.py:202
+msgid "The server did not take the message."
+msgstr ""
+
+#: src/lanpilot/games/survival/eco.py:221
+msgid "The server closed the connection. It does that when its answer is longer than 4096 characters; the command may have been carried out."
 msgstr ""
 
 #: src/lanpilot/games/survival/humanitz.py:55
@@ -3233,16 +3365,90 @@ msgstr ""
 msgid "The value of AdminPassword."
 msgstr ""
 
-#: src/lanpilot/games/survival/palworld.py:79
-msgid "Day in the game"
-msgstr ""
-
 #: src/lanpilot/games/survival/rust.py:63
 msgid "The value of server.queryport, 28017 unless it is set."
 msgstr ""
 
 #: src/lanpilot/games/survival/rust.py:70
 msgid "The value of rcon.port. RCON needs rcon.web 1."
+msgstr ""
+
+#: src/lanpilot/games/survival/satisfactory.py:46
+msgid "Saves the game under a name."
+msgstr ""
+
+#: src/lanpilot/games/survival/satisfactory.py:47
+msgid "Makes a token for the HTTPS API."
+msgstr ""
+
+#: src/lanpilot/games/survival/satisfactory.py:49
+msgid "Makes all tokens of the HTTPS API invalid."
+msgstr ""
+
+#: src/lanpilot/games/survival/satisfactory.py:51
+msgid "How much the server sends."
+msgstr ""
+
+#: src/lanpilot/games/survival/satisfactory.py:53
+msgid "Seconds between two automatic saves."
+msgstr ""
+
+#: src/lanpilot/games/survival/satisfactory.py:55
+msgid "Pause the game while nobody plays."
+msgstr ""
+
+#: src/lanpilot/games/survival/satisfactory.py:57
+msgid "Save when somebody leaves."
+msgstr ""
+
+#: src/lanpilot/games/survival/satisfactory.py:66
+msgid "The game port. The API and the query use it too."
+msgstr ""
+
+#: src/lanpilot/games/survival/satisfactory.py:72
+msgid "The one chosen when the server was claimed in the game's server manager."
+msgstr ""
+
+#: src/lanpilot/games/survival/satisfactory.py:149
+msgid "Play time"
+msgstr ""
+
+#: src/lanpilot/games/survival/satisfactory.py:150
+msgid "Tier"
+msgstr ""
+
+#: src/lanpilot/games/survival/satisfactory.py:173
+#: src/lanpilot/games/survival/satisfactory.py:178
+#, python-brace-format
+msgid "The server has no saved game {name}."
+msgstr ""
+
+#: src/lanpilot/games/survival/sevendays.py:58
+msgid "The value of ServerPort in serverconfig.xml."
+msgstr ""
+
+#: src/lanpilot/games/survival/sevendays.py:64
+msgid "Telnet port"
+msgstr ""
+
+#: src/lanpilot/games/survival/sevendays.py:65
+msgid "The value of TelnetPort. The console needs TelnetEnabled set to true."
+msgstr ""
+
+#: src/lanpilot/games/survival/sevendays.py:70
+msgid "Telnet password"
+msgstr ""
+
+#: src/lanpilot/games/survival/sevendays.py:72
+msgid "The value of TelnetPassword. Without one the server takes only connections from its own computer."
+msgstr ""
+
+#: src/lanpilot/games/survival/sevendays.py:140
+msgid "The server is still loading its world."
+msgstr ""
+
+#: src/lanpilot/games/survival/sevendays.py:141
+msgid "The server does not know a command LANPilot needs."
 msgstr ""
 
 #: src/lanpilot/games/survival/soulmask.py:66

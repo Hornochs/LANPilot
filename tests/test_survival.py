@@ -24,9 +24,9 @@ from lanpilot.core.commands import clean_commands
 from lanpilot.core.transports import a2s, avorion, webrcon
 from lanpilot.core.transports.source_rcon import AUTH, EXECCOMMAND, SourceRcon, encode
 from lanpilot.core.transports.webrcon import NoAnswerError, WebRcon
-from lanpilot.games.common import clean_reason
+from lanpilot.games.common import clean_reason, in_ascii
 from lanpilot.games.survival import ark, common, conan, rust, soulmask, zomboid
-from lanpilot.games.survival.ark import ArkAdapter, ArkConnection, in_ascii
+from lanpilot.games.survival.ark import ArkAdapter, ArkConnection
 from lanpilot.games.survival.avorion import AvorionAdapter, AvorionConnection
 from lanpilot.games.survival.common import number
 from lanpilot.games.survival.conan import ConanAdapter, ConanConnection

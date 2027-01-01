@@ -1,28 +1,32 @@
-# Survival games: ARK, Avorion, Conan Exiles, HumanitZ, Palworld, Project Zomboid, Rust, Soulmask, The Front, The Isle
+# Survival and building games: 7 Days to Die, ARK, Avorion, Conan Exiles, Eco, HumanitZ, Palworld, Project Zomboid, Rust, Satisfactory, Soulmask, The Front, The Isle
 
 | Game | Adapter | State |
 |---|---|---|
+| 7 Days to Die | `sevendays` | implemented, verified against a real server without players |
 | ARK: Survival Evolved | `ark` | implemented, verified against a real server without players |
 | Avorion | `avorion` | implemented, verified against a real server without players |
 | Conan Exiles | `conan` | implemented, verified against a real server without players |
+| Eco | `eco` | implemented, verified against a real server without players |
 | HumanitZ | `humanitz` | implemented, verified against a real server without players |
 | Palworld | `palworld` | implemented, verified against a real server without players |
 | Project Zomboid | `zomboid` | implemented, verified against a real server without players |
 | Rust | `rust` | implemented, verified against a real server without players |
+| Satisfactory | `satisfactory` | implemented, verified against a real server without players; no list of players |
 | Soulmask | `soulmask` | implemented, verified against a real server without players |
 | The Front | `thefront` | implemented, verified against a real server without players; no list of players |
 | The Isle | `theisle` | implemented, verified against a real server without players |
 
-Measured on 2026-12-31 on Linux: ARK 361.7, Avorion 2.6, Conan Exiles (Enhanced, Unreal Engine 5), Palworld 1.1.1, Project Zomboid 42.23.0, Rust 2638, HumanitZ (build 50), Soulmask 1.1.15, The Isle: Evrima (build of December 2026), The Front 1.5.10. Bytes and examples:
-[../protocols/survival.md](../protocols/survival.md).
+Measured on 2026-12-31 on Linux: ARK 361.7, Avorion 2.6, Conan Exiles (Enhanced, Unreal Engine 5), Palworld 1.1.1, Project Zomboid 42.23.0, Rust 2638, HumanitZ (build 50), Soulmask 1.1.15, The Isle: Evrima (build of December 2026), The Front 1.5.10; on 2027-01-01: 7 Days to Die 3.5.0, Eco 0.14.3.3,
+Satisfactory (build 588266). Bytes and examples: [../protocols/survival.md](../protocols/survival.md), for the last three
+[sevendays.md](../protocols/sevendays.md), [eco.md](../protocols/eco.md) and [satisfactory.md](../protocols/satisfactory.md).
 
 **Not tried: everything that needs a player on the server.** The games need an account that owns them. How the list of players looks was read in the
-servers' programs (ARK, Avorion, Conan Exiles, HumanitZ, Project Zomboid, Rust, Soulmask, The Isle) or in the documentation (Palworld); kick and ban were only tried on
+servers' programs (7 Days to Die, ARK, Avorion, Conan Exiles, Eco, HumanitZ, Project Zomboid, Rust, Soulmask, The Isle) or in the documentation (Palworld); kick and ban were only tried on
 people who were not there.
 
 ## What they have in common
 
-- **One world per server** and no command to load another one. The world is the only entry of the map list, which shows whether the
+- **One world per server** and no command to load another one, except on Satisfactory. The world is the only entry of the map list, which shows whether the
   remote control works, and which can carry a picture of your own. No game types, bots, limits or map rotation.
 - **Restart** ends the server. Tick "The server is started again automatically when it ends" in LANPilot only if something starts it
   again: systemd with `Restart=always`, a container's restart policy or a loop:
@@ -32,11 +36,35 @@ people who were not there.
   ```
 
   Measured with such a loop on a slow machine: Avorion was back after 14 seconds, Palworld after 38, Project Zomboid after three
-  minutes, Rust after 36 seconds, ARK after four minutes, Conan Exiles after six, HumanitZ after 48 seconds, Soulmask after five. LANPilot does not end the server from the console.
-- **Status without a password** on all but Palworld and HumanitZ. If the query does not answer, LANPilot asks the remote console instead,
+  minutes, Rust after 36 seconds, ARK after four minutes, Conan Exiles after six, HumanitZ after 48 seconds, Soulmask after five minutes, Satisfactory after 72 seconds, 7 Days to Die after two and a half minutes, Eco after four minutes. LANPilot does not end the server from the console.
+- **Status without a password** on all but Palworld, HumanitZ and Satisfactory. If the query does not answer, LANPilot asks the remote console instead,
   and tries the query again after a minute.
 - The passwords travel in clear text, and the remote control has full power over the server: keep its port away from the players' network
   if you can.
+
+## 7 Days to Die
+
+`serverconfig.xml`, then restart the server:
+
+```xml
+<property name="TelnetEnabled"  value="true"/>
+<property name="TelnetPort"     value="8081"/>
+<property name="TelnetPassword" value="<password>"/>
+```
+
+- Without a `TelnetPassword` the console takes only connections from its own computer.
+- The **status** comes from the game port (TCP 26900, `ServerPort`), without a password. If nothing answers there, LANPilot asks the console.
+- **Kick and ban** by the number the player has in the world. A ban lasts 100 years; lift it with `ban remove <user id>`, `ban list` shows the ids.
+- **Message** to everyone in the chat. All letters arrive.
+- **Console:** LANPilot switches the server's log off for its own connection, so that only answers appear. The list of commands comes from the server.
+- **Restart:** LANPilot saves the world, then ends the server.
+- **LAN scan:** the same search the game uses, UDP 11000. Of several servers on one computer it finds only one. The telnet port is not part of
+  the answer, so check it in the form.
+- After ten wrong passwords the server blocks the address for ten seconds. LANPilot asks only once.
+- `ServerVisibility` 0 keeps the server out of the public list. At its start it still wants an identity from Epic, and ends if it gets none;
+  that happened in this test. `crossplatform=None` in `platform.cfg` together with `EACEnabled` false started it without; whether players can join such a
+  server was not tried.
+- **Memory:** 2 to 3 GB with the world Navezgane and nobody on it.
 
 ## ARK: Survival Evolved
 
@@ -101,6 +129,33 @@ RconPort=25575
 - **Memory:** 8.5 GB on an empty world.
 - There is no LAN mode: the server reports to its maker, so give it a password (`ServerPassword` in `ServerSettings.ini`).
 - **LAN scan:** the Steam query as a broadcast to UDP 27015, told by the title of the game. The test server was found.
+
+## Eco
+
+`Configs/Network.eco`, then restart the server:
+
+```json
+"WebServerPort": 3001,
+"RconServerPort": 3002,
+"RconPassword": "<password>",
+```
+
+- The **status** and the names of the players come from the web server (`/info`), without a password. The server tells no limit of players.
+- **Kick and ban** by name, because the server tells nothing else about a player. RCON carries only ASCII and the server takes the next best name if it does not
+  find one, so LANPilot offers both only for names of letters, digits, blanks, `.`, `_` and `-` that are not just a number. Lift a ban with
+  `manage unban <name>`.
+- **Message:** players read "rcon-client has made an announcement" and the text. LANPilot writes ä as ae and turns angle brackets, which would begin a tag, into
+  round ones.
+- **Console:** commands are those of the chat, for example `manage listusers`. The server closes the connection if its answer is longer than 4096 characters;
+  LANPilot says so.
+- **Restart** is the maintenance of the game: the server counts down ten seconds, saves and ends. Its exit code is 3, which systemd takes for a failure; use
+  `Restart=always`.
+- **No LAN scan:** nothing on the server answers a broadcast.
+- The server wants an account of Strange Loop Games (`-userToken`). With `-offline` it starts without one.
+- On Debian it needs the package `libgdiplus`, and ended without it after loading the mods ("The type initializer for 'Gdip' threw an exception").
+- `UPnPEnabled` is on by default and asks the router to open the ports. Switch it off for a LAN party.
+- **Memory:** 2 GB with a world of 0.52 km².
+- With `PublicServer` false and `-offline` the server still keeps a connection to Steam, and sends a packet to a server of its maker every 40 seconds or so.
 
 ## HumanitZ
 
@@ -178,6 +233,24 @@ Start parameters: `+rcon.web 1 +rcon.port 28016 +rcon.password <password>`.
   shows up in the public list.
 - **LAN scan:** the Steam query as a broadcast to UDP 28015–28017. The test server was found.
 
+## Satisfactory
+
+Nothing to configure: the API is always on, at the game port (TCP 7777). Claim the server once in the game ("Server Manager") and choose an admin password there; LANPilot
+needs that one, not the password for players.
+
+- **The map list holds the saved games.** "Change map" saves the running game as `LANPilot_…`, then goes on at the newest save of the chosen one. Without
+  that save, everything since the last one would be lost.
+- **Loading takes its time**, 50 seconds on the slow test computer, and the server answers nothing while it does. LANPilot shows it as unreachable until then.
+- **No players, kick, ban or messages**: the API tells only how many people play.
+- **Console:** `RunCommand` of the API. It reads and sets variables such as `FG.AutosaveInterval` and knows a few commands; there is no list, so LANPilot brings a short one.
+- **Load:** the average tick rate. An idle server shows 30.
+- **Restart:** LANPilot saves the game, then ends the server, which loads the same game again.
+- **LAN scan:** the query on UDP 7777 as a broadcast.
+- The connection is encrypted, but the certificate is the server's own and not checked: somebody who can pose as the server gets the password.
+- New games are made in the game, not in LANPilot.
+- **Memory:** 3 GB with a new game.
+- Recorded for seven minutes: nothing left the network. The game has no public list of servers.
+
 ## Soulmask
 
 Start parameters: `-rconpsw=<password> -rconport=19000 -rconaddr=0.0.0.0`. LinuxGSM sets none of them. In `WS/Saved/Config/LinuxServer/Engine.ini`, while
@@ -249,4 +322,5 @@ RconPort=8888
 ## Simulators
 
 `lanpilot.testing.survival` has `ArkSimulator`, `AvorionSimulator`, `ConanSimulator`, `HumanitzSimulator`, `PalworldSimulator`, `RustSimulator`,
-`SoulmaskSimulator` and `ZomboidSimulator`; `lanpilot.testing.own_rcon` has `FrontSimulator` and `IsleSimulator`.
+`SoulmaskSimulator` and `ZomboidSimulator`; `lanpilot.testing.own_rcon` has `FrontSimulator` and `IsleSimulator`;
+`lanpilot.testing.survival_own` has `EcoSimulator`, `SatisfactorySimulator` and `SevenDaysSimulator`.

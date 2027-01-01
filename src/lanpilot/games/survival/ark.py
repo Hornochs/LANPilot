@@ -10,7 +10,6 @@
 from __future__ import annotations
 
 import re
-import unicodedata
 from collections.abc import Sequence
 from ipaddress import IPv4Network
 
@@ -32,7 +31,7 @@ from lanpilot.core.adapters import (
 from lanpilot.core.adapters.base import answer_lines
 from lanpilot.core.transports import a2s
 from lanpilot.core.transports.source_rcon import SourceRcon
-from lanpilot.games.common import QUERY_TIMEOUT_SECONDS, find_by_a2s, shown
+from lanpilot.games.common import QUERY_TIMEOUT_SECONDS, find_by_a2s, in_ascii, shown
 from lanpilot.games.survival.common import WORLD, ConsoleAdapter, WorldConnection
 from lanpilot.i18n import M
 
@@ -45,10 +44,6 @@ PLAYER_LINE = re.compile(r"\d{1,5}\. (.*), ([A-Za-z0-9]{1,64})")
 PLAYER_ID = re.compile(r"[A-Za-z0-9]{1,64}")
 # The server puts its version behind its name: "My ARK - (v361.7)"
 NAME = re.compile(r"(.*) - \(v([0-9.]{1,20})\)")
-# How the letters are written that have a usual spelling in ASCII.
-SPELLED = str.maketrans(
-    {"ä": "ae", "ö": "oe", "ü": "ue", "Ä": "Ae", "Ö": "Oe", "Ü": "Ue", "ß": "ss", "€": "EUR"}
-)
 
 
 class ArkConnection(WorldConnection):
@@ -70,12 +65,6 @@ class ArkConnection(WorldConnection):
         title=M("Admin password"),
         description=M("The value of ServerAdminPassword in GameUserSettings.ini."),
     )
-
-
-def in_ascii(text: str) -> str:
-    """``text`` in letters the server can show."""
-    plain = unicodedata.normalize("NFKD", text.translate(SPELLED))
-    return plain.encode("ascii", "ignore").decode()
 
 
 def parse_players(answer: str) -> list[Player]:

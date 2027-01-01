@@ -47,7 +47,7 @@ _State: decided; web, database and configuration parts in use since step 1.1._
 | Live updates | Server-sent events | one-way status stream is enough |
 | Status queries | `opengsq` (A2S: own client) | MIT, covers nearly all games; its A2S parser inflates compressed answers without a limit |
 | Crypto | `argon2-cffi`, `cryptography` | password hashing, credential encryption |
-| HTTP client | `aiohttp` (already required by `opengsq`) | image fetching, the Unreal WebAdmin, Palworld's REST API, the WebSockets of ElDewrito and Rust |
+| HTTP client | `aiohttp` (already required by `opengsq`) | image fetching, the Unreal WebAdmin, Palworld's REST API, Satisfactory's HTTPS API, Eco's web server, the WebSockets of ElDewrito and Rust |
 | Images | `Pillow` | re-encoding of fetched and uploaded images |
 
 GPL-licensed libraries are not used (see [CONTRIBUTING.md](../CONTRIBUTING.md)).
@@ -121,6 +121,9 @@ src/lanpilot/
     transports/webrcon.py ✔       Rust: WebRcon (JSON over a WebSocket, aiohttp)
     transports/palworld.py ✔      Palworld: REST API (HTTP, aiohttp)
     transports/theisle.py ✔       The Isle: Evrima: numbered commands (TCP)
+    transports/sevendays.py ✔     7 Days to Die: telnet console and information port (TCP)
+    transports/satisfactory.py ✔  Satisfactory: HTTPS API (aiohttp) and status query (UDP)
+    transports/eco.py ✔           Eco: status from its web server (HTTP)
     transports/thefront.py ✔      The Front: service port without a password (TCP)
     transports/pavlov.py ✔        Pavlov VR: console with JSON answers (TCP)
     transports/battleye.py ✔      BattlEye RCon as Arma Reforger speaks it (UDP)
@@ -146,6 +149,7 @@ src/lanpilot/
   testing/minecraft.py ✔    simulator of a Minecraft server (status, query and RCON), also as Paper and before 1.13
   testing/survival.py ✔     simulators of ARK, Avorion, Conan Exiles, HumanitZ, Project Zomboid, Palworld, Rust and Soulmask servers
   testing/unreal4.py ✔      simulators of Insurgency: Sandstorm, Operation: Harsh Doorstop, MORDHAU, Squad and Squad 44 servers
+  testing/survival_own.py ✔ simulators of 7 Days to Die, Eco and Satisfactory servers
   testing/own_rcon.py ✔     simulators of The Isle, Pavlov VR, Arma Reforger and The Front, each with a remote control of its own
   testing/eldewrito.py ✔    simulator of an ElDewrito server (status server and RCON WebSocket)
   testing/ue3net.py ✔       server side of the Unreal Engine 3 game connection, with a bad network
@@ -219,7 +223,7 @@ src/lanpilot/
   games/minecraft/commands.py ✔     its help, and texts for its commands
   games/survival/common.py ✔        one world per server: map list, opt-in restart, console instead of a silent query
   games/common.py ✔                 texts of a server, and the search with the Steam query, for games of several families
-  games/survival/ark.py ✔, avorion.py ✔, conan.py ✔, humanitz.py ✔, palworld.py ✔, rust.py ✔, soulmask.py ✔, thefront.py ✔, theisle.py ✔, zomboid.py ✔   one game each
+  games/survival/ark.py ✔, avorion.py ✔, conan.py ✔, eco.py ✔, humanitz.py ✔, palworld.py ✔, rust.py ✔, satisfactory.py ✔, sevendays.py ✔, soulmask.py ✔, thefront.py ✔, theisle.py ✔, zomboid.py ✔   one game each
   games/unreal4/common.py ✔         status from the Steam query and the console, console without the engine's quit
   games/unreal4/sandstorm.py ✔      Insurgency: Sandstorm: scenarios as levels with game types
   games/unreal4/harshdoorstop.py ✔  Operation: Harsh Doorstop: table of its maps, bots
@@ -581,6 +585,9 @@ measured._
 | BattlEye RCon (UDP) + A2S_INFO | Arma Reforger | `core/transports/battleye.py` | ✔ (without players) |
 | Own console (TCP, JSON) | Pavlov VR | `core/transports/pavlov.py` | ✔ (without players) |
 | Own RCON (TCP, binary) | The Isle: Evrima | `core/transports/theisle.py` | ✔ (without players) |
+| Telnet console (TCP) + information port | 7 Days to Die | `core/transports/sevendays.py` | ✔ (without players) |
+| HTTPS API (JSON) + UDP query | Satisfactory | `core/transports/satisfactory.py` (aiohttp) | ✔ (without players) |
+| Source RCON + HTTP status | Eco | `source_rcon.py`, `core/transports/eco.py` (aiohttp) | ✔ (without players) |
 | Service port (TCP, text) + A2S_RULES | The Front | `core/transports/thefront.py` | ✔ (without players) |
 | HTTP status + `dew-rcon` WebSocket (TCP) | ElDewrito | `core/transports/dewrito.py` (aiohttp) | ✔ (without players) |
 | UE3 game connection + LAN beacon (UDP) | TOXIKK | `core/transports/ue3net.py`, `udk_beacon.py` | ✔ (without players on real clients) |
@@ -634,6 +641,17 @@ common is that unknown commands get no answer, or that nothing marks the end of 
 mark: The Isle's queue status, a made-up engine command on The Front, a made-up command on Reforger. The Front serves one connection at a time, so LANPilot closes
 it after every command; the others are kept. Commands to Reforger are numbered and sent again until they are acknowledged, which is safe
 because the server runs each number once.
+
+**7 Days to Die** (`core/transports/sevendays.py`). Every connection to the console gets the server's log, so the first command switches that off. The end
+of an answer is the error for a word LANPilot sends behind every command; it is random each time, so nobody in the game can write it. A connection that
+turns out to be closed is opened again only if nothing of an answer had arrived.
+
+**Satisfactory** (`core/transports/satisfactory.py`). The password becomes a token once, which is renewed on HTTP 401. Errors are read from the JSON, because they come with HTTP 200.
+`LoadGame` answers only when the game has been loaded, so no answer within the time limit counts as accepted (`long=True`); `change_map()` and the restart save the running
+game first and stop if that fails. The server's own certificate is not checked.
+
+**Eco** (`games/survival/eco.py`). `SourceRcon` with `single_packet_answers`. The server closes the connection after a command whose answer is longer than its buffer, so the
+console uses a new connection each time, on which nothing is sent twice. The restart is a maintenance at a time of day, which LANPilot takes from the clock in the server's HTTP answer.
 
 **GBXRemote** (`core/transports/gbxremote.py`). One TCP connection per `GbxRemote`; on
 connect it checks the greeting `GBXRemote 2` and calls `Authenticate`, unless it was created
@@ -902,6 +920,8 @@ server-supplied names to 64 printable characters. Packets and parsers come from 
 | `avorion` | the question of the game's LAN browser to UDP 27003; the answer has everything |
 | `zomboid`, `rust`, `ark`, `soulmask`, `mordhau`, `sandstorm`, `harshdoorstop`, `squad44` | A2S_INFO to UDP 16261, 28015–28017, 27015 (three games), 27131, 27005 and 10037, told by the game folder |
 | `conan` | A2S_INFO to UDP 27015; the folder is empty, so the title tells |
+| `satisfactory` | the game's query to UDP 7777 |
+| `sevendays` | the game's own search, an empty datagram to UDP 11000, then the information port; the telnet port stays open |
 | `thefront` | A2S_INFO to UDP 27015, told by the folder, then A2S_RULES for the name |
 | `reforger` | A2S_INFO to UDP 17777; the folder is empty, so the scenario's or the game's title tells |
 | `factorio` | listens on UDP 34196 (`SO_REUSEADDR`) for at least 2.5 s for the servers' announcements, then the one-byte info request to each announced game port |

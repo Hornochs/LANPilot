@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import unicodedata
 from collections.abc import Sequence
 from ipaddress import IPv4Network
 
@@ -12,7 +13,17 @@ from lanpilot.core.transports import a2s
 MAX_NAME_LENGTH = 100
 MAX_REASON_LENGTH = 100
 QUERY_TIMEOUT_SECONDS = 2.0
+# How the letters are written that have a usual spelling in ASCII.
+SPELLED = str.maketrans(
+    {"ä": "ae", "ö": "oe", "ü": "ue", "Ä": "Ae", "Ö": "Oe", "Ü": "Ue", "ß": "ss", "€": "EUR"}
+)
 A2S_ANSWERS = (b"\xff\xff\xff\xffA", b"\xff\xff\xff\xffI")
+
+
+def in_ascii(text: str) -> str:
+    """``text`` in letters the server can show."""
+    plain = unicodedata.normalize("NFKD", text.translate(SPELLED))
+    return plain.encode("ascii", "ignore").decode()
 
 
 def clean_reason(text: str, dropped: str = "") -> str:

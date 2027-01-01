@@ -1,4 +1,4 @@
-# Survival and building games: 7 Days to Die, ARK, Avorion, Colony Survival, Conan Exiles, Eco, HumanitZ, Necesse, Palworld, Project Zomboid, Rust, Satisfactory, Soulmask, The Front, The Isle, Wurm Unlimited
+# Survival and building games: 7 Days to Die, ARK, Avorion, Colony Survival, Conan Exiles, Eco, HumanitZ, Luanti, Necesse, Palworld, Project Zomboid, Rust, Satisfactory, Soulmask, The Front, The Isle, Wurm Unlimited
 
 | Game | Adapter | State |
 |---|---|---|
@@ -9,6 +9,7 @@
 | Conan Exiles | `conan` | implemented, verified against a real server without players |
 | Eco | `eco` | implemented, verified against a real server without players |
 | HumanitZ | `humanitz` | implemented, verified against a real server without players |
+| Luanti (Minetest) | `luanti` | implemented, verified against real servers with test clients |
 | Necesse | `necesse` | implemented, verified against a real server with test clients |
 | Palworld | `palworld` | implemented, verified against a real server without players |
 | Project Zomboid | `zomboid` | implemented, verified against a real server without players |
@@ -39,10 +40,10 @@ people who were not there.
   ```
 
   Measured with such a loop on a slow machine: Avorion was back after 14 seconds, Palworld after 38, Project Zomboid after three
-  minutes, Rust after 36 seconds, ARK after four minutes, Conan Exiles after six, HumanitZ after 48 seconds, Soulmask after five minutes, Satisfactory after 72 seconds, 7 Days to Die after two and a half minutes, Eco after four minutes, Necesse after 33 seconds. LANPilot does not end the server from the console.
-- **Status without a password** on all but Palworld, HumanitZ and Satisfactory. If the query does not answer, LANPilot asks the remote console instead,
+  minutes, Rust after 36 seconds, ARK after four minutes, Conan Exiles after six, HumanitZ after 48 seconds, Soulmask after five minutes, Satisfactory after 72 seconds, 7 Days to Die after two and a half minutes, Eco after four minutes, Necesse after 33 seconds, Luanti after six. LANPilot does not end the server from the console.
+- **Status without a password** on all but Palworld, HumanitZ, Luanti and Satisfactory. If the query does not answer, LANPilot asks the remote console instead,
   and tries the query again after a minute.
-- The passwords travel in clear text, and the remote control has full power over the server: keep its port away from the players' network
+- The passwords travel in clear text (not on Luanti), and the remote control has full power over the server: keep its port away from the players' network
   if you can.
 
 ## 7 Days to Die
@@ -374,6 +375,42 @@ With `"NetworkType": "SteamOnline"` and without `ServerListPublicly` the server 
 
 Tried with two test clients on LANPilot's own test server: list, message, ban by name and the refusal when the banned client came back. **Not tried:** the real game.
 
+## Luanti
+
+Formerly Minetest. Server 5.18.0 with Minetest Game, measured on 2027-01-01; joining, status, list and commands also on 5.10.0 (Debian 13), there with Mineclonia, too. Bytes and examples: [../protocols/luanti.md](../protocols/luanti.md).
+
+Luanti has no remote console. Administrators join the game and type commands into the chat, and LANPilot does the same, without the game. In `minetest.conf`:
+
+```
+name = lanpilot
+max_users = 21
+```
+
+`name` is the player with all privileges; here it is LANPilot's. Choose a password and enter both in LANPilot. **Connect LANPilot before others can reach the server:** the server does not know the name yet, LANPilot creates it with your password,
+and until then whoever comes first under this name owns the server.
+
+If you want to keep `name` for yourself, LANPilot needs a player of its own with the privileges `server` and `kick`: let it connect once, which creates the player, and type `/grant lanpilot server,kick` into the server's console or the chat.
+
+- **LANPilot stays on the server.** The game announces everybody who comes or goes, so coming back for every look would fill the chat. Players see the message once, and a figure called `lanpilot` where new players appear. It does nothing and can
+  be hit like any other.
+- **It takes a player's place.** LANPilot leaves itself out when it shows players and places, so a server with `max_users = 21` has 20. A full server still lets in the player called `name`, and players with the privilege `server`.
+- **One LANPilot per name.** A second one, or a person who plays under the name, is refused.
+- **Status:** the server's name, game, version, players, places. The map list is the world.
+- **Players:** names only; the game tells neither ping nor address.
+- **Kick** with a reason, which the player reads.
+- **No ban.** The game bans an address and at once throws out everybody who has it. LANPilot cannot see addresses, so it could lock itself out, for example when somebody plays on the computer LANPilot runs on, and could then not undo it
+  (this happened in the test). In the console `ban <name>` works; `unban <name>` lifts it, if need be on the server's own console.
+- **Message to everyone:** appears as `<lanpilot> …`. A message that begins with `/` is put in quotation marks, so that it is no command.
+- **Console:** with or without `/`. The player called `name` lacks some privileges of the game, such as `settime` or `teleport`; `/grantme all` gives them. The list of commands comes from the server, those of its game and mods included.
+- **The server takes five chat lines at once and then one per second.** LANPilot waits when it has to, so several commands in a row take a second each.
+- **Restart** (if the server is started again automatically): players are offered to join again.
+- **LAN scan** on port 30000. The answer has no name.
+- **Password:** LANPilot proves that it knows it and does not send it. What is said afterwards is not encrypted, as for all players. Very old accounts, from before SRP, do not work.
+- **Mods** can change commands and refuse players. Apart from Mineclonia none was tried.
+- **Memory:** 40 MB with an empty world.
+
+Tried with up to three test clients on LANPilot's own test servers: list, kick, the ban above, message, a full server, a wrong password, the limit for chat lines, a fifth of all packets lost. **Not tried:** the real game.
+
 ## Necesse
 
 Server 1.4.1, measured on 2027-01-01. Bytes and examples: [../protocols/necesse.md](../protocols/necesse.md).
@@ -410,4 +447,4 @@ Tried with up to six test clients on LANPilot's own test server: list, kick, ban
 `SoulmaskSimulator` and `ZomboidSimulator`; `lanpilot.testing.own_rcon` has `FrontSimulator` and `IsleSimulator`;
 `lanpilot.testing.survival_own` has `EcoSimulator`, `SatisfactorySimulator` and `SevenDaysSimulator`.
 `lanpilot.testing.wurm` has `WurmSimulator`, `lanpilot.testing.colonysurvival` has `ColonySurvivalSimulator`,
-`lanpilot.testing.necesse` has `NecesseSimulator`.
+`lanpilot.testing.necesse` has `NecesseSimulator`, `lanpilot.testing.luanti` has `LuantiSimulator`.

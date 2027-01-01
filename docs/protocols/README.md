@@ -26,6 +26,7 @@ How LANPilot uses a protocol is described in [../games/](../games/README.md).
 | [`scpsl.md`](scpsl.md) | The encrypted query: frames, login, numbers, kinds of answers, the commands for a status | SCP: Secret Laboratory |
 | [`projectcars.md`](projectcars.md) | The rules in the Steam query, which describe the next race, and the HTTP API | Project CARS |
 | [`colonysurvival.md`](colonysurvival.md) | The LAN announcement with its LZ4 blocks, and the RCON on the game port: an end for answers that have none, commands nobody answers | Colony Survival |
+| [`luanti.md`](luanti.md) | Knocking, also by broadcast; reliable packets in three channels; joining with SRP, the list of players, chat commands and how to enclose an answer | Luanti (Minetest) |
 | [`necesse.md`](necesse.md) | Status, also by broadcast; joining with a number of your own, packets in parts, chat commands and where their answer ends, who learns the owner's number | Necesse |
 | [`wurm.md`](wurm.md) | Calling methods over Java RMI byte by byte, without Java, and the methods for a status | Wurm Unlimited, the first half any server with RMI |
 | [`unreal3.md`](unreal3.md) | Killing Floor 2's WebAdmin; Chivalry's RCon with its challenge, one connection at a time, and what the makers' description leaves out; a later version of the LAN beacon of Unreal Engine 3 | Killing Floor 2, Chivalry: Medieval Warfare |

@@ -143,6 +143,7 @@ Trackmania, Chivalry, Project CARS and Wurm Unlimited have no console.
 | Rust | WebRcon (WebSocket) + A2S (UDP) | **supported**, tried without players: status with load, players, kick/ban, chat message, console, opt-in restart, LAN scan ([details](docs/games/survival.md#rust)) |
 | Satisfactory | HTTPS API (TCP) + its query (UDP) | **supported**, tried without players: status with tick rate, change between saved games, console, opt-in restart, LAN scan; no list of players ([details](docs/games/survival.md#satisfactory)) |
 | Colony Survival | own RCON (TCP) + LAN announcement (UDP) | **supported**, tried with test clients: status, players, ban (no kick), chat message, console without answers, opt-in restart, LAN scan ([details](docs/games/survival.md#colony-survival)) |
+| Luanti (Minetest) | game connection (UDP): LANPilot stays on the server as a player | **supported**, tried with test clients: status, players, kick (no ban), chat message, console, opt-in restart, LAN scan; takes a player's place ([details](docs/games/survival.md#luanti)) |
 | Necesse | game connection (UDP): LANPilot joins for a moment as the owner | **supported**, tried with test clients: status, players, kick, ban, chat message, console, opt-in restart, LAN scan; needs a free player's place ([details](docs/games/survival.md#necesse)) |
 | Wurm Unlimited | Java RMI (TCP) + Steam query | **supported**, tried without players: status, players, ban (no kick), chat message, opt-in restart, LAN scan ([details](docs/games/survival.md#wurm-unlimited)) |
 | Soulmask | Source RCON (TCP) + A2S (UDP) | **supported**, tried without players: status, players, ban, chat message, console, opt-in restart, LAN scan ([details](docs/games/survival.md#soulmask)) |
@@ -206,7 +207,7 @@ Trackmania, Chivalry, Project CARS and Wurm Unlimited have no console.
 | Arma Reforger (`reforger`) | ✔ | – | – | – | – |
 | Operation: Harsh Doorstop (`harshdoorstop`) | – | ✔ | – | – | ✔ |
 | Insurgency: Sandstorm (`sandstorm`) | ✔ | – | – | – | ✔ |
-| 7 Days to Die (`sevendays`), ARK (`ark`), Avorion (`avorion`), Colony Survival (`colonysurvival`), Conan Exiles (`conan`), Eco (`eco`), Factorio (`factorio`), HumanitZ (`humanitz`), Minecraft: Java Edition (`minecraft`), Necesse (`necesse`), Palworld (`palworld`), Project Zomboid (`zomboid`), Rust (`rust`), Soulmask (`soulmask`), The Isle (`theisle`), Wurm Unlimited (`wurm`) | – | – | – | – | ✔ |
+| 7 Days to Die (`sevendays`), ARK (`ark`), Avorion (`avorion`), Colony Survival (`colonysurvival`), Conan Exiles (`conan`), Eco (`eco`), Factorio (`factorio`), HumanitZ (`humanitz`), Luanti (`luanti`), Minecraft: Java Edition (`minecraft`), Necesse (`necesse`), Palworld (`palworld`), Project Zomboid (`zomboid`), Rust (`rust`), Soulmask (`soulmask`), The Isle (`theisle`), Wurm Unlimited (`wurm`) | – | – | – | – | ✔ |
 | Satisfactory (`satisfactory`), The Front (`thefront`) | – | – | – | – | – |
 
 Map rotation:
@@ -216,10 +217,10 @@ Map rotation:
 - **steered**: LANPilot names the next map after every map change. Without LANPilot the server
   follows its own list, and LANPilot does not notice when somebody changes that one.
 - **file only**: LANPilot shows the list and provides the file; you put it on the server.
-- **–**: the players choose the next map (TOXIKK, ElDewrito, Quake Live, QuakeWorld), a win or a defeat ends the map (Base Defense), the server only follows its own file (Dystopia, Soldier of Fortune II, Insurgency: Sandstorm, Operation: Harsh Doorstop, HYPERCHARGE: Unboxed), a scenario goes on until somebody loads another one (Arma Reforger), an add-on of the server has the list (Project CARS), the game builds its level anew (SCP: Secret Laboratory), or there are no matches (7 Days to Die, ARK, Avorion, Colony Survival, Conan Exiles, Eco, Factorio, HumanitZ, Minecraft, Necesse, Palworld, Project Zomboid, Rust, Satisfactory, Soulmask, The Front, The Isle, Wurm Unlimited).
+- **–**: the players choose the next map (TOXIKK, ElDewrito, Quake Live, QuakeWorld), a win or a defeat ends the map (Base Defense), the server only follows its own file (Dystopia, Soldier of Fortune II, Insurgency: Sandstorm, Operation: Harsh Doorstop, HYPERCHARGE: Unboxed), a scenario goes on until somebody loads another one (Arma Reforger), an add-on of the server has the list (Project CARS), the game builds its level anew (SCP: Secret Laboratory), or there are no matches (7 Days to Die, ARK, Avorion, Colony Survival, Conan Exiles, Eco, Factorio, HumanitZ, Luanti, Minecraft, Necesse, Palworld, Project Zomboid, Rust, Satisfactory, Soulmask, The Front, The Isle, Wurm Unlimited).
 
 Every game except Project CARS can restart the match, the level or the server, and has a player list with kick (Colony Survival, Soulmask, Wurm Unlimited: ban only; The Front:
-no list, kick in the console; HYPERCHARGE: Unboxed: a list, but no kick; Satisfactory: neither); all but these seventeen and SCP: Secret Laboratory change maps, or saved games on Satisfactory.
+no list, kick in the console; HYPERCHARGE: Unboxed: a list, but no kick; Satisfactory: neither); all but these eighteen and SCP: Secret Laboratory change maps, or saved games on Satisfactory.
 
 ### TOXIKK
 

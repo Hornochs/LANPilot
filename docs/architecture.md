@@ -121,6 +121,7 @@ src/lanpilot/
     transports/consolesocket.py ✔  HYPERCHARGE: Unboxed: console socket with JSON answers (TCP)
     transports/scpsl.py ✔         SCP: Secret Laboratory: encrypted query (TCP)
     transports/projectcars.py ✔   Project CARS: HTTP API
+    transports/luanti.py ✔  Luanti: reliable packets, login (SRP), a player who stays on the server and runs chat commands (UDP)
     transports/necesse.py ✔  Necesse: status, short visits as the owner over the game connection (UDP)
     transports/colonysurvival.py ✔  Colony Survival: RCON on the game port (TCP), LAN announcement (UDP, LZ4)
     transports/javarmi.py ✔       Java RMI: calls of methods, and a reader that only takes answers apart (TCP)
@@ -156,6 +157,7 @@ src/lanpilot/
   testing/hypercharge.py ✔  simulator of HYPERCHARGE: Unboxed, which reads once per frame
   testing/scpsl.py ✔  simulator of the query of SCP: Secret Laboratory
   testing/projectcars.py ✔  simulator of a Project CARS server: HTTP API and Steam query
+  testing/luanti.py ✔  simulator of a Luanti server: packets, login, players, chat commands
   testing/necesse.py ✔  simulator of a Necesse server: status, joining, commands
   testing/colonysurvival.py ✔  simulator of a Colony Survival server: RCON and announcement
   testing/wurm.py ✔  simulator of a Wurm Unlimited server: RMI registry, interface and Steam query
@@ -249,7 +251,7 @@ src/lanpilot/
   games/minecraft/commands.py ✔     its help, and texts for its commands
   games/survival/common.py ✔        one world per server: map list, opt-in restart, console instead of a silent query
   games/common.py ✔                 texts of a server, and the search with the Steam query, for games of several families
-  games/survival/ark.py ✔, avorion.py ✔, colonysurvival.py ✔, conan.py ✔, eco.py ✔, humanitz.py ✔, necesse.py ✔, palworld.py ✔, rust.py ✔, satisfactory.py ✔, sevendays.py ✔, soulmask.py ✔, thefront.py ✔, theisle.py ✔, wurm.py ✔, zomboid.py ✔   one game each
+  games/survival/ark.py ✔, avorion.py ✔, colonysurvival.py ✔, conan.py ✔, eco.py ✔, humanitz.py ✔, luanti.py ✔, necesse.py ✔, palworld.py ✔, rust.py ✔, satisfactory.py ✔, sevendays.py ✔, soulmask.py ✔, thefront.py ✔, theisle.py ✔, wurm.py ✔, zomboid.py ✔   one game each
   games/unreal4/common.py ✔         status from the Steam query and the console, console without the engine's quit
   games/unreal4/sandstorm.py ✔      Insurgency: Sandstorm: scenarios as levels with game types
   games/unreal4/harshdoorstop.py ✔  Operation: Harsh Doorstop: table of its maps, bots
@@ -627,6 +629,7 @@ measured._
 | Console socket (TCP, JSON, no login) | HYPERCHARGE: Unboxed | `core/transports/consolesocket.py` | ✔ (with bots) |
 | Query (TCP, AES-GCM) | SCP: Secret Laboratory | `core/transports/scpsl.py` | ✔ (with dummies) |
 | HTTP API + A2S | Project CARS | `core/transports/projectcars.py`, `a2s.py` | ✔ (without players) |
+| game connection (UDP) | Luanti | `core/transports/luanti.py` | ✔ (with test clients) |
 | game connection (UDP) | Necesse | `core/transports/necesse.py` | ✔ (with test clients) |
 | RCON on the game port (TCP) + LAN announcement (UDP) | Colony Survival | `core/transports/colonysurvival.py` | ✔ (with test clients) |
 | Java RMI (TCP) + A2S | Wurm Unlimited | `core/transports/javarmi.py`, `a2s.py` | ✔ (without players) |
@@ -805,6 +808,11 @@ only goes to the address the operator has entered. After any error the adapter a
 **Necesse** (`core/transports/necesse.py`, `games/survival/necesse.py`). There is no remote console, so the adapter joins the game with the number of `-owner`, runs its commands in the chat and leaves, all within a fraction of a second. The
 status needs no visit, and the two never overlap, because a visitor counts as a player. The number is the password, and the server tells it to others while LANPilot is there; hence the short visits, and its removal from every answer. Before the
 first command a harmless one shows that chat still has the packet number LANPilot knows, which changes with the game's versions. A command is sent once; only the mark behind it is repeated.
+
+**Luanti** (`core/transports/luanti.py`, `games/survival/luanti.py`). Here, too, the adapter joins the game and types into the chat, but it stays, because the server announces every visit to all players. `Link` is one connection: it numbers,
+repeats, acknowledges and puts together, and throws away unread what LANPilot has no use for, above all the descriptions of all blocks. `LuantiServer` keeps the visit: it joins when it is needed first, and again only when the connection has
+ended or the server is silent; a server that is merely busy still acknowledges packets, and is not left. The password is proven with SRP and never sent. A command stands between two marks, which the server answers without counting them as chat
+lines; a line beyond the server's limit is not executed and therefore sent again. There is no ban: the game bans addresses and would throw out LANPilot if it has the same one.
 
 **Colony Survival** (`core/transports/colonysurvival.py`, `games/survival/colonysurvival.py`). The server cannot be asked for its status; it announces itself in the LAN every half second, so the adapter listens on UDP 27101
 (shared, for up to 1.3 seconds) and otherwise counts the players over RCON. RCON is `TextConsole` with binary packets: answers have no end and the server's log comes in between, so a random word in a harmless command marks the end.

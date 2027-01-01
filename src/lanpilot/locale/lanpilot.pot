@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: LANPilot VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2027-01-01 13:48+0100\n"
+"POT-Creation-Date: 2027-01-01 14:28+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -612,6 +612,7 @@ msgstr ""
 #: src/lanpilot/core/transports/a2s.py:204
 #: src/lanpilot/core/transports/avorion.py:97
 #: src/lanpilot/core/transports/goldsrc_rcon.py:157
+#: src/lanpilot/core/transports/luanti.py:664
 #: src/lanpilot/core/transports/necesse.py:415
 #: src/lanpilot/core/transports/quake3.py:174
 #: src/lanpilot/core/transports/samp.py:234
@@ -623,6 +624,7 @@ msgstr ""
 #: src/lanpilot/core/transports/battleye.py:163
 #: src/lanpilot/core/transports/consolesocket.py:83
 #: src/lanpilot/core/transports/goldsrc_rcon.py:170
+#: src/lanpilot/core/transports/luanti.py:689
 #: src/lanpilot/core/transports/minecraft.py:188
 #: src/lanpilot/core/transports/necesse.py:321
 #: src/lanpilot/core/transports/quake3.py:197
@@ -753,6 +755,7 @@ msgid "The server sent a malformed RCON answer."
 msgstr ""
 
 #: src/lanpilot/core/transports/chivalry.py:122
+#: src/lanpilot/core/transports/luanti.py:588
 #: src/lanpilot/core/transports/necesse.py:368
 #: src/lanpilot/core/transports/refractor.py:101
 #: src/lanpilot/core/transports/samp.py:243
@@ -814,6 +817,7 @@ msgstr ""
 #: src/lanpilot/core/transports/eco.py:53
 #: src/lanpilot/core/transports/eco.py:55
 #: src/lanpilot/core/transports/javarmi.py:251
+#: src/lanpilot/core/transports/luanti.py:669
 #: src/lanpilot/core/transports/mta.py:107
 #: src/lanpilot/core/transports/mta.py:109
 #: src/lanpilot/core/transports/mta.py:137
@@ -970,6 +974,104 @@ msgstr ""
 msgid "The server stopped answering on its RMI port."
 msgstr ""
 
+#: src/lanpilot/core/transports/luanti.py:232
+msgid "The server's answer to the login could not be read."
+msgstr ""
+
+#: src/lanpilot/core/transports/luanti.py:510
+#: src/lanpilot/core/transports/luanti.py:653
+#: src/lanpilot/core/transports/necesse.py:517
+#: src/lanpilot/core/transports/ue3net.py:649
+msgid "The server ended the connection."
+msgstr ""
+
+#: src/lanpilot/core/transports/luanti.py:518
+#: src/lanpilot/core/transports/luanti.py:528
+#: src/lanpilot/core/transports/necesse.py:332
+#: src/lanpilot/core/transports/necesse.py:381
+#: src/lanpilot/core/transports/necesse.py:403
+msgid "The server does not answer."
+msgstr ""
+
+#: src/lanpilot/core/transports/luanti.py:586
+#: src/lanpilot/core/transports/necesse.py:366
+#: src/lanpilot/core/transports/refractor.py:99
+#: src/lanpilot/core/transports/samp.py:240
+#: src/lanpilot/games/sanandreas/mta.py:401
+msgid "This cannot be sent to the server as one command."
+msgstr ""
+
+#: src/lanpilot/core/transports/luanti.py:596
+msgid "The server accepts no more chat lines at the moment. Try again in a few seconds."
+msgstr ""
+
+#: src/lanpilot/core/transports/luanti.py:614
+msgid "The server did not end."
+msgstr ""
+
+#: src/lanpilot/core/transports/luanti.py:710
+msgid "The server wants a kind of login LANPilot does not know. Is it very old?"
+msgstr ""
+
+#: src/lanpilot/core/transports/luanti.py:719
+#: src/lanpilot/games/arma/reforger.py:165
+#: src/lanpilot/games/arma/reforger.py:171
+#: src/lanpilot/games/battlefield/common.py:423
+#: src/lanpilot/games/minecraft/adapter.py:240
+#: src/lanpilot/games/sanandreas/mta.py:322
+#: src/lanpilot/games/survival/ark.py:79 src/lanpilot/games/survival/ark.py:83
+#: src/lanpilot/games/survival/avorion.py:128
+#: src/lanpilot/games/survival/colonysurvival.py:61
+#: src/lanpilot/games/survival/conan.py:80
+#: src/lanpilot/games/survival/conan.py:87
+#: src/lanpilot/games/survival/eco.py:151
+#: src/lanpilot/games/survival/eco.py:157
+#: src/lanpilot/games/survival/humanitz.py:96
+#: src/lanpilot/games/survival/necesse.py:98
+#: src/lanpilot/games/survival/palworld.py:95
+#: src/lanpilot/games/survival/sevendays.py:93
+#: src/lanpilot/games/survival/sevendays.py:98
+#: src/lanpilot/games/survival/sevendays.py:102
+#: src/lanpilot/games/survival/soulmask.py:83
+#: src/lanpilot/games/survival/soulmask.py:90
+#: src/lanpilot/games/survival/theisle.py:130
+#: src/lanpilot/games/survival/zomboid.py:78
+#: src/lanpilot/games/unreal4/mordhau.py:204
+#: src/lanpilot/games/unreal4/pavlov.py:358
+#: src/lanpilot/games/unreal4/sandstorm.py:127
+#: src/lanpilot/games/unreal4/squad.py:117
+#: src/lanpilot/games/unreal4/squad.py:126
+#: src/lanpilot/games/unreal4/squad.py:139
+msgid "The server's list of players could not be read."
+msgstr ""
+
+#: src/lanpilot/core/transports/luanti.py:723
+msgid "The server refused the password of LANPilot's player."
+msgstr ""
+
+#: src/lanpilot/core/transports/luanti.py:728
+msgid "Somebody is on the server under LANPilot's name. If it was LANPilot, the server lets go of it after about half a minute."
+msgstr ""
+
+#: src/lanpilot/core/transports/luanti.py:735
+msgid "The server is full. Only the player named in its setting name, and players with the privilege server, may join all the same."
+msgstr ""
+
+#: src/lanpilot/core/transports/luanti.py:740
+msgid "The server does not accept LANPilot's version of the protocol."
+msgstr ""
+
+#: src/lanpilot/core/transports/luanti.py:742
+#, python-brace-format
+msgid "The server refused the connection: {text}"
+msgstr ""
+
+#: src/lanpilot/core/transports/luanti.py:744
+#: src/lanpilot/core/transports/necesse.py:495
+#, python-brace-format
+msgid "The server refused the connection (reason {code})."
+msgstr ""
+
 #: src/lanpilot/core/transports/minecraft.py:106
 msgid "The server is still starting."
 msgstr ""
@@ -1010,19 +1112,6 @@ msgstr ""
 msgid "Nothing answers on the HTTP port of the server."
 msgstr ""
 
-#: src/lanpilot/core/transports/necesse.py:332
-#: src/lanpilot/core/transports/necesse.py:381
-#: src/lanpilot/core/transports/necesse.py:403
-msgid "The server does not answer."
-msgstr ""
-
-#: src/lanpilot/core/transports/necesse.py:366
-#: src/lanpilot/core/transports/refractor.py:99
-#: src/lanpilot/core/transports/samp.py:240
-#: src/lanpilot/games/sanandreas/mta.py:401
-msgid "This cannot be sent to the server as one command."
-msgstr ""
-
 #: src/lanpilot/core/transports/necesse.py:374
 #: src/lanpilot/core/transports/necesse.py:394
 msgid "The server does not react to chat. LANPilot may not know this version."
@@ -1058,16 +1147,6 @@ msgstr ""
 
 #: src/lanpilot/core/transports/necesse.py:490
 msgid "The server is full. LANPilot needs a free place for a moment; give the server one more than you have players."
-msgstr ""
-
-#: src/lanpilot/core/transports/necesse.py:495
-#, python-brace-format
-msgid "The server refused the connection (reason {code})."
-msgstr ""
-
-#: src/lanpilot/core/transports/necesse.py:517
-#: src/lanpilot/core/transports/ue3net.py:649
-msgid "The server ended the connection."
 msgstr ""
 
 #: src/lanpilot/core/transports/palworld.py:79
@@ -1411,37 +1490,6 @@ msgstr ""
 
 #: src/lanpilot/games/arma/reforger.py:156
 msgid "The server's list of scenarios could not be read."
-msgstr ""
-
-#: src/lanpilot/games/arma/reforger.py:165
-#: src/lanpilot/games/arma/reforger.py:171
-#: src/lanpilot/games/battlefield/common.py:423
-#: src/lanpilot/games/minecraft/adapter.py:240
-#: src/lanpilot/games/sanandreas/mta.py:322
-#: src/lanpilot/games/survival/ark.py:79 src/lanpilot/games/survival/ark.py:83
-#: src/lanpilot/games/survival/avorion.py:128
-#: src/lanpilot/games/survival/colonysurvival.py:61
-#: src/lanpilot/games/survival/conan.py:80
-#: src/lanpilot/games/survival/conan.py:87
-#: src/lanpilot/games/survival/eco.py:151
-#: src/lanpilot/games/survival/eco.py:157
-#: src/lanpilot/games/survival/humanitz.py:96
-#: src/lanpilot/games/survival/necesse.py:98
-#: src/lanpilot/games/survival/palworld.py:95
-#: src/lanpilot/games/survival/sevendays.py:93
-#: src/lanpilot/games/survival/sevendays.py:98
-#: src/lanpilot/games/survival/sevendays.py:102
-#: src/lanpilot/games/survival/soulmask.py:83
-#: src/lanpilot/games/survival/soulmask.py:90
-#: src/lanpilot/games/survival/theisle.py:130
-#: src/lanpilot/games/survival/zomboid.py:78
-#: src/lanpilot/games/unreal4/mordhau.py:204
-#: src/lanpilot/games/unreal4/pavlov.py:358
-#: src/lanpilot/games/unreal4/sandstorm.py:127
-#: src/lanpilot/games/unreal4/squad.py:117
-#: src/lanpilot/games/unreal4/squad.py:126
-#: src/lanpilot/games/unreal4/squad.py:139
-msgid "The server's list of players could not be read."
 msgstr ""
 
 #: src/lanpilot/games/arma/reforger.py:188
@@ -1971,6 +2019,7 @@ msgstr ""
 
 #: src/lanpilot/games/eldewrito.py:399 src/lanpilot/games/eldewrito.py:410
 #: src/lanpilot/games/spark/common.py:323
+#: src/lanpilot/games/survival/luanti.py:212
 #: src/lanpilot/games/survival/necesse.py:203
 #: src/lanpilot/games/toxikk/adapter.py:444
 #: src/lanpilot/games/unreal/ue3admin.py:73
@@ -2127,6 +2176,7 @@ msgstr ""
 #: src/lanpilot/games/minecraft/adapter.py:283
 #: src/lanpilot/games/survival/avorion.py:164
 #: src/lanpilot/games/survival/conan.py:184
+#: src/lanpilot/games/survival/luanti.py:251
 #: src/lanpilot/games/survival/necesse.py:244
 #: src/lanpilot/games/survival/rust.py:218
 #: src/lanpilot/games/survival/soulmask.py:192
@@ -2556,6 +2606,7 @@ msgstr ""
 #: src/lanpilot/games/survival/ark.py:132
 #: src/lanpilot/games/survival/colonysurvival.py:132
 #: src/lanpilot/games/survival/eco.py:134
+#: src/lanpilot/games/survival/luanti.py:179
 #: src/lanpilot/games/survival/necesse.py:156
 #: src/lanpilot/games/survival/palworld.py:77
 #: src/lanpilot/games/survival/rust.py:166
@@ -2598,6 +2649,7 @@ msgstr ""
 #: src/lanpilot/games/survival/conan.py:168
 #: src/lanpilot/games/survival/eco.py:179
 #: src/lanpilot/games/survival/humanitz.py:184
+#: src/lanpilot/games/survival/luanti.py:208
 #: src/lanpilot/games/survival/necesse.py:188
 #: src/lanpilot/games/survival/palworld.py:130
 #: src/lanpilot/games/survival/rust.py:206
@@ -4257,6 +4309,7 @@ msgstr ""
 
 #: src/lanpilot/games/survival/common.py:141
 #: src/lanpilot/games/survival/eco.py:206
+#: src/lanpilot/games/survival/luanti.py:226
 #: src/lanpilot/games/survival/necesse.py:232
 #: src/lanpilot/games/survival/satisfactory.py:209
 #: src/lanpilot/games/survival/thefront.py:157
@@ -4420,6 +4473,46 @@ msgstr ""
 
 #: src/lanpilot/games/survival/humanitz.py:242
 msgid "Stop zombies and animals"
+msgstr ""
+
+#: src/lanpilot/games/survival/luanti.py:61
+msgid "The value of port in minetest.conf (UDP)."
+msgstr ""
+
+#: src/lanpilot/games/survival/luanti.py:67
+msgid "Name of LANPilot's player"
+msgstr ""
+
+#: src/lanpilot/games/survival/luanti.py:69
+msgid "The value of name in minetest.conf, which gives a player all privileges, or a player with the privileges server and kick. Nobody else can play under this name."
+msgstr ""
+
+#: src/lanpilot/games/survival/luanti.py:74
+msgid "Password of LANPilot's player"
+msgstr ""
+
+#: src/lanpilot/games/survival/luanti.py:76
+msgid "If the server does not know the name yet, LANPilot creates the player with this password. Do so before others can reach the server: whoever comes first under the name owns it."
+msgstr ""
+
+#: src/lanpilot/games/survival/luanti.py:86
+msgid "must be 1 to 20 letters, digits, - or _"
+msgstr ""
+
+#: src/lanpilot/games/survival/luanti.py:93
+msgid "must not be empty"
+msgstr ""
+
+#: src/lanpilot/games/survival/luanti.py:179
+#: src/lanpilot/web/templates/_server_live.html:26
+#: src/lanpilot/web/templates/admin/scan.html:29
+#: src/lanpilot/web/templates/admin/servers.html:19
+msgid "Game"
+msgstr ""
+
+#: src/lanpilot/games/survival/luanti.py:193
+#, python-brace-format
+msgid "LANPilot's player lacks privileges on this server: {names}. Set name in minetest.conf to the player, or grant them on the server's console."
 msgstr ""
 
 #: src/lanpilot/games/survival/necesse.py:59
@@ -4787,6 +4880,7 @@ msgstr ""
 #: src/lanpilot/games/factorio/adapter.py:164
 #: src/lanpilot/games/minecraft/adapter.py:84
 #: src/lanpilot/games/survival/colonysurvival.py:47
+#: src/lanpilot/games/survival/luanti.py:60
 #: src/lanpilot/games/survival/necesse.py:58
 #: src/lanpilot/games/survival/zomboid.py:52 src/lanpilot/games/teeworlds.py:98
 #: src/lanpilot/games/toxikk/adapter.py:158
@@ -6440,12 +6534,6 @@ msgstr ""
 
 #: src/lanpilot/web/templates/_server_live.html:16
 msgid "Compare the rotations"
-msgstr ""
-
-#: src/lanpilot/web/templates/_server_live.html:26
-#: src/lanpilot/web/templates/admin/scan.html:29
-#: src/lanpilot/web/templates/admin/servers.html:19
-msgid "Game"
 msgstr ""
 
 #: src/lanpilot/web/templates/_server_live.html:27

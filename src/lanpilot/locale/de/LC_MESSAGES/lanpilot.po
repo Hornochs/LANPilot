@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: LANPilot VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2027-01-01 07:31+0100\n"
+"POT-Creation-Date: 2027-01-01 08:30+0100\n"
 "PO-Revision-Date: 2026-10-20 17:12+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -252,7 +252,7 @@ msgstr "IP-Adresse oder Hostname des Gameservers."
 #: src/lanpilot/games/quake3/common.py:103
 #: src/lanpilot/games/quake3/medalofhonor.py:55
 #: src/lanpilot/games/quake3/sof2.py:30
-#: src/lanpilot/games/sanandreas/samp.py:107
+#: src/lanpilot/games/sanandreas/samp.py:107 src/lanpilot/games/soldat.py:105
 #: src/lanpilot/games/survival/satisfactory.py:65
 #: src/lanpilot/games/survival/sevendays.py:57
 #: src/lanpilot/games/valve/goldsrc.py:122
@@ -635,6 +635,9 @@ msgstr "Der Server hat eine geteilte Status-Antwort gesendet."
 #: src/lanpilot/core/transports/a2s.py:223
 #: src/lanpilot/core/transports/avorion.py:109
 #: src/lanpilot/core/transports/minecraft.py:179
+#: src/lanpilot/core/transports/teeworlds.py:194
+#: src/lanpilot/core/transports/teeworlds.py:206
+#: src/lanpilot/core/transports/teeworlds.py:217
 #: src/lanpilot/games/sanandreas/mta.py:186
 #: src/lanpilot/games/unreal/common.py:65
 #: src/lanpilot/games/unreal4/sandstorm.py:242
@@ -647,6 +650,8 @@ msgstr "Der Server hat die Statusabfrage nicht beantwortet."
 #: src/lanpilot/core/transports/quake3.py:330
 #: src/lanpilot/core/transports/sevendays.py:107
 #: src/lanpilot/core/transports/source_rcon.py:240
+#: src/lanpilot/core/transports/teeworlds.py:225
+#: src/lanpilot/core/transports/textconsole.py:37
 #: src/lanpilot/core/transports/theisle.py:81
 #: src/lanpilot/core/transports/webrcon.py:110
 #: src/lanpilot/games/toxikk/adapter.py:530
@@ -708,6 +713,8 @@ msgstr "Der Server hat das RCON-Passwort abgelehnt."
 #: src/lanpilot/core/transports/source_rcon.py:375
 #: src/lanpilot/core/transports/source_rcon.py:400
 #: src/lanpilot/core/transports/spark.py:130
+#: src/lanpilot/core/transports/textconsole.py:133
+#: src/lanpilot/core/transports/textconsole.py:149
 #: src/lanpilot/core/transports/thefront.py:95
 #: src/lanpilot/core/transports/thefront.py:110
 #: src/lanpilot/core/transports/theisle.py:155
@@ -824,6 +831,7 @@ msgid "The server's answer could not be read."
 msgstr "Die Antwort des Servers konnte nicht gelesen werden."
 
 #: src/lanpilot/core/transports/gbxremote.py:101
+#: src/lanpilot/core/transports/textconsole.py:87
 msgid "The server refused the password. Edit the server to enter another one."
 msgstr "Der Server hat das Passwort abgelehnt. Den Server bearbeiten, um ein anderes einzugeben."
 
@@ -1038,6 +1046,8 @@ msgid "The server does not tell its status on the game port."
 msgstr "Der Server meldet auf dem Spielport keinen Status."
 
 #: src/lanpilot/core/transports/sevendays.py:66
+#: src/lanpilot/core/transports/soldat.py:82
+#: src/lanpilot/core/transports/teeworlds.py:162
 #: src/lanpilot/games/survival/sevendays.py:148
 msgid "The server's status could not be read."
 msgstr "Der Status des Servers konnte nicht gelesen werden."
@@ -1065,6 +1075,10 @@ msgstr "Der Server hat das Telnet-Passwort abgelehnt."
 #: src/lanpilot/core/transports/sevendays.py:163
 msgid "This is not the telnet port of 7 Days to Die."
 msgstr "Das ist nicht der Telnet-Port von 7 Days to Die."
+
+#: src/lanpilot/core/transports/soldat.py:122
+msgid "This is not the admin console of Soldat."
+msgstr "Das ist nicht die Admin-Konsole von Soldat."
 
 #: src/lanpilot/core/transports/source_rcon.py:136
 msgid "The RCON password is empty or contains a null character, which the protocol cannot carry."
@@ -1105,6 +1119,26 @@ msgstr "Die Anfrage ist zu lang für die Weboberfläche des Spiels."
 #, python-brace-format
 msgid "The web interface answered with HTTP {status}."
 msgstr "Die Weboberfläche hat mit HTTP {status} geantwortet."
+
+#: src/lanpilot/core/transports/teeworlds.py:78
+msgid "This is not the external console of Teeworlds."
+msgstr "Das ist nicht die externe Konsole von Teeworlds."
+
+#: src/lanpilot/core/transports/textconsole.py:48
+msgid "The password is empty or contains a line break, which cannot be sent."
+msgstr "Das Passwort ist leer oder enthält einen Zeilenumbruch, der sich nicht senden lässt."
+
+#: src/lanpilot/core/transports/textconsole.py:81
+msgid "The server refused the password."
+msgstr "Der Server hat das Passwort abgelehnt."
+
+#: src/lanpilot/core/transports/textconsole.py:105
+msgid "The server stopped answering on its console port."
+msgstr "Der Server antwortet auf dem Port der Konsole nicht mehr."
+
+#: src/lanpilot/core/transports/textconsole.py:119
+msgid "Nothing answers on the console port."
+msgstr "Auf dem Port der Konsole antwortet nichts."
 
 #: src/lanpilot/core/transports/thefront.py:58
 #, python-brace-format
@@ -1315,44 +1349,6 @@ msgstr "Der Wert von port unter rcon in der JSON-Datei des Servers (UDP)."
 msgid "The value of password under rcon in the server's JSON file, where permission has to be admin."
 msgstr "Der Wert von password unter rcon in der JSON-Datei des Servers; dort muss permission auf admin stehen."
 
-#: src/lanpilot/games/arma/reforger.py:276
-#: src/lanpilot/games/battlefield/common.py:233
-#: src/lanpilot/games/factorio/adapter.py:328
-#: src/lanpilot/games/minecraft/adapter.py:206
-#: src/lanpilot/games/sanandreas/mta.py:218
-#: src/lanpilot/games/sanandreas/samp.py:183
-#: src/lanpilot/games/survival/ark.py:132
-#: src/lanpilot/games/survival/eco.py:134
-#: src/lanpilot/games/survival/palworld.py:77
-#: src/lanpilot/games/survival/rust.py:166
-#: src/lanpilot/games/survival/satisfactory.py:152
-#: src/lanpilot/games/survival/sevendays.py:149
-#: src/lanpilot/games/survival/zomboid.py:133
-#: src/lanpilot/games/unreal4/sandstorm.py:237
-msgid "Version"
-msgstr "Version"
-
-#: src/lanpilot/games/arma/reforger.py:288
-#: src/lanpilot/games/quake/quakelive.py:274
-#: src/lanpilot/games/quake/quakeworld.py:150
-#: src/lanpilot/games/quake3/common.py:421
-#: src/lanpilot/games/quake3/common.py:581
-#: src/lanpilot/games/quake3/wolfenstein.py:199
-#: src/lanpilot/games/sanandreas/samp.py:248
-#: src/lanpilot/games/unreal4/harshdoorstop.py:238
-#: src/lanpilot/games/unreal4/mordhau.py:344
-#: src/lanpilot/games/unreal4/mordhau.py:368
-#: src/lanpilot/games/unreal4/pavlov.py:284
-#: src/lanpilot/games/unreal4/pavlov.py:329
-#: src/lanpilot/games/unreal4/squad.py:170
-#: src/lanpilot/games/valve/common.py:343
-#: src/lanpilot/games/valve/gametypes.py:62
-#: src/lanpilot/games/valve/garrysmod.py:123
-#: src/lanpilot/games/valve/goldsrc.py:182
-#: src/lanpilot/games/valve/source.py:204
-msgid "This map name cannot be sent to the server."
-msgstr "Dieser Map-Name kann nicht an den Server gesendet werden."
-
 #: src/lanpilot/games/arma/reforger.py:304
 msgid "The server refuses this now. While it loads a scenario it takes no other one."
 msgstr "Der Server lehnt das gerade ab. Solange er ein Szenario lädt, nimmt er kein anderes an."
@@ -1379,32 +1375,6 @@ msgstr "Der Server hat den Befehl abgelehnt: {answer}"
 msgid "This player cannot be removed over RCON."
 msgstr "Dieser Spieler kann über RCON nicht entfernt werden."
 
-#: src/lanpilot/games/arma/reforger.py:331
-#: src/lanpilot/games/battlefield/common.py:463
-#: src/lanpilot/games/factorio/adapter.py:371
-#: src/lanpilot/games/minecraft/adapter.py:253
-#: src/lanpilot/games/sanandreas/mta.py:363
-#: src/lanpilot/games/sanandreas/samp.py:322
-#: src/lanpilot/games/sanandreas/samp.py:325
-#: src/lanpilot/games/survival/ark.py:157
-#: src/lanpilot/games/survival/avorion.py:140
-#: src/lanpilot/games/survival/conan.py:168
-#: src/lanpilot/games/survival/eco.py:179
-#: src/lanpilot/games/survival/humanitz.py:184
-#: src/lanpilot/games/survival/palworld.py:130
-#: src/lanpilot/games/survival/rust.py:206
-#: src/lanpilot/games/survival/sevendays.py:190
-#: src/lanpilot/games/survival/sevendays.py:197
-#: src/lanpilot/games/survival/zomboid.py:171
-#: src/lanpilot/games/unreal4/harshdoorstop.py:270
-#: src/lanpilot/games/unreal4/mordhau.py:406
-#: src/lanpilot/games/unreal4/pavlov.py:387
-#: src/lanpilot/games/unreal4/sandstorm.py:294
-#: src/lanpilot/games/unreal4/squad.py:212
-#, python-brace-format
-msgid "No player named {name} is online."
-msgstr "Es ist kein Spieler namens {name} online."
-
 #: src/lanpilot/games/arma/reforger.py:345
 #: src/lanpilot/games/unreal4/common.py:70
 #: src/lanpilot/games/unreal4/pavlov.py:393
@@ -1416,12 +1386,6 @@ msgstr "LANPilot beendet diesen Server nicht über die Konsole."
 #: src/lanpilot/games/survival/theisle.py:57
 msgid "Who is online"
 msgstr "Wer online ist"
-
-#: src/lanpilot/games/arma/reforger.py:372
-#: src/lanpilot/games/battlefield/commands.py:33
-#: src/lanpilot/games/sanandreas/samp.py:70
-msgid "<player number>"
-msgstr "<Spielernummer>"
 
 #: src/lanpilot/games/arma/reforger.py:372
 #: src/lanpilot/games/minecraft/commands.py:53
@@ -1472,11 +1436,6 @@ msgstr "<Spielernummer> [Sekunden, round oder perm]"
 msgid "<map> <game type> <mod>"
 msgstr "<Map> <Spielmodus> <Mod>"
 
-#: src/lanpilot/games/battlefield/commands.py:22
-#: src/lanpilot/games/sanandreas/samp.py:74
-msgid "Players on the server with their numbers"
-msgstr "Spieler auf dem Server mit ihren Nummern"
-
 #: src/lanpilot/games/battlefield/commands.py:23
 msgid "Maps of maplist.con"
 msgstr "Maps aus der maplist.con"
@@ -1486,77 +1445,21 @@ msgstr "Maps aus der maplist.con"
 msgid "\"<text>\""
 msgstr "\"<Text>\""
 
-#: src/lanpilot/games/battlefield/commands.py:24
-#: src/lanpilot/games/sanandreas/mta.py:72
-#: src/lanpilot/games/sanandreas/samp.py:75
-msgid "Write a message to everybody"
-msgstr "Allen eine Nachricht schreiben"
-
 #: src/lanpilot/games/battlefield/commands.py:25
 msgid "Write a message of the server"
 msgstr "Eine Nachricht des Servers schreiben"
-
-#: src/lanpilot/games/battlefield/commands.py:26
-#: src/lanpilot/games/quake3/commands.py:57
-msgid "Load a map"
-msgstr "Eine Map laden"
 
 #: src/lanpilot/games/battlefield/commands.py:27
 msgid "Name the map that comes next"
 msgstr "Die nächste Map festlegen"
 
-#: src/lanpilot/games/battlefield/commands.py:28
-msgid "End the map and load the next one"
-msgstr "Die Map beenden und die nächste laden"
-
 #: src/lanpilot/games/battlefield/commands.py:29
 msgid "Start the round again"
 msgstr "Die Runde neu starten"
 
-#: src/lanpilot/games/battlefield/commands.py:30
-msgid "Pause the game or go on"
-msgstr "Das Spiel anhalten oder fortsetzen"
-
 #: src/lanpilot/games/battlefield/commands.py:31
 msgid "Rounds on each map"
 msgstr "Runden je Map"
-
-#: src/lanpilot/games/battlefield/commands.py:31
-#: src/lanpilot/games/quake/warfork.py:78
-#: src/lanpilot/games/quake/warfork.py:79
-#: src/lanpilot/games/quake/warfork.py:87
-#: src/lanpilot/games/quake3/commands.py:30
-#: src/lanpilot/games/quake3/commands.py:33
-#: src/lanpilot/games/quake3/commands.py:34
-#: src/lanpilot/games/quake3/commands.py:35
-#: src/lanpilot/games/quake3/commands.py:46
-#: src/lanpilot/games/quake3/commands.py:50
-#: src/lanpilot/games/quake3/commands.py:53
-#: src/lanpilot/games/quake3/commands.py:79
-#: src/lanpilot/games/quake3/commands.py:85
-#: src/lanpilot/games/quake3/commands.py:86
-#: src/lanpilot/games/quake3/commands.py:88
-#: src/lanpilot/games/quake3/commands.py:89
-#: src/lanpilot/games/quake3/commands.py:95
-#: src/lanpilot/games/spark/adapter.py:156
-#: src/lanpilot/games/spark/adapter.py:163
-#: src/lanpilot/games/spark/adapter.py:174
-#: src/lanpilot/games/unreal/commands.py:39
-#: src/lanpilot/games/unreal4/harshdoorstop.py:307
-#: src/lanpilot/games/valve/commands.py:73
-#: src/lanpilot/games/valve/commands.py:81
-#: src/lanpilot/games/valve/commands.py:101
-#: src/lanpilot/games/valve/commands.py:104
-#: src/lanpilot/games/valve/commands.py:105
-#: src/lanpilot/games/valve/commands.py:108
-#: src/lanpilot/games/valve/commands.py:111
-#: src/lanpilot/games/valve/commands.py:123
-#: src/lanpilot/games/valve/commands.py:124
-#: src/lanpilot/games/valve/commands.py:131
-#: src/lanpilot/games/valve/commands.py:134
-#: src/lanpilot/games/valve/commands.py:135
-msgid "<number>"
-msgstr "<Zahl>"
 
 #: src/lanpilot/games/battlefield/commands.py:32
 msgid "<percent>"
@@ -1565,13 +1468,6 @@ msgstr "<Prozent>"
 #: src/lanpilot/games/battlefield/commands.py:32
 msgid "Tickets each team starts with"
 msgstr "Tickets, mit denen jedes Team beginnt"
-
-#: src/lanpilot/games/battlefield/commands.py:33
-#: src/lanpilot/games/battlefield/commands.py:34
-#: src/lanpilot/games/sanandreas/samp.py:76
-#: src/lanpilot/games/unreal/commands.py:97
-msgid "Remove a player"
-msgstr "Einen Spieler entfernen"
 
 #: src/lanpilot/games/battlefield/commands.py:34
 msgid "\"<name>\""
@@ -1590,13 +1486,6 @@ msgstr "Den CD-Key eines Spielers bannen"
 msgid "<IP address> [seconds, round or perm]"
 msgstr "<IP-Adresse> [Sekunden, round oder perm]"
 
-#: src/lanpilot/games/battlefield/commands.py:38
-#: src/lanpilot/games/sanandreas/samp.py:78
-#: src/lanpilot/games/sanandreas/samp.py:79
-#: src/lanpilot/games/valve/commands.py:116
-msgid "<IP address>"
-msgstr "<IP-Adresse>"
-
 #: src/lanpilot/games/battlefield/commands.py:39
 msgid "<key> [seconds, round or perm]"
 msgstr "<Key> [Sekunden, round oder perm]"
@@ -1605,25 +1494,9 @@ msgstr "<Key> [Sekunden, round oder perm]"
 msgid "<key>"
 msgstr "<Key>"
 
-#: src/lanpilot/games/battlefield/commands.py:43
-msgid "Lift all bans"
-msgstr "Alle Banns aufheben"
-
 #: src/lanpilot/games/battlefield/commands.py:44
 msgid "Let players use admin commands"
 msgstr "Spielern mit diesem Passwort Admin-Befehle erlauben"
-
-#: src/lanpilot/games/battlefield/commands.py:44
-#: src/lanpilot/games/quake/warfork.py:83
-#: src/lanpilot/games/quake/warfork.py:84
-#: src/lanpilot/games/quake3/commands.py:52
-#: src/lanpilot/games/quake3/commands.py:65
-#: src/lanpilot/games/quake3/commands.py:66
-#: src/lanpilot/games/quake3/commands.py:90
-#: src/lanpilot/games/valve/commands.py:114
-#: src/lanpilot/games/valve/commands.py:137
-msgid "<password>"
-msgstr "<Passwort>"
 
 #: src/lanpilot/games/battlefield/commands.py:50
 msgid "Seconds a round lasts"
@@ -1677,14 +1550,6 @@ msgstr "Benutzername"
 msgid "The first value of admin.enableRemoteConsole."
 msgstr "Der erste Wert von admin.enableRemoteConsole."
 
-#: src/lanpilot/games/battlefield/common.py:91
-#: src/lanpilot/games/sanandreas/mta.py:112
-#: src/lanpilot/games/trackmania/common.py:115
-#: src/lanpilot/web/templates/admin/users.html:68
-#: src/lanpilot/web/templates/login.html:14
-msgid "Password"
-msgstr "Passwort"
-
 #: src/lanpilot/games/battlefield/common.py:93
 msgid "The second value of admin.enableRemoteConsole, at most 31 characters. It crosses the network almost in plain text, so use it for nothing else."
 msgstr "Der zweite Wert von admin.enableRemoteConsole, höchstens 31 Zeichen. Er geht fast im Klartext durchs Netz, also für nichts anderes verwenden."
@@ -1715,12 +1580,6 @@ msgstr "Diese Map mit diesem Spielmodus steht nicht in der maplist.con des Serve
 msgid "The server did not begin to load the map. It may not have it with this game type."
 msgstr "Der Server hat nicht begonnen, die Map zu laden. Vielleicht hat er sie nicht mit diesem Spielmodus."
 
-#: src/lanpilot/games/battlefield/common.py:336
-#: src/lanpilot/games/sanandreas/mta.py:396
-#, python-brace-format
-msgid "The server refused: {answer}"
-msgstr "Der Server hat abgelehnt: {answer}"
-
 #: src/lanpilot/games/battlefield/common.py:347
 msgid "LANPilot does not know the name of the running map, so it cannot load it again."
 msgstr "LANPilot kennt den Namen der laufenden Map nicht und kann sie deshalb nicht neu laden."
@@ -1728,20 +1587,6 @@ msgstr "LANPilot kennt den Namen der laufenden Map nicht und kann sie deshalb ni
 #: src/lanpilot/games/battlefield/common.py:388
 msgid "Replace maplist.con in the settings folder of the server's mod while the server is stopped."
 msgstr "Die maplist.con im Ordner settings der Mod des Servers ersetzen, während der Server gestoppt ist."
-
-#: src/lanpilot/games/battlefield/common.py:399
-#: src/lanpilot/games/quake/quake2.py:123
-#: src/lanpilot/games/quake/warfork.py:220
-#: src/lanpilot/games/quake/xonotic.py:307
-#: src/lanpilot/games/quake3/callofduty.py:96
-#: src/lanpilot/games/quake3/common.py:651
-#: src/lanpilot/games/quake3/medalofhonor.py:98
-#: src/lanpilot/games/unreal/ut3.py:251 src/lanpilot/games/valve/common.py:315
-#: src/lanpilot/games/valve/common.py:434
-#: src/lanpilot/games/valve/sourcemods.py:188
-#, python-brace-format
-msgid "The server did not tell the value of {name}."
-msgstr "Der Server hat den Wert von {name} nicht genannt."
 
 #: src/lanpilot/games/battlefield/common.py:475
 #: src/lanpilot/games/sanandreas/samp.py:339
@@ -1768,8 +1613,9 @@ msgstr "Diese Datei auf dem Server in den Ordner csgo legen und ihn mit '+mapgro
 #: src/lanpilot/games/quake3/medalofhonor.py:42
 #: src/lanpilot/games/quake3/quake3.py:48 src/lanpilot/games/quake3/sof2.py:22
 #: src/lanpilot/games/quake3/wolfenstein.py:49
-#: src/lanpilot/games/quake3/wolfenstein.py:51
-#: src/lanpilot/games/spark/common.py:71 src/lanpilot/games/unreal/limits.py:22
+#: src/lanpilot/games/quake3/wolfenstein.py:51 src/lanpilot/games/soldat.py:97
+#: src/lanpilot/games/spark/common.py:71 src/lanpilot/games/teeworlds.py:76
+#: src/lanpilot/games/unreal/limits.py:22
 #: src/lanpilot/games/valve/common.py:288
 #: src/lanpilot/games/valve/sourcemods.py:208
 msgid "minutes"
@@ -1783,7 +1629,8 @@ msgstr "Minuten"
 #: src/lanpilot/games/quake3/callofduty.py:50
 #: src/lanpilot/games/quake3/medalofhonor.py:42
 #: src/lanpilot/games/quake3/quake3.py:48 src/lanpilot/games/quake3/sof2.py:22
-#: src/lanpilot/games/quake3/wolfenstein.py:49
+#: src/lanpilot/games/quake3/wolfenstein.py:49 src/lanpilot/games/soldat.py:97
+#: src/lanpilot/games/teeworlds.py:76
 #: src/lanpilot/games/trackmania/common.py:59
 #: src/lanpilot/games/unreal/limits.py:22
 #: src/lanpilot/games/valve/common.py:288
@@ -1879,15 +1726,24 @@ msgid "The simulated server has no files; this only shows what one looks like."
 msgstr "Der simulierte Server hat keine Dateien; das hier zeigt nur, wie eine aussieht."
 
 #: src/lanpilot/games/demo.py:275 src/lanpilot/games/quake3/commands.py:42
+#: src/lanpilot/games/sanandreas/samp.py:90
+#: src/lanpilot/games/valve/commands.py:78
+msgid "Print a text"
+msgstr "Einen Text ausgeben"
+
+#: src/lanpilot/games/demo.py:275 src/lanpilot/games/quake3/commands.py:42
 #: src/lanpilot/games/quake3/commands.py:68
 #: src/lanpilot/games/sanandreas/samp.py:75
-#: src/lanpilot/games/sanandreas/samp.py:90
+#: src/lanpilot/games/sanandreas/samp.py:90 src/lanpilot/games/soldat.py:399
 #: src/lanpilot/games/spark/adapter.py:126
 #: src/lanpilot/games/survival/ark.py:195
 #: src/lanpilot/games/survival/ark.py:196
 #: src/lanpilot/games/survival/ark.py:199
 #: src/lanpilot/games/survival/humanitz.py:218
 #: src/lanpilot/games/survival/theisle.py:54
+#: src/lanpilot/games/teeworlds.py:351 src/lanpilot/games/teeworlds.py:352
+#: src/lanpilot/games/teeworlds.py:377 src/lanpilot/games/teeworlds.py:378
+#: src/lanpilot/games/teeworlds.py:379 src/lanpilot/games/teeworlds.py:380
 #: src/lanpilot/games/unreal/commands.py:13
 #: src/lanpilot/games/unreal/commands.py:63
 #: src/lanpilot/games/unreal4/harshdoorstop.py:306
@@ -1895,12 +1751,6 @@ msgstr "Der simulierte Server hat keine Dateien; das hier zeigt nur, wie eine au
 #: src/lanpilot/games/valve/commands.py:118
 msgid "<text>"
 msgstr "<Text>"
-
-#: src/lanpilot/games/demo.py:275 src/lanpilot/games/quake3/commands.py:42
-#: src/lanpilot/games/sanandreas/samp.py:90
-#: src/lanpilot/games/valve/commands.py:78
-msgid "Print a text"
-msgstr "Einen Text ausgeben"
 
 #: src/lanpilot/games/demo.py:276
 msgid "End the match and load the next map"
@@ -2037,14 +1887,6 @@ msgstr "Der Server hat die IP-Adresse dieses Spielers nicht gemeldet, daher kann
 #: src/lanpilot/games/factorio/adapter.py:162
 msgid "The value of --rcon-password on the server's command line."
 msgstr "Der Wert von --rcon-password in der Befehlszeile des Servers."
-
-#: src/lanpilot/games/factorio/adapter.py:164
-#: src/lanpilot/games/minecraft/adapter.py:84
-#: src/lanpilot/games/survival/zomboid.py:52
-#: src/lanpilot/games/toxikk/adapter.py:158
-#: src/lanpilot/games/unreal/chivalry.py:99
-msgid "Game port"
-msgstr "Spielport"
 
 #: src/lanpilot/games/factorio/adapter.py:167
 msgid "The server is started again automatically after /quit"
@@ -2355,11 +2197,6 @@ msgstr "Einem Spieler Operator-Rechte geben"
 msgid "Lift a player's ban"
 msgstr "Den Bann eines Spielers aufheben"
 
-#: src/lanpilot/games/minecraft/commands.py:63
-#: src/lanpilot/games/sanandreas/samp.py:79
-msgid "Lift the ban of an address"
-msgstr "Den Bann einer Adresse aufheben"
-
 #: src/lanpilot/games/minecraft/commands.py:64
 msgid "Show particles"
 msgstr "Partikel anzeigen"
@@ -2537,14 +2374,6 @@ msgstr "Diese Zeile in die Konfiguration des Servers setzen (z. B. server.cfg in
 msgid "Rounds to win"
 msgstr "Gewonnene Runden zum Sieg"
 
-#: src/lanpilot/games/quake/quakelive.py:133
-#: src/lanpilot/games/quake/warfork.py:212
-#: src/lanpilot/games/quake3/callofduty.py:52
-#: src/lanpilot/games/quake3/callofduty.py:54
-#: src/lanpilot/games/quake3/sof2.py:23 src/lanpilot/games/unreal/limits.py:23
-msgid "Score limit"
-msgstr "Punktelimit"
-
 #: src/lanpilot/games/quake/quakelive.py:146
 msgid "The game port, which also answers the status query."
 msgstr "Der Spielport, der auch die Statusabfrage beantwortet."
@@ -2561,10 +2390,6 @@ msgstr "Der Wert von zmq_rcon_password. Er muss in den Startparametern des Serve
 msgid "They come with the next map if the server was started without bots (bot_enable 0, the default), or if nobody plays and the game type has teams."
 msgstr "Sie kommen erst mit der nächsten Map, wenn der Server ohne Bots gestartet wurde (bot_enable 0, die Vorgabe) oder wenn niemand spielt und der Spielmodus Teams hat."
 
-#: src/lanpilot/games/quake/quakelive.py:281
-msgid "The server does not have this game type."
-msgstr "Der Server hat diesen Spielmodus nicht."
-
 #: src/lanpilot/games/quake/quakelive.py:283
 msgid "The map is not made for this game type."
 msgstr "Die Map ist nicht für diesen Spielmodus gemacht."
@@ -2574,19 +2399,6 @@ msgstr "Die Map ist nicht für diesen Spielmodus gemacht."
 #: src/lanpilot/games/spark/common.py:268
 msgid "The server did not report its current map."
 msgstr "Der Server hat nicht gemeldet, welche Map läuft."
-
-#: src/lanpilot/games/quake/quakelive.py:331
-#: src/lanpilot/games/quake/warfork.py:237
-#: src/lanpilot/games/quake/xonotic.py:347
-#: src/lanpilot/games/quake3/quake3.py:105
-#: src/lanpilot/games/quake3/wolfenstein.py:279
-#: src/lanpilot/games/toxikk/adapter.py:473
-#: src/lanpilot/games/unreal/ut2004.py:217 src/lanpilot/games/unreal/ut3.py:272
-#: src/lanpilot/games/unreal/webadmin.py:387
-#: src/lanpilot/games/valve/common.py:460
-#: src/lanpilot/games/valve/sourcemods.py:194
-msgid "These bot settings cannot be sent to the server."
-msgstr "Diese Bot-Einstellungen können nicht an den Server gesendet werden."
 
 #: src/lanpilot/games/quake/quakeworld.py:83
 msgid "Password on the network"
@@ -2629,12 +2441,6 @@ msgstr "Jeder Treffer tötet; gilt ab der nächsten Map"
 msgid "\"<map> <map> …\""
 msgstr "\"<Map> <Map> …\""
 
-#: src/lanpilot/games/quake/warfork.py:76
-#: src/lanpilot/games/quake3/commands.py:83
-#: src/lanpilot/web/templates/rotation.html:83
-msgid "Order of the maps"
-msgstr "Reihenfolge der Maps"
-
 #: src/lanpilot/games/quake/warfork.py:77
 msgid "After a match: same map, next one of the list, a random one"
 msgstr "Nach einem Match: gleiche Map, die nächste der Liste, eine zufällige"
@@ -2647,15 +2453,6 @@ msgstr "Anzahl der Bots"
 #: src/lanpilot/games/quake/warfork.py:79
 msgid "Points that end the match; 0: no limit"
 msgstr "Punkte, die das Match beenden; 0: kein Limit"
-
-#: src/lanpilot/games/quake/warfork.py:80
-#: src/lanpilot/games/quake/warfork.py:82
-#: src/lanpilot/games/quake3/commands.py:97
-#: src/lanpilot/games/valve/commands.py:95
-#: src/lanpilot/games/valve/commands.py:106
-#: src/lanpilot/games/valve/commands.py:109
-msgid "<minutes>"
-msgstr "<Minuten>"
 
 #: src/lanpilot/games/quake/warfork.py:80
 #: src/lanpilot/games/quake3/commands.py:97
@@ -2690,28 +2487,6 @@ msgstr "Passwort für die Fernkonsole"
 #: src/lanpilot/games/valve/commands.py:128
 msgid "Allow cheats"
 msgstr "Cheats erlauben"
-
-#: src/lanpilot/games/quake/warfork.py:86
-#: src/lanpilot/games/quake3/commands.py:31
-#: src/lanpilot/games/quake3/commands.py:40
-#: src/lanpilot/games/quake3/commands.py:55
-#: src/lanpilot/games/quake3/commands.py:60
-#: src/lanpilot/games/quake3/commands.py:80
-#: src/lanpilot/games/quake3/commands.py:96
-#: src/lanpilot/games/quake3/commands.py:99
-#: src/lanpilot/games/unreal/commands.py:62
-#: src/lanpilot/games/unreal/commands.py:97
-#: src/lanpilot/games/unreal/commands.py:98
-#: src/lanpilot/games/unreal/commands.py:99
-#: src/lanpilot/games/valve/commands.py:83
-msgid "<name>"
-msgstr "<Name>"
-
-#: src/lanpilot/games/quake/warfork.py:86
-#: src/lanpilot/games/quake3/commands.py:80
-#: src/lanpilot/games/valve/commands.py:83
-msgid "Name of the server"
-msgstr "Name des Servers"
 
 #: src/lanpilot/games/quake/warfork.py:87
 #: src/lanpilot/games/quake3/commands.py:85
@@ -2818,16 +2593,6 @@ msgstr "Die Einstellungen mit ihren Werten auflisten"
 msgid "Load a map with cheats allowed"
 msgstr "Eine Map laden und dabei Cheats erlauben"
 
-#: src/lanpilot/games/quake3/commands.py:38
-#: src/lanpilot/games/quake3/commands.py:57
-#: src/lanpilot/games/spark/adapter.py:123
-#: src/lanpilot/games/unreal4/harshdoorstop.py:293
-#: src/lanpilot/games/valve/commands.py:75
-#: src/lanpilot/games/valve/commands.py:90
-#: src/lanpilot/games/valve/conflictvietnam.py:74
-msgid "<map>"
-msgstr "<Map>"
-
 #: src/lanpilot/games/quake3/commands.py:39
 msgid "<folder> [extension]"
 msgstr "<Ordner> [Endung]"
@@ -2875,16 +2640,6 @@ msgstr "Schwerkraft; 800 ist normal"
 #: src/lanpilot/games/quake3/commands.py:51
 msgid "Remove players who do nothing for so long; 0: never"
 msgstr "Spieler entfernen, die so lange nichts tun; 0: nie"
-
-#: src/lanpilot/games/quake3/commands.py:51
-#: src/lanpilot/games/valve/commands.py:96
-#: src/lanpilot/games/valve/commands.py:97
-#: src/lanpilot/games/valve/commands.py:102
-#: src/lanpilot/games/valve/commands.py:138
-#: src/lanpilot/games/valve/commands.py:139
-#: src/lanpilot/games/valve/conflictvietnam.py:73
-msgid "<seconds>"
-msgstr "<Sekunden>"
 
 #: src/lanpilot/games/quake3/commands.py:53
 msgid "Speed of the players"
@@ -3025,10 +2780,6 @@ msgstr "Die Einstellungen anzeigen, die der Server an die Spieler weitergibt"
 #: src/lanpilot/games/quake3/commands.py:93
 msgid "<number> <text>"
 msgstr "<Nummer> <Text>"
-
-#: src/lanpilot/games/quake3/commands.py:93
-msgid "Write a message to one player"
-msgstr "Einem Spieler eine Nachricht schreiben"
 
 #: src/lanpilot/games/quake3/commands.py:94
 msgid "<number> <duration> <reason>"
@@ -3181,18 +2932,9 @@ msgstr "Einem Spieler zusätzliches Geld geben"
 msgid "Give a player a weapon"
 msgstr "Einem Spieler eine Waffe geben"
 
-#: src/lanpilot/games/sanandreas/mta.py:80
-#: src/lanpilot/games/spark/adapter.py:134
-msgid "Kill a player"
-msgstr "Einen Spieler töten"
-
 #: src/lanpilot/games/sanandreas/mta.py:81
 msgid "Health of a player"
 msgstr "Gesundheit eines Spielers"
-
-#: src/lanpilot/games/sanandreas/mta.py:82
-msgid "Move a player"
-msgstr "Einen Spieler versetzen"
 
 #: src/lanpilot/games/sanandreas/mta.py:83
 msgid "Put a player into a team"
@@ -3258,15 +3000,6 @@ msgstr "darf keinen Doppelpunkt enthalten"
 msgid "The server's list of maps is too long for its HTTP interface."
 msgstr "Die Map-Liste des Servers ist zu lang für seine HTTP-Schnittstelle."
 
-#: src/lanpilot/games/sanandreas/mta.py:285
-#: src/lanpilot/games/spark/common.py:244
-#: src/lanpilot/games/unreal4/harshdoorstop.py:245
-#: src/lanpilot/games/unreal4/mordhau.py:346
-#: src/lanpilot/games/unreal4/sandstorm.py:270
-#: src/lanpilot/games/unreal4/squad.py:172
-msgid "The server does not have this map."
-msgstr "Der Server hat diese Map nicht."
-
 #: src/lanpilot/games/sanandreas/mta.py:292
 msgid "The server refused to load this map."
 msgstr "Der Server hat abgelehnt, diese Map zu laden."
@@ -3309,10 +3042,6 @@ msgstr "<Spielmodus>"
 msgid "<script>"
 msgstr "<Skript>"
 
-#: src/lanpilot/games/sanandreas/samp.py:78
-msgid "Ban an address"
-msgstr "Eine Adresse bannen"
-
 #: src/lanpilot/games/sanandreas/samp.py:80
 msgid "Read the file of bans again"
 msgstr "Die Datei mit den Banns neu lesen"
@@ -3340,13 +3069,6 @@ msgstr "Ein Filterscript neu laden"
 #: src/lanpilot/games/sanandreas/samp.py:86
 msgid "Run the commands of a .cfg file"
 msgstr "Die Befehle einer .cfg-Datei ausführen"
-
-#: src/lanpilot/games/sanandreas/samp.py:86
-#: src/lanpilot/games/unreal/commands.py:35
-#: src/lanpilot/games/unreal/commands.py:49
-#: src/lanpilot/games/valve/commands.py:91
-msgid "<file>"
-msgstr "<Datei>"
 
 #: src/lanpilot/games/sanandreas/samp.py:87
 msgid "Begin the log file again"
@@ -3401,16 +3123,500 @@ msgstr "LANPilot kennt die Datei des laufenden Spielmodus nicht und kann ihn des
 msgid "This command would stop the server, and LANPilot cannot start it again."
 msgstr "Dieser Befehl würde den Server beenden, und LANPilot kann ihn nicht wieder starten."
 
-#: src/lanpilot/games/spark/adapter.py:46
-msgid "The server changes the map when a round ends, but not before the map has run for the time on a map that is set under the limits. Without LANPilot this game begins with the first map of its list again after every round."
-msgstr "Der Server wechselt die Map, wenn eine Runde endet, aber erst, wenn die Map so lange gelaufen ist, wie bei den Limits unter „Zeit je Map“ steht. Ohne LANPilot fängt dieses Spiel nach jeder Runde wieder mit der ersten Map seiner Liste an."
+#: src/lanpilot/games/soldat.py:55
+msgid "Alpha"
+msgstr "Alpha"
 
-#: src/lanpilot/games/spark/adapter.py:52
+#: src/lanpilot/games/soldat.py:55
+msgid "Bravo"
+msgstr "Bravo"
+
+#: src/lanpilot/games/soldat.py:55
+msgid "Charlie"
+msgstr "Charlie"
+
+#: src/lanpilot/games/soldat.py:55
+msgid "Delta"
+msgstr "Delta"
+
+#: src/lanpilot/games/soldat.py:55
+msgid "Spectators"
+msgstr "Zuschauer"
+
+#: src/lanpilot/games/soldat.py:96 src/lanpilot/games/teeworlds.py:75
+msgid "points"
+msgstr "Punkte"
+
+#: src/lanpilot/games/quake/quakelive.py:133
+#: src/lanpilot/games/quake/warfork.py:212
+#: src/lanpilot/games/quake3/callofduty.py:52
+#: src/lanpilot/games/quake3/callofduty.py:54
+#: src/lanpilot/games/quake3/sof2.py:23 src/lanpilot/games/soldat.py:96
+#: src/lanpilot/games/teeworlds.py:75 src/lanpilot/games/teeworlds.py:388
+#: src/lanpilot/games/unreal/limits.py:23
+msgid "Score limit"
+msgstr "Punktelimit"
+
+#: src/lanpilot/games/soldat.py:107
+msgid "The game port, Port in soldat.ini. The admin console has the same one (TCP)."
+msgstr "Der Spielport, Port in der soldat.ini. Die Admin-Konsole hat denselben (TCP)."
+
+#: src/lanpilot/games/soldat.py:113 src/lanpilot/games/survival/ark.py:65
+#: src/lanpilot/games/survival/palworld.py:44
+#: src/lanpilot/games/survival/satisfactory.py:71
+#: src/lanpilot/games/toxikk/adapter.py:166
+#: src/lanpilot/games/unreal/chivalry.py:119
+msgid "Admin password"
+msgstr "Admin-Passwort"
+
+#: src/lanpilot/games/soldat.py:115
+msgid "The value of Admin_Password in soldat.ini. It crosses the network in plain text."
+msgstr "Der Wert von Admin_Password in der soldat.ini. Es geht unverschlüsselt durchs Netz."
+
+#: src/lanpilot/games/soldat.py:150 src/lanpilot/games/spark/adapter.py:52
 #: src/lanpilot/games/unreal4/harshdoorstop.py:192
 #: src/lanpilot/games/unreal4/mordhau.py:261
 #: src/lanpilot/games/valve/sourcemods.py:177
 msgid "As configured on the server"
 msgstr "Wie auf dem Server eingestellt"
+
+#: src/lanpilot/games/soldat.py:153
+msgid "In team games LANPilot spreads the bots over Alpha and Bravo. Their skill is set on the server (Difficulty in soldat.ini)."
+msgstr "In Teamspielen verteilt LANPilot die Bots auf Alpha und Bravo. Ihre Stärke steht auf dem Server (Difficulty in der soldat.ini)."
+
+#: src/lanpilot/games/soldat.py:194
+#: src/lanpilot/web/templates/_server_live.html:33
+msgid "Next map"
+msgstr "Nächste Map"
+
+#: src/lanpilot/games/arma/reforger.py:288
+#: src/lanpilot/games/quake/quakelive.py:274
+#: src/lanpilot/games/quake/quakeworld.py:150
+#: src/lanpilot/games/quake3/common.py:421
+#: src/lanpilot/games/quake3/common.py:581
+#: src/lanpilot/games/quake3/wolfenstein.py:199
+#: src/lanpilot/games/sanandreas/samp.py:248 src/lanpilot/games/soldat.py:211
+#: src/lanpilot/games/teeworlds.py:215 src/lanpilot/games/teeworlds.py:255
+#: src/lanpilot/games/unreal4/harshdoorstop.py:238
+#: src/lanpilot/games/unreal4/mordhau.py:344
+#: src/lanpilot/games/unreal4/mordhau.py:368
+#: src/lanpilot/games/unreal4/pavlov.py:284
+#: src/lanpilot/games/unreal4/pavlov.py:329
+#: src/lanpilot/games/unreal4/squad.py:170
+#: src/lanpilot/games/valve/common.py:343
+#: src/lanpilot/games/valve/gametypes.py:62
+#: src/lanpilot/games/valve/garrysmod.py:123
+#: src/lanpilot/games/valve/goldsrc.py:182
+#: src/lanpilot/games/valve/source.py:204
+msgid "This map name cannot be sent to the server."
+msgstr "Dieser Map-Name kann nicht an den Server gesendet werden."
+
+#: src/lanpilot/games/quake/quakelive.py:281 src/lanpilot/games/soldat.py:214
+#: src/lanpilot/games/teeworlds.py:219
+msgid "The server does not have this game type."
+msgstr "Der Server hat diesen Spielmodus nicht."
+
+#: src/lanpilot/games/sanandreas/mta.py:285 src/lanpilot/games/soldat.py:224
+#: src/lanpilot/games/spark/common.py:244 src/lanpilot/games/teeworlds.py:232
+#: src/lanpilot/games/unreal4/harshdoorstop.py:245
+#: src/lanpilot/games/unreal4/mordhau.py:346
+#: src/lanpilot/games/unreal4/sandstorm.py:270
+#: src/lanpilot/games/unreal4/squad.py:172
+msgid "The server does not have this map."
+msgstr "Der Server hat diese Map nicht."
+
+#: src/lanpilot/games/soldat.py:229
+msgid "Soldat knows only one kind of restart."
+msgstr "Soldat kennt nur eine Art von Neustart."
+
+#: src/lanpilot/games/arma/reforger.py:331
+#: src/lanpilot/games/battlefield/common.py:463
+#: src/lanpilot/games/factorio/adapter.py:371
+#: src/lanpilot/games/minecraft/adapter.py:253
+#: src/lanpilot/games/sanandreas/mta.py:363
+#: src/lanpilot/games/sanandreas/samp.py:322
+#: src/lanpilot/games/sanandreas/samp.py:325 src/lanpilot/games/soldat.py:284
+#: src/lanpilot/games/survival/ark.py:157
+#: src/lanpilot/games/survival/avorion.py:140
+#: src/lanpilot/games/survival/conan.py:168
+#: src/lanpilot/games/survival/eco.py:179
+#: src/lanpilot/games/survival/humanitz.py:184
+#: src/lanpilot/games/survival/palworld.py:130
+#: src/lanpilot/games/survival/rust.py:206
+#: src/lanpilot/games/survival/sevendays.py:190
+#: src/lanpilot/games/survival/sevendays.py:197
+#: src/lanpilot/games/survival/zomboid.py:171
+#: src/lanpilot/games/teeworlds.py:319
+#: src/lanpilot/games/unreal4/harshdoorstop.py:270
+#: src/lanpilot/games/unreal4/mordhau.py:406
+#: src/lanpilot/games/unreal4/pavlov.py:387
+#: src/lanpilot/games/unreal4/sandstorm.py:294
+#: src/lanpilot/games/unreal4/squad.py:212
+#, python-brace-format
+msgid "No player named {name} is online."
+msgstr "Es ist kein Spieler namens {name} online."
+
+#: src/lanpilot/games/soldat.py:288
+msgid "Somebody has this player's number as a name, so the server would remove both."
+msgstr "Jemand hat die Nummer dieses Spielers als Namen, der Server würde deshalb beide entfernen."
+
+#: src/lanpilot/games/quake/quakelive.py:331
+#: src/lanpilot/games/quake/warfork.py:237
+#: src/lanpilot/games/quake/xonotic.py:347
+#: src/lanpilot/games/quake3/quake3.py:105
+#: src/lanpilot/games/quake3/wolfenstein.py:279
+#: src/lanpilot/games/soldat.py:302 src/lanpilot/games/toxikk/adapter.py:473
+#: src/lanpilot/games/unreal/ut2004.py:217 src/lanpilot/games/unreal/ut3.py:272
+#: src/lanpilot/games/unreal/webadmin.py:387
+#: src/lanpilot/games/valve/common.py:460
+#: src/lanpilot/games/valve/sourcemods.py:194
+msgid "These bot settings cannot be sent to the server."
+msgstr "Diese Bot-Einstellungen können nicht an den Server gesendet werden."
+
+#: src/lanpilot/games/soldat.py:349
+msgid "<player number or name>"
+msgstr "<Spielernummer oder Name>"
+
+#: src/lanpilot/games/battlefield/commands.py:26
+#: src/lanpilot/games/quake3/commands.py:57 src/lanpilot/games/soldat.py:351
+msgid "Load a map"
+msgstr "Eine Map laden"
+
+#: src/lanpilot/games/quake3/commands.py:38
+#: src/lanpilot/games/quake3/commands.py:57 src/lanpilot/games/soldat.py:351
+#: src/lanpilot/games/soldat.py:354 src/lanpilot/games/soldat.py:355
+#: src/lanpilot/games/spark/adapter.py:123 src/lanpilot/games/teeworlds.py:384
+#: src/lanpilot/games/unreal4/harshdoorstop.py:293
+#: src/lanpilot/games/valve/commands.py:75
+#: src/lanpilot/games/valve/commands.py:90
+#: src/lanpilot/games/valve/conflictvietnam.py:74
+msgid "<map>"
+msgstr "<Map>"
+
+#: src/lanpilot/games/battlefield/commands.py:28
+#: src/lanpilot/games/soldat.py:352
+msgid "End the map and load the next one"
+msgstr "Die Map beenden und die nächste laden"
+
+#: src/lanpilot/games/soldat.py:353 src/lanpilot/games/teeworlds.py:348
+#: src/lanpilot/games/unreal/commands.py:96
+#: src/lanpilot/games/valve/commands.py:117
+msgid "Load the running map again"
+msgstr "Die laufende Map neu laden"
+
+#: src/lanpilot/games/soldat.py:354
+msgid "Add a map to mapslist.txt"
+msgstr "Eine Map in die mapslist.txt aufnehmen"
+
+#: src/lanpilot/games/soldat.py:355
+msgid "Remove a map from mapslist.txt"
+msgstr "Eine Map aus der mapslist.txt nehmen"
+
+#: src/lanpilot/games/soldat.py:356
+msgid "Read the list of maps again"
+msgstr "Die Liste der Maps neu einlesen"
+
+#: src/lanpilot/games/soldat.py:356 src/lanpilot/games/soldat.py:358
+#: src/lanpilot/games/soldat.py:359 src/lanpilot/games/teeworlds.py:371
+msgid "[file]"
+msgstr "[Datei]"
+
+#: src/lanpilot/games/soldat.py:357
+msgid "Change the game type and begin with the first map"
+msgstr "Den Spielmodus wechseln und mit der ersten Map beginnen"
+
+#: src/lanpilot/games/soldat.py:358
+msgid "Read soldat.ini again and begin anew"
+msgstr "Die soldat.ini neu einlesen und von vorn beginnen"
+
+#: src/lanpilot/games/soldat.py:359
+msgid "Load other values for the weapons"
+msgstr "Andere Werte für die Waffen laden"
+
+#: src/lanpilot/games/soldat.py:360
+msgid "Kills, points or flags that end the match"
+msgstr "Abschüsse, Punkte oder Flaggen, die das Match beenden"
+
+#: src/lanpilot/games/battlefield/commands.py:31
+#: src/lanpilot/games/quake/warfork.py:78
+#: src/lanpilot/games/quake/warfork.py:79
+#: src/lanpilot/games/quake/warfork.py:87
+#: src/lanpilot/games/quake3/commands.py:30
+#: src/lanpilot/games/quake3/commands.py:33
+#: src/lanpilot/games/quake3/commands.py:34
+#: src/lanpilot/games/quake3/commands.py:35
+#: src/lanpilot/games/quake3/commands.py:46
+#: src/lanpilot/games/quake3/commands.py:50
+#: src/lanpilot/games/quake3/commands.py:53
+#: src/lanpilot/games/quake3/commands.py:79
+#: src/lanpilot/games/quake3/commands.py:85
+#: src/lanpilot/games/quake3/commands.py:86
+#: src/lanpilot/games/quake3/commands.py:88
+#: src/lanpilot/games/quake3/commands.py:89
+#: src/lanpilot/games/quake3/commands.py:95 src/lanpilot/games/soldat.py:360
+#: src/lanpilot/games/soldat.py:362 src/lanpilot/games/soldat.py:370
+#: src/lanpilot/games/soldat.py:373 src/lanpilot/games/soldat.py:374
+#: src/lanpilot/games/spark/adapter.py:156
+#: src/lanpilot/games/spark/adapter.py:163
+#: src/lanpilot/games/spark/adapter.py:174
+#: src/lanpilot/games/unreal/commands.py:39
+#: src/lanpilot/games/unreal4/harshdoorstop.py:307
+#: src/lanpilot/games/valve/commands.py:73
+#: src/lanpilot/games/valve/commands.py:81
+#: src/lanpilot/games/valve/commands.py:101
+#: src/lanpilot/games/valve/commands.py:104
+#: src/lanpilot/games/valve/commands.py:105
+#: src/lanpilot/games/valve/commands.py:108
+#: src/lanpilot/games/valve/commands.py:111
+#: src/lanpilot/games/valve/commands.py:123
+#: src/lanpilot/games/valve/commands.py:124
+#: src/lanpilot/games/valve/commands.py:131
+#: src/lanpilot/games/valve/commands.py:134
+#: src/lanpilot/games/valve/commands.py:135
+msgid "<number>"
+msgstr "<Zahl>"
+
+#: src/lanpilot/games/soldat.py:361
+msgid "Time limit, from the next map on"
+msgstr "Zeitlimit, ab der nächsten Map"
+
+#: src/lanpilot/games/quake/warfork.py:80
+#: src/lanpilot/games/quake/warfork.py:82
+#: src/lanpilot/games/quake3/commands.py:97 src/lanpilot/games/soldat.py:361
+#: src/lanpilot/games/valve/commands.py:95
+#: src/lanpilot/games/valve/commands.py:106
+#: src/lanpilot/games/valve/commands.py:109
+msgid "<minutes>"
+msgstr "<Minuten>"
+
+#: src/lanpilot/games/soldat.py:362
+msgid "Places on the server"
+msgstr "Plätze auf dem Server"
+
+#: src/lanpilot/games/soldat.py:363 src/lanpilot/games/teeworlds.py:394
+msgid "Shots hit team mates"
+msgstr "Schüsse treffen auch das eigene Team"
+
+#: src/lanpilot/games/soldat.py:364
+msgid "Realistic mode"
+msgstr "Realistischer Modus"
+
+#: src/lanpilot/games/soldat.py:365
+msgid "Who is dead waits for the end of the round"
+msgstr "Wer stirbt, wartet bis zum Ende der Runde"
+
+#: src/lanpilot/games/soldat.py:366
+msgid "Weapons have to be earned"
+msgstr "Waffen muss man sich verdienen"
+
+#: src/lanpilot/games/soldat.py:367
+msgid "Time until the dead come back"
+msgstr "Zeit, bis man nach dem Tod zurückkommt"
+
+#: src/lanpilot/games/quake3/commands.py:51 src/lanpilot/games/soldat.py:367
+#: src/lanpilot/games/soldat.py:368 src/lanpilot/games/soldat.py:369
+#: src/lanpilot/games/valve/commands.py:96
+#: src/lanpilot/games/valve/commands.py:97
+#: src/lanpilot/games/valve/commands.py:102
+#: src/lanpilot/games/valve/commands.py:138
+#: src/lanpilot/games/valve/commands.py:139
+#: src/lanpilot/games/valve/conflictvietnam.py:73
+msgid "<seconds>"
+msgstr "<Sekunden>"
+
+#: src/lanpilot/games/soldat.py:368
+msgid "Longest time until the dead come back"
+msgstr "Längste Zeit, bis man nach dem Tod zurückkommt"
+
+#: src/lanpilot/games/soldat.py:369
+msgid "Shortest time until the dead come back"
+msgstr "Kürzeste Zeit, bis man nach dem Tod zurückkommt"
+
+#: src/lanpilot/games/soldat.py:370
+msgid "Grenades a player can carry"
+msgstr "Granaten, die ein Spieler tragen kann"
+
+#: src/lanpilot/games/soldat.py:371
+msgid "How often bonuses appear"
+msgstr "Wie oft Boni erscheinen"
+
+#: src/lanpilot/games/soldat.py:372
+msgid "Bots fill up the weaker team"
+msgstr "Bots füllen das schwächere Team auf"
+
+#: src/lanpilot/games/soldat.py:373
+msgid "Allow a weapon"
+msgstr "Eine Waffe erlauben"
+
+#: src/lanpilot/games/soldat.py:374
+msgid "Forbid a weapon"
+msgstr "Eine Waffe verbieten"
+
+#: src/lanpilot/games/soldat.py:375
+msgid "Add a bot; the name is that of a file in bots"
+msgstr "Einen Bot hinzufügen; der Name ist der einer Datei in bots"
+
+#: src/lanpilot/games/quake/warfork.py:86
+#: src/lanpilot/games/quake3/commands.py:31
+#: src/lanpilot/games/quake3/commands.py:40
+#: src/lanpilot/games/quake3/commands.py:55
+#: src/lanpilot/games/quake3/commands.py:60
+#: src/lanpilot/games/quake3/commands.py:80
+#: src/lanpilot/games/quake3/commands.py:96
+#: src/lanpilot/games/quake3/commands.py:99 src/lanpilot/games/soldat.py:375
+#: src/lanpilot/games/soldat.py:376 src/lanpilot/games/soldat.py:377
+#: src/lanpilot/games/soldat.py:378 src/lanpilot/games/soldat.py:379
+#: src/lanpilot/games/teeworlds.py:368 src/lanpilot/games/unreal/commands.py:62
+#: src/lanpilot/games/unreal/commands.py:97
+#: src/lanpilot/games/unreal/commands.py:98
+#: src/lanpilot/games/unreal/commands.py:99
+#: src/lanpilot/games/valve/commands.py:83
+msgid "<name>"
+msgstr "<Name>"
+
+#: src/lanpilot/games/soldat.py:376
+msgid "Add a bot to team Alpha"
+msgstr "Einen Bot ins Team Alpha stellen"
+
+#: src/lanpilot/games/soldat.py:377
+msgid "Add a bot to team Bravo"
+msgstr "Einen Bot ins Team Bravo stellen"
+
+#: src/lanpilot/games/soldat.py:378
+msgid "Add a bot to team Charlie"
+msgstr "Einen Bot ins Team Charlie stellen"
+
+#: src/lanpilot/games/soldat.py:379
+msgid "Add a bot to team Delta"
+msgstr "Einen Bot ins Team Delta stellen"
+
+#: src/lanpilot/games/soldat.py:380
+msgid "Let a player play in a game without teams"
+msgstr "Einen Spieler in einem Spiel ohne Teams mitspielen lassen"
+
+#: src/lanpilot/games/soldat.py:381
+msgid "Move a player to team Alpha"
+msgstr "Einen Spieler ins Team Alpha versetzen"
+
+#: src/lanpilot/games/soldat.py:382
+msgid "Move a player to team Bravo"
+msgstr "Einen Spieler ins Team Bravo versetzen"
+
+#: src/lanpilot/games/soldat.py:383
+msgid "Move a player to team Charlie"
+msgstr "Einen Spieler ins Team Charlie versetzen"
+
+#: src/lanpilot/games/soldat.py:384
+msgid "Move a player to team Delta"
+msgstr "Einen Spieler ins Team Delta versetzen"
+
+#: src/lanpilot/games/soldat.py:385
+msgid "Move a player to the spectators"
+msgstr "Einen Spieler zu den Zuschauern versetzen"
+
+#: src/lanpilot/games/battlefield/commands.py:33
+#: src/lanpilot/games/battlefield/commands.py:34
+#: src/lanpilot/games/sanandreas/samp.py:76 src/lanpilot/games/soldat.py:386
+#: src/lanpilot/games/teeworlds.py:353 src/lanpilot/games/unreal/commands.py:97
+msgid "Remove a player"
+msgstr "Einen Spieler entfernen"
+
+#: src/lanpilot/games/soldat.py:387
+msgid "Remove the player who came last"
+msgstr "Den Spieler entfernen, der zuletzt kam"
+
+#: src/lanpilot/games/soldat.py:388
+msgid "Ban a player for 30 days"
+msgstr "Einen Spieler für 30 Tage bannen"
+
+#: src/lanpilot/games/soldat.py:389
+msgid "Ban the player who came last"
+msgstr "Den Spieler bannen, der zuletzt kam"
+
+#: src/lanpilot/games/soldat.py:390
+msgid "Ban an address for a while"
+msgstr "Eine Adresse für einige Zeit bannen"
+
+#: src/lanpilot/games/soldat.py:390 src/lanpilot/games/valve/commands.py:60
+msgid "<minutes> <IP address>"
+msgstr "<Minuten> <IP-Adresse>"
+
+#: src/lanpilot/games/battlefield/commands.py:38
+#: src/lanpilot/games/sanandreas/samp.py:78
+#: src/lanpilot/games/sanandreas/samp.py:79 src/lanpilot/games/soldat.py:391
+#: src/lanpilot/games/soldat.py:392 src/lanpilot/games/valve/commands.py:116
+msgid "<IP address>"
+msgstr "<IP-Adresse>"
+
+#: src/lanpilot/games/sanandreas/samp.py:78 src/lanpilot/games/soldat.py:391
+#: src/lanpilot/games/teeworlds.py:355
+msgid "Ban an address"
+msgstr "Eine Adresse bannen"
+
+#: src/lanpilot/games/minecraft/commands.py:63
+#: src/lanpilot/games/sanandreas/samp.py:79 src/lanpilot/games/soldat.py:392
+msgid "Lift the ban of an address"
+msgstr "Den Bann einer Adresse aufheben"
+
+#: src/lanpilot/games/soldat.py:393
+msgid "Lift the last ban"
+msgstr "Den letzten Bann aufheben"
+
+#: src/lanpilot/games/soldat.py:394
+msgid "Stop a player from writing"
+msgstr "Einem Spieler das Schreiben verbieten"
+
+#: src/lanpilot/games/soldat.py:395
+msgid "Let a player write again"
+msgstr "Einen Spieler wieder schreiben lassen"
+
+#: src/lanpilot/games/sanandreas/mta.py:80 src/lanpilot/games/soldat.py:396
+#: src/lanpilot/games/spark/adapter.py:134
+msgid "Kill a player"
+msgstr "Einen Spieler töten"
+
+#: src/lanpilot/games/soldat.py:397 src/lanpilot/games/survival/theisle.py:84
+msgid "Pause the game"
+msgstr "Das Spiel anhalten"
+
+#: src/lanpilot/games/soldat.py:398
+msgid "Go on with the game"
+msgstr "Das Spiel fortsetzen"
+
+#: src/lanpilot/games/battlefield/commands.py:24
+#: src/lanpilot/games/sanandreas/mta.py:72
+#: src/lanpilot/games/sanandreas/samp.py:75 src/lanpilot/games/soldat.py:399
+#: src/lanpilot/games/teeworlds.py:351
+msgid "Write a message to everybody"
+msgstr "Allen eine Nachricht schreiben"
+
+#: src/lanpilot/games/soldat.py:400
+msgid "<player number> <text>"
+msgstr "<Spielernummer> <Text>"
+
+#: src/lanpilot/games/quake3/commands.py:93 src/lanpilot/games/soldat.py:400
+msgid "Write a message to one player"
+msgstr "Einem Spieler eine Nachricht schreiben"
+
+#: src/lanpilot/games/battlefield/commands.py:44
+#: src/lanpilot/games/quake/warfork.py:83
+#: src/lanpilot/games/quake/warfork.py:84
+#: src/lanpilot/games/quake3/commands.py:52
+#: src/lanpilot/games/quake3/commands.py:65
+#: src/lanpilot/games/quake3/commands.py:66
+#: src/lanpilot/games/quake3/commands.py:90 src/lanpilot/games/soldat.py:401
+#: src/lanpilot/games/valve/commands.py:114
+#: src/lanpilot/games/valve/commands.py:137
+msgid "<password>"
+msgstr "<Passwort>"
+
+#: src/lanpilot/games/soldat.py:401 src/lanpilot/games/teeworlds.py:380
+msgid "Password players need"
+msgstr "Passwort, das Spieler brauchen"
+
+#: src/lanpilot/games/spark/adapter.py:46
+msgid "The server changes the map when a round ends, but not before the map has run for the time on a map that is set under the limits. Without LANPilot this game begins with the first map of its list again after every round."
+msgstr "Der Server wechselt die Map, wenn eine Runde endet, aber erst, wenn die Map so lange gelaufen ist, wie bei den Limits unter „Zeit je Map“ steht. Ohne LANPilot fängt dieses Spiel nach jeder Runde wieder mit der ersten Map seiner Liste an."
 
 #: src/lanpilot/games/spark/adapter.py:55
 msgid "The bots leave with every map change; LANPilot then sends as many again. The server itself stops filling up with bots meanwhile (filler_bots in ServerConfig.json)."
@@ -3642,14 +3848,6 @@ msgstr "Der Wert von -QueryPort in der Befehlszeile des Servers."
 msgid "The value of RCONPort in GameUserSettings.ini."
 msgstr "Der Wert von RCONPort in der GameUserSettings.ini."
 
-#: src/lanpilot/games/survival/ark.py:65
-#: src/lanpilot/games/survival/palworld.py:44
-#: src/lanpilot/games/survival/satisfactory.py:71
-#: src/lanpilot/games/toxikk/adapter.py:166
-#: src/lanpilot/games/unreal/chivalry.py:119
-msgid "Admin password"
-msgstr "Admin-Passwort"
-
 #: src/lanpilot/games/survival/ark.py:66
 msgid "The value of ServerAdminPassword in GameUserSettings.ini."
 msgstr "Der Wert von ServerAdminPassword in der GameUserSettings.ini."
@@ -3675,12 +3873,6 @@ msgstr "<ID>"
 #: src/lanpilot/games/unreal4/harshdoorstop.py:300
 msgid "Ban a player"
 msgstr "Einen Spieler bannen"
-
-#: src/lanpilot/games/survival/ark.py:194
-#: src/lanpilot/games/survival/humanitz.py:223
-#: src/lanpilot/games/survival/theisle.py:67
-msgid "Lift a ban"
-msgstr "Einen Bann aufheben"
 
 #: src/lanpilot/games/survival/ark.py:196
 msgid "Message in a window everyone has to close"
@@ -4169,10 +4361,6 @@ msgstr "<Klasse>"
 msgid "Forbid a dinosaur"
 msgstr "Einen Dinosaurier verbieten"
 
-#: src/lanpilot/games/survival/theisle.py:84
-msgid "Pause the game"
-msgstr "Das Spiel anhalten"
-
 #: src/lanpilot/games/survival/theisle.py:94
 msgid "The value of RconPort in Game.ini, which also needs bRconEnabled=true."
 msgstr "Der Wert von RconPort in Game.ini; dort muss auch bRconEnabled=true stehen."
@@ -4212,6 +4400,350 @@ msgstr "Der Wert von RCONPassword. Ohne Passwort hat der Server kein RCON."
 #: src/lanpilot/games/survival/zomboid.py:173
 msgid "The server protects this player."
 msgstr "Der Server schützt diesen Spieler."
+
+#: src/lanpilot/games/teeworlds.py:82
+msgid "Port of the external console"
+msgstr "Port der externen Konsole"
+
+#: src/lanpilot/games/teeworlds.py:84
+msgid "The value of ec_port (TCP). The console is off without ec_port and ec_password, and answers only the server itself unless ec_bindaddr is 0.0.0.0."
+msgstr "Der Wert von ec_port (TCP). Ohne ec_port und ec_password ist die Konsole aus, und ohne ec_bindaddr 0.0.0.0 ist sie nur auf dem Server selbst erreichbar."
+
+#: src/lanpilot/games/battlefield/common.py:91
+#: src/lanpilot/games/sanandreas/mta.py:112 src/lanpilot/games/teeworlds.py:91
+#: src/lanpilot/games/trackmania/common.py:115
+#: src/lanpilot/web/templates/admin/users.html:68
+#: src/lanpilot/web/templates/login.html:14
+msgid "Password"
+msgstr "Passwort"
+
+#: src/lanpilot/games/teeworlds.py:93
+msgid "The value of ec_password, not sv_rcon_password. It crosses the network in plain text."
+msgstr "Der Wert von ec_password, nicht sv_rcon_password. Es geht unverschlüsselt durchs Netz."
+
+#: src/lanpilot/games/factorio/adapter.py:164
+#: src/lanpilot/games/minecraft/adapter.py:84
+#: src/lanpilot/games/survival/zomboid.py:52 src/lanpilot/games/teeworlds.py:98
+#: src/lanpilot/games/toxikk/adapter.py:158
+#: src/lanpilot/games/unreal/chivalry.py:99
+msgid "Game port"
+msgstr "Spielport"
+
+#: src/lanpilot/games/teeworlds.py:99
+msgid "The value of sv_port (UDP)."
+msgstr "Der Wert von sv_port (UDP)."
+
+#: src/lanpilot/games/teeworlds.py:133
+msgid "The server plays sv_matches_per_map matches on a map before the next one comes. The game type stays the same. Maps with a blank in the name cannot be in the list."
+msgstr "Der Server spielt sv_matches_per_map Matches auf einer Map, bevor die nächste kommt. Der Spielmodus bleibt gleich. Maps mit Leerzeichen im Namen können nicht in der Liste stehen."
+
+#: src/lanpilot/games/arma/reforger.py:276
+#: src/lanpilot/games/battlefield/common.py:233
+#: src/lanpilot/games/factorio/adapter.py:328
+#: src/lanpilot/games/minecraft/adapter.py:206
+#: src/lanpilot/games/sanandreas/mta.py:218
+#: src/lanpilot/games/sanandreas/samp.py:183
+#: src/lanpilot/games/survival/ark.py:132
+#: src/lanpilot/games/survival/eco.py:134
+#: src/lanpilot/games/survival/palworld.py:77
+#: src/lanpilot/games/survival/rust.py:166
+#: src/lanpilot/games/survival/satisfactory.py:152
+#: src/lanpilot/games/survival/sevendays.py:149
+#: src/lanpilot/games/survival/zomboid.py:133
+#: src/lanpilot/games/teeworlds.py:163
+#: src/lanpilot/games/unreal4/sandstorm.py:237
+msgid "Version"
+msgstr "Version"
+
+#: src/lanpilot/games/battlefield/common.py:336
+#: src/lanpilot/games/sanandreas/mta.py:396 src/lanpilot/games/teeworlds.py:194
+#, python-brace-format
+msgid "The server refused: {answer}"
+msgstr "Der Server hat abgelehnt: {answer}"
+
+#: src/lanpilot/games/battlefield/common.py:399
+#: src/lanpilot/games/quake/quake2.py:123
+#: src/lanpilot/games/quake/warfork.py:220
+#: src/lanpilot/games/quake/xonotic.py:307
+#: src/lanpilot/games/quake3/callofduty.py:96
+#: src/lanpilot/games/quake3/common.py:651
+#: src/lanpilot/games/quake3/medalofhonor.py:98
+#: src/lanpilot/games/teeworlds.py:202 src/lanpilot/games/unreal/ut3.py:251
+#: src/lanpilot/games/valve/common.py:315
+#: src/lanpilot/games/valve/common.py:434
+#: src/lanpilot/games/valve/sourcemods.py:188
+#, python-brace-format
+msgid "The server did not tell the value of {name}."
+msgstr "Der Server hat den Wert von {name} nicht genannt."
+
+#: src/lanpilot/games/teeworlds.py:221
+msgid "This map has no flags to capture."
+msgstr "Auf dieser Map gibt es keine Flaggen zu erobern."
+
+#: src/lanpilot/games/teeworlds.py:260
+#, python-brace-format
+msgid "The list is too long for the server, which takes {most} characters."
+msgstr "Die Liste ist zu lang für den Server, er nimmt {most} Zeichen."
+
+#: src/lanpilot/games/teeworlds.py:274
+msgid "Replace the line sv_maprotation in the server's configuration file."
+msgstr "Die Zeile sv_maprotation in der Konfigurationsdatei des Servers ersetzen."
+
+#: src/lanpilot/games/teeworlds.py:306
+msgid "(joining)"
+msgstr "(tritt bei)"
+
+#: src/lanpilot/games/teeworlds.py:332
+msgid "This command would end the server or lock LANPilot out. Use the server's own settings for that."
+msgstr "Dieser Befehl würde den Server beenden oder LANPilot aussperren. Bitte dafür die Einstellungen des Servers benutzen."
+
+#: src/lanpilot/games/arma/reforger.py:372
+#: src/lanpilot/games/battlefield/commands.py:33
+#: src/lanpilot/games/sanandreas/samp.py:70 src/lanpilot/games/teeworlds.py:343
+msgid "<player number>"
+msgstr "<Spielernummer>"
+
+#: src/lanpilot/games/battlefield/commands.py:22
+#: src/lanpilot/games/sanandreas/samp.py:74 src/lanpilot/games/teeworlds.py:346
+msgid "Players on the server with their numbers"
+msgstr "Spieler auf dem Server mit ihren Nummern"
+
+#: src/lanpilot/games/teeworlds.py:347
+msgid "[map]"
+msgstr "[Map]"
+
+#: src/lanpilot/games/teeworlds.py:347
+msgid "End the match and load a map, or the next one"
+msgstr "Das Match beenden und eine Map laden, oder die nächste"
+
+#: src/lanpilot/games/teeworlds.py:349
+msgid "Start the match again"
+msgstr "Das Match neu starten"
+
+#: src/lanpilot/games/teeworlds.py:349 src/lanpilot/games/teeworlds.py:350
+msgid "[seconds]"
+msgstr "[Sekunden]"
+
+#: src/lanpilot/games/battlefield/commands.py:30
+#: src/lanpilot/games/teeworlds.py:350
+msgid "Pause the game or go on"
+msgstr "Das Spiel anhalten oder fortsetzen"
+
+#: src/lanpilot/games/teeworlds.py:352
+msgid "Show a text in the middle of the screen"
+msgstr "Einen Text in der Mitte des Bildschirms anzeigen"
+
+#: src/lanpilot/games/teeworlds.py:353
+msgid "<player number> [reason]"
+msgstr "<Spielernummer> [Grund]"
+
+#: src/lanpilot/games/teeworlds.py:355
+msgid "<player number or IP address> [minutes] [reason]"
+msgstr "<Spielernummer oder IP-Adresse> [Minuten] [Grund]"
+
+#: src/lanpilot/games/teeworlds.py:357
+msgid "Show the bans"
+msgstr "Die Banns anzeigen"
+
+#: src/lanpilot/games/teeworlds.py:358
+msgid "<IP address or number of the ban>"
+msgstr "<IP-Adresse oder Nummer des Banns>"
+
+#: src/lanpilot/games/survival/ark.py:194
+#: src/lanpilot/games/survival/humanitz.py:223
+#: src/lanpilot/games/survival/theisle.py:67
+#: src/lanpilot/games/teeworlds.py:358
+msgid "Lift a ban"
+msgstr "Einen Bann aufheben"
+
+#: src/lanpilot/games/battlefield/commands.py:43
+#: src/lanpilot/games/teeworlds.py:359
+msgid "Lift all bans"
+msgstr "Alle Banns aufheben"
+
+#: src/lanpilot/games/teeworlds.py:360
+msgid "Write the bans to a file"
+msgstr "Die Banns in eine Datei schreiben"
+
+#: src/lanpilot/games/sanandreas/samp.py:86 src/lanpilot/games/teeworlds.py:360
+#: src/lanpilot/games/teeworlds.py:376 src/lanpilot/games/unreal/commands.py:35
+#: src/lanpilot/games/unreal/commands.py:49
+#: src/lanpilot/games/valve/commands.py:91
+msgid "<file>"
+msgstr "<Datei>"
+
+#: src/lanpilot/games/teeworlds.py:361
+msgid "<player number> <team> [minutes]"
+msgstr "<Spielernummer> <Team> [Minuten]"
+
+#: src/lanpilot/games/sanandreas/mta.py:82 src/lanpilot/games/teeworlds.py:361
+msgid "Move a player"
+msgstr "Einen Spieler versetzen"
+
+#: src/lanpilot/games/teeworlds.py:362
+msgid "<team>"
+msgstr "<Team>"
+
+#: src/lanpilot/games/teeworlds.py:362
+msgid "Move all players (-1: spectators)"
+msgstr "Alle Spieler versetzen (-1: Zuschauer)"
+
+#: src/lanpilot/games/teeworlds.py:363
+msgid "Let the teams change sides"
+msgstr "Die Teams die Seiten wechseln lassen"
+
+#: src/lanpilot/games/teeworlds.py:364
+msgid "Mix the teams"
+msgstr "Die Teams mischen"
+
+#: src/lanpilot/games/teeworlds.py:365
+msgid "Forbid to change the team, or allow it again"
+msgstr "Den Wechsel des Teams verbieten oder wieder erlauben"
+
+#: src/lanpilot/games/teeworlds.py:366
+msgid "Make the teams even"
+msgstr "Die Teams gleich groß machen"
+
+#: src/lanpilot/games/teeworlds.py:367
+msgid "<name> <command>"
+msgstr "<Name> <Befehl>"
+
+#: src/lanpilot/games/teeworlds.py:367
+msgid "Add something players can vote on"
+msgstr "Etwas hinzufügen, worüber Spieler abstimmen können"
+
+#: src/lanpilot/games/teeworlds.py:368
+msgid "Remove something players can vote on"
+msgstr "Etwas entfernen, worüber Spieler abstimmen können"
+
+#: src/lanpilot/games/teeworlds.py:369
+msgid "Remove everything players can vote on"
+msgstr "Alles entfernen, worüber Spieler abstimmen können"
+
+#: src/lanpilot/games/teeworlds.py:370
+msgid "Decide the running vote"
+msgstr "Die laufende Abstimmung entscheiden"
+
+#: src/lanpilot/games/teeworlds.py:371
+msgid "Record the match"
+msgstr "Das Match aufnehmen"
+
+#: src/lanpilot/games/teeworlds.py:372
+msgid "Stop the recording"
+msgstr "Die Aufnahme beenden"
+
+#: src/lanpilot/games/teeworlds.py:373
+msgid "<name> [value]"
+msgstr "<Name> [Wert]"
+
+#: src/lanpilot/games/teeworlds.py:373
+msgid "Show or change a value of the game's physics"
+msgstr "Einen Wert der Spielphysik anzeigen oder ändern"
+
+#: src/lanpilot/games/teeworlds.py:374
+msgid "Show the values of the game's physics"
+msgstr "Die Werte der Spielphysik anzeigen"
+
+#: src/lanpilot/games/teeworlds.py:375
+msgid "Take back changes of the game's physics"
+msgstr "Änderungen an der Spielphysik zurücknehmen"
+
+#: src/lanpilot/games/teeworlds.py:375 src/lanpilot/games/valve/commands.py:67
+#: src/lanpilot/games/valve/commands.py:68
+msgid "[name]"
+msgstr "[Name]"
+
+#: src/lanpilot/games/teeworlds.py:376 src/lanpilot/games/unreal/commands.py:35
+msgid "Run the commands in a file"
+msgstr "Die Befehle in einer Datei ausführen"
+
+#: src/lanpilot/games/teeworlds.py:377
+msgid "Print a text in the console"
+msgstr "Einen Text in der Konsole ausgeben"
+
+#: src/lanpilot/games/quake/warfork.py:86
+#: src/lanpilot/games/quake3/commands.py:80 src/lanpilot/games/teeworlds.py:378
+#: src/lanpilot/games/valve/commands.py:83
+msgid "Name of the server"
+msgstr "Name des Servers"
+
+#: src/lanpilot/games/teeworlds.py:379
+msgid "Message for everybody who joins"
+msgstr "Nachricht für alle, die beitreten"
+
+#: src/lanpilot/games/teeworlds.py:382
+msgid "Game type of the next map"
+msgstr "Spielmodus der nächsten Map"
+
+#: src/lanpilot/games/teeworlds.py:384
+msgid "Map that reload loads"
+msgstr "Map, die reload lädt"
+
+#: src/lanpilot/games/teeworlds.py:385
+msgid "<maps>"
+msgstr "<Maps>"
+
+#: src/lanpilot/games/quake/warfork.py:76
+#: src/lanpilot/games/quake3/commands.py:83 src/lanpilot/games/teeworlds.py:385
+#: src/lanpilot/web/templates/rotation.html:83
+msgid "Order of the maps"
+msgstr "Reihenfolge der Maps"
+
+#: src/lanpilot/games/teeworlds.py:386
+msgid "Matches before the next map"
+msgstr "Matches bis zur nächsten Map"
+
+#: src/lanpilot/games/teeworlds.py:387
+msgid "Teams change sides after a match"
+msgstr "Teams wechseln nach einem Match die Seiten"
+
+#: src/lanpilot/games/teeworlds.py:389
+msgid "Time limit in minutes"
+msgstr "Zeitlimit in Minuten"
+
+#: src/lanpilot/games/teeworlds.py:391
+msgid "Seconds of warm-up; -1: until all are ready"
+msgstr "Sekunden zum Aufwärmen; -1: bis alle bereit sind"
+
+#: src/lanpilot/games/teeworlds.py:393
+msgid "Places for players"
+msgstr "Plätze für Spieler"
+
+#: src/lanpilot/games/teeworlds.py:395
+msgid "Allow the ninja"
+msgstr "Den Ninja erlauben"
+
+#: src/lanpilot/games/teeworlds.py:397
+msgid "Minutes until uneven teams are balanced"
+msgstr "Minuten, bis ungleiche Teams ausgeglichen werden"
+
+#: src/lanpilot/games/teeworlds.py:399
+msgid "Players join as spectators"
+msgstr "Spieler treten als Zuschauer bei"
+
+#: src/lanpilot/games/teeworlds.py:403
+msgid "Players can pause and say that they are ready"
+msgstr "Spieler können pausieren und sich bereit melden"
+
+#: src/lanpilot/games/teeworlds.py:407
+msgid "Minutes until idle players are moved"
+msgstr "Minuten, bis untätige Spieler versetzt werden"
+
+#: src/lanpilot/games/teeworlds.py:409
+msgid "Players can vote to kick somebody"
+msgstr "Spieler können abstimmen, ob jemand entfernt wird"
+
+#: src/lanpilot/games/teeworlds.py:413
+msgid "Players can vote to move somebody to the spectators"
+msgstr "Spieler können abstimmen, ob jemand zu den Zuschauern muss"
+
+#: src/lanpilot/games/teeworlds.py:416
+msgid "Slow down who writes too much"
+msgstr "Bremsen, wer zu viel schreibt"
+
+#: src/lanpilot/games/teeworlds.py:417
+msgid "Put the server into the public list"
+msgstr "Den Server in die öffentliche Liste eintragen"
 
 #: src/lanpilot/games/toxikk/adapter.py:160
 msgid "The server must run in LAN mode (?bIsLanMatch=true) in the same network as LANPilot."
@@ -4502,10 +5034,6 @@ msgstr "<Map>?game=<Klasse>"
 msgid "Load another map. Better on the server page: a wrong name can end the server"
 msgstr "Eine andere Map laden. Besser auf der Serverseite: Ein falscher Name kann den Server beenden"
 
-#: src/lanpilot/games/unreal/commands.py:35
-msgid "Run the commands in a file"
-msgstr "Die Befehle in einer Datei ausführen"
-
 #: src/lanpilot/games/unreal/commands.py:38
 msgid "List the loaded configuration files"
 msgstr "Die geladenen Konfigurationsdateien auflisten"
@@ -4551,11 +5079,6 @@ msgstr "Anzeigen, wie viel Speicher belegt ist"
 #: src/lanpilot/games/unreal/commands.py:102
 msgid "Show how much memory the configuration takes"
 msgstr "Anzeigen, wie viel Speicher die Konfiguration belegt"
-
-#: src/lanpilot/games/unreal/commands.py:96
-#: src/lanpilot/games/valve/commands.py:117
-msgid "Load the running map again"
-msgstr "Die laufende Map neu laden"
 
 #: src/lanpilot/games/unreal/commands.py:98
 msgid "Remove a player and ban them"
@@ -4934,10 +5457,6 @@ msgid "The server shortens this name to 16 characters; the full name is not know
 msgstr "Der Server kürzt diesen Namen auf 16 Zeichen; der volle Name ist nicht bekannt."
 
 #: src/lanpilot/games/valve/commands.py:60
-msgid "<minutes> <IP address>"
-msgstr "<Minuten> <IP-Adresse>"
-
-#: src/lanpilot/games/valve/commands.py:60
 msgid "Ban an IP address; 0 minutes: for good"
 msgstr "Eine IP-Adresse bannen; 0 Minuten: dauerhaft"
 
@@ -4964,11 +5483,6 @@ msgstr "Einen Bot zu den Terroristen hinzufügen"
 #: src/lanpilot/games/valve/commands.py:67
 msgid "Remove one bot, or all of them"
 msgstr "Einen Bot oder alle entfernen"
-
-#: src/lanpilot/games/valve/commands.py:67
-#: src/lanpilot/games/valve/commands.py:68
-msgid "[name]"
-msgstr "[Name]"
 
 #: src/lanpilot/games/valve/commands.py:68
 msgid "Kill one bot, or all of them"
@@ -5525,10 +6039,6 @@ msgstr "Servername"
 #: src/lanpilot/web/templates/_server_live.html:30
 msgid "unknown"
 msgstr "unbekannt"
-
-#: src/lanpilot/web/templates/_server_live.html:33
-msgid "Next map"
-msgstr "Nächste Map"
 
 #: src/lanpilot/web/templates/_server_live.html:33
 #: src/lanpilot/web/templates/_server_live.html:39

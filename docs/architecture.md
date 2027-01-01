@@ -115,6 +115,9 @@ src/lanpilot/
     transports/refractor.py ✔     Battlefield 1942 and Vietnam: their remote console (TCP), open until a map is loaded
     transports/samp.py ✔          SA-MP and open.mp: query and RCON in one protocol (UDP)
     transports/mta.py ✔           Multi Theft Auto: functions of the server's resources over HTTP, one open connection
+    transports/textconsole.py ✔   what the text consoles of Soldat and Teeworlds share: one line, one connection, hanging up when idle
+    transports/soldat.py ✔        Soldat: admin console with its binary status (TCP)
+    transports/teeworlds.py ✔     Teeworlds 0.7: external console (TCP), information with tokens (UDP)
     transports/quake3.py ✔        getstatus and RCON of id Tech 3 servers (UDP)
     transports/quake.py ✔         its relatives: QuakeWorld and DarkPlaces RCON, status of Quake II and QuakeWorld
     transports/zmtp.py ✔          a ZeroMQ DEALER socket with name and password (ZMTP 3.0, TCP)
@@ -143,6 +146,7 @@ src/lanpilot/
   testing/chivalry.py ✔     simulator of a Chivalry server (RCon, Steam query and LAN beacon)
   testing/battlefield.py ✔  simulator of both Battlefield servers (remote console and GameSpy query)
   testing/sanandreas.py ✔   simulators of SA-MP or open.mp, and of Multi Theft Auto (HTTP and queries)
+  testing/textconsole.py ✔  simulators of Soldat and Teeworlds
   testing/spark.py ✔        simulator of a Spark server (web interface and Steam query)
   testing/lan.py ✔          simulators of the LAN discovery answers of Trackmania and Unreal
   testing/rcon_players.py ✔ players, kicks and bans for the RCON simulators
@@ -213,6 +217,7 @@ src/lanpilot/
   games/battlefield/common.py ✔     BattlefieldAdapter: what both Battlefield games share
   games/battlefield/bf1942.py ✔, vietnam.py ✔, maps.py ✔, commands.py ✔   the two games, their stock maps and console commands
   games/sanandreas/samp.py ✔, mta.py ✔   San Andreas Multiplayer with open.mp, and Multi Theft Auto
+  games/soldat.py ✔, teeworlds.py ✔   Soldat; Teeworlds 0.7
   games/spark/common.py ✔           SparkAdapter: what Natural Selection 2 and NS2: Combat share
   games/spark/adapter.py ✔          the two games: bots, which map comes next, known console commands
   games/quake3/common.py ✔          Quake3FamilyAdapter, IpBanAdapter, NextMapRotation, status parsing, LAN scan
@@ -587,6 +592,8 @@ measured._
 | Own remote console (TCP, binary) + GameSpy query (UDP) | Battlefield 1942, Battlefield Vietnam | `core/transports/refractor.py`, `opengsq` `GameSpy1` | ✔ (without players) |
 | SA-MP query with RCON (UDP) | San Andreas Multiplayer, open.mp | `core/transports/samp.py` | ✔ (with bots) |
 | Resource functions (HTTP Basic, JSON) + All-Seeing Eye query (UDP) | Multi Theft Auto: San Andreas | `core/transports/mta.py` (aiohttp), `opengsq` `ASE` | ✔ (without players) |
+| Admin console (TCP) | Soldat | `core/transports/soldat.py` | ✔ (with bots) |
+| External console (TCP) + information query (UDP) | Teeworlds 0.7 | `core/transports/teeworlds.py` | ✔ (with test clients) |
 | GameSpy query (UDP) | UT99, UT2004 | `opengsq` `GameSpy1` | used by `ut99`, `ut2004` |
 | Quake 3 RCON + getstatus (UDP) | Quake III Arena, Call of Duty 1, UO, 2, 4, World at War, Return to Castle Wolfenstein, Enemy Territory, ET: Legacy, Soldier of Fortune II, Medal of Honor | `core/transports/quake3.py` | ✔ |
 | Quake II, QuakeWorld, Warfork and DarkPlaces RCON + status (UDP) | Quake II, QuakeWorld, Warfork, Xonotic | `core/transports/quake.py` | ✔ |
@@ -751,6 +758,11 @@ map has to be in its own list or in `maps.py`, the stock maps with their game ty
 commands that print nothing, and no end mark. Only that packet is repeated when the answer is missing, never the command. Game modes are the maps. The status has the title of the running mode, not its file, so the adapter finds the file by the titles
 in the catalogue and learns further ones after `change_map()`, in memory only. SA-MP falls silent if the mode exists, which `change_map()` waits for; open.mp gives no sign. `MtaWeb` keeps one connection
 open, because the server blocks addresses that open twenty in ten seconds. Functions that only read are called again if the server has closed it meanwhile, others are not. Text for the chat goes into Lua code with every byte written as a number.
+
+**Soldat and Teeworlds** (`games/soldat.py`, `games/teeworlds.py`). Their consoles send every connection all that is printed on the server, and mark no end of an answer. `TextConsole` therefore closes a
+connection after half a minute without a command, and each protocol has a mark of its own: behind a command Soldat is asked for its binary status (`REFRESHX`), Teeworlds to repeat a random word (`echo`). So every command on Soldat also
+brings the state behind it. Neither server lists its maps; the adapters know those of the release. Soldat makes spectators of its bots when the game type changes, which `read_bots()` shows as missing bots, so that LANPilot sets them again. Its time
+limit counts from the next map on; the adapter sees by the time left that another match has begun. Teeworlds loads a map between two reads from the network, so the answer to the next command tells whether it worked.
 
 **GoldSrc and Source games** (`games/valve/`, step 7.5). The engine code that came with
 Counter-Strike is shared by every game on these engines. `GoldSrcAdapter`
@@ -942,6 +954,7 @@ server-supplied names to 64 printable characters. Packets and parsers come from 
 | `ns2`, `ns2combat` | A2S_INFO to UDP 27016 to 27021, told by the folder; fills in the query port, the port of the web interface stays open |
 | `bf1942`, `bfvietnam` | the GameSpy query to UDP 23000 to 23009; `gamename` or `nva_team_ratio` tells the game; fills in the query port, the port of the console stays open |
 | `samp` | the game's own query to UDP 7777 to 7784 |
+| `teeworlds` | the game's request for a token to UDP 8303 to 8310; the port of the console has to be entered |
 | `mta` | the question of the game's client to UDP 34219, whose answer names the query port, and the short status to UDP 22126; that one fills in the HTTP port |
 | `minecraft` | the GameSpy 4 handshake to UDP 25565–25569, then the full status from each server that answered; needs `enable-query=true` |
 | `avorion` | the question of the game's LAN browser to UDP 27003; the answer has everything |

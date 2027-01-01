@@ -78,6 +78,9 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - San Andreas Multiplayer with its successor open.mp, and Multi Theft Auto: San Andreas: status, game mode or map change, restart, players, kick,
   ban, message, console and LAN scan; the first two over RCON in the query protocol, Multi Theft Auto over the HTTP functions of its official
   resources. Tried on real servers without people; see [docs/games/sanandreas.md](docs/games/sanandreas.md).
+- Soldat and Teeworlds 0.7: status, map change with game types, restart, limits, players, kick, ban, message and console; bots on Soldat, map
+  rotation and LAN scan on Teeworlds. Tried on real servers, on Soldat with bots, on Teeworlds with test clients; see
+  [docs/games/soldat.md](docs/games/soldat.md) and [docs/games/teeworlds.md](docs/games/teeworlds.md).
 - [docs/protocols/](docs/protocols/README.md): what the servers send, for other projects.
 
 ### Changed

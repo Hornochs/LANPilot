@@ -45,6 +45,8 @@ text):
 | Battlefield 1942, Battlefield Vietnam | `admin.enableRemoteConsole <user> <password> 4711` in `adminsettings.con`; at most 31 characters each, and **almost in clear text on the network** | TCP port of that line (4711), UDP GameSpy port (23000) |
 | San Andreas Multiplayer, open.mp | `rcon_password` in `server.cfg`; open.mp also needs `rcon 1`, or `rcon.enable` in `config.json` | UDP game port (7777) |
 | Multi Theft Auto | an account outside the group Admin with the rights `general.http` and `command.srun`, and the resource `runcode` ([how](games/sanandreas.md#multi-theft-auto)) | TCP HTTP port (22005) and UDP query port (22126) |
+| Soldat | `Admin_Password` in `soldat.ini`, section `[NETWORK]` | TCP game port (23073) |
+| Teeworlds 0.7 | `ec_port`, `ec_password` and `ec_bindaddr "0.0.0.0"` ([how](games/teeworlds.md)) | TCP `ec_port` and UDP game port (8303) |
 | Quake III Arena, Call of Duty (1, UO, 2, 4, WaW) | `rconpassword` (CoD 2, CoD4 and WaW: `rcon_password`) in the server's config, without spaces or quotes | UDP game port (27960, 28960) |
 | Return to Castle Wolfenstein, Enemy Territory, ET: Legacy, Soldier of Fortune II, Medal of Honor: Allied Assault | `rconpassword` in the server's config, without spaces or quotes; LinuxGSM's configs for Enemy Territory and ET: Legacy have no such line | UDP game port (27960; 20100 for Soldier of Fortune II, 12203 for Medal of Honor) |
 | Quake II, QuakeWorld, Warfork, Xonotic | `rcon_password` in the server's config, without spaces or quotes; QuakeWorld also needs a right clock | UDP game port (27910, 27500, 44400, 26000) |
@@ -92,6 +94,7 @@ the scan sends:
 | Battlefield 1942, Battlefield Vietnam | UDP broadcast to 23000 to 23009 |
 | San Andreas Multiplayer, open.mp | UDP broadcast to 7777 to 7784 |
 | Multi Theft Auto | UDP broadcast to 34219 and 22126 |
+| Teeworlds | UDP broadcast to 8303 to 8310 |
 | Quake III Arena, Call of Duty (1, UO, 2, 4, WaW) | UDP broadcast to 27960–27963 and 28960–28963 |
 | Return to Castle Wolfenstein, Enemy Territory, ET: Legacy, Soldier of Fortune II, Medal of Honor: Allied Assault | UDP broadcast to 27960–27963, 20100–20103 and 12203–12206 |
 | Quake II, QuakeWorld | UDP broadcast to 27910–27913; 27500–27503 and 28501–28504 |

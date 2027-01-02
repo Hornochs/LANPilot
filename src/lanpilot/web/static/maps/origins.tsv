@@ -293,15 +293,283 @@ quakelive/troubledwaters.webp	game	baseq3/pak00.pk3: levelshots/troubledwaters.j
 quakelive/vortexportal.webp	game	baseq3/pak00.pk3: levelshots/vortexportal.jpg	id Software
 quakelive/windowpain.webp	game	baseq3/pak00.pk3: levelshots/windowpain.jpg	id Software
 quakelive/zen.webp	game	baseq3/pak00.pk3: levelshots/zen.jpg	id Software
+quakeworld/aerowalk2020.webp	rendered	qw/maps/aerowalk2020.bsp	the map's author; textures id Software and others
+quakeworld/aerowalkfrost.webp	rendered	qw/maps/aerowalkfrost.bsp	the map's author; textures id Software and others
 quakeworld/amphi.webp	game	qtv/qtv/levelshots/amphi.jpg	id Software and the map's author
+quakeworld/analog-b3.webp	rendered	qw/maps/analog-b3.bsp	the map's author; textures id Software and others
+quakeworld/analog.webp	rendered	qw/maps/analog.bsp	the map's author; textures id Software and others
+quakeworld/anarena.webp	rendered	qw/maps/anarena.bsp	the map's author; textures id Software and others
+quakeworld/anarena3.webp	rendered	qw/maps/anarena3.bsp	the map's author; textures id Software and others
+quakeworld/anruin.webp	rendered	qw/maps/anruin.bsp	the map's author; textures id Software and others
+quakeworld/antemple.webp	rendered	qw/maps/antemple.bsp	the map's author; textures id Software and others
+quakeworld/anwalk.webp	rendered	qw/maps/anwalk.bsp	the map's author; textures id Software and others
+quakeworld/arena5.webp	rendered	qw/maps/arena5.bsp	the map's author; textures id Software and others
+quakeworld/arenax.webp	rendered	qw/maps/arenax.bsp	the map's author; textures id Software and others
+quakeworld/ava.webp	rendered	qw/maps/ava.bsp	the map's author; textures id Software and others
+quakeworld/ava2.webp	rendered	qw/maps/ava2.bsp	the map's author; textures id Software and others
+quakeworld/ava3.webp	rendered	qw/maps/ava3.bsp	the map's author; textures id Software and others
+quakeworld/ava4.webp	rendered	qw/maps/ava4.bsp	the map's author; textures id Software and others
+quakeworld/ava5.webp	rendered	qw/maps/ava5.bsp	the map's author; textures id Software and others
+quakeworld/ava6.webp	rendered	qw/maps/ava6.bsp	the map's author; textures id Software and others
+quakeworld/axe.webp	rendered	qw/maps/axe.bsp	the map's author; textures id Software and others
+quakeworld/aztek.webp	rendered	qw/maps/aztek.bsp	the map's author; textures id Software and others
+quakeworld/barrel.webp	rendered	qw/maps/barrel.bsp	the map's author; textures id Software and others
+quakeworld/blessed.webp	rendered	qw/maps/blessed.bsp	the map's author; textures id Software and others
+quakeworld/bloodrun2020.webp	rendered	qw/maps/bloodrun2020.bsp	the map's author; textures id Software and others
+quakeworld/bloodwalk.webp	rendered	qw/maps/bloodwalk.bsp	the map's author; textures id Software and others
+quakeworld/boom.webp	rendered	qw/maps/boom.bsp	the map's author; textures id Software and others
+quakeworld/bravado2020.webp	rendered	qw/maps/bravado2020.bsp	the map's author; textures id Software and others
+quakeworld/bsdm6.webp	rendered	qw/maps/bsdm6.bsp	the map's author; textures id Software and others
+quakeworld/bunmoo3.webp	rendered	qw/maps/bunmoo3.bsp	the map's author; textures id Software and others
+quakeworld/capit.webp	rendered	qw/maps/capit.bsp	the map's author; textures id Software and others
+quakeworld/catwalk2.webp	rendered	qw/maps/catwalk2.bsp	the map's author; textures id Software and others
+quakeworld/chute.webp	rendered	qw/maps/chute.bsp	the map's author; textures id Software and others
+quakeworld/claustrophobopolis2020.webp	rendered	qw/maps/claustrophobopolis2020.bsp	the map's author; textures id Software and others
 quakeworld/cmt1b.webp	game	qtv/qtv/levelshots/cmt1b.jpg	id Software and the map's author
 quakeworld/cmt2.webp	game	qtv/qtv/levelshots/cmt2.jpg	id Software and the map's author
 quakeworld/cmt3.webp	game	qtv/qtv/levelshots/cmt3.jpg	id Software and the map's author
 quakeworld/cmt5b.webp	game	qtv/qtv/levelshots/cmt5b.jpg	id Software and the map's author
+quakeworld/cmt5pro.webp	rendered	qw/maps/cmt5pro.bsp	the map's author; textures id Software and others
+quakeworld/cpm1qw.webp	rendered	qw/maps/cpm1qw.bsp	the map's author; textures id Software and others
+quakeworld/cpm3a.webp	rendered	qw/maps/cpm3a.bsp	the map's author; textures id Software and others
+quakeworld/cpm3qw.webp	rendered	qw/maps/cpm3qw.bsp	the map's author; textures id Software and others
+quakeworld/ctf1.webp	rendered	qw/maps/ctf1.bsp	the map's author; textures id Software and others
+quakeworld/ctf2.webp	rendered	qw/maps/ctf2.bsp	the map's author; textures id Software and others
+quakeworld/ctf2m1.webp	rendered	qw/maps/ctf2m1.bsp	the map's author; textures id Software and others
+quakeworld/ctf2m2.webp	rendered	qw/maps/ctf2m2.bsp	the map's author; textures id Software and others
+quakeworld/ctf2m4.webp	rendered	qw/maps/ctf2m4.bsp	the map's author; textures id Software and others
+quakeworld/ctf2m5.webp	rendered	qw/maps/ctf2m5.bsp	the map's author; textures id Software and others
+quakeworld/ctf2m6.webp	rendered	qw/maps/ctf2m6.bsp	the map's author; textures id Software and others
+quakeworld/ctf2m7.webp	rendered	qw/maps/ctf2m7.bsp	the map's author; textures id Software and others
+quakeworld/ctf2m8.webp	rendered	qw/maps/ctf2m8.bsp	the map's author; textures id Software and others
+quakeworld/ctf3.webp	rendered	qw/maps/ctf3.bsp	the map's author; textures id Software and others
+quakeworld/ctf3m2.webp	rendered	qw/maps/ctf3m2.bsp	the map's author; textures id Software and others
+quakeworld/ctf5.webp	rendered	qw/maps/ctf5.bsp	the map's author; textures id Software and others
+quakeworld/ctf6.webp	rendered	qw/maps/ctf6.bsp	the map's author; textures id Software and others
+quakeworld/ctf7.webp	rendered	qw/maps/ctf7.bsp	the map's author; textures id Software and others
+quakeworld/ctl5.webp	rendered	qw/maps/ctl5.bsp	the map's author; textures id Software and others
+quakeworld/ctl6.webp	rendered	qw/maps/ctl6.bsp	the map's author; textures id Software and others
+quakeworld/ctl8.webp	rendered	qw/maps/ctl8.bsp	the map's author; textures id Software and others
+quakeworld/dad.webp	rendered	qw/maps/dad.bsp	the map's author; textures id Software and others
+quakeworld/dad2.webp	rendered	qw/maps/dad2.bsp	the map's author; textures id Software and others
+quakeworld/death6.webp	rendered	qw/maps/death6.bsp	the map's author; textures id Software and others
+quakeworld/del1.webp	rendered	qw/maps/del1.bsp	the map's author; textures id Software and others
+quakeworld/dm2back.webp	rendered	qw/maps/dm2back.bsp	the map's author; textures id Software and others
+quakeworld/dm2dmm4.webp	rendered	qw/maps/dm2dmm4.bsp	the map's author; textures id Software and others
+quakeworld/dm2frost.webp	rendered	qw/maps/dm2frost.bsp	the map's author; textures id Software and others
+quakeworld/dm3hill.webp	rendered	qw/maps/dm3hill.bsp	the map's author; textures id Software and others
+quakeworld/dm4back.webp	rendered	qw/maps/dm4back.bsp	the map's author; textures id Software and others
+quakeworld/dm4dmm4.webp	rendered	qw/maps/dm4dmm4.bsp	the map's author; textures id Software and others
+quakeworld/dm4frost.webp	rendered	qw/maps/dm4frost.bsp	the map's author; textures id Software and others
+quakeworld/dm5a.webp	rendered	qw/maps/dm5a.bsp	the map's author; textures id Software and others
+quakeworld/dm6dmm4.webp	rendered	qw/maps/dm6dmm4.bsp	the map's author; textures id Software and others
+quakeworld/dm6frost.webp	rendered	qw/maps/dm6frost.bsp	the map's author; textures id Software and others
+quakeworld/dmm4_1.webp	rendered	qw/maps/dmm4_1.bsp	the map's author; textures id Software and others
+quakeworld/dmm4base.webp	rendered	qw/maps/dmm4base.bsp	the map's author; textures id Software and others
+quakeworld/dmm4blood.webp	rendered	qw/maps/dmm4blood.bsp	the map's author; textures id Software and others
+quakeworld/dmm4bowl.webp	rendered	qw/maps/dmm4bowl.bsp	the map's author; textures id Software and others
+quakeworld/dmm4box.webp	rendered	qw/maps/dmm4box.bsp	the map's author; textures id Software and others
+quakeworld/dmm4bunski.webp	rendered	qw/maps/dmm4bunski.bsp	the map's author; textures id Software and others
+quakeworld/dmm4camp.webp	rendered	qw/maps/dmm4camp.bsp	the map's author; textures id Software and others
+quakeworld/dmm4chamber.webp	rendered	qw/maps/dmm4chamber.bsp	the map's author; textures id Software and others
+quakeworld/dmm4classic.webp	rendered	qw/maps/dmm4classic.bsp	the map's author; textures id Software and others
+quakeworld/dmm4crandome.webp	rendered	qw/maps/dmm4crandome.bsp	the map's author; textures id Software and others
+quakeworld/dmm4day.webp	rendered	qw/maps/dmm4day.bsp	the map's author; textures id Software and others
+quakeworld/dmm4egyptra.webp	rendered	qw/maps/dmm4egyptra.bsp	the map's author; textures id Software and others
+quakeworld/dmm4empty.webp	rendered	qw/maps/dmm4empty.bsp	the map's author; textures id Software and others
+quakeworld/dmm4foo.webp	rendered	qw/maps/dmm4foo.bsp	the map's author; textures id Software and others
+quakeworld/dmm4football.webp	rendered	qw/maps/dmm4football.bsp	the map's author; textures id Software and others
+quakeworld/dmm4gang.webp	rendered	qw/maps/dmm4gang.bsp	the map's author; textures id Software and others
+quakeworld/dmm4green.webp	rendered	qw/maps/dmm4green.bsp	the map's author; textures id Software and others
+quakeworld/dmm4hills.webp	rendered	qw/maps/dmm4hills.bsp	the map's author; textures id Software and others
+quakeworld/dmm4hull.webp	rendered	qw/maps/dmm4hull.bsp	the map's author; textures id Software and others
+quakeworld/dmm4mayan.webp	rendered	qw/maps/dmm4mayan.bsp	the map's author; textures id Software and others
+quakeworld/dmm4mbox.webp	rendered	qw/maps/dmm4mbox.bsp	the map's author; textures id Software and others
+quakeworld/dmm4moat.webp	rendered	qw/maps/dmm4moat.bsp	the map's author; textures id Software and others
+quakeworld/dmm4mono.webp	rendered	qw/maps/dmm4mono.bsp	the map's author; textures id Software and others
+quakeworld/dmm4moon.webp	rendered	qw/maps/dmm4moon.bsp	the map's author; textures id Software and others
+quakeworld/dmm4mungo.webp	rendered	qw/maps/dmm4mungo.bsp	the map's author; textures id Software and others
+quakeworld/dmm4pal.webp	rendered	qw/maps/dmm4pal.bsp	the map's author; textures id Software and others
+quakeworld/dmm4platform.webp	rendered	qw/maps/dmm4platform.bsp	the map's author; textures id Software and others
+quakeworld/dmm4pyramid.webp	rendered	qw/maps/dmm4pyramid.bsp	the map's author; textures id Software and others
+quakeworld/dmm4rocket.webp	rendered	qw/maps/dmm4rocket.bsp	the map's author; textures id Software and others
+quakeworld/dmm4skirmish.webp	rendered	qw/maps/dmm4skirmish.bsp	the map's author; textures id Software and others
+quakeworld/dmm4skybox.webp	rendered	qw/maps/dmm4skybox.bsp	the map's author; textures id Software and others
+quakeworld/dmm4soy.webp	rendered	qw/maps/dmm4soy.bsp	the map's author; textures id Software and others
+quakeworld/dmm4space.webp	rendered	qw/maps/dmm4space.bsp	the map's author; textures id Software and others
+quakeworld/dmm4spike.webp	rendered	qw/maps/dmm4spike.bsp	the map's author; textures id Software and others
+quakeworld/dmm4spiral.webp	rendered	qw/maps/dmm4spiral.bsp	the map's author; textures id Software and others
+quakeworld/dmm4sponge.webp	rendered	qw/maps/dmm4sponge.bsp	the map's author; textures id Software and others
+quakeworld/dmm4stairs.webp	rendered	qw/maps/dmm4stairs.bsp	the map's author; textures id Software and others
+quakeworld/dmm4towers.webp	rendered	qw/maps/dmm4towers.bsp	the map's author; textures id Software and others
+quakeworld/dmm4tribute.webp	rendered	qw/maps/dmm4tribute.bsp	the map's author; textures id Software and others
+quakeworld/dmm4zap.webp	rendered	qw/maps/dmm4zap.bsp	the map's author; textures id Software and others
+quakeworld/doomed.webp	rendered	qw/maps/doomed.bsp	the map's author; textures id Software and others
+quakeworld/dropout.webp	rendered	qw/maps/dropout.bsp	the map's author; textures id Software and others
+quakeworld/dungeonsurf.webp	rendered	qw/maps/dungeonsurf.bsp	the map's author; textures id Software and others
+quakeworld/dust2.webp	rendered	qw/maps/dust2.bsp	the map's author; textures id Software and others
 quakeworld/end.webp	game	qtv/qtv/levelshots/end.jpg	id Software and the map's author
+quakeworld/end2.webp	rendered	qw/maps/end2.bsp	the map's author; textures id Software and others
 quakeworld/endif.webp	game	qtv/qtv/levelshots/endif.jpg	id Software and the map's author
+quakeworld/escape2a.webp	rendered	qw/maps/escape2a.bsp	the map's author; textures id Software and others
+quakeworld/fabrik.webp	rendered	qw/maps/fabrik.bsp	the map's author; textures id Software and others
+quakeworld/fmc.webp	rendered	qw/maps/fmc.bsp	the map's author; textures id Software and others
+quakeworld/fragyard.webp	rendered	qw/maps/fragyard.bsp	the map's author; textures id Software and others
+quakeworld/frenzy.webp	rendered	qw/maps/frenzy.bsp	the map's author; textures id Software and others
+quakeworld/gym.webp	rendered	qw/maps/gym.bsp	the map's author; textures id Software and others
 quakeworld/hammerv3.webp	game	qtv/qtv/levelshots/hammerv3.jpg	id Software and the map's author
+quakeworld/hate.webp	rendered	qw/maps/hate.bsp	the map's author; textures id Software and others
+quakeworld/head-shot.webp	rendered	qw/maps/head-shot.bsp	the map's author; textures id Software and others
+quakeworld/hellspit.webp	rendered	qw/maps/hellspit.bsp	the map's author; textures id Software and others
+quakeworld/hex.webp	rendered	qw/maps/hex.bsp	the map's author; textures id Software and others
 quakeworld/hippos.webp	game	qtv/qtv/levelshots/hippos.jpg	id Software and the map's author
+quakeworld/hoppa2.webp	rendered	qw/maps/hoppa2.bsp	the map's author; textures id Software and others
+quakeworld/hottub.webp	rendered	qw/maps/hottub.bsp	the map's author; textures id Software and others
+quakeworld/ht_almostlost.webp	rendered	qw/maps/ht_almostlost.bsp	the map's author; textures id Software and others
+quakeworld/italy.webp	rendered	qw/maps/italy.bsp	the map's author; textures id Software and others
+quakeworld/italy_beta1.webp	rendered	qw/maps/italy_beta1.bsp	the map's author; textures id Software and others
+quakeworld/jqdf1.webp	rendered	qw/maps/jqdf1.bsp	the map's author; textures id Software and others
+quakeworld/jqdf2.webp	rendered	qw/maps/jqdf2.bsp	the map's author; textures id Software and others
+quakeworld/jqdf3.webp	rendered	qw/maps/jqdf3.bsp	the map's author; textures id Software and others
+quakeworld/jqfs1.webp	rendered	qw/maps/jqfs1.bsp	the map's author; textures id Software and others
+quakeworld/jqfs2.webp	rendered	qw/maps/jqfs2.bsp	the map's author; textures id Software and others
+quakeworld/jqfs3.webp	rendered	qw/maps/jqfs3.bsp	the map's author; textures id Software and others
+quakeworld/jqrace1.webp	rendered	qw/maps/jqrace1.bsp	the map's author; textures id Software and others
+quakeworld/kenya.webp	rendered	qw/maps/kenya.bsp	the map's author; textures id Software and others
+quakeworld/kjdm7.webp	rendered	qw/maps/kjdm7.bsp	the map's author; textures id Software and others
+quakeworld/leaks.webp	rendered	qw/maps/leaks.bsp	the map's author; textures id Software and others
+quakeworld/mammoth.webp	rendered	qw/maps/mammoth.bsp	the map's author; textures id Software and others
+quakeworld/maphub_v1.webp	rendered	qw/maps/maphub_v1.bsp	the map's author; textures id Software and others
+quakeworld/maphub_v2.webp	rendered	qw/maps/maphub_v2.bsp	the map's author; textures id Software and others
+quakeworld/metron.webp	rendered	qw/maps/metron.bsp	the map's author; textures id Software and others
+quakeworld/mirage.webp	rendered	qw/maps/mirage.bsp	the map's author; textures id Software and others
+quakeworld/mirage_beta1.webp	rendered	qw/maps/mirage_beta1.bsp	the map's author; textures id Software and others
+quakeworld/mvdsv-kg.webp	rendered	qw/maps/mvdsv-kg.bsp	the map's author; textures id Software and others
+quakeworld/nacmidair.webp	rendered	qw/maps/nacmidair.bsp	the map's author; textures id Software and others
+quakeworld/naked6.webp	rendered	qw/maps/naked6.bsp	the map's author; textures id Software and others
+quakeworld/newcrat.webp	rendered	qw/maps/newcrat.bsp	the map's author; textures id Software and others
+quakeworld/ninerooms.webp	rendered	qw/maps/ninerooms.bsp	the map's author; textures id Software and others
+quakeworld/noentry.webp	rendered	qw/maps/noentry.bsp	the map's author; textures id Software and others
+quakeworld/obsidian.webp	rendered	qw/maps/obsidian.bsp	the map's author; textures id Software and others
+quakeworld/oldcrat.webp	rendered	qw/maps/oldcrat.bsp	the map's author; textures id Software and others
+quakeworld/outpost.webp	rendered	qw/maps/outpost.bsp	the map's author; textures id Software and others
+quakeworld/oxid.webp	rendered	qw/maps/oxid.bsp	the map's author; textures id Software and others
+quakeworld/panzer.webp	rendered	qw/maps/panzer.bsp	the map's author; textures id Software and others
+quakeworld/pdm18.webp	rendered	qw/maps/pdm18.bsp	the map's author; textures id Software and others
+quakeworld/phantombase.webp	rendered	qw/maps/phantombase.bsp	the map's author; textures id Software and others
+quakeworld/pillar.webp	rendered	qw/maps/pillar.bsp	the map's author; textures id Software and others
+quakeworld/pm4.webp	rendered	qw/maps/pm4.bsp	the map's author; textures id Software and others
+quakeworld/pocket.webp	rendered	qw/maps/pocket.bsp	the map's author; textures id Software and others
+quakeworld/pound.webp	rendered	qw/maps/pound.bsp	the map's author; textures id Software and others
+quakeworld/povdmm4a.webp	rendered	qw/maps/povdmm4a.bsp	the map's author; textures id Software and others
+quakeworld/povdmm4b.webp	rendered	qw/maps/povdmm4b.bsp	the map's author; textures id Software and others
+quakeworld/pushdmm4.webp	rendered	qw/maps/pushdmm4.bsp	the map's author; textures id Software and others
+quakeworld/q1dm17.webp	rendered	qw/maps/q1dm17.bsp	the map's author; textures id Software and others
+quakeworld/q1q3almostlost.webp	rendered	qw/maps/q1q3almostlost.bsp	the map's author; textures id Software and others
+quakeworld/q1q3cpm4_beta4.webp	rendered	qw/maps/q1q3cpm4_beta4.bsp	the map's author; textures id Software and others
+quakeworld/q1q3evolution_beta2.webp	rendered	qw/maps/q1q3evolution_beta2.bsp	the map's author; textures id Software and others
+quakeworld/q1q3hektik.webp	rendered	qw/maps/q1q3hektik.bsp	the map's author; textures id Software and others
+quakeworld/q1q3monsoon.webp	rendered	qw/maps/q1q3monsoon.bsp	the map's author; textures id Software and others
+quakeworld/q1q3ospdm5.webp	rendered	qw/maps/q1q3ospdm5.bsp	the map's author; textures id Software and others
+quakeworld/q1q3phrantic.webp	rendered	qw/maps/q1q3phrantic.bsp	the map's author; textures id Software and others
+quakeworld/q1q3solid.webp	rendered	qw/maps/q1q3solid.bsp	the map's author; textures id Software and others
+quakeworld/q1q3thunderstruck.webp	rendered	qw/maps/q1q3thunderstruck.bsp	the map's author; textures id Software and others
+quakeworld/q1q3toxicity.webp	rendered	qw/maps/q1q3toxicity.bsp	the map's author; textures id Software and others
+quakeworld/q1q3vertical_beta5.webp	rendered	qw/maps/q1q3vertical_beta5.bsp	the map's author; textures id Software and others
+quakeworld/q3dm6ish.webp	rendered	qw/maps/q3dm6ish.bsp	the map's author; textures id Software and others
+quakeworld/q3dm6qw.webp	rendered	qw/maps/q3dm6qw.bsp	the map's author; textures id Software and others
+quakeworld/qcon1.webp	rendered	qw/maps/qcon1.bsp	the map's author; textures id Software and others
+quakeworld/qobblestone.webp	rendered	qw/maps/qobblestone.bsp	the map's author; textures id Software and others
+quakeworld/qtdm3.webp	rendered	qw/maps/qtdm3.bsp	the map's author; textures id Software and others
+quakeworld/race1.webp	rendered	qw/maps/race1.bsp	the map's author; textures id Software and others
+quakeworld/race10.webp	rendered	qw/maps/race10.bsp	the map's author; textures id Software and others
+quakeworld/race11.webp	rendered	qw/maps/race11.bsp	the map's author; textures id Software and others
+quakeworld/race12.webp	rendered	qw/maps/race12.bsp	the map's author; textures id Software and others
+quakeworld/race13.webp	rendered	qw/maps/race13.bsp	the map's author; textures id Software and others
+quakeworld/race14.webp	rendered	qw/maps/race14.bsp	the map's author; textures id Software and others
+quakeworld/race15.webp	rendered	qw/maps/race15.bsp	the map's author; textures id Software and others
+quakeworld/race16.webp	rendered	qw/maps/race16.bsp	the map's author; textures id Software and others
+quakeworld/race17.webp	rendered	qw/maps/race17.bsp	the map's author; textures id Software and others
+quakeworld/race18.webp	rendered	qw/maps/race18.bsp	the map's author; textures id Software and others
+quakeworld/race19.webp	rendered	qw/maps/race19.bsp	the map's author; textures id Software and others
+quakeworld/race2.webp	rendered	qw/maps/race2.bsp	the map's author; textures id Software and others
+quakeworld/race20.webp	rendered	qw/maps/race20.bsp	the map's author; textures id Software and others
+quakeworld/race3.webp	rendered	qw/maps/race3.bsp	the map's author; textures id Software and others
+quakeworld/race32c.webp	rendered	qw/maps/race32c.bsp	the map's author; textures id Software and others
+quakeworld/race4.webp	rendered	qw/maps/race4.bsp	the map's author; textures id Software and others
+quakeworld/race5.webp	rendered	qw/maps/race5.bsp	the map's author; textures id Software and others
+quakeworld/race6.webp	rendered	qw/maps/race6.bsp	the map's author; textures id Software and others
+quakeworld/race7.webp	rendered	qw/maps/race7.bsp	the map's author; textures id Software and others
+quakeworld/race8.webp	rendered	qw/maps/race8.bsp	the map's author; textures id Software and others
+quakeworld/race9.webp	rendered	qw/maps/race9.bsp	the map's author; textures id Software and others
+quakeworld/rampage.webp	rendered	qw/maps/rampage.bsp	the map's author; textures id Software and others
+quakeworld/rampcity.webp	rendered	qw/maps/rampcity.bsp	the map's author; textures id Software and others
+quakeworld/rawspeed.webp	rendered	qw/maps/rawspeed.bsp	the map's author; textures id Software and others
+quakeworld/rf2test.webp	rendered	qw/maps/rf2test.bsp	the map's author; textures id Software and others
+quakeworld/rj3.webp	rendered	qw/maps/rj3.bsp	the map's author; textures id Software and others
+quakeworld/rock.webp	rendered	qw/maps/rock.bsp	the map's author; textures id Software and others
+quakeworld/rocka.webp	rendered	qw/maps/rocka.bsp	the map's author; textures id Software and others
+quakeworld/sacredb1.webp	rendered	qw/maps/sacredb1.bsp	the map's author; textures id Software and others
+quakeworld/scar.webp	rendered	qw/maps/scar.bsp	the map's author; textures id Software and others
+quakeworld/scarlet.webp	rendered	qw/maps/scarlet.bsp	the map's author; textures id Software and others
+quakeworld/schduel.webp	rendered	qw/maps/schduel.bsp	the map's author; textures id Software and others
+quakeworld/sew.webp	rendered	qw/maps/sew.bsp	the map's author; textures id Software and others
+quakeworld/slide2.webp	rendered	qw/maps/slide2.bsp	the map's author; textures id Software and others
+quakeworld/slide3.webp	rendered	qw/maps/slide3.bsp	the map's author; textures id Software and others
+quakeworld/slide4.webp	rendered	qw/maps/slide4.bsp	the map's author; textures id Software and others
+quakeworld/slide5.webp	rendered	qw/maps/slide5.bsp	the map's author; textures id Software and others
+quakeworld/slide6.webp	rendered	qw/maps/slide6.bsp	the map's author; textures id Software and others
+quakeworld/slide7.webp	rendered	qw/maps/slide7.bsp	the map's author; textures id Software and others
+quakeworld/slide8.webp	rendered	qw/maps/slide8.bsp	the map's author; textures id Software and others
+quakeworld/slide9.webp	rendered	qw/maps/slide9.bsp	the map's author; textures id Software and others
+quakeworld/slidefox.webp	rendered	qw/maps/slidefox.bsp	the map's author; textures id Software and others
+quakeworld/slstart.webp	rendered	qw/maps/slstart.bsp	the map's author; textures id Software and others
+quakeworld/sm4.webp	rendered	qw/maps/sm4.bsp	the map's author; textures id Software and others
+quakeworld/softbox.webp	rendered	qw/maps/softbox.bsp	the map's author; textures id Software and others
+quakeworld/speed.webp	rendered	qw/maps/speed.bsp	the map's author; textures id Software and others
+quakeworld/speedrush.webp	rendered	qw/maps/speedrush.bsp	the map's author; textures id Software and others
+quakeworld/ssj.webp	rendered	qw/maps/ssj.bsp	the map's author; textures id Software and others
+quakeworld/steam.webp	rendered	qw/maps/steam.bsp	the map's author; textures id Software and others
+quakeworld/stroggopolis.webp	rendered	qw/maps/stroggopolis.bsp	the map's author; textures id Software and others
+quakeworld/subslide.webp	rendered	qw/maps/subslide.bsp	the map's author; textures id Software and others
+quakeworld/superdm32.webp	rendered	qw/maps/superdm32.bsp	the map's author; textures id Software and others
+quakeworld/thebadplace2020.webp	rendered	qw/maps/thebadplace2020.bsp	the map's author; textures id Software and others
+quakeworld/thedarkzone2020.webp	rendered	qw/maps/thedarkzone2020.bsp	the map's author; textures id Software and others
+quakeworld/toxicity.webp	rendered	qw/maps/toxicity.bsp	the map's author; textures id Software and others
+quakeworld/toxicity_test2.webp	rendered	qw/maps/toxicity_test2.bsp	the map's author; textures id Software and others
+quakeworld/tr2.webp	rendered	qw/maps/tr2.bsp	the map's author; textures id Software and others
+quakeworld/tr3_b1.webp	rendered	qw/maps/tr3_b1.bsp	the map's author; textures id Software and others
+quakeworld/travelert6.webp	rendered	qw/maps/travelert6.bsp	the map's author; textures id Software and others
+quakeworld/trick.webp	rendered	qw/maps/trick.bsp	the map's author; textures id Software and others
+quakeworld/trick1.webp	rendered	qw/maps/trick1.bsp	the map's author; textures id Software and others
+quakeworld/trick11.webp	rendered	qw/maps/trick11.bsp	the map's author; textures id Software and others
+quakeworld/trickj1-beta.webp	rendered	qw/maps/trickj1-beta.bsp	the map's author; textures id Software and others
+quakeworld/tridm3.webp	rendered	qw/maps/tridm3.bsp	the map's author; textures id Software and others
+quakeworld/trix.webp	rendered	qw/maps/trix.bsp	the map's author; textures id Software and others
+quakeworld/trix2.webp	rendered	qw/maps/trix2.bsp	the map's author; textures id Software and others
+quakeworld/tuhnu1.webp	rendered	qw/maps/tuhnu1.bsp	the map's author; textures id Software and others
+quakeworld/ukpak2.webp	rendered	qw/maps/ukpak2.bsp	the map's author; textures id Software and others
+quakeworld/under.webp	rendered	qw/maps/under.bsp	the map's author; textures id Software and others
+quakeworld/v_kjump.webp	rendered	qw/maps/v_kjump.bsp	the map's author; textures id Software and others
+quakeworld/v_kjump2.webp	rendered	qw/maps/v_kjump2.bsp	the map's author; textures id Software and others
+quakeworld/vaporize_beta103.webp	rendered	qw/maps/vaporize_beta103.bsp	the map's author; textures id Software and others
+quakeworld/vdm3v3.webp	rendered	qw/maps/vdm3v3.bsp	the map's author; textures id Software and others
+quakeworld/vrkcoop1.webp	rendered	qw/maps/vrkcoop1.bsp	the map's author; textures id Software and others
+quakeworld/way2ez.webp	rendered	qw/maps/way2ez.bsp	the map's author; textures id Software and others
+quakeworld/way2ez2.webp	rendered	qw/maps/way2ez2.bsp	the map's author; textures id Software and others
+quakeworld/xm00s19.webp	rendered	qw/maps/xm00s19.bsp	the map's author; textures id Software and others
+quakeworld/zediit.webp	rendered	qw/maps/zediit.bsp	the map's author; textures id Software and others
+quakeworld/zediit2t1.webp	rendered	qw/maps/zediit2t1.bsp	the map's author; textures id Software and others
+quakeworld/zediit2t2.webp	rendered	qw/maps/zediit2t2.bsp	the map's author; textures id Software and others
+quakeworld/zerg.webp	rendered	qw/maps/zerg.bsp	the map's author; textures id Software and others
+quakeworld/zeta.webp	rendered	qw/maps/zeta.bsp	the map's author; textures id Software and others
+quakeworld/zjumps.webp	rendered	qw/maps/zjumps.bsp	the map's author; textures id Software and others
+quakeworld/ztndm3frost.webp	rendered	qw/maps/ztndm3frost.bsp	the map's author; textures id Software and others
+quakeworld/ztndm3q.webp	rendered	qw/maps/ztndm3q.bsp	the map's author; textures id Software and others
+quakeworld/ztrain.webp	rendered	qw/maps/ztrain.bsp	the map's author; textures id Software and others
+quakeworld/ztrain2.webp	rendered	qw/maps/ztrain2.bsp	the map's author; textures id Software and others
+quakeworld/ztricks.webp	rendered	qw/maps/ztricks.bsp	the map's author; textures id Software and others
+quakeworld/ztricks2.webp	rendered	qw/maps/ztricks2.bsp	the map's author; textures id Software and others
 rtcw/assault.webp	game	main/pak0.pk3: levelshots/assault.jpg	id Software, Gray Matter Interactive
 rtcw/baseout.webp	game	main/pak0.pk3: levelshots/baseout.jpg	id Software, Gray Matter Interactive
 rtcw/boss1.webp	game	main/pak0.pk3: levelshots/boss1.jpg	id Software, Gray Matter Interactive
@@ -343,9 +611,122 @@ rtcw/tram.webp	game	main/pak0.pk3: levelshots/tram.jpg	id Software, Gray Matter 
 rtcw/village1.webp	game	main/pak0.pk3: levelshots/village1.jpg	id Software, Gray Matter Interactive
 rtcw/village2.webp	game	main/pak0.pk3: levelshots/village2.jpg	id Software, Gray Matter Interactive
 rtcw/xlabs.webp	game	main/pak0.pk3: levelshots/xlabs.jpg	id Software, Gray Matter Interactive
+soldat/aero.webp	rendered	maps/Aero.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/airpirates.webp	rendered	maps/Airpirates.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/arena.webp	rendered	maps/Arena.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/arena2.webp	rendered	maps/Arena2.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/arena3.webp	rendered	maps/Arena3.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/bigfalls.webp	rendered	maps/Bigfalls.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/blox.webp	rendered	maps/Blox.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/bridge.webp	rendered	maps/Bridge.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/bunker.webp	rendered	maps/Bunker.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/cambodia.webp	rendered	maps/Cambodia.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/crackedboot.webp	rendered	maps/CrackedBoot.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/ctf_ash.webp	rendered	maps/ctf_Ash.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/ctf_b2b.webp	rendered	maps/ctf_B2b.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/ctf_blade.webp	rendered	maps/ctf_Blade.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/ctf_campeche.webp	rendered	maps/ctf_Campeche.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/ctf_cobra.webp	rendered	maps/ctf_Cobra.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/ctf_crucifix.webp	rendered	maps/ctf_Crucifix.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/ctf_death.webp	rendered	maps/ctf_Death.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/ctf_division.webp	rendered	maps/ctf_Division.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/ctf_dropdown.webp	rendered	maps/ctf_Dropdown.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/ctf_equinox.webp	rendered	maps/ctf_Equinox.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/ctf_guardian.webp	rendered	maps/ctf_Guardian.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/ctf_hormone.webp	rendered	maps/ctf_Hormone.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/ctf_icebeam.webp	rendered	maps/ctf_IceBeam.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/ctf_kampf.webp	rendered	maps/ctf_Kampf.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/ctf_lanubya.webp	rendered	maps/ctf_Lanubya.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/ctf_laos.webp	rendered	maps/ctf_Laos.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/ctf_maya.webp	rendered	maps/ctf_Maya.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/ctf_mayapan.webp	rendered	maps/ctf_Mayapan.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/ctf_mfm.webp	rendered	maps/ctf_MFM.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/ctf_nuubia.webp	rendered	maps/ctf_Nuubia.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/ctf_raspberry.webp	rendered	maps/ctf_Raspberry.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/ctf_rotten.webp	rendered	maps/ctf_Rotten.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/ctf_ruins.webp	rendered	maps/ctf_Ruins.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/ctf_run.webp	rendered	maps/ctf_Run.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/ctf_scorpion.webp	rendered	maps/ctf_Scorpion.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/ctf_snakebite.webp	rendered	maps/ctf_Snakebite.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/ctf_steel.webp	rendered	maps/ctf_Steel.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/ctf_triumph.webp	rendered	maps/ctf_Triumph.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/ctf_viet.webp	rendered	maps/ctf_Viet.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/ctf_voland.webp	rendered	maps/ctf_Voland.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/ctf_wretch.webp	rendered	maps/ctf_Wretch.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/ctf_x.webp	rendered	maps/ctf_X.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/daybreak.webp	rendered	maps/Daybreak.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/desertwind.webp	rendered	maps/DesertWind.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/factory.webp	rendered	maps/Factory.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/flashback.webp	rendered	maps/Flashback.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/hh.webp	rendered	maps/HH.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/htf_arch.webp	rendered	maps/htf_Arch.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/htf_baire.webp	rendered	maps/htf_Baire.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/htf_boxed.webp	rendered	maps/htf_Boxed.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/htf_desert.webp	rendered	maps/htf_Desert.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/htf_dorothy.webp	rendered	maps/htf_Dorothy.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/htf_dusk.webp	rendered	maps/htf_Dusk.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/htf_erbium.webp	rendered	maps/htf_Erbium.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/htf_feast.webp	rendered	maps/htf_Feast.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/htf_mossy.webp	rendered	maps/htf_Mossy.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/htf_muygen.webp	rendered	maps/htf_Muygen.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/htf_niall.webp	rendered	maps/htf_Niall.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/htf_nuclear.webp	rendered	maps/htf_Nuclear.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/htf_prison.webp	rendered	maps/htf_Prison.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/htf_rubik.webp	rendered	maps/htf_Rubik.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/htf_star.webp	rendered	maps/htf_Star.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/htf_tower.webp	rendered	maps/htf_Tower.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/htf_void.webp	rendered	maps/htf_Void.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/htf_vortex.webp	rendered	maps/htf_Vortex.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/htf_zajacz.webp	rendered	maps/htf_Zajacz.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/inf_abel.webp	rendered	maps/inf_Abel.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/inf_april.webp	rendered	maps/inf_April.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/inf_argy.webp	rendered	maps/inf_Argy.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/inf_belltower.webp	rendered	maps/inf_Belltower.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/inf_biologic.webp	rendered	maps/inf_Biologic.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/inf_changeling.webp	rendered	maps/inf_Changeling.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/inf_flute.webp	rendered	maps/inf_Flute.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/inf_fortress.webp	rendered	maps/inf_Fortress.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/inf_industrial.webp	rendered	maps/inf_Industrial.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/inf_messner.webp	rendered	maps/inf_Messner.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/inf_moonshine.webp	rendered	maps/inf_Moonshine.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/inf_motheaten.webp	rendered	maps/inf_Motheaten.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/inf_outpost.webp	rendered	maps/inf_Outpost.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/inf_rescue.webp	rendered	maps/inf_Rescue.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/inf_rise.webp	rendered	maps/inf_Rise.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/inf_warehouse.webp	rendered	maps/inf_Warehouse.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/inf_warlock.webp	rendered	maps/inf_Warlock.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/island2k5.webp	rendered	maps/Island2k5.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/jungle.webp	rendered	maps/Jungle.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/krab.webp	rendered	maps/Krab.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/lagrange.webp	rendered	maps/Lagrange.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/leaf.webp	rendered	maps/Leaf.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/mrsnowman.webp	rendered	maps/MrSnowman.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/ratcave.webp	rendered	maps/RatCave.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/rok.webp	rendered	maps/Rok.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/rr.webp	rendered	maps/RR.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/shau.webp	rendered	maps/Shau.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/tropiccave.webp	rendered	maps/Tropiccave.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/unlim.webp	rendered	maps/Unlim.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soldat/veoto.webp	rendered	maps/Veoto.pms	Michal Marcinkowski, Transhuman Design and the map's author
 svencoop/-sp_campaign_portal.webp	game	svencoop/manual/images/maps/-sp_campaign_portal.jpg	Sven Co-op team and the map's author
 svencoop/ctf_warforts.webp	game	svencoop/manual/images/maps/ctf_warforts.jpg	Sven Co-op team and the map's author
 svencoop/mustard.webp	game	svencoop/manual/images/maps/mustard.jpg	Sven Co-op team and the map's author
+teeworlds/ctf1.webp	rendered	tw/data/maps/ctf1.map	Teeworlds team and the map's author
+teeworlds/ctf2.webp	rendered	tw/data/maps/ctf2.map	Teeworlds team and the map's author
+teeworlds/ctf3.webp	rendered	tw/data/maps/ctf3.map	Teeworlds team and the map's author
+teeworlds/ctf4.webp	rendered	tw/data/maps/ctf4.map	Teeworlds team and the map's author
+teeworlds/ctf5.webp	rendered	tw/data/maps/ctf5.map	Teeworlds team and the map's author
+teeworlds/ctf6.webp	rendered	tw/data/maps/ctf6.map	Teeworlds team and the map's author
+teeworlds/ctf7.webp	rendered	tw/data/maps/ctf7.map	Teeworlds team and the map's author
+teeworlds/ctf8.webp	rendered	tw/data/maps/ctf8.map	Teeworlds team and the map's author
+teeworlds/dm1.webp	rendered	tw/data/maps/dm1.map	Teeworlds team and the map's author
+teeworlds/dm2.webp	rendered	tw/data/maps/dm2.map	Teeworlds team and the map's author
+teeworlds/dm3.webp	rendered	tw/data/maps/dm3.map	Teeworlds team and the map's author
+teeworlds/dm6.webp	rendered	tw/data/maps/dm6.map	Teeworlds team and the map's author
+teeworlds/dm7.webp	rendered	tw/data/maps/dm7.map	Teeworlds team and the map's author
+teeworlds/dm8.webp	rendered	tw/data/maps/dm8.map	Teeworlds team and the map's author
+teeworlds/dm9.webp	rendered	tw/data/maps/dm9.map	Teeworlds team and the map's author
+teeworlds/lms1.webp	rendered	tw/data/maps/lms1.map	Teeworlds team and the map's author
 tf2/2koth_abbey.webp	web	https://wiki.teamfortress.com/wiki/File:2koth_abbey.png	Valve Corporation and the map's author
 tf2/arena_afterlife.webp	web	https://wiki.teamfortress.com/wiki/File:Arena_Afterlife.png	Valve Corporation and the map's author
 tf2/arena_lumberyard_event.webp	web	https://wiki.teamfortress.com/wiki/File:Arena_lumberyard_event.png	Valve Corporation and the map's author

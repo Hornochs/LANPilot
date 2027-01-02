@@ -938,6 +938,65 @@ sfclassic/sf_depth.webp	rendered	sfclassic/maps/sf_depth.bsp	SourceForts Classic
 sfclassic/sf_grassy.webp	rendered	sfclassic/maps/sf_grassy.bsp	SourceForts Classic team
 sfclassic/sf_overloaded.webp	rendered	sfclassic/maps/sf_overloaded.bsp	SourceForts Classic team
 sfclassic/sf_sandbox.webp	rendered	sfclassic/maps/sf_sandbox.bsp	SourceForts Classic team
+sof2/air1.webp	rendered	base/maps.pk3: maps/air1.bsp	Raven Software, Activision
+sof2/air2.webp	rendered	base/maps.pk3: maps/air2.bsp	Raven Software, Activision
+sof2/air3.webp	rendered	base/maps.pk3: maps/air3.bsp	Raven Software, Activision
+sof2/air4.webp	rendered	base/maps.pk3: maps/air4.bsp	Raven Software, Activision
+sof2/arm1.webp	rendered	base/maps.pk3: maps/arm1.bsp	Raven Software, Activision
+sof2/arm2.webp	rendered	base/maps.pk3: maps/arm2.bsp	Raven Software, Activision
+sof2/cem1.webp	rendered	base/maps.pk3: maps/cem1.bsp	Raven Software, Activision
+sof2/col1.webp	rendered	base/maps.pk3: maps/col1.bsp	Raven Software, Activision
+sof2/col10.webp	rendered	base/maps.pk3: maps/col10.bsp	Raven Software, Activision
+sof2/col2.webp	rendered	base/maps.pk3: maps/col2.bsp	Raven Software, Activision
+sof2/col3.webp	rendered	base/maps.pk3: maps/col3.bsp	Raven Software, Activision
+sof2/col4.webp	rendered	base/maps.pk3: maps/col4.bsp	Raven Software, Activision
+sof2/col6.webp	rendered	base/maps.pk3: maps/col6.bsp	Raven Software, Activision
+sof2/col7.webp	rendered	base/maps.pk3: maps/col7.bsp	Raven Software, Activision
+sof2/col8.webp	rendered	base/maps.pk3: maps/col8.bsp	Raven Software, Activision
+sof2/col9.webp	rendered	base/maps.pk3: maps/col9.bsp	Raven Software, Activision
+sof2/finca1.webp	rendered	base/maps.pk3: maps/finca1.bsp	Raven Software, Activision
+sof2/finca2.webp	rendered	base/maps.pk3: maps/finca2.bsp	Raven Software, Activision
+sof2/finca3.webp	rendered	base/maps.pk3: maps/finca3.bsp	Raven Software, Activision
+sof2/finca4.webp	rendered	base/maps.pk3: maps/finca4.bsp	Raven Software, Activision
+sof2/hk1.webp	rendered	base/maps.pk3: maps/hk1.bsp	Raven Software, Activision
+sof2/hk3.webp	rendered	base/maps.pk3: maps/hk3.bsp	Raven Software, Activision
+sof2/hk4.webp	rendered	base/maps.pk3: maps/hk4.bsp	Raven Software, Activision
+sof2/hk5.webp	rendered	base/maps.pk3: maps/hk5.bsp	Raven Software, Activision
+sof2/hk6.webp	rendered	base/maps.pk3: maps/hk6.bsp	Raven Software, Activision
+sof2/hk7.webp	rendered	base/maps.pk3: maps/hk7.bsp	Raven Software, Activision
+sof2/hos1.webp	rendered	base/maps.pk3: maps/hos1.bsp	Raven Software, Activision
+sof2/hos3.webp	rendered	base/maps.pk3: maps/hos3.bsp	Raven Software, Activision
+sof2/hos4.webp	rendered	base/maps.pk3: maps/hos4.bsp	Raven Software, Activision
+sof2/inf.webp	rendered	base/mp.pk3: maps/inf.bsp	Raven Software, Activision
+sof2/kam1.webp	rendered	base/maps.pk3: maps/kam1.bsp	Raven Software, Activision
+sof2/kam10.webp	rendered	base/maps.pk3: maps/kam10.bsp	Raven Software, Activision
+sof2/kam11.webp	rendered	base/maps.pk3: maps/kam11.bsp	Raven Software, Activision
+sof2/kam12.webp	rendered	base/maps.pk3: maps/kam12.bsp	Raven Software, Activision
+sof2/kam2.webp	rendered	base/maps.pk3: maps/kam2.bsp	Raven Software, Activision
+sof2/kam3.webp	rendered	base/maps.pk3: maps/kam3.bsp	Raven Software, Activision
+sof2/kam4.webp	rendered	base/maps.pk3: maps/kam4.bsp	Raven Software, Activision
+sof2/kam5.webp	rendered	base/maps.pk3: maps/kam5.bsp	Raven Software, Activision
+sof2/kam6.webp	rendered	base/maps.pk3: maps/kam6.bsp	Raven Software, Activision
+sof2/kam7.webp	rendered	base/maps.pk3: maps/kam7.bsp	Raven Software, Activision
+sof2/kam8.webp	rendered	base/maps.pk3: maps/kam8.bsp	Raven Software, Activision
+sof2/kam9.webp	rendered	base/maps.pk3: maps/kam9.bsp	Raven Software, Activision
+sof2/liner1.webp	rendered	base/maps.pk3: maps/liner1.bsp	Raven Software, Activision
+sof2/liner2.webp	rendered	base/maps.pk3: maps/liner2.bsp	Raven Software, Activision
+sof2/liner3.webp	rendered	base/maps.pk3: maps/liner3.bsp	Raven Software, Activision
+sof2/pra1.webp	rendered	base/maps.pk3: maps/pra1.bsp	Raven Software, Activision
+sof2/pra2.webp	rendered	base/maps.pk3: maps/pra2.bsp	Raven Software, Activision
+sof2/pra3.webp	rendered	base/maps.pk3: maps/pra3.bsp	Raven Software, Activision
+sof2/pra4.webp	rendered	base/maps.pk3: maps/pra4.bsp	Raven Software, Activision
+sof2/pra5.webp	rendered	base/maps.pk3: maps/pra5.bsp	Raven Software, Activision
+sof2/pra6.webp	rendered	base/maps.pk3: maps/pra6.bsp	Raven Software, Activision
+sof2/shop1.webp	rendered	base/maps.pk3: maps/shop1.bsp	Raven Software, Activision
+sof2/shop2.webp	rendered	base/maps.pk3: maps/shop2.bsp	Raven Software, Activision
+sof2/shop4.webp	rendered	base/maps.pk3: maps/shop4.bsp	Raven Software, Activision
+sof2/shop5.webp	rendered	base/maps.pk3: maps/shop5.bsp	Raven Software, Activision
+sof2/shop6.webp	rendered	base/maps.pk3: maps/shop6.bsp	Raven Software, Activision
+sof2/shop7.webp	rendered	base/maps.pk3: maps/shop7.bsp	Raven Software, Activision
+sof2/shop8.webp	rendered	base/maps.pk3: maps/shop8.bsp	Raven Software, Activision
+sof2/tut1.webp	rendered	base/maps.pk3: maps/tut1.bsp	Raven Software, Activision
 soldat/aero.webp	rendered	maps/Aero.pms	Michal Marcinkowski, Transhuman Design and the map's author
 soldat/airpirates.webp	rendered	maps/Airpirates.pms	Michal Marcinkowski, Transhuman Design and the map's author
 soldat/arena.webp	rendered	maps/Arena.pms	Michal Marcinkowski, Transhuman Design and the map's author

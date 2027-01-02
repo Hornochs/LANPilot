@@ -18,6 +18,45 @@ eldewrito/shrine.webp	game	ui/assets/maps/large/shrine.jpg	Microsoft Corporation
 eldewrito/zanzibar.webp	game	ui/assets/maps/large/zanzibar.jpg	Microsoft Corporation
 hldm/contamination.webp	rendered	valve/maps/contamination.bsp	Valve Corporation and the map's author
 hldm/rocket_frenzy.webp	rendered	valve/maps/rocket_frenzy.bsp	Valve Corporation and the map's author
+kf2/kf-airship.webp	game	KFGame/Web/images/maps/KF-Airship.jpg	Tripwire Interactive
+kf2/kf-ashwoodasylum.webp	game	KFGame/Web/images/maps/KF-AshwoodAsylum.jpg	Tripwire Interactive
+kf2/kf-barmwichtown.webp	game	KFGame/Web/images/maps/KF-BarmwichTown.jpg	Tripwire Interactive
+kf2/kf-biolapse.webp	game	KFGame/Web/images/maps/KF-Biolapse.jpg	Tripwire Interactive
+kf2/kf-bioticslab.webp	game	KFGame/Web/images/maps/KF-BioticsLab.jpg	Tripwire Interactive
+kf2/kf-blackforest.webp	game	KFGame/Web/images/maps/KF-BlackForest.jpg	Tripwire Interactive
+kf2/kf-burningparis.webp	game	KFGame/Web/images/maps/KF-BurningParis.jpg	Tripwire Interactive
+kf2/kf-castlevolter.webp	game	KFGame/Web/images/maps/KF-CastleVolter.jpg	Tripwire Interactive
+kf2/kf-catacombs.webp	game	KFGame/Web/images/maps/KF-Catacombs.jpg	Tripwire Interactive
+kf2/kf-containmentstation.webp	game	KFGame/Web/images/maps/KF-ContainmentStation.jpg	Tripwire Interactive
+kf2/kf-desolation.webp	game	KFGame/Web/images/maps/KF-Desolation.jpg	Tripwire Interactive
+kf2/kf-diesector.webp	game	KFGame/Web/images/maps/KF-DieSector.jpg	Tripwire Interactive
+kf2/kf-dystopia2029.webp	game	KFGame/Web/images/maps/KF-Dystopia2029.jpg	Tripwire Interactive
+kf2/kf-elysium.webp	game	KFGame/Web/images/maps/KF-Elysium.jpg	Tripwire Interactive
+kf2/kf-evacuationpoint.webp	game	KFGame/Web/images/maps/KF-EvacuationPoint.jpg	Tripwire Interactive
+kf2/kf-farmhouse.webp	game	KFGame/Web/images/maps/KF-Farmhouse.jpg	Tripwire Interactive
+kf2/kf-hellmarkstation.webp	game	KFGame/Web/images/maps/KF-HellmarkStation.jpg	Tripwire Interactive
+kf2/kf-hostilegrounds.webp	game	KFGame/Web/images/maps/KF-HostileGrounds.jpg	Tripwire Interactive
+kf2/kf-infernalrealm.webp	game	KFGame/Web/images/maps/KF-InfernalRealm.jpg	Tripwire Interactive
+kf2/kf-krampuslair.webp	game	KFGame/Web/images/maps/KF-KrampusLair.jpg	Tripwire Interactive
+kf2/kf-lockdown.webp	game	KFGame/Web/images/maps/KF-Lockdown.jpg	Tripwire Interactive
+kf2/kf-monsterball.webp	game	KFGame/Web/images/maps/KF-MonsterBall.jpg	Tripwire Interactive
+kf2/kf-moonbase.webp	game	KFGame/Web/images/maps/KF-Moonbase.jpg	Tripwire Interactive
+kf2/kf-netherhold.webp	game	KFGame/Web/images/maps/KF-Netherhold.jpg	Tripwire Interactive
+kf2/kf-nightmare.webp	game	KFGame/Web/images/maps/KF-Nightmare.jpg	Tripwire Interactive
+kf2/kf-nuked.webp	game	KFGame/Web/images/maps/KF-Nuked.jpg	Tripwire Interactive
+kf2/kf-outpost.webp	game	KFGame/Web/images/maps/KF-Outpost.jpg	Tripwire Interactive
+kf2/kf-powercore_holdout.webp	game	KFGame/Web/images/maps/KF-PowerCore_Holdout.jpg	Tripwire Interactive
+kf2/kf-prison.webp	game	KFGame/Web/images/maps/KF-Prison.jpg	Tripwire Interactive
+kf2/kf-rig.webp	game	KFGame/Web/images/maps/KF-Rig.jpg	Tripwire Interactive
+kf2/kf-sanitarium.webp	game	KFGame/Web/images/maps/KF-Sanitarium.jpg	Tripwire Interactive
+kf2/kf-santasworkshop.webp	game	KFGame/Web/images/maps/KF-SantasWorkshop.jpg	Tripwire Interactive
+kf2/kf-shoppingspree.webp	game	KFGame/Web/images/maps/KF-ShoppingSpree.jpg	Tripwire Interactive
+kf2/kf-spillway.webp	game	KFGame/Web/images/maps/KF-Spillway.jpg	Tripwire Interactive
+kf2/kf-steamfortress.webp	game	KFGame/Web/images/maps/KF-SteamFortress.jpg	Tripwire Interactive
+kf2/kf-thedescent.webp	game	KFGame/Web/images/maps/KF-TheDescent.jpg	Tripwire Interactive
+kf2/kf-tragickingdom.webp	game	KFGame/Web/images/maps/KF-TragicKingdom.jpg	Tripwire Interactive
+kf2/kf-voltermanor.webp	game	KFGame/Web/images/maps/KF-VolterManor.jpg	Tripwire Interactive
+kf2/kf-zedlanding.webp	game	KFGame/Web/images/maps/KF-ZedLanding.jpg	Tripwire Interactive
 opfor/op4_gasworks.webp	rendered	gearbox/maps/op4_gasworks.bsp	Valve Corporation, Gearbox Software
 opfor/op4_xendance.webp	rendered	gearbox/maps/op4_xendance.bsp	Valve Corporation, Gearbox Software
 opfor/op4ctf_chasm.webp	rendered	gearbox/maps/op4ctf_chasm.bsp	Valve Corporation, Gearbox Software
@@ -28,6 +67,84 @@ q3a/pro-q3dm13.webp	game	baseq3/pak6.pk3: levelshots/pro-q3dm13.jpg	id Software
 q3a/pro-q3dm6.webp	game	baseq3/pak6.pk3: levelshots/pro-q3dm6.jpg	id Software
 q3a/pro-q3tourney2.webp	game	baseq3/pak6.pk3: levelshots/pro-q3tourney2.jpg	id Software
 q3a/pro-q3tourney4.webp	game	baseq3/pak6.pk3: levelshots/pro-q3tourney4.jpg	id Software
+quakelive/deadandgone.webp	game	baseq3/pak00.pk3: levelshots/deadandgone.jpg	id Software
+quakelive/deathorglory.webp	game	baseq3/pak00.pk3: levelshots/deathorglory.jpg	id Software
+quakelive/divineintermission.webp	game	baseq3/pak00.pk3: levelshots/divineintermission.jpg	id Software
+quakelive/dreadfulplace.webp	game	baseq3/pak00.pk3: levelshots/dreadfulplace.jpg	id Software
+quakelive/drunkenmummy.webp	game	baseq3/pak00.pk3: levelshots/drunkenmummy.jpg	id Software
+quakelive/electrichead.webp	game	baseq3/pak00.pk3: levelshots/electrichead.jpg	id Software
+quakelive/electrocution.webp	game	baseq3/pak00.pk3: levelshots/electrocution.jpg	id Software
+quakelive/evolution.webp	game	baseq3/pak00.pk3: levelshots/evolution.jpg	id Software
+quakelive/finnegans.webp	game	baseq3/pak00.pk3: levelshots/finnegans.jpg	id Software
+quakelive/foolishlegacy.webp	game	baseq3/pak00.pk3: levelshots/foolishlegacy.jpg	id Software
+quakelive/grimdungeons.webp	game	baseq3/pak00.pk3: levelshots/grimdungeons.jpg	id Software
+quakelive/henhouse.webp	game	baseq3/pak00.pk3: levelshots/henhouse.jpg	id Software
+quakelive/industrialrevolution.webp	game	baseq3/pak00.pk3: levelshots/industrialrevolution.jpg	id Software
+quakelive/intervention.webp	game	baseq3/pak00.pk3: levelshots/intervention.jpg	id Software
+quakelive/leftbehind.webp	game	baseq3/pak00.pk3: levelshots/leftbehind.jpg	id Software
+quakelive/leviathan.webp	game	baseq3/pak00.pk3: levelshots/leviathan.jpg	id Software
+quakelive/midlifecrisis.webp	game	baseq3/pak00.pk3: levelshots/midlifecrisis.jpg	id Software
+quakelive/overgrowth.webp	game	baseq3/pak00.pk3: levelshots/overgrowth.jpg	id Software
+quakelive/overlord.webp	game	baseq3/pak00.pk3: levelshots/overlord.jpg	id Software
+quakelive/purgatory.webp	game	baseq3/pak00.pk3: levelshots/purgatory.jpg	id Software
+quakelive/qzpractice1.webp	game	baseq3/pak00.pk3: levelshots/qzpractice1.jpg	id Software
+quakelive/qzpractice2.webp	game	baseq3/pak00.pk3: levelshots/qzpractice2.jpg	id Software
+quakelive/qztraining.webp	game	baseq3/pak00.pk3: levelshots/qztraining.jpg	id Software
+quakelive/ragnarok.webp	game	baseq3/pak00.pk3: levelshots/ragnarok.jpg	id Software
+quakelive/repent.webp	game	baseq3/pak00.pk3: levelshots/repent.jpg	id Software
+quakelive/shakennotstirred.webp	game	baseq3/pak00.pk3: levelshots/shakennotstirred.jpg	id Software
+quakelive/smash.webp	game	baseq3/pak00.pk3: levelshots/smash.jpg	id Software
+quakelive/somewhatdamaged.webp	game	baseq3/pak00.pk3: levelshots/somewhatdamaged.jpg	id Software
+quakelive/terminalheights.webp	game	baseq3/pak00.pk3: levelshots/terminalheights.jpg	id Software
+quakelive/terminus.webp	game	baseq3/pak00.pk3: levelshots/terminus.jpg	id Software
+quakelive/thedukesgarden.webp	game	baseq3/pak00.pk3: levelshots/thedukesgarden.jpg	id Software
+quakelive/theepicenter.webp	game	baseq3/pak00.pk3: levelshots/theepicenter.jpg	id Software
+quakelive/threestory.webp	game	baseq3/pak00.pk3: levelshots/threestory.jpg	id Software
+quakelive/troubledwaters.webp	game	baseq3/pak00.pk3: levelshots/troubledwaters.jpg	id Software
+quakelive/vortexportal.webp	game	baseq3/pak00.pk3: levelshots/vortexportal.jpg	id Software
+quakelive/windowpain.webp	game	baseq3/pak00.pk3: levelshots/windowpain.jpg	id Software
+quakelive/zen.webp	game	baseq3/pak00.pk3: levelshots/zen.jpg	id Software
+rtcw/assault.webp	game	main/pak0.pk3: levelshots/assault.jpg	id Software, Gray Matter Interactive
+rtcw/baseout.webp	game	main/pak0.pk3: levelshots/baseout.jpg	id Software, Gray Matter Interactive
+rtcw/boss1.webp	game	main/pak0.pk3: levelshots/boss1.jpg	id Software, Gray Matter Interactive
+rtcw/boss2.webp	game	main/pak0.pk3: levelshots/boss2.jpg	id Software, Gray Matter Interactive
+rtcw/castle.webp	game	main/pak0.pk3: levelshots/castle.jpg	id Software, Gray Matter Interactive
+rtcw/chateau.webp	game	main/pak0.pk3: levelshots/chateau.jpg	id Software, Gray Matter Interactive
+rtcw/church.webp	game	main/pak0.pk3: levelshots/church.jpg	id Software, Gray Matter Interactive
+rtcw/crypt1.webp	game	main/pak0.pk3: levelshots/crypt1.jpg	id Software, Gray Matter Interactive
+rtcw/crypt2.webp	game	main/pak0.pk3: levelshots/crypt2.jpg	id Software, Gray Matter Interactive
+rtcw/dam.webp	game	main/pak0.pk3: levelshots/dam.jpg	id Software, Gray Matter Interactive
+rtcw/dark.webp	game	main/pak0.pk3: levelshots/dark.jpg	id Software, Gray Matter Interactive
+rtcw/dig.webp	game	main/pak0.pk3: levelshots/dig.jpg	id Software, Gray Matter Interactive
+rtcw/end.webp	game	main/pak0.pk3: levelshots/end.jpg	id Software, Gray Matter Interactive
+rtcw/escape1.webp	game	main/pak0.pk3: levelshots/escape1.jpg	id Software, Gray Matter Interactive
+rtcw/escape2.webp	game	main/pak0.pk3: levelshots/escape2.jpg	id Software, Gray Matter Interactive
+rtcw/factory.webp	game	main/pak0.pk3: levelshots/factory.jpg	id Software, Gray Matter Interactive
+rtcw/forest.webp	game	main/pak0.pk3: levelshots/forest.jpg	id Software, Gray Matter Interactive
+rtcw/mp_assault.webp	game	main/mp_pak0.pk3: levelshots/mp_assault.jpg	id Software, Gray Matter Interactive
+rtcw/mp_base.webp	game	main/mp_pak0.pk3: levelshots/mp_base.jpg	id Software, Gray Matter Interactive
+rtcw/mp_beach.webp	game	main/mp_pak0.pk3: levelshots/mp_beach.jpg	id Software, Gray Matter Interactive
+rtcw/mp_castle.webp	game	main/mp_pak0.pk3: levelshots/mp_castle.jpg	id Software, Gray Matter Interactive
+rtcw/mp_chateau.webp	game	main/mp_pakmaps3.pk3: levelshots/mp_chateau.jpg	id Software, Gray Matter Interactive
+rtcw/mp_dam.webp	game	main/mp_pakmaps5.pk3: levelshots/mp_dam.tga	id Software, Gray Matter Interactive
+rtcw/mp_depot.webp	game	main/mp_pak0.pk3: levelshots/mp_depot.jpg	id Software, Gray Matter Interactive
+rtcw/mp_destruction.webp	game	main/mp_pak0.pk3: levelshots/mp_destruction.jpg	id Software, Gray Matter Interactive
+rtcw/mp_ice.webp	game	main/mp_pakmaps1.pk3: levelshots/mp_ice.jpg	id Software, Gray Matter Interactive
+rtcw/mp_keep.webp	game	main/mp_pakmaps2.pk3: levelshots/mp_keep.jpg	id Software, Gray Matter Interactive
+rtcw/mp_rocket.webp	game	main/mp_pakmaps6.pk3: levelshots/mp_rocket.tga	id Software, Gray Matter Interactive
+rtcw/mp_sub.webp	game	main/mp_pak0.pk3: levelshots/mp_sub.jpg	id Software, Gray Matter Interactive
+rtcw/mp_tram.webp	game	main/mp_pakmaps4.pk3: levelshots/mp_tram.tga	id Software, Gray Matter Interactive
+rtcw/mp_trenchtoast.webp	game	main/mp_pakmaps0.pk3: levelshots/mp_trenchtoast.tga	id Software, Gray Matter Interactive
+rtcw/mp_village.webp	game	main/mp_pak0.pk3: levelshots/mp_village.jpg	id Software, Gray Matter Interactive
+rtcw/norway.webp	game	main/pak0.pk3: levelshots/norway.jpg	id Software, Gray Matter Interactive
+rtcw/rocket.webp	game	main/pak0.pk3: levelshots/rocket.jpg	id Software, Gray Matter Interactive
+rtcw/sfm.webp	game	main/pak0.pk3: levelshots/sfm.jpg	id Software, Gray Matter Interactive
+rtcw/swf.webp	game	main/pak0.pk3: levelshots/swf.jpg	id Software, Gray Matter Interactive
+rtcw/trainyard.webp	game	main/pak0.pk3: levelshots/trainyard.jpg	id Software, Gray Matter Interactive
+rtcw/tram.webp	game	main/pak0.pk3: levelshots/tram.jpg	id Software, Gray Matter Interactive
+rtcw/village1.webp	game	main/pak0.pk3: levelshots/village1.jpg	id Software, Gray Matter Interactive
+rtcw/village2.webp	game	main/pak0.pk3: levelshots/village2.jpg	id Software, Gray Matter Interactive
+rtcw/xlabs.webp	game	main/pak0.pk3: levelshots/xlabs.jpg	id Software, Gray Matter Interactive
 tf2/2koth_abbey.webp	web	https://wiki.teamfortress.com/wiki/File:2koth_abbey.png	Valve Corporation and the map's author
 tf2/arena_afterlife.webp	web	https://wiki.teamfortress.com/wiki/File:Arena_Afterlife.png	Valve Corporation and the map's author
 tf2/arena_lumberyard_event.webp	web	https://wiki.teamfortress.com/wiki/File:Arena_lumberyard_event.png	Valve Corporation and the map's author
@@ -136,3 +253,77 @@ ut99/dm-deck16__.webp	game	map file: LevelInfo.Screenshot	Epic Games and the map
 ut99/dm-healpod__.webp	game	map file: LevelInfo.Screenshot	Epic Games and the map's author
 ut99/dom-lament__.webp	game	map file: LevelInfo.Screenshot	Epic Games and the map's author
 ut99/dom-wolfsbay.webp	game	map file: LevelInfo.Screenshot	Epic Games and the map's author
+warfork/pressure.webp	game	basewf/map_pressure.pk3: levelshots/pressure.png	Warfork team and the map's author
+warfork/return.webp	game	basewf/map_return.pk3: levelshots/return.png	Warfork team and the map's author
+warfork/shredder.webp	game	basewf/map_shredder.pk3: levelshots/shredder.png	Warfork team and the map's author
+warfork/wfamphi1.webp	game	basewf/data0_21.pk3: levelshots/wfamphi1.png	Warfork team and the map's author
+warfork/wfbomb1.webp	game	basewf/data0_21.pk3: levelshots/wfbomb1.png	Warfork team and the map's author
+warfork/wfbomb2.webp	game	basewf/data0_21.pk3: levelshots/wfbomb2.png	Warfork team and the map's author
+warfork/wfbomb3.webp	game	basewf/data0_21.pk3: levelshots/wfbomb3.png	Warfork team and the map's author
+warfork/wfbomb4.webp	game	basewf/data0_21.pk3: levelshots/wfbomb4.png	Warfork team and the map's author
+warfork/wfbomb5.webp	game	basewf/data0_21.pk3: levelshots/wfbomb5.png	Warfork team and the map's author
+warfork/wfbomb6.webp	game	basewf/data0_21.pk3: levelshots/wfbomb6.png	Warfork team and the map's author
+warfork/wfca1.webp	game	basewf/data0_21.pk3: levelshots/wfca1.png	Warfork team and the map's author
+warfork/wfca2.webp	game	basewf/data0_21.pk3: levelshots/wfca2.png	Warfork team and the map's author
+warfork/wfctf1.webp	game	basewf/data0_21.pk3: levelshots/wfctf1.png	Warfork team and the map's author
+warfork/wfctf2.webp	game	basewf/data0_21.pk3: levelshots/wfctf2.png	Warfork team and the map's author
+warfork/wfctf3.webp	game	basewf/data0_21.pk3: levelshots/wfctf3.png	Warfork team and the map's author
+warfork/wfctf4.webp	game	basewf/data0_21.pk3: levelshots/wfctf4.png	Warfork team and the map's author
+warfork/wfctf5.webp	game	basewf/data0_21.pk3: levelshots/wfctf5.png	Warfork team and the map's author
+warfork/wfctf6.webp	game	basewf/data0_21.pk3: levelshots/wfctf6.png	Warfork team and the map's author
+warfork/wfda1.webp	game	basewf/data0_21.pk3: levelshots/wfda1.png	Warfork team and the map's author
+warfork/wfda2.webp	game	basewf/data0_21.pk3: levelshots/wfda2.png	Warfork team and the map's author
+warfork/wfda3.webp	game	basewf/data0_21.pk3: levelshots/wfda3.png	Warfork team and the map's author
+warfork/wfda4.webp	game	basewf/data0_21.pk3: levelshots/wfda4.png	Warfork team and the map's author
+warfork/wfda5.webp	game	basewf/data0_21.pk3: levelshots/wfda5.png	Warfork team and the map's author
+warfork/wfdm1.webp	game	basewf/data0_21.pk3: levelshots/wfdm1.png	Warfork team and the map's author
+warfork/wfdm10.webp	game	basewf/data0_21.pk3: levelshots/wfdm10.png	Warfork team and the map's author
+warfork/wfdm11.webp	game	basewf/data0_21.pk3: levelshots/wfdm11.png	Warfork team and the map's author
+warfork/wfdm12.webp	game	basewf/data0_21.pk3: levelshots/wfdm12.png	Warfork team and the map's author
+warfork/wfdm13.webp	game	basewf/data0_21.pk3: levelshots/wfdm13.png	Warfork team and the map's author
+warfork/wfdm14.webp	game	basewf/data0_21.pk3: levelshots/wfdm14.png	Warfork team and the map's author
+warfork/wfdm15.webp	game	basewf/data0_21.pk3: levelshots/wfdm15.png	Warfork team and the map's author
+warfork/wfdm16.webp	game	basewf/data0_21.pk3: levelshots/wfdm16.png	Warfork team and the map's author
+warfork/wfdm17.webp	game	basewf/data0_21.pk3: levelshots/wfdm17.png	Warfork team and the map's author
+warfork/wfdm18.webp	game	basewf/data0_21.pk3: levelshots/wfdm18.png	Warfork team and the map's author
+warfork/wfdm19.webp	game	basewf/data0_21.pk3: levelshots/wfdm19.png	Warfork team and the map's author
+warfork/wfdm2.webp	game	basewf/data0_21.pk3: levelshots/wfdm2.png	Warfork team and the map's author
+warfork/wfdm20.webp	game	basewf/data0_21.pk3: levelshots/wfdm20.png	Warfork team and the map's author
+warfork/wfdm3.webp	game	basewf/data0_21.pk3: levelshots/wfdm3.png	Warfork team and the map's author
+warfork/wfdm4.webp	game	basewf/data0_21.pk3: levelshots/wfdm4.png	Warfork team and the map's author
+warfork/wfdm5.webp	game	basewf/data0_21.pk3: levelshots/wfdm5.png	Warfork team and the map's author
+warfork/wfdm6.webp	game	basewf/data0_21.pk3: levelshots/wfdm6.png	Warfork team and the map's author
+warfork/wfdm7.webp	game	basewf/data0_21.pk3: levelshots/wfdm7.png	Warfork team and the map's author
+warfork/wfdm8.webp	game	basewf/data0_21.pk3: levelshots/wfdm8.png	Warfork team and the map's author
+warfork/wfdm9.webp	game	basewf/data0_21.pk3: levelshots/wfdm9.png	Warfork team and the map's author
+warfork/wftutorial1.webp	game	basewf/data0_21.pk3: levelshots/wftutorial1.png	Warfork team and the map's author
+xonotic/_hudsetup.webp	game	data/xonotic-20230620-maps.pk3: maps/_hudsetup.jpg	Team Xonotic and the map's author
+xonotic/afterslime.webp	game	data/xonotic-20230620-maps.pk3: maps/afterslime.jpg	Team Xonotic and the map's author
+xonotic/atelier.webp	game	data/xonotic-20230620-maps.pk3: maps/atelier.jpg	Team Xonotic and the map's author
+xonotic/boil.webp	game	data/xonotic-20230620-maps.pk3: maps/boil.jpg	Team Xonotic and the map's author
+xonotic/bromine.webp	game	data/xonotic-20230620-maps.pk3: maps/bromine.jpg	Team Xonotic and the map's author
+xonotic/catharsis.webp	game	data/xonotic-20230620-maps.pk3: maps/catharsis.jpg	Team Xonotic and the map's author
+xonotic/courtfun.webp	game	data/xonotic-20230620-maps.pk3: maps/courtfun.jpg	Team Xonotic and the map's author
+xonotic/dance.webp	game	data/xonotic-20230620-maps.pk3: maps/dance.jpg	Team Xonotic and the map's author
+xonotic/darkzone.webp	game	data/xonotic-20230620-maps.pk3: maps/darkzone.jpg	Team Xonotic and the map's author
+xonotic/erbium.webp	game	data/xonotic-20230620-maps.pk3: maps/erbium.jpg	Team Xonotic and the map's author
+xonotic/finalrage.webp	game	data/xonotic-20230620-maps.pk3: maps/finalrage.jpg	Team Xonotic and the map's author
+xonotic/fuse.webp	game	data/xonotic-20230620-maps.pk3: maps/fuse.jpg	Team Xonotic and the map's author
+xonotic/geoplanetary.webp	game	data/xonotic-20230620-maps.pk3: maps/geoplanetary.jpg	Team Xonotic and the map's author
+xonotic/glowplant.webp	game	data/xonotic-20230620-maps.pk3: maps/glowplant.jpg	Team Xonotic and the map's author
+xonotic/go.webp	game	data/xonotic-20230620-maps.pk3: maps/go.jpg	Team Xonotic and the map's author
+xonotic/implosion.webp	game	data/xonotic-20230620-maps.pk3: maps/implosion.jpg	Team Xonotic and the map's author
+xonotic/leave_em_behind.webp	game	data/xonotic-20230620-maps.pk3: maps/leave_em_behind.jpg	Team Xonotic and the map's author
+xonotic/nexballarena.webp	game	data/xonotic-20230620-maps.pk3: maps/nexballarena.jpg	Team Xonotic and the map's author
+xonotic/opium.webp	game	data/xonotic-20230620-maps.pk3: maps/opium.jpg	Team Xonotic and the map's author
+xonotic/runningman.webp	game	data/xonotic-20230620-maps.pk3: maps/runningman.jpg	Team Xonotic and the map's author
+xonotic/runningmanctf.webp	game	data/xonotic-20230620-maps.pk3: maps/runningmanctf.jpg	Team Xonotic and the map's author
+xonotic/silentsiege.webp	game	data/xonotic-20230620-maps.pk3: maps/silentsiege.jpg	Team Xonotic and the map's author
+xonotic/solarium.webp	game	data/xonotic-20230620-maps.pk3: maps/solarium.jpg	Team Xonotic and the map's author
+xonotic/space-elevator.webp	game	data/xonotic-20230620-maps.pk3: maps/space-elevator.jpg	Team Xonotic and the map's author
+xonotic/stormkeep.webp	game	data/xonotic-20230620-maps.pk3: maps/stormkeep.jpg	Team Xonotic and the map's author
+xonotic/techassault.webp	game	data/xonotic-20230620-maps.pk3: maps/techassault.jpg	Team Xonotic and the map's author
+xonotic/trident.webp	game	data/xonotic-20230620-maps.pk3: maps/trident.jpg	Team Xonotic and the map's author
+xonotic/vorix.webp	game	data/xonotic-20230620-maps.pk3: maps/vorix.jpg	Team Xonotic and the map's author
+xonotic/warfare.webp	game	data/xonotic-20230620-maps.pk3: maps/warfare.jpg	Team Xonotic and the map's author
+xonotic/xoylent.webp	game	data/xonotic-20230620-maps.pk3: maps/xoylent.jpg	Team Xonotic and the map's author

@@ -47,6 +47,9 @@ ahl/ahl_tovarich.webp	rendered	action/maps/ahl_tovarich.bsp	Action Half-Life tea
 ahl/ahl_tratoria.webp	rendered	action/maps/ahl_tratoria.bsp	Action Half-Life team and the map's author
 ahl/c0a0e.webp	rendered	valve/maps/c0a0e.bsp	Action Half-Life team and the map's author
 ahl/c4a1.webp	rendered	valve/maps/c4a1.bsp	Action Half-Life team and the map's author
+ark/~.webp	web	https://store.steampowered.com/app/346110/	Studio Wildcard
+avorion/~.webp	web	https://store.steampowered.com/app/445220/	Boxelware
+bfvietnam/saigon68.webp	web	https://image.gametracker.com/images/maps/160x120/bfv/saigon_1968.jpg	Electronic Arts
 blackmesa/background01.webp	rendered	bms/bms_maps_dir.vpk: maps/background01.bsp	Crowbar Collective
 blackmesa/background02.webp	rendered	bms/bms_maps_dir.vpk: maps/background02.bsp	Crowbar Collective
 blackmesa/background03.webp	rendered	bms/bms_maps_dir.vpk: maps/background03.bsp	Crowbar Collective
@@ -326,10 +329,14 @@ chivalry/aocto-citadel_p.webp	web	https://chivalry.wiki.gg/wiki/File:UDK_2013_08
 chivalry/aocto-coldfront2_p.webp	web	https://store.steampowered.com/news/app/219640/view/3819571572130115353	Torn Banner Studios
 chivalry/aocto-coldfront_p.webp	web	https://store.steampowered.com/news/app/219640/view/3819571572130115353	Torn Banner Studios
 chivalry/aocto-cove-cm_p.webp	web	https://store.steampowered.com/news/app/219640/view/3819571572130113453	Torn Banner Studios
+chivalry/aocto-darkforest_p.webp	web	https://chivalry.wiki.gg/wiki/File:AOCLTS-DarkForest_XL_P.jpg	Torn Banner Studios
 chivalry/aocto-drunkenbazaar-cm_p.webp	web	https://store.steampowered.com/news/app/219640/view/3819571572130113453	Torn Banner Studios
 chivalry/aocto-hillside_p.webp	web	https://chivalry.wiki.gg/wiki/File:UDK_2013_08_07_19_11_13_971.jpg	Torn Banner Studios
 chivalry/aocto-kingsgarden-cm_p.webp	web	https://store.steampowered.com/news/app/219640/view/3819571572130113453	Torn Banner Studios
 chivalry/aocto-outpost_p.webp	web	https://store.steampowered.com/news/app/219640/view/3819571572130115353	Torn Banner Studios
+chivalry/aocto-stoneshill_p.webp	web	https://chivalry.wiki.gg/wiki/File:AOCFFA-StoneshillVillage_P.jpg	Torn Banner Studios
+colonysurvival/~.webp	web	https://store.steampowered.com/app/366090/	Pipliz
+conan/~.webp	web	https://store.steampowered.com/app/440900/	Funcom
 cs2/ar_shoots_night.webp	game	panorama/images/map_icons/screenshots/1080p/ar_shoots_night	Valve Corporation
 cs2/rush_001.webp	game	panorama/images/map_icons/screenshots/1080p/rush_001	Valve Corporation
 csgo/de_boyard.webp	game	csgo/maps/de_boyard.jpg	Valve Corporation and the map's author
@@ -384,6 +391,7 @@ dystopia/pb_rooftop.webp	game	dystopia/materials/loading/pb_rooftop.vtf	Dystopia
 dystopia/pb_round.webp	game	dystopia/materials/loading/pb_round.vtf	Dystopia team
 dystopia/pb_urbandome.webp	game	dystopia/materials/loading/pb_urbandome.vtf	Dystopia team
 dystopia/varena.webp	rendered	dystopia/maps/varena.bsp	Team Dystopia
+eco/~.webp	web	https://store.steampowered.com/app/382310/	Strange Loop Games
 eldewrito/bunkerworld.webp	game	ui/assets/maps/large/bunkerworld.jpg	Microsoft Corporation
 eldewrito/chill.webp	game	ui/assets/maps/large/chill.jpg	Microsoft Corporation
 eldewrito/cyberdyne.webp	game	ui/assets/maps/large/cyberdyne.jpg	Microsoft Corporation
@@ -418,6 +426,7 @@ empires/emp_slaughtered.webp	web	https://wiki.empiresmod.com/File:Empslaughtered
 empires/emp_streetsoffire.webp	web	https://wiki.empiresmod.com/File:Emp_streetsoffire_screenshot_2023.jpg	Empires team and the map's author
 empires/emp_tutorial_2015_fix.webp	rendered	empires/maps/emp_tutorial_2015_fix.bsp	Empires team
 empires/mm_crossroads.webp	rendered	empires/maps/mm_crossroads.bsp	Empires team
+factorio/~.webp	web	https://store.steampowered.com/app/427520/	Wube Software
 fof/cm_forest.webp	game	garrysmod/garrysmod_dir.vpk: maps/thumb/cm_forest.png	Facepunch Studios, Valve Corporation and the map's author
 fof/cm_laststand.webp	game	garrysmod/garrysmod_dir.vpk: maps/thumb/cm_laststand.png	Facepunch Studios, Valve Corporation and the map's author
 fof/cm_mobile_cannon.webp	rendered	fof/maps/cm_mobile_cannon.bsp	Fistful of Frags team
@@ -607,6 +616,7 @@ hldm/t0a0b2.webp	rendered	valve/maps/t0a0b2.bsp	Valve Corporation
 hldm/t0a0c.webp	rendered	valve/maps/t0a0c.bsp	Valve Corporation
 hldm/t0a0d.webp	rendered	valve/maps/t0a0d.bsp	Valve Corporation
 hldms/snarkpit.webp	rendered	hl1mp/maps/snarkpit.bsp	Valve Corporation
+humanitz/~.webp	web	https://store.steampowered.com/app/1766060/	Yodubzz Studios
 hypercharge/nyapartment.webp	web	https://store.steampowered.com/news/app/523660/view/5143713753744080036	Digital Cybercherries
 hypercharge/playground.webp	web	https://store.steampowered.com/news/app/523660/view/5035621474415616465	Digital Cybercherries
 hypercharge/shed.webp	web	https://store.steampowered.com/news/app/523660/view/5556851879139583197	Digital Cybercherries
@@ -798,6 +808,7 @@ kf2/kf-burningparis.webp	game	KFGame/Web/images/maps/KF-BurningParis.jpg	Tripwir
 kf2/kf-castlevolter.webp	game	KFGame/Web/images/maps/KF-CastleVolter.jpg	Tripwire Interactive
 kf2/kf-catacombs.webp	game	KFGame/Web/images/maps/KF-Catacombs.jpg	Tripwire Interactive
 kf2/kf-containmentstation.webp	game	KFGame/Web/images/maps/KF-ContainmentStation.jpg	Tripwire Interactive
+kf2/kf-crash.webp	game	KFGame/Web/images/maps/KF-Crash.jpg	Tripwire Interactive
 kf2/kf-desolation.webp	game	KFGame/Web/images/maps/KF-Desolation.jpg	Tripwire Interactive
 kf2/kf-diesector.webp	game	KFGame/Web/images/maps/KF-DieSector.jpg	Tripwire Interactive
 kf2/kf-dystopia2029.webp	game	KFGame/Web/images/maps/KF-Dystopia2029.jpg	Tripwire Interactive
@@ -823,6 +834,7 @@ kf2/kf-santasworkshop.webp	game	KFGame/Web/images/maps/KF-SantasWorkshop.jpg	Tri
 kf2/kf-shoppingspree.webp	game	KFGame/Web/images/maps/KF-ShoppingSpree.jpg	Tripwire Interactive
 kf2/kf-spillway.webp	game	KFGame/Web/images/maps/KF-Spillway.jpg	Tripwire Interactive
 kf2/kf-steamfortress.webp	game	KFGame/Web/images/maps/KF-SteamFortress.jpg	Tripwire Interactive
+kf2/kf-subduction.webp	game	KFGame/Web/images/maps/KF-Subduction.jpg	Tripwire Interactive
 kf2/kf-thedescent.webp	game	KFGame/Web/images/maps/KF-TheDescent.jpg	Tripwire Interactive
 kf2/kf-tragickingdom.webp	game	KFGame/Web/images/maps/KF-TragicKingdom.jpg	Tripwire Interactive
 kf2/kf-voltermanor.webp	game	KFGame/Web/images/maps/KF-VolterManor.jpg	Tripwire Interactive
@@ -849,6 +861,7 @@ l4d2/zoo_jukebox.webp	rendered	left4dead2/maps/zoo_jukebox.bsp	Valve Corporation
 l4d2/zoo_swamp_foliage_01.webp	rendered	left4dead2/maps/zoo_swamp_foliage_01.bsp	Valve Corporation
 l4d2/zoo_trafficsigns.webp	rendered	left4dead2/maps/zoo_trafficsigns.bsp	Valve Corporation
 l4d2/zoo_urban_foliage_01.webp	rendered	left4dead2/maps/zoo_urban_foliage_01.bsp	Valve Corporation
+luanti/~.webp	web	https://www.luanti.org/en/	Luanti and Minetest Game contributors
 mcv/mcv_bridge.webp	game	vietnam/pak01_dir.vpk: materials/panorama/images/map_icons/screenshots/mcv_bridge.png	Military Conflict: Vietnam developers
 mcv/mcv_camp.webp	game	vietnam/pak01_dir.vpk: materials/panorama/images/map_icons/screenshots/mcv_camp.png	Military Conflict: Vietnam developers
 mcv/mcv_church.webp	game	vietnam/pak01_dir.vpk: materials/panorama/images/map_icons/screenshots/mcv_church.png	Military Conflict: Vietnam developers
@@ -865,7 +878,10 @@ mcv/mcv_siege.webp	game	vietnam/pak01_dir.vpk: materials/panorama/images/map_ico
 mcv/mcv_slums.webp	game	vietnam/pak01_dir.vpk: materials/panorama/images/map_icons/screenshots/mcv_slums.png	Military Conflict: Vietnam developers
 mcv/mcv_tower.webp	game	vietnam/pak01_dir.vpk: materials/panorama/images/map_icons/screenshots/mcv_tower.png	Military Conflict: Vietnam developers
 mcv/mcv_usns_card.webp	game	vietnam/pak01_dir.vpk: materials/panorama/images/map_icons/screenshots/mcv_usns_card.png	Military Conflict: Vietnam developers
+minecraft/~.webp	web	https://www.minecraft.net/en-us/about-minecraft	Mojang Studios
 mordhau/br_feitoria.webp	web	https://store.steampowered.com/news/app/629760/view/2504491307417892235	Triternion
+mordhau/br_grad.webp	web	https://store.steampowered.com/news/app/629760/view/6148070194801555261	Triternion
+mordhau/br_taiga.webp	web	https://store.steampowered.com/news/app/629760/view/6148070194801555261	Triternion
 mordhau/dih_castello.webp	web	https://store.steampowered.com/news/app/629760/view/5759616966678807596	Triternion
 mordhau/dih_contraband.webp	web	https://store.steampowered.com/news/app/629760/view/6148070194801555261	Triternion
 mordhau/dih_feitoria.webp	web	https://store.steampowered.com/news/app/629760/view/6148070194801555261	Triternion
@@ -874,6 +890,7 @@ mordhau/dih_mountainpeak.webp	web	https://store.steampowered.com/news/app/629760
 mordhau/dih_taiga.webp	web	https://store.steampowered.com/news/app/629760/view/6148070194801555261	Triternion
 mordhau/dih_totenwald.webp	web	https://store.steampowered.com/news/app/629760/view/5759616966678807596	Triternion
 mordhau/du_arena.webp	web	https://store.steampowered.com/news/app/629760/view/3819572206281863824	Triternion
+mordhau/du_contraband.webp	web	https://store.steampowered.com/news/app/629760/view/6148070194801555261	Triternion
 mordhau/du_cortile.webp	web	https://store.steampowered.com/news/app/629760/view/5320438099054715705	Triternion
 mordhau/du_highlands.webp	web	https://store.steampowered.com/news/app/629760/view/3856733878309181148	Triternion
 mordhau/du_truce.webp	web	https://store.steampowered.com/news/app/629760/view/3819572206281863824	Triternion
@@ -883,15 +900,18 @@ mordhau/ffa_castello_64.webp	web	https://store.steampowered.com/news/app/629760/
 mordhau/ffa_castello_new.webp	web	https://store.steampowered.com/news/app/629760/view/4186652357024629599	Triternion
 mordhau/ffa_castellolegacy.webp	web	https://store.steampowered.com/news/app/629760/view/2415533798139579909	Triternion
 mordhau/ffa_castellolegacy_64.webp	web	https://store.steampowered.com/news/app/629760/view/2415533798139579909	Triternion
+mordhau/ffa_contraband.webp	web	https://store.steampowered.com/news/app/629760/view/6148070194801555261	Triternion
 mordhau/ffa_cortile.webp	web	https://store.steampowered.com/news/app/629760/view/5320438099054715705	Triternion
 mordhau/ffa_crossroads.webp	web	https://store.steampowered.com/news/app/629760/view/2411028931147318204	Triternion
 mordhau/ffa_dungeon.webp	web	https://store.steampowered.com/news/app/629760/view/4706851091172197443	Triternion
 mordhau/ffa_dungeonalt.webp	web	https://store.steampowered.com/news/app/629760/view/4706851091172197443	Triternion
 mordhau/ffa_feitoria.webp	web	https://store.steampowered.com/news/app/629760/view/2504491307417892235	Triternion
 mordhau/ffa_feitoria_64.webp	web	https://store.steampowered.com/news/app/629760/view/2504491307417892235	Triternion
+mordhau/ffa_grad.webp	web	https://store.steampowered.com/news/app/629760/view/6148070194801555261	Triternion
 mordhau/ffa_highlands.webp	web	https://store.steampowered.com/news/app/629760/view/3856733878309181148	Triternion
 mordhau/ffa_mountainpeak.webp	web	https://store.steampowered.com/news/app/629760/view/2984138620245483076	Triternion
 mordhau/ffa_noria.webp	web	https://store.steampowered.com/news/app/629760/view/5320438099054715705	Triternion
+mordhau/ffa_taiga.webp	web	https://store.steampowered.com/news/app/629760/view/6148070194801555261	Triternion
 mordhau/ffa_truce.webp	web	https://store.steampowered.com/news/app/629760/view/3819572206281863824	Triternion
 mordhau/fl_arid.webp	web	https://store.steampowered.com/news/app/629760/view/4474904295730089124	Triternion
 mordhau/fl_castello.webp	web	https://store.steampowered.com/news/app/629760/view/4186652357024629599	Triternion
@@ -901,8 +921,10 @@ mordhau/fl_dungeon.webp	web	https://store.steampowered.com/news/app/629760/view/
 mordhau/fl_dungeonalt.webp	web	https://store.steampowered.com/news/app/629760/view/4706851091172197443	Triternion
 mordhau/fl_feitoria.webp	web	https://store.steampowered.com/news/app/629760/view/2504491307417892235	Triternion
 mordhau/fl_feitoriaalt.webp	web	https://store.steampowered.com/news/app/629760/view/2504491307417892235	Triternion
+mordhau/fl_grad.webp	web	https://store.steampowered.com/news/app/629760/view/6148070194801555261	Triternion
 mordhau/fl_mountainpeak.webp	web	https://store.steampowered.com/news/app/629760/view/2984138620245483076	Triternion
 mordhau/fl_noria.webp	web	https://store.steampowered.com/news/app/629760/view/5320438099054715705	Triternion
+mordhau/fl_taiga.webp	web	https://store.steampowered.com/news/app/629760/view/6148070194801555261	Triternion
 mordhau/fl_totenwald.webp	web	https://store.steampowered.com/news/app/629760/view/6438516944137788719	Triternion
 mordhau/fl_totenwald_alt.webp	web	https://store.steampowered.com/news/app/629760/view/6438516944137788719	Triternion
 mordhau/hrd_arid.webp	web	https://store.steampowered.com/news/app/629760/view/4474904295730089124	Triternion
@@ -911,8 +933,10 @@ mordhau/hrd_castellolegacy.webp	web	https://store.steampowered.com/news/app/6297
 mordhau/hrd_crossroads.webp	web	https://store.steampowered.com/news/app/629760/view/2411028931147318204	Triternion
 mordhau/hrd_dungeon.webp	web	https://store.steampowered.com/news/app/629760/view/4706851091172197443	Triternion
 mordhau/hrd_feitoria.webp	web	https://store.steampowered.com/news/app/629760/view/2504491307417892235	Triternion
+mordhau/hrd_grad.webp	web	https://store.steampowered.com/news/app/629760/view/6148070194801555261	Triternion
 mordhau/hrd_mountainpeak.webp	web	https://store.steampowered.com/news/app/629760/view/2984138620245483076	Triternion
 mordhau/hrd_noria.webp	web	https://store.steampowered.com/news/app/629760/view/5320438099054715705	Triternion
+mordhau/hrd_taiga.webp	web	https://store.steampowered.com/news/app/629760/view/6148070194801555261	Triternion
 mordhau/hrd_totenwald.webp	web	https://store.steampowered.com/news/app/629760/view/6438516944137788719	Triternion
 mordhau/inv_arid_1.webp	web	https://store.steampowered.com/news/app/629760/view/4474904295730089124	Triternion
 mordhau/inv_castello_0.webp	web	https://store.steampowered.com/news/app/629760/view/4186652357024629599	Triternion
@@ -920,14 +944,18 @@ mordhau/inv_castellolegacy_0.webp	web	https://store.steampowered.com/news/app/62
 mordhau/inv_crossroads_0.webp	web	https://store.steampowered.com/news/app/629760/view/2411028931147318204	Triternion
 mordhau/inv_dungeon.webp	web	https://store.steampowered.com/news/app/629760/view/4706851091172197443	Triternion
 mordhau/inv_feitoria_0.webp	web	https://store.steampowered.com/news/app/629760/view/2504491307417892235	Triternion
+mordhau/inv_grad_0.webp	web	https://store.steampowered.com/news/app/629760/view/6148070194801555261	Triternion
+mordhau/inv_grad_1.webp	web	https://store.steampowered.com/news/app/629760/view/6148070194801555261	Triternion
 mordhau/inv_mountainpeak_1.webp	web	https://store.steampowered.com/news/app/629760/view/2984138620245483076	Triternion
 mordhau/inv_noria_1.webp	web	https://store.steampowered.com/news/app/629760/view/5320438099054715705	Triternion
+mordhau/inv_taiga_0.webp	web	https://store.steampowered.com/news/app/629760/view/6148070194801555261	Triternion
 mordhau/inv_totenwald_1.webp	web	https://store.steampowered.com/news/app/629760/view/6438516944137788719	Triternion
 mordhau/sg_arid.webp	web	https://store.steampowered.com/news/app/629760/view/4474904295730089124	Triternion
 mordhau/sg_castello.webp	web	https://store.steampowered.com/news/app/629760/view/4186652357024629599	Triternion
 mordhau/sg_cortile.webp	web	https://store.steampowered.com/news/app/629760/view/5320438099054715705	Triternion
 mordhau/sg_crossroads.webp	web	https://store.steampowered.com/news/app/629760/view/2411028931147318204	Triternion
 mordhau/sg_dungeon.webp	web	https://store.steampowered.com/news/app/629760/view/4706851091172197443	Triternion
+mordhau/sg_grad.webp	web	https://store.steampowered.com/news/app/629760/view/6148070194801555261	Triternion
 mordhau/sg_mountainpeak.webp	web	https://store.steampowered.com/news/app/629760/view/2984138620245483076	Triternion
 mordhau/sg_noria.webp	web	https://store.steampowered.com/news/app/629760/view/5320438099054715705	Triternion
 mordhau/skm_arena.webp	web	https://store.steampowered.com/news/app/629760/view/3819572206281863824	Triternion
@@ -937,16 +965,21 @@ mordhau/skm_castello_64.webp	web	https://store.steampowered.com/news/app/629760/
 mordhau/skm_castello_new.webp	web	https://store.steampowered.com/news/app/629760/view/4186652357024629599	Triternion
 mordhau/skm_castellolegacy.webp	web	https://store.steampowered.com/news/app/629760/view/2415533798139579909	Triternion
 mordhau/skm_castellolegacy_64.webp	web	https://store.steampowered.com/news/app/629760/view/2415533798139579909	Triternion
+mordhau/skm_contraband.webp	web	https://store.steampowered.com/news/app/629760/view/6148070194801555261	Triternion
 mordhau/skm_cortile.webp	web	https://store.steampowered.com/news/app/629760/view/5320438099054715705	Triternion
 mordhau/skm_crossroads.webp	web	https://store.steampowered.com/news/app/629760/view/2411028931147318204	Triternion
 mordhau/skm_dungeon.webp	web	https://store.steampowered.com/news/app/629760/view/4706851091172197443	Triternion
 mordhau/skm_dungeonalt.webp	web	https://store.steampowered.com/news/app/629760/view/4706851091172197443	Triternion
 mordhau/skm_feitoria.webp	web	https://store.steampowered.com/news/app/629760/view/2504491307417892235	Triternion
 mordhau/skm_feitoria_64.webp	web	https://store.steampowered.com/news/app/629760/view/2504491307417892235	Triternion
+mordhau/skm_grad.webp	web	https://store.steampowered.com/news/app/629760/view/6148070194801555261	Triternion
+mordhau/skm_grad_64.webp	web	https://store.steampowered.com/news/app/629760/view/6148070194801555261	Triternion
 mordhau/skm_highlands.webp	web	https://store.steampowered.com/news/app/629760/view/3856733878309181148	Triternion
 mordhau/skm_mountainpeak.webp	web	https://store.steampowered.com/news/app/629760/view/2984138620245483076	Triternion
 mordhau/skm_mountainpeak_64.webp	web	https://store.steampowered.com/news/app/629760/view/2984138620245483076	Triternion
 mordhau/skm_noria.webp	web	https://store.steampowered.com/news/app/629760/view/5320438099054715705	Triternion
+mordhau/skm_taiga.webp	web	https://store.steampowered.com/news/app/629760/view/6148070194801555261	Triternion
+mordhau/skm_taiga_64.webp	web	https://store.steampowered.com/news/app/629760/view/6148070194801555261	Triternion
 mordhau/skm_truce.webp	web	https://store.steampowered.com/news/app/629760/view/3819572206281863824	Triternion
 mordhau/tdm_arena.webp	web	https://store.steampowered.com/news/app/629760/view/3819572206281863824	Triternion
 mordhau/tdm_arid_new.webp	web	https://store.steampowered.com/news/app/629760/view/4474904295730089124	Triternion
@@ -954,6 +987,7 @@ mordhau/tdm_castello_64.webp	web	https://store.steampowered.com/news/app/629760/
 mordhau/tdm_castello_new.webp	web	https://store.steampowered.com/news/app/629760/view/4186652357024629599	Triternion
 mordhau/tdm_castellolegacy.webp	web	https://store.steampowered.com/news/app/629760/view/2415533798139579909	Triternion
 mordhau/tdm_castellolegacy_64.webp	web	https://store.steampowered.com/news/app/629760/view/2415533798139579909	Triternion
+mordhau/tdm_contraband.webp	web	https://store.steampowered.com/news/app/629760/view/6148070194801555261	Triternion
 mordhau/tdm_cortile.webp	web	https://store.steampowered.com/news/app/629760/view/5320438099054715705	Triternion
 mordhau/tdm_crossroads.webp	web	https://store.steampowered.com/news/app/629760/view/2411028931147318204	Triternion
 mordhau/tdm_dungeon32.webp	web	https://store.steampowered.com/news/app/629760/view/4706851091172197443	Triternion
@@ -961,15 +995,21 @@ mordhau/tdm_dungeon64.webp	web	https://store.steampowered.com/news/app/629760/vi
 mordhau/tdm_dungeonalt.webp	web	https://store.steampowered.com/news/app/629760/view/4706851091172197443	Triternion
 mordhau/tdm_feitoria.webp	web	https://store.steampowered.com/news/app/629760/view/2504491307417892235	Triternion
 mordhau/tdm_feitoria_64.webp	web	https://store.steampowered.com/news/app/629760/view/2504491307417892235	Triternion
+mordhau/tdm_grad.webp	web	https://store.steampowered.com/news/app/629760/view/6148070194801555261	Triternion
+mordhau/tdm_grad_64.webp	web	https://store.steampowered.com/news/app/629760/view/6148070194801555261	Triternion
 mordhau/tdm_highlands.webp	web	https://store.steampowered.com/news/app/629760/view/3856733878309181148	Triternion
 mordhau/tdm_mountainpeak.webp	web	https://store.steampowered.com/news/app/629760/view/2984138620245483076	Triternion
 mordhau/tdm_mountainpeak_64.webp	web	https://store.steampowered.com/news/app/629760/view/2984138620245483076	Triternion
 mordhau/tdm_noria.webp	web	https://store.steampowered.com/news/app/629760/view/5320438099054715705	Triternion
+mordhau/tdm_taiga.webp	web	https://store.steampowered.com/news/app/629760/view/6148070194801555261	Triternion
+mordhau/tdm_taiga_64.webp	web	https://store.steampowered.com/news/app/629760/view/6148070194801555261	Triternion
 mordhau/tdm_truce.webp	web	https://store.steampowered.com/news/app/629760/view/3819572206281863824	Triternion
 mordhau/tf_arena.webp	web	https://store.steampowered.com/news/app/629760/view/3819572206281863824	Triternion
 mordhau/tf_cortile.webp	web	https://store.steampowered.com/news/app/629760/view/5320438099054715705	Triternion
 mordhau/tf_highlands.webp	web	https://store.steampowered.com/news/app/629760/view/3856733878309181148	Triternion
 mordhau/tf_truce.webp	web	https://store.steampowered.com/news/app/629760/view/3819572206281863824	Triternion
+mta/~.webp	web	https://store.steampowered.com/app/12120/	Rockstar Games
+necesse/~.webp	web	https://store.steampowered.com/app/1169040/	Fair Games ApS
 nmrih/nmo_asylum.webp	game	nmrih/nmrih_dir.vpk: materials/vgui/loading/nmo_asylum.vtf	No More Room in Hell team
 nmrih/nmo_boardwalk.webp	game	nmrih/nmrih_dir.vpk: materials/vgui/loading/nmo_boardwalk.vtf	No More Room in Hell team
 nmrih/nmo_broadway.webp	game	nmrih/nmrih_dir.vpk: materials/vgui/loading/nmo_broadway.vtf	No More Room in Hell team
@@ -1171,11 +1211,13 @@ openra_d2k/e93176d48746f1ff6dfc0613be0c44320fb378d1.webp	game	mods/d2k/maps/vlad
 openra_d2k/ea595154aa1805046b6c5849674e126947184b39.webp	game	mods/d2k/maps/habbanya-ridge.oramap: map.png	OpenRA contributors
 openra_d2k/eed98cb24096b235329fc6e36a0216ca3e63ea71.webp	game	mods/d2k/maps/worm-graveyard: map.png	OpenRA contributors
 openra_ra/00cf9abbdcb30fdffbda26eab849478b9278dc1f.webp	game	openra/usr/lib/openra/mods/ra/maps/blitz.oramap: map.png	OpenRA contributors
+openra_ra/073d94cc6e46d0d8db721c7773d790666181a4e7.webp	rendered	mods/ra/maps/evacuation/map.bin	OpenRA contributors
 openra_ra/10e548343ea369ca2944f4b92bd8e3bdf4d1acc2.webp	game	openra/usr/lib/openra/mods/ra/maps/progress.oramap: map.png	OpenRA contributors
 openra_ra/1442e4252e6a94b57df2fa45af8c0c89438c8788.webp	game	openra/usr/lib/openra/mods/ra/maps/chernobyl/map.png	OpenRA contributors
 openra_ra/1aa854ab2ccca4701b383dc4913e5534d82cbc24.webp	game	openra/usr/lib/openra/mods/ra/maps/sidestep.oramap: map.png	OpenRA contributors
 openra_ra/1b3449a55fde696dce8801596d8ffb6e176194ac.webp	game	openra/usr/lib/openra/mods/ra/maps/climax-rev15.oramap: map.png	OpenRA contributors
 openra_ra/1bc3cabfd22bb3f827fbb8895f984a013e4e98d0.webp	game	openra/usr/lib/openra/mods/ra/maps/behind-the-veil.oramap: map.png	OpenRA contributors
+openra_ra/1cd242edcf43c386827441a41b4c4306ca2a523e.webp	rendered	mods/ra/maps/infiltration/map.bin	OpenRA contributors
 openra_ra/1db9fd75a9c35574974140f518b64c3d31e7dc6d.webp	game	openra/usr/lib/openra/mods/ra/maps/pitfight.oramap: map.png	OpenRA contributors
 openra_ra/1e7cd773429228b3c1c938618fbd77319f2e3970.webp	game	openra/usr/lib/openra/mods/ra/maps/synergy.oramap: map.png	OpenRA contributors
 openra_ra/21a507d1372e1a89bc1fb8cf38c9674d9667b26a.webp	game	openra/usr/lib/openra/mods/ra/maps/trapped.oramap: map.png	OpenRA contributors
@@ -1201,6 +1243,7 @@ openra_ra/5be5daf3f6ca6040e697ac4e6acf2923cad4a2db.webp	game	openra/usr/lib/open
 openra_ra/5cf5305b4be09af11bf060636b06c3974edc118b.webp	game	openra/usr/lib/openra/mods/ra/maps/imminent-destruction.oramap: map.png	OpenRA contributors
 openra_ra/5f31a960a9db146041c9dc8b8cf8541a8205a788.webp	game	openra/usr/lib/openra/mods/ra/maps/union-sacree.oramap: map.png	OpenRA contributors
 openra_ra/649e909f9bc2129f4338cdc2af4e1990fd08475f.webp	game	openra/usr/lib/openra/mods/ra/maps/tandem.oramap: map.png	OpenRA contributors
+openra_ra/68afc0c79d1367515bb3e797c7029cbb74479d08.webp	rendered	mods/ra/maps/exodus/map.bin	OpenRA contributors
 openra_ra/68dbf5c5c71a3bd71602baeca70109b133ad900c.webp	game	openra/usr/lib/openra/mods/ra/maps/ore-gardens.oramap: map.png	OpenRA contributors
 openra_ra/6cb32f652ea3d3c0d35cc4b27152bc81235194a9.webp	game	openra/usr/lib/openra/mods/ra/maps/mad-science.oramap: map.png	OpenRA contributors
 openra_ra/6d4832e192ef57996a72bcfa9b27b0c7bb8605a4.webp	game	openra/usr/lib/openra/mods/ra/maps/ensio-kaivo.oramap: map.png	OpenRA contributors
@@ -1299,6 +1342,7 @@ opfor/op4ctf_chasm.webp	rendered	gearbox/maps/op4ctf_chasm.bsp	Valve Corporation
 opfor/op4ctf_mortar.webp	rendered	gearbox/maps/op4ctf_mortar.bsp	Valve Corporation, Gearbox Software
 opfor/op4ctf_repent.webp	rendered	gearbox/maps/op4ctf_repent.bsp	Valve Corporation, Gearbox Software
 opfor/op4ctf_wonderland.webp	rendered	gearbox/maps/op4ctf_wonderland.bsp	Valve Corporation, Gearbox Software
+palworld/~.webp	web	https://store.steampowered.com/app/1623730/	Pocketpair
 pavlov/autumn.webp	web	https://pavlovwiki.com/index.php/File:Autumn_TopDown.jpg	Vankrupt Games
 pavlov/bridge.webp	web	https://store.steampowered.com/news/app/555160/view/3942305442246424730	Vankrupt Games
 pavlov/bunker.webp	web	https://pavlovwiki.com/index.php/File:Bunker_Top-Down.jpg	Vankrupt Games
@@ -1351,16 +1395,19 @@ projectcars/-661887517.webp	web	https://commons.wikimedia.org/wiki/File:Finish_l
 projectcars/-709737101.webp	web	https://commons.wikimedia.org/wiki/File:Mercedes-Benz_SLS_AMG_GT3_VLN_8_2010.JPG	Photo: Stefan Fliß, CC BY 3.0
 projectcars/-710712693.webp	web	https://commons.wikimedia.org/wiki/File:Finish_line_Dubai_Autodrome.jpg	Photo: Curtis Palmer from Vestavia Hills (Birmingham), Alabama, USA, CC BY 2.0
 projectcars/-810715843.webp	web	https://commons.wikimedia.org/wiki/File:Mercedes-Benz_SLS_AMG_GT3_VLN_8_2010.JPG	Photo: Stefan Fliß, CC BY 3.0
+projectcars/-867340010.webp	web	https://commons.wikimedia.org/wiki/File:Snetterton_Racing_Circuit,_Snetterton,_Norfolk_-_geograph.org.uk_-_4215979.jpg	Christine Matthews, CC BY-SA 2.0
 projectcars/-891514248.webp	web	https://commons.wikimedia.org/wiki/File:Nordschleife_Br%C3%BCnnchen_201204061.JPG	Photo: BedaNo1, CC BY-SA 3.0
 projectcars/-907901266.webp	web	https://commons.wikimedia.org/wiki/File:Okruh_20180422_072410.jpg	Photo: dendrofil, CC0
 projectcars/-945967394.webp	web	https://commons.wikimedia.org/wiki/File:Mercedes-Benz_SLS_AMG_GT3_VLN_8_2010.JPG	Photo: Stefan Fliß, CC BY 3.0
 projectcars/-995202729.webp	web	https://commons.wikimedia.org/wiki/File:Sonoma_Raceway_Turn_7A.jpg	Photo: ZappaOMati, CC BY-SA 4.0
 projectcars/-998191994.webp	web	https://commons.wikimedia.org/wiki/File:Curvas_1-6_de_Circuit_de_Barcelona-Catalunya_Montmel%C3%B3_(2023).jpg	Photo: Wilnel José Verdú Guerrero, CC BY-SA 4.0
 projectcars/1035110721.webp	web	https://commons.wikimedia.org/wiki/File:Sonoma_Raceway_Turn_7A.jpg	Photo: ZappaOMati, CC BY-SA 4.0
+projectcars/1058872832.webp	web	https://commons.wikimedia.org/wiki/File:Snetterton_Racing_Circuit,_Snetterton,_Norfolk_-_geograph.org.uk_-_4215979.jpg	Christine Matthews, CC BY-SA 2.0
 projectcars/1101719627.webp	web	https://commons.wikimedia.org/wiki/File:Silverstone_2010_-_Race_formation_lap_Superleague_Formula.JPG	Photo: Officially Mr X, CC BY 3.0
 projectcars/1128950148.webp	web	https://commons.wikimedia.org/wiki/File:Nordschleife_gro%C3%9Fer_Sprungh%C3%BCgel_Pflanzgarten.JPG	Photo: BedaNo1, CC BY-SA 3.0
 projectcars/1300627020.webp	web	https://commons.wikimedia.org/wiki/File:Brands_Hatch_Graham_Hill_Bend_7-6-2026.jpg	Photo: BWard 1997, CC BY 4.0
 projectcars/1459212514.webp	web	https://commons.wikimedia.org/wiki/File:Nordschleife_Br%C3%BCnnchen_201204061.JPG	Photo: BedaNo1, CC BY-SA 3.0
+projectcars/1508903068.webp	web	https://commons.wikimedia.org/wiki/File:Snetterton_Racing_Circuit,_Snetterton,_Norfolk_-_geograph.org.uk_-_4215979.jpg	Christine Matthews, CC BY-SA 2.0
 projectcars/1552853772.webp	web	https://commons.wikimedia.org/wiki/File:Kimi_Raikkonen_-_Turn_1_of_the_Hockenheimring_-_2014_German_Grand_Prix.jpg	Photo: Justin LaBerge, CC BY 2.0
 projectcars/1590386668.webp	web	https://commons.wikimedia.org/wiki/File:Cars_drive_through_the_Esses_during_the_2014_Sahlen%27s_Six_Hours_of_The_Glen.jpg	Photo: Pstark1, CC BY-SA 4.0
 projectcars/1600840139.webp	web	https://commons.wikimedia.org/wiki/File:Silverstone_2010_-_Race_formation_lap_Superleague_Formula.JPG	Photo: Officially Mr X, CC BY 3.0
@@ -1731,6 +1778,12 @@ quakeworld/ztrain.webp	rendered	qw/maps/ztrain.bsp	the map's author; textures id
 quakeworld/ztrain2.webp	rendered	qw/maps/ztrain2.bsp	the map's author; textures id Software and others
 quakeworld/ztricks.webp	rendered	qw/maps/ztricks.bsp	the map's author; textures id Software and others
 quakeworld/ztricks2.webp	rendered	qw/maps/ztricks2.bsp	the map's author; textures id Software and others
+reforger/_4ef2f4e9f7a9c03c_missions_rallycainmineralydescent.conf.webp	web	https://store.steampowered.com/news/app/1874880/view/1783238125321393	Bohemia Interactive
+reforger/_b2c3d4e5f6071829_missions_rallycaincoasttocoast.conf.webp	web	https://store.steampowered.com/news/app/1874880/view/1783238125321393	Bohemia Interactive
+reforger/_bb5345c22dd2b655_missions_23_campaign_hqc_cain.conf.webp	web	https://store.steampowered.com/news/app/1874880/view/1783238125321393	Bohemia Interactive
+reforger/_cb347f2f10065c9c_missions_combatopscain.conf.webp	web	https://store.steampowered.com/news/app/1874880/view/1783238125321393	Bohemia Interactive
+reforger/_f45c6c15d31252e6_missions_27_gm_cain.conf.webp	web	https://store.steampowered.com/news/app/1874880/view/1783238125321393	Bohemia Interactive
+reforger/~.webp	web	https://store.steampowered.com/app/1874880/	Bohemia Interactive
 rtcw/assault.webp	game	main/pak0.pk3: levelshots/assault.jpg	id Software, Gray Matter Interactive
 rtcw/baseout.webp	game	main/pak0.pk3: levelshots/baseout.jpg	id Software, Gray Matter Interactive
 rtcw/boss1.webp	game	main/pak0.pk3: levelshots/boss1.jpg	id Software, Gray Matter Interactive
@@ -1778,6 +1831,8 @@ rtcw/tram.webp	game	main/pak0.pk3: levelshots/tram.jpg	id Software, Gray Matter 
 rtcw/village1.webp	game	main/pak0.pk3: levelshots/village1.jpg	id Software, Gray Matter Interactive
 rtcw/village2.webp	game	main/pak0.pk3: levelshots/village2.jpg	id Software, Gray Matter Interactive
 rtcw/xlabs.webp	game	main/pak0.pk3: levelshots/xlabs.jpg	id Software, Gray Matter Interactive
+rust/~.webp	web	https://store.steampowered.com/app/252490/	Facepunch Studios
+samp/~.webp	web	https://store.steampowered.com/app/12120/	Rockstar Games
 sandstorm/bab.webp	web	https://store.steampowered.com/news/app/581320/view/6839319551982360731	New World Interactive
 sandstorm/buhriz.webp	web	https://store.steampowered.com/news/app/581320/view/3309530667994498322	New World Interactive
 sandstorm/canyon.webp	web	https://store.steampowered.com/news/app/581320/view/5218041989061675601	New World Interactive
@@ -1798,6 +1853,9 @@ sandstorm/sinjar.webp	web	https://store.steampowered.com/news/app/581320/view/24
 sandstorm/tell.webp	web	https://store.steampowered.com/news/app/581320/view/5746109972564254296	New World Interactive
 sandstorm/town.webp	web	https://store.steampowered.com/news/app/581320/view/5218041989061675601	New World Interactive
 sandstorm/trainyard.webp	web	https://store.steampowered.com/news/app/581320/view/5746109972567656491	New World Interactive
+satisfactory/~.webp	web	https://store.steampowered.com/app/526870/	Coffee Stain Studios
+scpsl/~.webp	web	https://store.steampowered.com/app/700330/	Northwood Studios
+sevendays/~.webp	web	https://store.steampowered.com/app/251570/	The Fun Pimps
 sfclassic/sf_conduit.webp	rendered	sfclassic/maps/sf_conduit.bsp	SourceForts Classic team
 sfclassic/sf_depth.webp	rendered	sfclassic/maps/sf_depth.bsp	SourceForts Classic team
 sfclassic/sf_grassy.webp	rendered	sfclassic/maps/sf_grassy.bsp	SourceForts Classic team
@@ -1959,6 +2017,54 @@ soldat/shau.webp	rendered	maps/Shau.pms	Michal Marcinkowski, Transhuman Design a
 soldat/tropiccave.webp	rendered	maps/Tropiccave.pms	Michal Marcinkowski, Transhuman Design and the map's author
 soldat/unlim.webp	rendered	maps/Unlim.pms	Michal Marcinkowski, Transhuman Design and the map's author
 soldat/veoto.webp	rendered	maps/Veoto.pms	Michal Marcinkowski, Transhuman Design and the map's author
+soulmask/~.webp	web	https://store.steampowered.com/app/2646460/	CampFire Studio
+squad/albasrah_~.webp	web	https://squad.wiki.gg/wiki/Maps	Offworld Industries
+squad/anvil_~.webp	web	https://squad.wiki.gg/wiki/Maps	Offworld Industries
+squad/belaya_~.webp	web	https://squad.wiki.gg/wiki/Maps	Offworld Industries
+squad/blackcoast_~.webp	web	https://squad.wiki.gg/wiki/Maps	Offworld Industries
+squad/chora_~.webp	web	https://squad.wiki.gg/wiki/Maps	Offworld Industries
+squad/fallujah_~.webp	web	https://squad.wiki.gg/wiki/Maps	Offworld Industries
+squad/foolsroad_~.webp	web	https://squad.wiki.gg/wiki/Maps	Offworld Industries
+squad/goosebay_~.webp	web	https://store.steampowered.com/news/app/393380/view/4060529371699511300	Offworld Industries
+squad/gorodok_~.webp	web	https://squad.wiki.gg/wiki/Maps	Offworld Industries
+squad/harju_~.webp	web	https://squad.wiki.gg/wiki/Maps	Offworld Industries
+squad/jensens_range_~.webp	web	https://squad.wiki.gg/wiki/Maps	Offworld Industries
+squad/kamdesh_~.webp	web	https://squad.wiki.gg/wiki/Maps	Offworld Industries
+squad/kohat_~.webp	web	https://squad.wiki.gg/wiki/Maps	Offworld Industries
+squad/kokan_~.webp	web	https://squad.wiki.gg/wiki/Maps	Offworld Industries
+squad/lashkar_~.webp	web	https://squad.wiki.gg/wiki/Maps	Offworld Industries
+squad/logar_~.webp	web	https://squad.wiki.gg/wiki/Maps	Offworld Industries
+squad/manicouagan_~.webp	web	https://store.steampowered.com/news/app/393380/view/5070528810308215074	Offworld Industries
+squad/mestia_~.webp	web	https://squad.wiki.gg/wiki/Maps	Offworld Industries
+squad/mutaha_~.webp	web	https://squad.wiki.gg/wiki/Maps	Offworld Industries
+squad/narva_~.webp	web	https://squad.wiki.gg/wiki/Maps	Offworld Industries
+squad/oskil_~.webp	web	https://store.steampowered.com/news/app/393380/view/1847920302253508	Offworld Industries
+squad/oskilriver_~.webp	web	https://store.steampowered.com/news/app/393380/view/1847920302253508	Offworld Industries
+squad/pacificprovinggrounds_~.webp	web	https://squad.wiki.gg/wiki/Maps	Offworld Industries
+squad/sanxian_~.webp	web	https://squad.wiki.gg/wiki/Maps	Offworld Industries
+squad/skorpo_~.webp	web	https://squad.wiki.gg/wiki/Maps	Offworld Industries
+squad/sumari_~.webp	web	https://squad.wiki.gg/wiki/Maps	Offworld Industries
+squad/tallil_~.webp	web	https://squad.wiki.gg/wiki/Maps	Offworld Industries
+squad/yehorivka_~.webp	web	https://squad.wiki.gg/wiki/Maps	Offworld Industries
+squad44/arnhem_~.webp	web	https://store.steampowered.com/news/app/736220/view/2403126706516577952	Offworld Industries
+squad44/carentan_~.webp	web	https://store.steampowered.com/news/app/736220/view/3142896212084925635	Offworld Industries
+squad44/colmar_~.webp	web	https://store.steampowered.com/news/app/736220/view/4789043687489240890	Offworld Industries
+squad44/dinant_~.webp	web	https://store.steampowered.com/news/app/736220/view/3370312875252338788	Offworld Industries
+squad44/edson_ridge_~.webp	web	https://store.steampowered.com/news/app/736220/view/1802893906894346	Offworld Industries
+squad44/foy_~.webp	web	https://store.steampowered.com/news/app/736220/view/4705721386244683524	Offworld Industries
+squad44/grave_~.webp	web	https://store.steampowered.com/news/app/736220/view/2400895196204816947	Offworld Industries
+squad44/guadalcanal_~.webp	web	https://store.steampowered.com/news/app/736220/view/1802893906894346	Offworld Industries
+squad44/haguenau_~.webp	web	https://store.steampowered.com/news/app/736220/view/4589754330731854350	Offworld Industries
+squad44/henderson_field_~.webp	web	https://store.steampowered.com/news/app/736220/view/1802893906894346	Offworld Industries
+squad44/iwo_jima_~.webp	web	https://store.steampowered.com/news/app/736220/view/1792116353168349	Offworld Industries
+squad44/maginot_~.webp	web	https://store.steampowered.com/news/app/736220/view/3895010671332960632	Offworld Industries
+squad44/maleme_~.webp	web	https://store.steampowered.com/news/app/736220/view/4237326104315673249	Offworld Industries
+squad44/rethymno_~.webp	web	https://store.steampowered.com/news/app/736220/view/7585814657461231932	Offworld Industries
+squad44/st_mere_eglise_~.webp	web	https://store.steampowered.com/news/app/736220/view/4654976078223457043	Offworld Industries
+squad44/stonne_~.webp	web	https://store.steampowered.com/news/app/736220/view/2587811707170594572	Offworld Industries
+squad44/utah_~.webp	web	https://store.steampowered.com/news/app/736220/view/4654976078223457043	Offworld Industries
+squad44/veghel_~.webp	web	https://store.steampowered.com/news/app/736220/view/2426778849026141648	Offworld Industries
+squad44/velmolen_~.webp	web	https://store.steampowered.com/news/app/736220/view/2403126706512906854	Offworld Industries
 svencoop/-sp_campaign_portal.webp	game	svencoop/manual/images/maps/-sp_campaign_portal.jpg	Sven Co-op team and the map's author
 svencoop/_server_start.webp	rendered	svencoop/maps/_server_start.bsp	Sven Co-op team and the map's author
 svencoop/ctf_warforts.webp	game	svencoop/manual/images/maps/ctf_warforts.jpg	Sven Co-op team and the map's author
@@ -2065,6 +2171,8 @@ tf2c/vipr_2bridge.webp	game	tf2classified/vpks/tf2c_assets_dir.vpk: materials/vg
 tf2c/vipr_chopper.webp	game	tf2classified/vpks/tf2c_assets_dir.vpk: materials/vgui/maps/menu_photos_vipr_chopper.vtf	TF2 Classified team, Valve Corporation and the map's author
 tf2c/vipr_drizzle.webp	game	tf2classified/vpks/tf2c_assets_dir.vpk: materials/vgui/maps/menu_photos_vipr_drizzle.vtf	TF2 Classified team, Valve Corporation and the map's author
 tf2c/vipr_drizzle_event.webp	game	tf2classified/vpks/tf2c_assets_dir.vpk: materials/vgui/maps/menu_photos_vipr_drizzle_event.vtf	TF2 Classified team, Valve Corporation and the map's author
+thefront/~.webp	web	https://store.steampowered.com/app/2285150/	SnowJoy
+theisle/~.webp	web	https://store.steampowered.com/app/376210/	Afterthought LLC
 tmforever/campaigns_nations_red_d13-race.challenge.gbx.webp	game	Campaigns/Nations/Red/D13-Race.Challenge.Gbx: thumbnail	Nadeo / Ubisoft
 toxikk/ad-castello.webp	web	https://toxikk.com/wp-content/gallery/map_castello/CSL_01.jpg	REAKKTOR
 toxikk/bl-artifact.webp	web	https://toxikk.com/wp-content/gallery/map_artifact/ART_09.jpg	REAKKTOR
@@ -2147,6 +2255,7 @@ ut99/dm-deck16__.webp	game	map file: LevelInfo.Screenshot	Epic Games and the map
 ut99/dm-healpod__.webp	game	map file: LevelInfo.Screenshot	Epic Games and the map's author
 ut99/dom-lament__.webp	game	map file: LevelInfo.Screenshot	Epic Games and the map's author
 ut99/dom-wolfsbay.webp	game	map file: LevelInfo.Screenshot	Epic Games and the map's author
+vintagestory/~.webp	web	https://wiki.vintagestory.at/File:Screenshot_upheaval60.png	Anego Studios; picture by Barrowisp, CC BY-NC-SA 4.0
 vs/c1a4i.webp	rendered	valve/maps/c1a4i.bsp	Vampire Slayer team and the map's author
 vs/c2a5.webp	rendered	valve/maps/c2a5.bsp	Vampire Slayer team and the map's author
 vs/vs_raven.webp	rendered	vs/maps/vs_raven.bsp	Vampire Slayer team and the map's author
@@ -2195,6 +2304,7 @@ warfork/wfdm7.webp	game	basewf/data0_21.pk3: levelshots/wfdm7.png	Warfork team a
 warfork/wfdm8.webp	game	basewf/data0_21.pk3: levelshots/wfdm8.png	Warfork team and the map's author
 warfork/wfdm9.webp	game	basewf/data0_21.pk3: levelshots/wfdm9.png	Warfork team and the map's author
 warfork/wftutorial1.webp	game	basewf/data0_21.pk3: levelshots/wftutorial1.png	Warfork team and the map's author
+wurm/~.webp	web	https://store.steampowered.com/app/1179680/	Code Club AB
 xonotic/_hudsetup.webp	game	data/xonotic-20230620-maps.pk3: maps/_hudsetup.jpg	Team Xonotic and the map's author
 xonotic/afterslime.webp	game	data/xonotic-20230620-maps.pk3: maps/afterslime.jpg	Team Xonotic and the map's author
 xonotic/atelier.webp	game	data/xonotic-20230620-maps.pk3: maps/atelier.jpg	Team Xonotic and the map's author
@@ -2230,6 +2340,7 @@ zmr/zmr_example.webp	rendered	zombie_master_reborn/maps/zmr_example.bsp	Zombie M
 zmr/zmr_forestforthewicked_rc6.webp	rendered	zombie_master_reborn/maps/zmr_forestforthewicked_rc6.bsp	Zombie Master: Reborn team and the map's author
 zmr/zmr_testmap.webp	rendered	zombie_master_reborn/maps/zmr_testmap.bsp	Zombie Master: Reborn team and the map's author
 zmr/zmr_tutorial.webp	rendered	zombie_master_reborn/maps/zmr_tutorial.bsp	Zombie Master: Reborn team and the map's author
+zomboid/~.webp	web	https://store.steampowered.com/app/108600/	The Indie Stone
 zps/zph_pithole.webp	game	vpks/zps_content_dir.vpk: materials/vgui/loading/maps/zph_pithole.vtf	Zombie Panic! Source team
 zps/zpo_aquatica.webp	game	vpks/zps_content_dir.vpk: materials/vgui/loading/maps/zpo_aquatica.vtf	Zombie Panic! Source team
 zps/zpo_biotec.webp	game	vpks/zps_content_dir.vpk: materials/vgui/loading/maps/zpo_biotec.vtf	Zombie Panic! Source team

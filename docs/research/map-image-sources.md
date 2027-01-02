@@ -159,6 +159,7 @@ Checked on 2026-12-27:
   - Missing, only the average colour of each surface is in the map file: Team Fortress 2, Fistful of Frags, Pirates, Vikings and
     Knights II, BrainBread 2, Empires, most of Jabroni Brawl: Episode 3, part of Action Half-Life 2.
   - Soldat's server has no graphics at all; the free OpenSoldat base package (CC BY 4.0) has them.
+  - Most Black Mesa maps of the end (Xen) are lit by effects that are not in the map file; some views stay too dark to use.
   - Soldier of Fortune II's `arioche/*` maps are generated when they are played; the file has no landscape.
 - GameTracker slugs `cod`, `cod2`, `cod4`, `q3`, `bf2` work; `cod5` and `jk3` do not. [verified]
 - No open-licensed multi-game image dataset was found.

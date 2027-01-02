@@ -59,6 +59,12 @@ is the map, with `_` for a character that is not safe in a file name. The column
 - `rendered`: a view calculated for LANPilot from the map file named in `source`, with the game's
   textures.
 
+Two games have free graphics, and the views of their maps are under the same licenses: the views of
+`soldat` are drawn with the [OpenSoldat base package](https://github.com/opensoldat/base)
+([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); authors in its `Credits.md`), those of
+`teeworlds` with the data files of Teeworlds by Magnus Auvinen and contributors
+([CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)).
+
 All were scaled down and encoded as WebP. The TOXIKK screenshots `docs/images/toxikk-server.png` and
 `docs/images/toxikk-maps.png`, and `docs/images/dashboard.png`, show some of them. TOXIKK is no longer
 maintained, and its website, the source of its pictures, may disappear.

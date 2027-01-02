@@ -122,6 +122,22 @@ blackmesa/bm_c3a2h.webp	rendered	bms/bms_maps_dir.vpk: maps/bm_c3a2h.bsp	Crowbar
 blackmesa/bm_c3a2i.webp	rendered	bms/bms_maps_dir.vpk: maps/bm_c3a2i.bsp	Crowbar Collective
 blackmesa/bm_c4a1a.webp	rendered	bms/bms_maps_dir.vpk: maps/bm_c4a1a.bsp	Crowbar Collective
 blackmesa/bm_c4a1a1.webp	rendered	bms/bms_maps_dir.vpk: maps/bm_c4a1a1.bsp	Crowbar Collective
+blackmesa/bm_c4a1b.webp	rendered	bms/bms_maps_dir.vpk: maps/bm_c4a1b.bsp	Crowbar Collective
+blackmesa/bm_c4a1b1.webp	rendered	bms/bms_maps_dir.vpk: maps/bm_c4a1b1.bsp	Crowbar Collective
+blackmesa/bm_c4a1b_expensive.webp	rendered	bms/bms_maps_dir.vpk: maps/bm_c4a1b_expensive.bsp	Crowbar Collective
+blackmesa/bm_c4a1c.webp	rendered	bms/bms_maps_dir.vpk: maps/bm_c4a1c.bsp	Crowbar Collective
+blackmesa/bm_c4a1c1.webp	rendered	bms/bms_maps_dir.vpk: maps/bm_c4a1c1.bsp	Crowbar Collective
+blackmesa/bm_c4a2a.webp	rendered	bms/bms_maps_dir.vpk: maps/bm_c4a2a.bsp	Crowbar Collective
+blackmesa/bm_c4a2b.webp	rendered	bms/bms_maps_dir.vpk: maps/bm_c4a2b.bsp	Crowbar Collective
+blackmesa/bm_c4a2c.webp	rendered	bms/bms_maps_dir.vpk: maps/bm_c4a2c.bsp	Crowbar Collective
+blackmesa/bm_c4a3a.webp	rendered	bms/bms_maps_dir.vpk: maps/bm_c4a3a.bsp	Crowbar Collective
+blackmesa/bm_c4a3a1.webp	rendered	bms/bms_maps_dir.vpk: maps/bm_c4a3a1.bsp	Crowbar Collective
+blackmesa/bm_c4a3b1.webp	rendered	bms/bms_maps_dir.vpk: maps/bm_c4a3b1.bsp	Crowbar Collective
+blackmesa/bm_c4a3c1.webp	rendered	bms/bms_maps_dir.vpk: maps/bm_c4a3c1.bsp	Crowbar Collective
+blackmesa/bm_c4a3d.webp	rendered	bms/bms_maps_dir.vpk: maps/bm_c4a3d.bsp	Crowbar Collective
+blackmesa/bm_c4a3d1.webp	rendered	bms/bms_maps_dir.vpk: maps/bm_c4a3d1.bsp	Crowbar Collective
+blackmesa/bm_c5a1a.webp	rendered	bms/bms_maps_dir.vpk: maps/bm_c5a1a.bsp	Crowbar Collective
+blackmesa/dm_boom.webp	rendered	bms/maps/dm_boom.bsp	Crowbar Collective
 blackmesa/dm_bounce.webp	game	bms/bms_textures_dir.vpk: materials/vgui/multiplayer/map_backgrounds/dm_bounce_0_widescreen.vtf	Crowbar Collective
 blackmesa/dm_chopper.webp	game	bms/bms_textures_dir.vpk: materials/vgui/multiplayer/map_backgrounds/dm_chopper_0_widescreen.vtf	Crowbar Collective
 blackmesa/dm_crossfire.webp	game	bms/bms_textures_dir.vpk: materials/vgui/multiplayer/map_backgrounds/dm_crossfire_0_widescreen.vtf	Crowbar Collective
@@ -148,6 +164,11 @@ brainbread/bb_uc1_chp7_niteclub.webp	rendered	brainbread/maps/bb_uc1_chp7_nitecl
 brainbread/bb_uc1_chp8_nighthouse.webp	rendered	brainbread/maps/bb_uc1_chp8_nighthouse.bsp	BrainBread team
 brainbread/bb_uc1_chp9_termoil.webp	rendered	brainbread/maps/bb_uc1_chp9_termoil.bsp	BrainBread team
 brainbread/lms_slaywatch.webp	rendered	brainbread/maps/lms_slaywatch.bsp	BrainBread team
+brainbread2/bba_brainoween26.webp	rendered	brainbread2/maps/bba_brainoween26.bsp	Reperio Studios
+brainbread2/bba_carnage.webp	rendered	brainbread2/maps/bba_carnage.bsp	Reperio Studios
+brainbread2/bba_devilscrypt.webp	rendered	brainbread2/maps/bba_devilscrypt.bsp	Reperio Studios
+brainbread2/bbc_compound.webp	rendered	brainbread2/maps/bbc_compound.bsp	Reperio Studios
+brainbread2/bbc_farm.webp	rendered	brainbread2/maps/bbc_farm.bsp	Reperio Studios
 cs2/ar_shoots_night.webp	game	panorama/images/map_icons/screenshots/1080p/ar_shoots_night	Valve Corporation
 cs2/rush_001.webp	game	panorama/images/map_icons/screenshots/1080p/rush_001	Valve Corporation
 csgo/de_boyard.webp	game	csgo/maps/de_boyard.jpg	Valve Corporation and the map's author
@@ -626,6 +647,8 @@ opfor/op4ctf_chasm.webp	rendered	gearbox/maps/op4ctf_chasm.bsp	Valve Corporation
 opfor/op4ctf_mortar.webp	rendered	gearbox/maps/op4ctf_mortar.bsp	Valve Corporation, Gearbox Software
 opfor/op4ctf_repent.webp	rendered	gearbox/maps/op4ctf_repent.bsp	Valve Corporation, Gearbox Software
 opfor/op4ctf_wonderland.webp	rendered	gearbox/maps/op4ctf_wonderland.bsp	Valve Corporation, Gearbox Software
+pvkii/lts_cathedral.webp	rendered	pvkii/maps/lts_cathedral.bsp	Octoshark Studios
+pvkii/tw_frostbite.webp	rendered	pvkii/maps/tw_frostbite.bsp	Octoshark Studios
 q3a/pro-q3dm13.webp	game	baseq3/pak6.pk3: levelshots/pro-q3dm13.jpg	id Software
 q3a/pro-q3dm6.webp	game	baseq3/pak6.pk3: levelshots/pro-q3dm6.jpg	id Software
 q3a/pro-q3tourney2.webp	game	baseq3/pak6.pk3: levelshots/pro-q3tourney2.jpg	id Software
@@ -1242,6 +1265,7 @@ tf2c/cp_gullywash.webp	game	tf2classified/vpks/tf2c_assets_dir.vpk: materials/vg
 tf2c/dom_oilcanyon.webp	game	tf2classified/vpks/tf2c_assets_dir.vpk: materials/vgui/maps/menu_photos_dom_oilcanyon.vtf	TF2 Classified team, Valve Corporation and the map's author
 tf2c/dom_railway.webp	game	tf2classified/vpks/tf2c_assets_dir.vpk: materials/vgui/maps/menu_photos_dom_railway.vtf	TF2 Classified team, Valve Corporation and the map's author
 tf2c/dom_sawtooth.webp	game	tf2classified/vpks/tf2c_assets_dir.vpk: materials/vgui/maps/menu_photos_dom_sawtooth.vtf	TF2 Classified team, Valve Corporation and the map's author
+tf2c/itemtest.webp	rendered	tf2/tf/maps/itemtest.bsp	Valve Corporation and the Team Fortress 2 Classified team
 tf2c/pl_jinn.webp	game	tf2classified/vpks/tf2c_assets_dir.vpk: materials/vgui/maps/menu_photos_pl_jinn.vtf	TF2 Classified team, Valve Corporation and the map's author
 tf2c/td_caper.webp	game	tf2classified/vpks/tf2c_assets_dir.vpk: materials/vgui/maps/menu_photos_td_caper.vtf	TF2 Classified team, Valve Corporation and the map's author
 tf2c/td_sunnyside.webp	game	tf2classified/vpks/tf2c_assets_dir.vpk: materials/vgui/maps/menu_photos_td_sunnyside.vtf	TF2 Classified team, Valve Corporation and the map's author

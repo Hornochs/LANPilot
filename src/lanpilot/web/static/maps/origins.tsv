@@ -531,13 +531,18 @@ ns/ns_machina.webp	rendered	ns/maps/ns_machina.bsp	Unknown Worlds Entertainment 
 ns/ns_metal.webp	rendered	ns/maps/ns_metal.bsp	Unknown Worlds Entertainment and the map's author
 ns/ns_shiva.webp	rendered	ns/maps/ns_shiva.bsp	Unknown Worlds Entertainment and the map's author
 ns2/ns2_biodome.webp	game	ns2/ui/menu/mapicons/ns2_biodome.dds	Unknown Worlds Entertainment
+ns2/ns2_caged.webp	web	https://unknownworlds.com/en/news/welcome-to-caged	Unknown Worlds Entertainment
+ns2/ns2_derelict.webp	web	https://unknownworlds.com/en/news/derelict	Unknown Worlds Entertainment
 ns2/ns2_descent.webp	game	ns2/ui/menu/mapicons/ns2_descent.dds	Unknown Worlds Entertainment
 ns2/ns2_docking.webp	game	ns2/ui/menu/mapicons/ns2_docking.dds	Unknown Worlds Entertainment
 ns2/ns2_eclipse.webp	game	ns2/ui/menu/mapicons/ns2_eclipse.dds	Unknown Worlds Entertainment
+ns2/ns2_kodiak.webp	web	https://unknownworlds.com/en/news/kodiak-update	Unknown Worlds Entertainment
+ns2/ns2_metro.webp	web	https://unknownworlds.com/en/news/update-333-metro	Unknown Worlds Entertainment
 ns2/ns2_mineshaft.webp	game	ns2/ui/menu/mapicons/ns2_mineshaft.dds	Unknown Worlds Entertainment
 ns2/ns2_refinery.webp	game	ns2/ui/menu/mapicons/ns2_refinery.dds	Unknown Worlds Entertainment
 ns2/ns2_summit.webp	game	ns2/ui/menu/mapicons/ns2_summit.dds	Unknown Worlds Entertainment
 ns2/ns2_tram.webp	game	ns2/ui/menu/mapicons/ns2_tram.dds	Unknown Worlds Entertainment
+ns2/ns2_unearthed.webp	web	https://unknownworlds.com/en/news/build-327-unearthed	Unknown Worlds Entertainment
 ns2/ns2_veil.webp	game	ns2/ui/menu/mapicons/ns2_veil.dds	Unknown Worlds Entertainment
 openra_ra/00cf9abbdcb30fdffbda26eab849478b9278dc1f.webp	game	openra/usr/lib/openra/mods/ra/maps/blitz.oramap: map.png	OpenRA contributors
 openra_ra/10e548343ea369ca2944f4b92bd8e3bdf4d1acc2.webp	game	openra/usr/lib/openra/mods/ra/maps/progress.oramap: map.png	OpenRA contributors
@@ -1296,6 +1301,8 @@ tf2/pl_permafrost.webp	web	https://wiki.teamfortress.com/wiki/File:Pl_permafrost
 tf2/pl_sawtooth.webp	web	https://wiki.teamfortress.com/wiki/File:Pl_sawtooth.png	Valve Corporation and the map's author
 tf2/plr_matterhorn.webp	web	https://wiki.teamfortress.com/wiki/File:Plr_matterhorn.png	Valve Corporation and the map's author
 tf2/tow_dynamite.webp	web	https://wiki.teamfortress.com/wiki/File:Tow_dynamite.png	Valve Corporation and the map's author
+tf2/tr_dustbowl.webp	web	https://wiki.teamfortress.com/wiki/File:Tr_dustbowl0003.png	Valve Corporation
+tf2/tr_target.webp	web	https://wiki.teamfortress.com/wiki/File:Tr_target_weaponref_hdr_v2.png	Valve Corporation
 tf2/vsh_outburst.webp	web	https://wiki.teamfortress.com/wiki/File:Vsh_outburst.png	Valve Corporation and the map's author
 tf2/zi_blazehattan.webp	web	https://wiki.teamfortress.com/wiki/File:Zi_blazehattan.png	Valve Corporation and the map's author
 tf2c/4arena_flask.webp	game	tf2classified/vpks/tf2c_assets_dir.vpk: materials/vgui/maps/menu_photos_4arena_flask.vtf	TF2 Classified team, Valve Corporation and the map's author

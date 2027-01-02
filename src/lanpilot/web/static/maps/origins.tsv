@@ -1,4 +1,14 @@
 file	kind	source	rights
+blackmesa/dm_bounce.webp	game	bms/bms_textures_dir.vpk: materials/vgui/multiplayer/map_backgrounds/dm_bounce_0_widescreen.vtf	Crowbar Collective
+blackmesa/dm_chopper.webp	game	bms/bms_textures_dir.vpk: materials/vgui/multiplayer/map_backgrounds/dm_chopper_0_widescreen.vtf	Crowbar Collective
+blackmesa/dm_crossfire.webp	game	bms/bms_textures_dir.vpk: materials/vgui/multiplayer/map_backgrounds/dm_crossfire_0_widescreen.vtf	Crowbar Collective
+blackmesa/dm_gasworks.webp	game	bms/bms_textures_dir.vpk: materials/vgui/multiplayer/map_backgrounds/dm_gasworks_0_widescreen.vtf	Crowbar Collective
+blackmesa/dm_power.webp	game	bms/bms_textures_dir.vpk: materials/vgui/multiplayer/map_backgrounds/dm_power_2_widescreen.vtf	Crowbar Collective
+blackmesa/dm_rail.webp	game	bms/bms_textures_dir.vpk: materials/vgui/multiplayer/map_backgrounds/dm_rail_0_widescreen.vtf	Crowbar Collective
+blackmesa/dm_stack.webp	game	bms/bms_textures_dir.vpk: materials/vgui/multiplayer/map_backgrounds/dm_stack_0_widescreen.vtf	Crowbar Collective
+blackmesa/dm_stalkyard.webp	game	bms/bms_textures_dir.vpk: materials/vgui/multiplayer/map_backgrounds/dm_stalkyard_1_widescreen.vtf	Crowbar Collective
+blackmesa/dm_subtransit.webp	game	bms/bms_textures_dir.vpk: materials/vgui/multiplayer/map_backgrounds/dm_subtransit_2_widescreen.vtf	Crowbar Collective
+blackmesa/dm_undertow.webp	game	bms/bms_textures_dir.vpk: materials/vgui/multiplayer/map_backgrounds/dm_undertow_0_widescreen.vtf	Crowbar Collective
 cs2/ar_shoots_night.webp	game	panorama/images/map_icons/screenshots/1080p/ar_shoots_night	Valve Corporation
 cs2/rush_001.webp	game	panorama/images/map_icons/screenshots/1080p/rush_001	Valve Corporation
 csgo/de_boyard.webp	game	csgo/maps/de_boyard.jpg	Valve Corporation and the map's author
@@ -47,6 +57,22 @@ eldewrito/shrine.webp	game	ui/assets/maps/large/shrine.jpg	Microsoft Corporation
 eldewrito/zanzibar.webp	game	ui/assets/maps/large/zanzibar.jpg	Microsoft Corporation
 hldm/contamination.webp	rendered	valve/maps/contamination.bsp	Valve Corporation and the map's author
 hldm/rocket_frenzy.webp	rendered	valve/maps/rocket_frenzy.bsp	Valve Corporation and the map's author
+insurgency/buhriz_night.webp	game	insurgency/insurgency_materials_dir.vpk: materials/vgui/maps/buhriz_night_large.vtf	New World Interactive
+insurgency/contact_night.webp	game	insurgency/insurgency_materials_dir.vpk: materials/vgui/maps/contact_night_large.vtf	New World Interactive
+insurgency/district_night.webp	game	insurgency/insurgency_materials_dir.vpk: materials/vgui/maps/district_night_large.vtf	New World Interactive
+insurgency/heights_night.webp	game	insurgency/insurgency_materials_dir.vpk: materials/vgui/maps/heights_night_large.vtf	New World Interactive
+insurgency/kandagal_night.webp	game	insurgency/insurgency_materials_dir.vpk: materials/vgui/maps/kandagal_night_large.vtf	New World Interactive
+insurgency/market_night.webp	game	insurgency/insurgency_materials_dir.vpk: materials/vgui/maps/market_night_large.vtf	New World Interactive
+insurgency/ministry_night.webp	game	insurgency/insurgency_materials_dir.vpk: materials/vgui/maps/ministry_night_large.vtf	New World Interactive
+insurgency/panj_night.webp	game	insurgency/insurgency_materials_dir.vpk: materials/vgui/maps/panj_night_large.vtf	New World Interactive
+insurgency/peak_night.webp	game	insurgency/insurgency_materials_dir.vpk: materials/vgui/maps/peak_night_large.vtf	New World Interactive
+insurgency/revolt_night.webp	game	insurgency/insurgency_materials_dir.vpk: materials/vgui/maps/revolt_night_large.vtf	New World Interactive
+insurgency/sinjar_night.webp	game	insurgency/insurgency_materials_dir.vpk: materials/vgui/maps/sinjar_night_large.vtf	New World Interactive
+insurgency/station_night.webp	game	insurgency/insurgency_materials_dir.vpk: materials/vgui/maps/station_night_large.vtf	New World Interactive
+insurgency/tell_night.webp	game	insurgency/insurgency_materials_dir.vpk: materials/vgui/maps/tell_night_large.vtf	New World Interactive
+insurgency/training.webp	game	insurgency/insurgency_materials_dir.vpk: materials/vgui/maps/training_large.vtf	New World Interactive
+insurgency/uprising_night.webp	game	insurgency/insurgency_materials_dir.vpk: materials/vgui/maps/uprising_night_large.vtf	New World Interactive
+insurgency/verticality_night.webp	game	insurgency/insurgency_materials_dir.vpk: materials/vgui/maps/verticality_night_large.vtf	New World Interactive
 kf2/kf-airship.webp	game	KFGame/Web/images/maps/KF-Airship.jpg	Tripwire Interactive
 kf2/kf-ashwoodasylum.webp	game	KFGame/Web/images/maps/KF-AshwoodAsylum.jpg	Tripwire Interactive
 kf2/kf-barmwichtown.webp	game	KFGame/Web/images/maps/KF-BarmwichTown.jpg	Tripwire Interactive
@@ -267,6 +293,15 @@ quakelive/troubledwaters.webp	game	baseq3/pak00.pk3: levelshots/troubledwaters.j
 quakelive/vortexportal.webp	game	baseq3/pak00.pk3: levelshots/vortexportal.jpg	id Software
 quakelive/windowpain.webp	game	baseq3/pak00.pk3: levelshots/windowpain.jpg	id Software
 quakelive/zen.webp	game	baseq3/pak00.pk3: levelshots/zen.jpg	id Software
+quakeworld/amphi.webp	game	qtv/qtv/levelshots/amphi.jpg	id Software and the map's author
+quakeworld/cmt1b.webp	game	qtv/qtv/levelshots/cmt1b.jpg	id Software and the map's author
+quakeworld/cmt2.webp	game	qtv/qtv/levelshots/cmt2.jpg	id Software and the map's author
+quakeworld/cmt3.webp	game	qtv/qtv/levelshots/cmt3.jpg	id Software and the map's author
+quakeworld/cmt5b.webp	game	qtv/qtv/levelshots/cmt5b.jpg	id Software and the map's author
+quakeworld/end.webp	game	qtv/qtv/levelshots/end.jpg	id Software and the map's author
+quakeworld/endif.webp	game	qtv/qtv/levelshots/endif.jpg	id Software and the map's author
+quakeworld/hammerv3.webp	game	qtv/qtv/levelshots/hammerv3.jpg	id Software and the map's author
+quakeworld/hippos.webp	game	qtv/qtv/levelshots/hippos.jpg	id Software and the map's author
 rtcw/assault.webp	game	main/pak0.pk3: levelshots/assault.jpg	id Software, Gray Matter Interactive
 rtcw/baseout.webp	game	main/pak0.pk3: levelshots/baseout.jpg	id Software, Gray Matter Interactive
 rtcw/boss1.webp	game	main/pak0.pk3: levelshots/boss1.jpg	id Software, Gray Matter Interactive

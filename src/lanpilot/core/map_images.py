@@ -9,7 +9,8 @@ For maps whose picture no online source has, LANPilot brings one along (``bundle
 is shown for maps that have no stored image.
 
 A map that has neither borrows the picture of another game if both games have the very same
-map file (``picture_of``), as the mods of Half-Life have its maps.
+map file (``picture_of``), as the mods of Half-Life have its maps. Games with one world per server
+instead of maps have a picture of the game, which is shown when there is nothing else.
 """
 
 from __future__ import annotations
@@ -47,11 +48,14 @@ DIRECTORY_NAME = "map-images"
 # Pictures that are part of LANPilot: <adapter id>/<lower-case map key>.webp, with "_" for every
 # character that is not safe in a file name and a URL ("DM-Deck16][" is dm-deck16__.webp). The
 # origin of each is in ORIGINS. They are served with the other static files.
+# A name that ends in "~" stands for all maps that begin like it: albasrah_~.webp is the place of
+# albasrah_aas_v1, albasrah_raas_v2 and so on. "~.webp" alone is the picture of the game.
 BUNDLED_DIRECTORY = Path(__file__).parent.parent / "web" / "static" / "maps"
 BUNDLED_URL = "/static/maps"
 ORIGINS = BUNDLED_DIRECTORY / "origins.tsv"
 STORED_URL = "/map-images"
 UNSAFE_IN_FILENAME = re.compile(r"[^a-z0-9_.-]")
+ANY_ENDING = "~"
 
 
 class ImageError(Exception):
@@ -80,9 +84,17 @@ def _bundled() -> dict[tuple[str, str], str]:
 
 
 def bundled_image(game: str, map_key: str) -> str | None:
-    """URL path (without the root path) of the picture LANPilot brings along for a map. Only
-    looked up among the files that exist, so a map key never becomes part of a path."""
-    return _bundled().get((game, UNSAFE_IN_FILENAME.sub("_", normalise_key(map_key))))
+    """URL path (without the root path) of the picture LANPilot brings along for a map or for the
+    place it is a version of (the longest beginning counts). Only looked up among the files that
+    exist, so a map key never becomes part of a path."""
+    files = _bundled()
+    name = UNSAFE_IN_FILENAME.sub("_", normalise_key(map_key))
+    if path := files.get((game, name)):
+        return path
+    for end in range(len(name), 0, -1):
+        if path := files.get((game, name[:end] + ANY_ENDING)):
+            return path
+    return None
 
 
 def process(data: bytes, *, formats: frozenset[str] = ALLOWED_FORMATS) -> ProcessedImage:
@@ -248,14 +260,18 @@ class MapImageIndex:
 class Picture:
     path: str  # URL path, without the root path
     game: str  # the adapter id it belongs to: the map's own game, or one with the same file
+    of_game: bool = False  # shows the game in general, not this map
 
 
 def picture_of(index: MapImageIndex, game: str, map_key: str) -> Picture | None:
     """The picture to show for a map: the game's own (a stored one before the one LANPilot
-    brings along), else that of a game with the same map file."""
+    brings along), else that of a game with the same map file, else one of the game itself. An
+    empty key asks for the latter: the server has not named a map."""
     for owner in (game, *catalog.games_with_same_map(game, map_key)):
         if filename := index.filename(owner, map_key):
             return Picture(f"{STORED_URL}/{filename}", owner)
         if path := bundled_image(owner, map_key):
             return Picture(path, owner)
+    if path := _bundled().get((game, ANY_ENDING)):
+        return Picture(path, game, of_game=True)
     return None

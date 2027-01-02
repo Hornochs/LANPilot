@@ -281,7 +281,8 @@ class ImageLookup:
         return Outcome.NOT_FOUND
 
     def _has_image(self, wanted: Wanted) -> bool:
-        return picture_of(self._index, *wanted.key) is not None
+        picture = picture_of(self._index, *wanted.key)
+        return picture is not None and not picture.of_game
 
     async def _remembered_miss(self, wanted: Wanted) -> bool:
         if wanted.reach is Reach.ONE:

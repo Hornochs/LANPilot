@@ -1517,7 +1517,7 @@ The exception are maps that several games have as the very same file, such as Ha
 its mods: `catalog/same_files.toml` lists them in groups (compared by checksum; the same name is
 not enough), `catalog.games_with_same_map()` reads it. `map_images.picture_of()` decides what a
 map shows: the game's own stored image, its bundled one, then the same two of each other game in
-the group. Nothing is copied: the picture stays with its game, the admin page names it, and another
+the group, and last the picture of the game itself, if LANPilot brings one. Nothing is copied: the picture stays with its game, the admin page names it, and another
 upload replaces it for this game only. A map that borrows a picture is not looked up online.
 
 - **Processing** (`process()`): only JPEG, PNG and WebP are accepted, at most 10 MB and 40
@@ -1607,7 +1607,11 @@ to a map (their order was compared with the maps: it does not match). The index 
 
 **Bundled pictures.** `web/static/maps/<adapter id>/<lower-case map key>.webp` (`_` for characters
 that are not safe in a file name) holds pictures that are part of LANPilot: the stock maps of
-TOXIKK and maps of other games none of the online sources has a picture of. `origins.tsv` beside
+TOXIKK and maps of other games none of the online sources has a picture of. A name that ends in `~`
+stands for every map that begins like it (`squad/albasrah_~.webp` for all layers of that level; the
+longest beginning wins). `~.webp` alone is the picture of the game: for games with one world instead of
+maps, and for servers that name no map. It is the last resort (`Picture.of_game`), does not stop the
+online lookup, and the admin page says what it is. `origins.tsv` beside
 them names kind, source and owner of the rights of every file (a test compares it with the
 directory; explained in `NOTICE.md`). `map_images.bundled_image()` finds them in a list read once from that directory,
 so a map key never becomes part of a path. `picture_of()` falls back to them when a map has

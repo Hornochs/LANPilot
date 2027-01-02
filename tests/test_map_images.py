@@ -349,7 +349,8 @@ def test_bundled_pictures_are_small_and_carry_no_metadata(game: str) -> None:
         if path.parent.name != game:
             continue
         assert path.suffix == ".webp"
-        assert path.stem == map_images.UNSAFE_IN_FILENAME.sub("_", path.stem), path
+        name = path.stem.removesuffix(map_images.ANY_ENDING)
+        assert name == map_images.UNSAFE_IN_FILENAME.sub("_", name), path
         assert path.stat().st_size < 250_000, path
         with Image.open(path) as image:
             image.load()
@@ -476,6 +477,51 @@ def test_own_pictures_come_before_those_of_other_games(monkeypatch: pytest.Monke
     index._set("tfc", "crossfire", "own.webp")
     assert shown("tfc") == ("/map-images/own.webp", "tfc")
     assert shown("dod") == ("/map-images/stored.webp", "hldm")
+
+
+def test_versions_of_a_place_share_its_picture(monkeypatch: pytest.MonkeyPatch) -> None:
+    files = {
+        ("squad", "oskil_~"): "/b/oskil.webp",
+        ("squad", "oskil_night_~"): "/b/oskil-night.webp",
+        ("squad", "oskil_night_aas_v1"): "/b/exact.webp",
+        ("squad44", "best_~"): "/b/best.webp",
+    }
+    monkeypatch.setattr(map_images, "_bundled", lambda: files)
+
+    assert map_images.bundled_image("squad", "Oskil_RAAS_v2") == "/b/oskil.webp"
+    assert map_images.bundled_image("squad", "Oskil_Night_RAAS_v2") == "/b/oskil-night.webp"
+    assert map_images.bundled_image("squad", "Oskil_Night_AAS_v1") == "/b/exact.webp"
+    assert map_images.bundled_image("squad44", "Best Offensive 01") == "/b/best.webp"
+    for game, key in (
+        ("squad", "OskilRiver_AAS_v1"),
+        ("squad", "Oskil"),
+        ("squad", ""),
+        ("squad", "~"),
+        ("squad44", "Oskil_AAS_v1"),
+    ):
+        assert map_images.bundled_image(game, key) is None, key
+
+
+def test_the_picture_of_a_game_is_the_last_resort(
+    site: TestClient, query: Query, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    server_id = add_server(site, query)
+    files = {("demo", "~"): "/static/maps/demo/~.webp", ("demo", "dm_foundry"): "/b/foundry.webp"}
+    monkeypatch.setattr(map_images, "_bundled", lambda: files)
+    index = site.app.state.map_images  # type: ignore[attr-defined]
+
+    foundry = map_images.picture_of(index, "demo", "dm_foundry")
+    assert foundry is not None and not foundry.of_game
+    for key in ("dm_reactor", ""):  # no map named: a server that is off, a game without maps
+        picture = map_images.picture_of(index, "demo", key)
+        assert picture is not None and picture.of_game and picture.path == files["demo", "~"]
+    assert map_images.picture_of(index, "hldm", "crossfire2") is None
+
+    page = site.get(f"/admin/servers/{server_id}/maps").text
+    maps = page.count('class="map-entry"')
+    assert page.count("image of the game") == maps - 1 > 1
+    assert page.count("image supplied with LANPilot") == page.count("Replace image") == 1
+    assert page.count("Upload image") == maps - 1
 
 
 def test_a_picture_of_another_game_is_shown_and_named(

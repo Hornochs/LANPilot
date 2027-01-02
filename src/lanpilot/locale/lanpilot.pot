@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: LANPilot VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2027-01-02 17:31+0100\n"
+"POT-Creation-Date: 2027-01-02 21:38+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -401,20 +401,20 @@ msgstr ""
 msgid "{limit}: enter a number between {least} and {most}."
 msgstr ""
 
-#: src/lanpilot/core/map_images.py:91
+#: src/lanpilot/core/map_images.py:103
 msgid "Choose an image file."
 msgstr ""
 
-#: src/lanpilot/core/map_images.py:95
+#: src/lanpilot/core/map_images.py:107
 #, python-brace-format
 msgid "The file is larger than {megabytes} MB."
 msgstr ""
 
-#: src/lanpilot/core/map_images.py:105 src/lanpilot/core/map_images.py:112
+#: src/lanpilot/core/map_images.py:117 src/lanpilot/core/map_images.py:124
 msgid "The image has too many pixels."
 msgstr ""
 
-#: src/lanpilot/core/map_images.py:114
+#: src/lanpilot/core/map_images.py:126
 msgid "This is not a JPEG, PNG or WebP image."
 msgstr ""
 
@@ -7325,28 +7325,32 @@ msgstr ""
 msgid "nothing found online"
 msgstr ""
 
-#: src/lanpilot/web/templates/admin/server_maps.html:56
+#: src/lanpilot/web/templates/admin/server_maps.html:52
+msgid "image of the game"
+msgstr ""
+
+#: src/lanpilot/web/templates/admin/server_maps.html:57
 #, python-format
 msgid "Image for %(name)s"
 msgstr ""
 
-#: src/lanpilot/web/templates/admin/server_maps.html:57
+#: src/lanpilot/web/templates/admin/server_maps.html:58
 msgid "Replace image"
 msgstr ""
 
-#: src/lanpilot/web/templates/admin/server_maps.html:57
+#: src/lanpilot/web/templates/admin/server_maps.html:58
 msgid "Upload image"
 msgstr ""
 
-#: src/lanpilot/web/templates/admin/server_maps.html:63
+#: src/lanpilot/web/templates/admin/server_maps.html:64
 msgid "Look online"
 msgstr ""
 
-#: src/lanpilot/web/templates/admin/server_maps.html:70
+#: src/lanpilot/web/templates/admin/server_maps.html:71
 msgid "Remove from the list"
 msgstr ""
 
-#: src/lanpilot/web/templates/admin/server_maps.html:77
+#: src/lanpilot/web/templates/admin/server_maps.html:78
 msgid "Remove image"
 msgstr ""
 
@@ -7530,7 +7534,7 @@ msgstr ""
 msgid "The console is switched off. An administrator of the LANPilot installation can switch it on with %(setting)s in the configuration."
 msgstr ""
 
-#: src/lanpilot/web/templates/admin/server_maps.html:88
+#: src/lanpilot/web/templates/admin/server_maps.html:89
 #: src/lanpilot/web/templates/console.html:37
 #, python-format
 msgid "Back to %(name)s"
@@ -7675,7 +7679,7 @@ msgstr ""
 msgid "Remove all"
 msgstr ""
 
-#: src/lanpilot/web/templates/admin/server_maps.html:85
+#: src/lanpilot/web/templates/admin/server_maps.html:86
 #: src/lanpilot/web/templates/rotation.html:143
 #: src/lanpilot/web/templates/server.html:22
 msgid "No maps are known for this server yet."

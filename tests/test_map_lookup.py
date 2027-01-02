@@ -505,6 +505,18 @@ async def test_maps_with_a_bundled_picture_are_never_looked_up(lookups: Any) -> 
     assert lookup.want("toxikk", MapRef("BL-MyMap"))
 
 
+async def test_the_picture_of_a_game_does_not_stop_the_lookup(
+    lookups: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    factory, _, index = lookups
+    monkeypatch.setattr(map_images, "_bundled", lambda: {("cs16", "~"): "/b/cs16.webp"})
+    lookup = factory({"a": FixedSource("a", "https://example.org/good.png")})
+    fetcher = FakeFetcher({"https://example.org/good.png": png()})
+
+    assert await lookup.lookup(fetcher, wanted("aim_map")) is Outcome.FOUND
+    assert index.filename("cs16", "aim_map") is not None
+
+
 async def test_first_usable_image_wins(lookups: Any) -> None:
     factory, sessionmaker, index = lookups
     sources = {

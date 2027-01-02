@@ -151,6 +151,15 @@ Checked on 2026-12-27:
   most of CS 1.6's, United Offensive all multiplayer maps of Call of Duty, ET: Legacy those of Enemy Territory. Team Fortress 2
   Classified has its own versions of 54 TF2 maps, Half-Life Deathmatch: Source its own of Half-Life's. The result is in
   `catalog/same_files.toml`. [verified]
+- 2027-01-02: views can be computed from the map files when the server package has the textures. [verified]
+  - Textures are inside the map file: QuakeWorld (only the 768-byte palette is missing, Half-Life has the same one).
+  - Complete in the server files: Half-Life and its mods (WAD files, skies in `gfx/env`), Soldier of Fortune II, RtCW, Teeworlds,
+    Black Mesa, Codename CURE, Dystopia, IOSoccer, Left 4 Dead 2, No More Room in Hell, Zombie Panic! Source, Insurgency.
+    Half-Life 2's textures come with IOSoccer, Black Mesa and Pirates, Vikings and Knights II.
+  - Missing, only the average colour of each surface is in the map file: Team Fortress 2, Fistful of Frags, Pirates, Vikings and
+    Knights II, BrainBread 2, Empires, most of Jabroni Brawl: Episode 3, part of Action Half-Life 2.
+  - Soldat's server has no graphics at all; the free OpenSoldat base package (CC BY 4.0) has them.
+  - Soldier of Fortune II's `arioche/*` maps are generated when they are played; the file has no landscape.
 - GameTracker slugs `cod`, `cod2`, `cod4`, `q3`, `bf2` work; `cod5` and `jk3` do not. [verified]
 - No open-licensed multi-game image dataset was found.
 

@@ -132,6 +132,22 @@ blackmesa/dm_stack.webp	game	bms/bms_textures_dir.vpk: materials/vgui/multiplaye
 blackmesa/dm_stalkyard.webp	game	bms/bms_textures_dir.vpk: materials/vgui/multiplayer/map_backgrounds/dm_stalkyard_1_widescreen.vtf	Crowbar Collective
 blackmesa/dm_subtransit.webp	game	bms/bms_textures_dir.vpk: materials/vgui/multiplayer/map_backgrounds/dm_subtransit_2_widescreen.vtf	Crowbar Collective
 blackmesa/dm_undertow.webp	game	bms/bms_textures_dir.vpk: materials/vgui/multiplayer/map_backgrounds/dm_undertow_0_widescreen.vtf	Crowbar Collective
+brainbread/bb_chp1_heavensgate.webp	rendered	brainbread/maps/bb_chp1_heavensgate.bsp	BrainBread team
+brainbread/bb_chp2_carnage.webp	rendered	brainbread/maps/bb_chp2_carnage.bsp	BrainBread team
+brainbread/bb_chp4_slaywatch.webp	rendered	brainbread/maps/bb_chp4_slaywatch.bsp	BrainBread team
+brainbread/bb_scifi_chp1_bladerunner.webp	rendered	brainbread/maps/bb_scifi_chp1_bladerunner.bsp	BrainBread team
+brainbread/bb_scifi_chp2_darksun.webp	rendered	brainbread/maps/bb_scifi_chp2_darksun.bsp	BrainBread team
+brainbread/bb_scifi_chp3_biodome.webp	rendered	brainbread/maps/bb_scifi_chp3_biodome.bsp	BrainBread team
+brainbread/bb_uc1_chp1_mecklenburg.webp	rendered	brainbread/maps/bb_uc1_chp1_mecklenburg.bsp	BrainBread team
+brainbread/bb_uc1_chp2_sincity.webp	rendered	brainbread/maps/bb_uc1_chp2_sincity.bsp	BrainBread team
+brainbread/bb_uc1_chp3_birdland.webp	rendered	brainbread/maps/bb_uc1_chp3_birdland.bsp	BrainBread team
+brainbread/bb_uc1_chp4_cemeterytrouble.webp	rendered	brainbread/maps/bb_uc1_chp4_cemeterytrouble.bsp	BrainBread team
+brainbread/bb_uc1_chp5_laststand.webp	rendered	brainbread/maps/bb_uc1_chp5_laststand.bsp	BrainBread team
+brainbread/bb_uc1_chp6_cemetary.webp	rendered	brainbread/maps/bb_uc1_chp6_cemetary.bsp	BrainBread team
+brainbread/bb_uc1_chp7_niteclub.webp	rendered	brainbread/maps/bb_uc1_chp7_niteclub.bsp	BrainBread team
+brainbread/bb_uc1_chp8_nighthouse.webp	rendered	brainbread/maps/bb_uc1_chp8_nighthouse.bsp	BrainBread team
+brainbread/bb_uc1_chp9_termoil.webp	rendered	brainbread/maps/bb_uc1_chp9_termoil.bsp	BrainBread team
+brainbread/lms_slaywatch.webp	rendered	brainbread/maps/lms_slaywatch.bsp	BrainBread team
 cs2/ar_shoots_night.webp	game	panorama/images/map_icons/screenshots/1080p/ar_shoots_night	Valve Corporation
 cs2/rush_001.webp	game	panorama/images/map_icons/screenshots/1080p/rush_001	Valve Corporation
 csgo/de_boyard.webp	game	csgo/maps/de_boyard.jpg	Valve Corporation and the map's author
@@ -561,6 +577,49 @@ openra_ra/f76da0e1177631ad7c76d855b8d5a2cac457ca02.webp	game	openra/usr/lib/open
 openra_ra/fb1f89a209a522a4de77cc33c4da252eca4d8d96.webp	game	openra/usr/lib/openra/mods/ra/maps/doublestep.oramap: map.png	OpenRA contributors
 openra_ra/fb2dc049f13eaaea95fbcd2abef7211b3f0e702a.webp	game	openra/usr/lib/openra/mods/ra/maps/Siberian-Pass.oramap: map.png	OpenRA contributors
 openra_ra/fc70e49600d5b21f1ee066f8843089c7bdba2ce3.webp	game	openra/usr/lib/openra/mods/ra/maps/great-sahara-2.oramap: map.png	OpenRA contributors
+opfor/of0a0.webp	rendered	gearbox/maps/of0a0.bsp	Gearbox Software, Valve Corporation
+opfor/of1a1.webp	rendered	gearbox/maps/of1a1.bsp	Gearbox Software, Valve Corporation
+opfor/of1a2.webp	rendered	gearbox/maps/of1a2.bsp	Gearbox Software, Valve Corporation
+opfor/of1a3.webp	rendered	gearbox/maps/of1a3.bsp	Gearbox Software, Valve Corporation
+opfor/of1a4.webp	rendered	gearbox/maps/of1a4.bsp	Gearbox Software, Valve Corporation
+opfor/of1a4b.webp	rendered	gearbox/maps/of1a4b.bsp	Gearbox Software, Valve Corporation
+opfor/of1a5.webp	rendered	gearbox/maps/of1a5.bsp	Gearbox Software, Valve Corporation
+opfor/of1a5b.webp	rendered	gearbox/maps/of1a5b.bsp	Gearbox Software, Valve Corporation
+opfor/of1a6.webp	rendered	gearbox/maps/of1a6.bsp	Gearbox Software, Valve Corporation
+opfor/of2a1.webp	rendered	gearbox/maps/of2a1.bsp	Gearbox Software, Valve Corporation
+opfor/of2a1b.webp	rendered	gearbox/maps/of2a1b.bsp	Gearbox Software, Valve Corporation
+opfor/of2a2.webp	rendered	gearbox/maps/of2a2.bsp	Gearbox Software, Valve Corporation
+opfor/of2a3.webp	rendered	gearbox/maps/of2a3.bsp	Gearbox Software, Valve Corporation
+opfor/of2a4.webp	rendered	gearbox/maps/of2a4.bsp	Gearbox Software, Valve Corporation
+opfor/of2a5.webp	rendered	gearbox/maps/of2a5.bsp	Gearbox Software, Valve Corporation
+opfor/of2a6.webp	rendered	gearbox/maps/of2a6.bsp	Gearbox Software, Valve Corporation
+opfor/of3a1.webp	rendered	gearbox/maps/of3a1.bsp	Gearbox Software, Valve Corporation
+opfor/of3a1b.webp	rendered	gearbox/maps/of3a1b.bsp	Gearbox Software, Valve Corporation
+opfor/of3a2.webp	rendered	gearbox/maps/of3a2.bsp	Gearbox Software, Valve Corporation
+opfor/of3a4.webp	rendered	gearbox/maps/of3a4.bsp	Gearbox Software, Valve Corporation
+opfor/of3a5.webp	rendered	gearbox/maps/of3a5.bsp	Gearbox Software, Valve Corporation
+opfor/of3a6.webp	rendered	gearbox/maps/of3a6.bsp	Gearbox Software, Valve Corporation
+opfor/of4a1.webp	rendered	gearbox/maps/of4a1.bsp	Gearbox Software, Valve Corporation
+opfor/of4a2.webp	rendered	gearbox/maps/of4a2.bsp	Gearbox Software, Valve Corporation
+opfor/of4a3.webp	rendered	gearbox/maps/of4a3.bsp	Gearbox Software, Valve Corporation
+opfor/of4a4.webp	rendered	gearbox/maps/of4a4.bsp	Gearbox Software, Valve Corporation
+opfor/of4a5.webp	rendered	gearbox/maps/of4a5.bsp	Gearbox Software, Valve Corporation
+opfor/of5a1.webp	rendered	gearbox/maps/of5a1.bsp	Gearbox Software, Valve Corporation
+opfor/of5a2.webp	rendered	gearbox/maps/of5a2.bsp	Gearbox Software, Valve Corporation
+opfor/of5a3.webp	rendered	gearbox/maps/of5a3.bsp	Gearbox Software, Valve Corporation
+opfor/of5a4.webp	rendered	gearbox/maps/of5a4.bsp	Gearbox Software, Valve Corporation
+opfor/of6a1.webp	rendered	gearbox/maps/of6a1.bsp	Gearbox Software, Valve Corporation
+opfor/of6a2.webp	rendered	gearbox/maps/of6a2.bsp	Gearbox Software, Valve Corporation
+opfor/of6a3.webp	rendered	gearbox/maps/of6a3.bsp	Gearbox Software, Valve Corporation
+opfor/of6a4.webp	rendered	gearbox/maps/of6a4.bsp	Gearbox Software, Valve Corporation
+opfor/of6a4b.webp	rendered	gearbox/maps/of6a4b.bsp	Gearbox Software, Valve Corporation
+opfor/of6a5.webp	rendered	gearbox/maps/of6a5.bsp	Gearbox Software, Valve Corporation
+opfor/of7a0.webp	rendered	gearbox/maps/of7a0.bsp	Gearbox Software, Valve Corporation
+opfor/ofboot0.webp	rendered	gearbox/maps/ofboot0.bsp	Gearbox Software, Valve Corporation
+opfor/ofboot1.webp	rendered	gearbox/maps/ofboot1.bsp	Gearbox Software, Valve Corporation
+opfor/ofboot2.webp	rendered	gearbox/maps/ofboot2.bsp	Gearbox Software, Valve Corporation
+opfor/ofboot3.webp	rendered	gearbox/maps/ofboot3.bsp	Gearbox Software, Valve Corporation
+opfor/ofboot4.webp	rendered	gearbox/maps/ofboot4.bsp	Gearbox Software, Valve Corporation
 opfor/op4_gasworks.webp	rendered	gearbox/maps/op4_gasworks.bsp	Valve Corporation, Gearbox Software
 opfor/op4_xendance.webp	rendered	gearbox/maps/op4_xendance.bsp	Valve Corporation, Gearbox Software
 opfor/op4ctf_chasm.webp	rendered	gearbox/maps/op4ctf_chasm.bsp	Valve Corporation, Gearbox Software
@@ -1095,8 +1154,34 @@ soldat/tropiccave.webp	rendered	maps/Tropiccave.pms	Michal Marcinkowski, Transhu
 soldat/unlim.webp	rendered	maps/Unlim.pms	Michal Marcinkowski, Transhuman Design and the map's author
 soldat/veoto.webp	rendered	maps/Veoto.pms	Michal Marcinkowski, Transhuman Design and the map's author
 svencoop/-sp_campaign_portal.webp	game	svencoop/manual/images/maps/-sp_campaign_portal.jpg	Sven Co-op team and the map's author
+svencoop/_server_start.webp	rendered	svencoop/maps/_server_start.bsp	Sven Co-op team and the map's author
 svencoop/ctf_warforts.webp	game	svencoop/manual/images/maps/ctf_warforts.jpg	Sven Co-op team and the map's author
+svencoop/hl_c11_a3.webp	rendered	svencoop/maps/hl_c11_a3.bsp	Sven Co-op team and the map's author
+svencoop/hl_c11_a4.webp	rendered	svencoop/maps/hl_c11_a4.bsp	Sven Co-op team and the map's author
+svencoop/hl_c11_a5.webp	rendered	svencoop/maps/hl_c11_a5.bsp	Sven Co-op team and the map's author
+svencoop/hl_c12.webp	rendered	svencoop/maps/hl_c12.bsp	Sven Co-op team and the map's author
+svencoop/hl_c13_a1.webp	rendered	svencoop/maps/hl_c13_a1.bsp	Sven Co-op team and the map's author
+svencoop/hl_c13_a2.webp	rendered	svencoop/maps/hl_c13_a2.bsp	Sven Co-op team and the map's author
+svencoop/hl_c13_a3.webp	rendered	svencoop/maps/hl_c13_a3.bsp	Sven Co-op team and the map's author
+svencoop/hl_c13_a4.webp	rendered	svencoop/maps/hl_c13_a4.bsp	Sven Co-op team and the map's author
+svencoop/hl_c14.webp	rendered	svencoop/maps/hl_c14.bsp	Sven Co-op team and the map's author
+svencoop/hl_c16_a1.webp	rendered	svencoop/maps/hl_c16_a1.bsp	Sven Co-op team and the map's author
+svencoop/hl_c16_a2.webp	rendered	svencoop/maps/hl_c16_a2.bsp	Sven Co-op team and the map's author
+svencoop/hl_c16_a3.webp	rendered	svencoop/maps/hl_c16_a3.bsp	Sven Co-op team and the map's author
+svencoop/hl_c16_a4.webp	rendered	svencoop/maps/hl_c16_a4.bsp	Sven Co-op team and the map's author
 svencoop/mustard.webp	game	svencoop/manual/images/maps/mustard.jpg	Sven Co-op team and the map's author
+svencoop/snd.webp	rendered	svencoop/maps/snd.bsp	Sven Co-op team and the map's author
+svencoop/th_ep1_02.webp	rendered	svencoop/maps/th_ep1_02.bsp	Sven Co-op team and the map's author
+svencoop/th_ep1_05.webp	rendered	svencoop/maps/th_ep1_05.bsp	Sven Co-op team and the map's author
+svencoop/th_ep2_02.webp	rendered	svencoop/maps/th_ep2_02.bsp	Sven Co-op team and the map's author
+svencoop/th_ep2_03.webp	rendered	svencoop/maps/th_ep2_03.bsp	Sven Co-op team and the map's author
+svencoop/th_ep2_04.webp	rendered	svencoop/maps/th_ep2_04.bsp	Sven Co-op team and the map's author
+svencoop/th_ep3_00.webp	rendered	svencoop/maps/th_ep3_00.bsp	Sven Co-op team and the map's author
+svencoop/th_ep3_01.webp	rendered	svencoop/maps/th_ep3_01.bsp	Sven Co-op team and the map's author
+svencoop/th_ep3_02.webp	rendered	svencoop/maps/th_ep3_02.bsp	Sven Co-op team and the map's author
+svencoop/th_ep3_03.webp	rendered	svencoop/maps/th_ep3_03.bsp	Sven Co-op team and the map's author
+svencoop/th_ep3_05.webp	rendered	svencoop/maps/th_ep3_05.bsp	Sven Co-op team and the map's author
+svencoop/th_ep3_07.webp	rendered	svencoop/maps/th_ep3_07.bsp	Sven Co-op team and the map's author
 teeworlds/ctf1.webp	rendered	tw/data/maps/ctf1.map	Teeworlds team and the map's author
 teeworlds/ctf2.webp	rendered	tw/data/maps/ctf2.map	Teeworlds team and the map's author
 teeworlds/ctf3.webp	rendered	tw/data/maps/ctf3.map	Teeworlds team and the map's author

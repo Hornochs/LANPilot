@@ -1,4 +1,51 @@
 file	kind	source	rights
+actionsource/act_airport.webp	rendered	ahl2/maps/act_airport.bsp	Action Half-Life 2 team and the map's author
+actionsource/act_bazaar.webp	rendered	ahl2/maps/act_bazaar.bsp	Action Half-Life 2 team and the map's author
+actionsource/act_city.webp	rendered	ahl2/maps/act_city.bsp	Action Half-Life 2 team and the map's author
+actionsource/act_corp.webp	rendered	ahl2/maps/act_corp.bsp	Action Half-Life 2 team and the map's author
+actionsource/act_crash.webp	rendered	ahl2/maps/act_crash.bsp	Action Half-Life 2 team and the map's author
+actionsource/act_cuba.webp	rendered	ahl2/maps/act_cuba.bsp	Action Half-Life 2 team and the map's author
+actionsource/act_doombank.webp	rendered	ahl2/maps/act_doombank.bsp	Action Half-Life 2 team and the map's author
+actionsource/act_engholm.webp	rendered	ahl2/maps/act_engholm.bsp	Action Half-Life 2 team and the map's author
+actionsource/act_enterprise.webp	rendered	ahl2/maps/act_enterprise.bsp	Action Half-Life 2 team and the map's author
+actionsource/act_island.webp	rendered	ahl2/maps/act_island.bsp	Action Half-Life 2 team and the map's author
+actionsource/act_killakorp.webp	rendered	ahl2/maps/act_killakorp.bsp	Action Half-Life 2 team and the map's author
+actionsource/act_mansion.webp	rendered	ahl2/maps/act_mansion.bsp	Action Half-Life 2 team and the map's author
+actionsource/act_metro.webp	rendered	ahl2/maps/act_metro.bsp	Action Half-Life 2 team and the map's author
+actionsource/act_moa.webp	rendered	ahl2/maps/act_moa.bsp	Action Half-Life 2 team and the map's author
+actionsource/act_plaza.webp	rendered	ahl2/maps/act_plaza.bsp	Action Half-Life 2 team and the map's author
+actionsource/act_postal.webp	rendered	ahl2/maps/act_postal.bsp	Action Half-Life 2 team and the map's author
+actionsource/act_rails.webp	rendered	ahl2/maps/act_rails.bsp	Action Half-Life 2 team and the map's author
+actionsource/act_rooftops.webp	rendered	ahl2/maps/act_rooftops.bsp	Action Half-Life 2 team and the map's author
+actionsource/act_skylounge.webp	rendered	ahl2/maps/act_skylounge.bsp	Action Half-Life 2 team and the map's author
+actionsource/act_snowmax.webp	rendered	ahl2/maps/act_snowmax.bsp	Action Half-Life 2 team and the map's author
+actionsource/act_uninvited.webp	rendered	ahl2/maps/act_uninvited.bsp	Action Half-Life 2 team and the map's author
+ahl/ahl_astorage.webp	rendered	action/maps/ahl_astorage.bsp	Action Half-Life team and the map's author
+ahl/ahl_bananamans.webp	rendered	action/maps/ahl_bananamans.bsp	Action Half-Life team and the map's author
+ahl/ahl_bankdoom.webp	rendered	action/maps/ahl_bankdoom.bsp	Action Half-Life team and the map's author
+ahl/ahl_calypso.webp	rendered	action/maps/ahl_calypso.bsp	Action Half-Life team and the map's author
+ahl/ahl_casagrande.webp	rendered	action/maps/ahl_casagrande.bsp	Action Half-Life team and the map's author
+ahl/ahl_city.webp	rendered	action/maps/ahl_city.bsp	Action Half-Life team and the map's author
+ahl/ahl_cliff2_snow.webp	rendered	action/maps/ahl_cliff2_snow.bsp	Action Half-Life team and the map's author
+ahl/ahl_clinic.webp	rendered	action/maps/ahl_clinic.bsp	Action Half-Life team and the map's author
+ahl/ahl_engholm.webp	rendered	action/maps/ahl_engholm.bsp	Action Half-Life team and the map's author
+ahl/ahl_hkheat.webp	rendered	action/maps/ahl_hkheat.bsp	Action Half-Life team and the map's author
+ahl/ahl_hydro.webp	rendered	action/maps/ahl_hydro.bsp	Action Half-Life team and the map's author
+ahl/ahl_innercity3.webp	rendered	action/maps/ahl_innercity3.bsp	Action Half-Life team and the map's author
+ahl/ahl_killington.webp	rendered	action/maps/ahl_killington.bsp	Action Half-Life team and the map's author
+ahl/ahl_loungesky.webp	rendered	action/maps/ahl_loungesky.bsp	Action Half-Life team and the map's author
+ahl/ahl_manic.webp	rendered	action/maps/ahl_manic.bsp	Action Half-Life team and the map's author
+ahl/ahl_monorail.webp	rendered	action/maps/ahl_monorail.bsp	Action Half-Life team and the map's author
+ahl/ahl_napoli.webp	rendered	action/maps/ahl_napoli.bsp	Action Half-Life team and the map's author
+ahl/ahl_nightshift.webp	rendered	action/maps/ahl_nightshift.bsp	Action Half-Life team and the map's author
+ahl/ahl_nocredit.webp	rendered	action/maps/ahl_nocredit.bsp	Action Half-Life team and the map's author
+ahl/ahl_plexcity.webp	rendered	action/maps/ahl_plexcity.bsp	Action Half-Life team and the map's author
+ahl/ahl_plexharbour.webp	rendered	action/maps/ahl_plexharbour.bsp	Action Half-Life team and the map's author
+ahl/ahl_plexhbraid.webp	rendered	action/maps/ahl_plexhbraid.bsp	Action Half-Life team and the map's author
+ahl/ahl_tovarich.webp	rendered	action/maps/ahl_tovarich.bsp	Action Half-Life team and the map's author
+ahl/ahl_tratoria.webp	rendered	action/maps/ahl_tratoria.bsp	Action Half-Life team and the map's author
+ahl/c0a0e.webp	rendered	valve/maps/c0a0e.bsp	Action Half-Life team and the map's author
+ahl/c4a1.webp	rendered	valve/maps/c4a1.bsp	Action Half-Life team and the map's author
 blackmesa/background01.webp	rendered	bms/bms_maps_dir.vpk: maps/background01.bsp	Crowbar Collective
 blackmesa/background02.webp	rendered	bms/bms_maps_dir.vpk: maps/background02.bsp	Crowbar Collective
 blackmesa/background03.webp	rendered	bms/bms_maps_dir.vpk: maps/background03.bsp	Crowbar Collective
@@ -409,6 +456,23 @@ nmrih/nms_northway.webp	game	nmrih/nmrih_dir.vpk: materials/vgui/loading/nms_nor
 nmrih/nms_notld.webp	game	nmrih/nmrih_dir.vpk: materials/vgui/loading/nms_notld.vtf	No More Room in Hell team
 nmrih/nms_ransack.webp	game	nmrih/nmrih_dir.vpk: materials/vgui/loading/nms_ransack.vtf	No More Room in Hell team
 nmrih/nms_silence.webp	game	nmrih/nmrih_dir.vpk: materials/vgui/loading/nms_silence.vtf	No More Room in Hell team
+ns/co_angst.webp	rendered	ns/maps/co_angst.bsp	Unknown Worlds Entertainment and the map's author
+ns/co_core.webp	rendered	ns/maps/co_core.bsp	Unknown Worlds Entertainment and the map's author
+ns/co_daimos.webp	rendered	ns/maps/co_daimos.bsp	Unknown Worlds Entertainment and the map's author
+ns/co_faceoff.webp	rendered	ns/maps/co_faceoff.bsp	Unknown Worlds Entertainment and the map's author
+ns/co_kestrel.webp	rendered	ns/maps/co_kestrel.bsp	Unknown Worlds Entertainment and the map's author
+ns/co_niveus.webp	rendered	ns/maps/co_niveus.bsp	Unknown Worlds Entertainment and the map's author
+ns/co_pulse.webp	rendered	ns/maps/co_pulse.bsp	Unknown Worlds Entertainment and the map's author
+ns/co_sava.webp	rendered	ns/maps/co_sava.bsp	Unknown Worlds Entertainment and the map's author
+ns/co_ulysses.webp	rendered	ns/maps/co_ulysses.bsp	Unknown Worlds Entertainment and the map's author
+ns/co_umbra.webp	rendered	ns/maps/co_umbra.bsp	Unknown Worlds Entertainment and the map's author
+ns/ns_altair.webp	rendered	ns/maps/ns_altair.bsp	Unknown Worlds Entertainment and the map's author
+ns/ns_ayumi.webp	rendered	ns/maps/ns_ayumi.bsp	Unknown Worlds Entertainment and the map's author
+ns/ns_eon.webp	rendered	ns/maps/ns_eon.bsp	Unknown Worlds Entertainment and the map's author
+ns/ns_lucid.webp	rendered	ns/maps/ns_lucid.bsp	Unknown Worlds Entertainment and the map's author
+ns/ns_machina.webp	rendered	ns/maps/ns_machina.bsp	Unknown Worlds Entertainment and the map's author
+ns/ns_metal.webp	rendered	ns/maps/ns_metal.bsp	Unknown Worlds Entertainment and the map's author
+ns/ns_shiva.webp	rendered	ns/maps/ns_shiva.bsp	Unknown Worlds Entertainment and the map's author
 ns2/ns2_biodome.webp	game	ns2/ui/menu/mapicons/ns2_biodome.dds	Unknown Worlds Entertainment
 ns2/ns2_descent.webp	game	ns2/ui/menu/mapicons/ns2_descent.dds	Unknown Worlds Entertainment
 ns2/ns2_docking.webp	game	ns2/ui/menu/mapicons/ns2_docking.dds	Unknown Worlds Entertainment
@@ -1123,6 +1187,10 @@ ut99/dm-deck16__.webp	game	map file: LevelInfo.Screenshot	Epic Games and the map
 ut99/dm-healpod__.webp	game	map file: LevelInfo.Screenshot	Epic Games and the map's author
 ut99/dom-lament__.webp	game	map file: LevelInfo.Screenshot	Epic Games and the map's author
 ut99/dom-wolfsbay.webp	game	map file: LevelInfo.Screenshot	Epic Games and the map's author
+vs/c1a4i.webp	rendered	valve/maps/c1a4i.bsp	Vampire Slayer team and the map's author
+vs/c2a5.webp	rendered	valve/maps/c2a5.bsp	Vampire Slayer team and the map's author
+vs/vs_raven.webp	rendered	vs/maps/vs_raven.bsp	Vampire Slayer team and the map's author
+vs/vs_thebridge.webp	rendered	vs/maps/vs_thebridge.bsp	Vampire Slayer team and the map's author
 warfork/pressure.webp	game	basewf/map_pressure.pk3: levelshots/pressure.png	Warfork team and the map's author
 warfork/return.webp	game	basewf/map_return.pk3: levelshots/return.png	Warfork team and the map's author
 warfork/shredder.webp	game	basewf/map_shredder.pk3: levelshots/shredder.png	Warfork team and the map's author

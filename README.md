@@ -31,8 +31,8 @@ and manage players without logging into each machine.
 - **LAN scan** on request: finds the game servers in the configured networks without
   passwords and adds them with a pre-filled form.
 - **Map images** fetched from community sources, cached locally and pre-loadable for LAN
-  parties without internet access. Pictures of the TOXIKK maps and of about 125 maps no online
-  source has come with LANPilot.
+  parties without internet access. Pictures of over 3,000 maps no online source has
+  come with LANPilot.
 - **Accounts** with username and password, three roles (admin, operator, viewer) and an audit
   log of every action.
 - **Interface in English and German**, chosen per user or by the browser.

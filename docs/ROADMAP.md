@@ -208,6 +208,9 @@ LANPilot's player stays on the server, because every visit is announced ([protoc
 ([protocols/openra.md](protocols/openra.md)). Unreal Tournament 4 has a remote console, but only inside the game, so LANPilot
 visits it as a spectator; the server has to run with `-Lan` ([protocols/unreal-tournament-4.md](protocols/unreal-tournament-4.md)).
 
+Map pictures followed on 2027-01-02: of 4951 maps on the test servers, 3171 had none; now it is 131, and 133 show a picture of their game instead
+([research/map-image-sources.md](research/map-image-sources.md#other-games)).
+
 **In progress:** 7.12, the games LinuxGSM can install. Release 1.0.1 (with 7.1, 7.4, 7.5 and ElDewrito of 7.2), prepared on its own branch; releases are
 published by the maintainer.
 

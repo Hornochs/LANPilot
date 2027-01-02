@@ -105,6 +105,9 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   test clients; see [docs/games/survival.md](docs/games/survival.md#colony-survival).
 - Action: Source: status, map change, restart, limits, map rotation, players, kick, ban, message, console and LAN scan. Tried on a real server without players; see
   [docs/games/valve.md](docs/games/valve.md#source-mods).
+- Pictures for over 3,000 more maps come with LANPilot and need no internet access: previews from the games' own files,
+  pictures from the makers' websites, and views calculated from the map files. Games with one world, such as Minecraft,
+  show a picture of the game. They are not covered by the MIT license; see [NOTICE.md](NOTICE.md).
 - Maps that several games have as the very same file share their picture, for example Half-Life's maps in its mods: a
   picture found or uploaded for one game is shown in the others, unless they have their own.
 - [origins.tsv](src/lanpilot/web/static/maps/origins.tsv): where each picture that comes with LANPilot is from and who

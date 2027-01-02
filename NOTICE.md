@@ -57,7 +57,13 @@ is the map, with `_` for a character that is not safe in a file name. The column
 - `game`: a picture that is part of the game or of the map file; `source` is its place there,
 - `web`: from a website; `source` is the address,
 - `rendered`: a view calculated for LANPilot from the map file named in `source`, with the game's
-  textures.
+  textures; where the server package has none, with the average colours stored in the map file.
+
+A file name that ends in `~` stands for all maps whose name begins like it, and `~.webp` is a picture of
+the game itself.
+
+Some pictures of Half-Life 2 mods and Black Mesa come from Garry's Mod, which has small pictures of the maps of
+other games; `source` says so.
 
 Two games have free graphics, and the views of their maps are under the same licenses: the views of
 `soldat` are drawn with the [OpenSoldat base package](https://github.com/opensoldat/base)
@@ -69,6 +75,11 @@ The pictures of `projectcars` that come from Wikimedia Commons are photographs o
 tracks, not views of the game. They are free works under the licenses named per file in the column
 `rights` of `origins.tsv` (Creative Commons Attribution and Attribution-ShareAlike, CC0 and public
 domain), which also names the photographers.
+
+The pictures of `pvkii` from [its wiki](https://wiki.pvkii.com) are under
+[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), like the wiki. The picture of `vintagestory` was
+taken by Barrowisp for the [Vintage Story wiki](https://wiki.vintagestory.at) and is under
+[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), which does not allow commercial use.
 
 All were scaled down and encoded as WebP. The TOXIKK screenshots `docs/images/toxikk-server.png` and
 `docs/images/toxikk-maps.png`, and `docs/images/dashboard.png`, show some of them. TOXIKK is no longer

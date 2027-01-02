@@ -5,9 +5,9 @@ marked **[verified]** answered as described on that day; everything else is
 **[unverified]** and must be checked before it is relied upon._
 
 LANPilot shows a preview image of the current map. It knows the game, the map file name and,
-for Trackmania, the track UId. Images are fetched on demand and cached; they are not
-bundled, because screenshots are copyrighted by the publisher or the map author. TOXIKK is a
-deliberate exception, see below.
+for Trackmania, the track UId. Images are fetched on demand and cached. Pictures of maps no online source has are
+bundled: first those of TOXIKK, since 2027-01-02 those of all games (decision of the maintainer; see
+`NOTICE.md`).
 
 ## Trackmania – TMX / ManiaExchange
 
@@ -161,6 +161,26 @@ Checked on 2026-12-27:
   - Soldat's server has no graphics at all; the free OpenSoldat base package (CC BY 4.0) has them.
   - Most Black Mesa maps of the end (Xen) are lit by effects that are not in the map file; some views stay too dark to use.
   - Soldier of Fortune II's `arioche/*` maps are generated when they are played; the file has no landscape.
+- 2027-01-02: of 4951 maps on the test servers of 99 games 3171 had no picture; 131 are left, and 133 show a picture of the
+  game. What gave pictures: [verified]
+  - **Game files:** `levelshots/` in RtCW, Warfork and Quake Live, `map.png` in OpenRA (the source package has the maps of all three
+    mods), `materials/vgui/maps/` of Source mods, `KFGame/Web/images/maps/` of Killing Floor 2. Garry's Mod has 128x128 pictures of
+    other games' maps. Unreal Engine 4 servers (MORDHAU, Pavlov, HYPERCHARGE, Sandstorm, UT4) come without textures.
+  - **Steam announcements:** `https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=<id>&maxlength=0&count=500&feeds=steam_community_announcements`
+    needs no key and has every announcement with its pictures; the heading above a picture names the map. Best source for MORDHAU,
+    Chivalry, Harsh Doorstop, Sandstorm, Squad 44, BrainBread 2, Pavlov.
+  - **Wikis that answer:** chivalry.wiki.gg, squad.wiki.gg, pavlovwiki.com, wiki.pvkii.com, wiki.empiresmod.com. wiki.gg answers 401 for
+    wikis that do not exist. Steam's store API (`/api/appdetails?appids=<id>`) has screenshots of games with one world.
+  - **Wikimedia Commons** has photographs of real race tracks for Project CARS; it answers 429 above one request in about 4 s.
+  - **Not usable:** Fandom's image host (403), ArtStation, GameBanana for these games, Liandri's Unreal Tournament 4 pages (placeholders).
+- 2027-01-02: no picture was found for these maps: [verified]
+  - Project CARS: 40 layouts of fictional tracks (such as Azure Coast, Bannochbrae, Sakitto), Rouen, Ruapuna and Dubai Kartdrome.
+  - MORDHAU: Camp, Moshpit, The Pit and Tourney (23 entries). Unreal Tournament 4: 22 maps.
+  - TrackMania Sunrise: 11 "Crazy" tracks. HYPERCHARGE: 10, its store pictures have no names. Chivalry: 4. Single maps: Battlefield
+    Vietnam `ia_drang`, Harsh Doorstop `krasnyvalley`, Pavlov `hospital`.
+  - Nothing to show: credits and test maps (`credits`, `background*`, `itemtest_4team`, `test_jbgo`, `aas-testmap`, `kf-default`),
+    and SoF2's generated `arioche/*`.
+  - Multi Theft Auto: none of its 117 resources has a picture; they show the game's world.
 - GameTracker slugs `cod`, `cod2`, `cod4`, `q3`, `bf2` work; `cod5` and `jk3` do not. [verified]
 - No open-licensed multi-game image dataset was found.
 

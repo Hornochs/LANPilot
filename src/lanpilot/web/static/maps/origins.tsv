@@ -15,6 +15,20 @@ csgo/de_boyard.webp	game	csgo/maps/de_boyard.jpg	Valve Corporation and the map's
 csgo/de_chalice.webp	game	csgo/maps/de_chalice.jpg	Valve Corporation and the map's author
 csgo/dz_ember.webp	game	csgo/maps/dz_ember.jpg	Valve Corporation and the map's author
 csgo/training1.webp	game	csgo/maps/training1.jpg	Valve Corporation
+css/test_hardware.webp	rendered	cstrike/maps/test_hardware.bsp	Valve Corporation
+css/test_speakers.webp	rendered	cstrike/maps/test_speakers.bsp	Valve Corporation
+cure/cbe_bunker.webp	rendered	cure/maps/cbe_bunker.bsp	Codename CURE team
+cure/cbe_cityblock.webp	rendered	cure/maps/cbe_cityblock.bsp	Codename CURE team
+cure/cbe_flatline.webp	rendered	cure/maps/cbe_flatline.bsp	Codename CURE team
+cure/cbe_frostbite.webp	rendered	cure/maps/cbe_frostbite.bsp	Codename CURE team
+cure/cbe_office.webp	rendered	cure/maps/cbe_office.bsp	Codename CURE team
+cure/cbe_trainstation.webp	rendered	cure/maps/cbe_trainstation.bsp	Codename CURE team
+cure/cpvp_minetown.webp	rendered	cure/maps/cpvp_minetown.bsp	Codename CURE team
+cure/cpvp_streetwar.webp	rendered	cure/maps/cpvp_streetwar.bsp	Codename CURE team
+cure/csv_compound.webp	rendered	cure/maps/csv_compound.bsp	Codename CURE team
+cure/csv_forest.webp	rendered	cure/maps/csv_forest.bsp	Codename CURE team
+cure/csv_house.webp	rendered	cure/maps/csv_house.bsp	Codename CURE team
+cure/csv_neighbourhood.webp	rendered	cure/maps/csv_neighbourhood.bsp	Codename CURE team
 doi/bastogne.webp	game	doi/doi_materials_dir.vpk: materials/vgui/loading_screens/bastogne_loading.vtf	New World Interactive
 doi/breville.webp	game	doi/doi_materials_dir.vpk: materials/vgui/loading_screens/breville_loading.vtf	New World Interactive
 doi/brittany.webp	game	doi/doi_materials_dir.vpk: materials/vgui/loading_screens/brittany_loading.vtf	New World Interactive
@@ -33,9 +47,14 @@ doi/shooting_range.webp	game	doi/doi_materials_dir.vpk: materials/vgui/loading_s
 doi/sicily.webp	game	doi/doi_materials_dir.vpk: materials/vgui/loading_screens/sicily_loading.vtf	New World Interactive
 dystopia/dys_assemble.webp	game	dystopia/materials/loading/dys_assemble.vtf	Dystopia team
 dystopia/dys_broadcast.webp	game	dystopia/materials/loading/dys_broadcast.vtf	Dystopia team
+dystopia/dys_coast.webp	rendered	dystopia/maps/dys_coast.bsp	Team Dystopia
+dystopia/dys_cybernetic.webp	rendered	dystopia/maps/dys_cybernetic.bsp	Team Dystopia
 dystopia/dys_detonate.webp	game	dystopia/materials/loading/dys_detonate.vtf	Dystopia team
+dystopia/dys_exodus.webp	rendered	dystopia/maps/dys_exodus.bsp	Team Dystopia
 dystopia/dys_fortress.webp	game	dystopia/materials/loading/dys_fortress.vtf	Dystopia team
+dystopia/dys_fortress_classic.webp	rendered	dystopia/maps/dys_fortress_classic.bsp	Team Dystopia
 dystopia/dys_injection.webp	game	dystopia/materials/loading/dys_injection.vtf	Dystopia team
+dystopia/dys_lobby.webp	rendered	dystopia/maps/dys_lobby.bsp	Team Dystopia
 dystopia/dys_silo.webp	game	dystopia/materials/loading/dys_silo.vtf	Dystopia team
 dystopia/dys_undermine.webp	game	dystopia/materials/loading/dys_undermine.vtf	Dystopia team
 dystopia/dys_vaccine.webp	game	dystopia/materials/loading/dys_vaccine.vtf	Dystopia team
@@ -43,6 +62,7 @@ dystopia/pb_dojo.webp	game	dystopia/materials/loading/pb_dojo.vtf	Dystopia team
 dystopia/pb_rooftop.webp	game	dystopia/materials/loading/pb_rooftop.vtf	Dystopia team
 dystopia/pb_round.webp	game	dystopia/materials/loading/pb_round.vtf	Dystopia team
 dystopia/pb_urbandome.webp	game	dystopia/materials/loading/pb_urbandome.vtf	Dystopia team
+dystopia/varena.webp	rendered	dystopia/maps/varena.bsp	Team Dystopia
 eldewrito/bunkerworld.webp	game	ui/assets/maps/large/bunkerworld.jpg	Microsoft Corporation
 eldewrito/chill.webp	game	ui/assets/maps/large/chill.jpg	Microsoft Corporation
 eldewrito/cyberdyne.webp	game	ui/assets/maps/large/cyberdyne.jpg	Microsoft Corporation
@@ -57,6 +77,7 @@ eldewrito/shrine.webp	game	ui/assets/maps/large/shrine.jpg	Microsoft Corporation
 eldewrito/zanzibar.webp	game	ui/assets/maps/large/zanzibar.jpg	Microsoft Corporation
 hldm/contamination.webp	rendered	valve/maps/contamination.bsp	Valve Corporation and the map's author
 hldm/rocket_frenzy.webp	rendered	valve/maps/rocket_frenzy.bsp	Valve Corporation and the map's author
+hldms/snarkpit.webp	rendered	hl1mp/maps/snarkpit.bsp	Valve Corporation
 insurgency/buhriz_night.webp	game	insurgency/insurgency_materials_dir.vpk: materials/vgui/maps/buhriz_night_large.vtf	New World Interactive
 insurgency/contact_night.webp	game	insurgency/insurgency_materials_dir.vpk: materials/vgui/maps/contact_night_large.vtf	New World Interactive
 insurgency/district_night.webp	game	insurgency/insurgency_materials_dir.vpk: materials/vgui/maps/district_night_large.vtf	New World Interactive
@@ -73,6 +94,30 @@ insurgency/tell_night.webp	game	insurgency/insurgency_materials_dir.vpk: materia
 insurgency/training.webp	game	insurgency/insurgency_materials_dir.vpk: materials/vgui/maps/training_large.vtf	New World Interactive
 insurgency/uprising_night.webp	game	insurgency/insurgency_materials_dir.vpk: materials/vgui/maps/uprising_night_large.vtf	New World Interactive
 insurgency/verticality_night.webp	game	insurgency/insurgency_materials_dir.vpk: materials/vgui/maps/verticality_night_large.vtf	New World Interactive
+iosoccer/11v11_north.webp	rendered	iosoccer/maps/11v11_north.bsp	IOSoccer team
+iosoccer/4v4_arena.webp	rendered	iosoccer/maps/4v4_arena.bsp	IOSoccer team
+iosoccer/4v4_indoor.webp	rendered	iosoccer/maps/4v4_indoor.bsp	IOSoccer team
+iosoccer/4v4_rooftop.webp	rendered	iosoccer/maps/4v4_rooftop.bsp	IOSoccer team
+iosoccer/4v4_samba.webp	rendered	iosoccer/maps/4v4_samba.bsp	IOSoccer team
+iosoccer/5v5_mountain.webp	rendered	iosoccer/maps/5v5_mountain.bsp	IOSoccer team
+iosoccer/5v5_night_academy.webp	rendered	iosoccer/maps/5v5_night_academy.bsp	IOSoccer team
+iosoccer/5v5_north.webp	rendered	iosoccer/maps/5v5_north.bsp	IOSoccer team
+iosoccer/6v6_peacock_park.webp	rendered	iosoccer/maps/6v6_peacock_park.bsp	IOSoccer team
+iosoccer/6v6_south.webp	rendered	iosoccer/maps/6v6_south.bsp	IOSoccer team
+iosoccer/8v8_coral.webp	rendered	iosoccer/maps/8v8_coral.bsp	IOSoccer team
+iosoccer/8v8_court_hey.webp	rendered	iosoccer/maps/8v8_court_hey.bsp	IOSoccer team
+iosoccer/8v8_dayfall.webp	rendered	iosoccer/maps/8v8_dayfall.bsp	IOSoccer team
+iosoccer/8v8_glasgow.webp	rendered	iosoccer/maps/8v8_glasgow.bsp	IOSoccer team
+iosoccer/8v8_italia.webp	rendered	iosoccer/maps/8v8_italia.bsp	IOSoccer team
+iosoccer/8v8_london.webp	rendered	iosoccer/maps/8v8_london.bsp	IOSoccer team
+iosoccer/8v8_municipal_field.webp	rendered	iosoccer/maps/8v8_municipal_field.bsp	IOSoccer team
+iosoccer/8v8_nightfall.webp	rendered	iosoccer/maps/8v8_nightfall.bsp	IOSoccer team
+iosoccer/8v8_stanley_park.webp	rendered	iosoccer/maps/8v8_stanley_park.bsp	IOSoccer team
+iosoccer/8v8_vienna.webp	rendered	iosoccer/maps/8v8_vienna.bsp	IOSoccer team
+iosoccer/background01.webp	rendered	iosoccer/maps/background01.bsp	IOSoccer team
+iosoccer/background02.webp	rendered	iosoccer/maps/background02.bsp	IOSoccer team
+iosoccer/background03.webp	rendered	iosoccer/maps/background03.bsp	IOSoccer team
+iosoccer/tutorial.webp	rendered	iosoccer/maps/tutorial.bsp	IOSoccer team
 kf2/kf-airship.webp	game	KFGame/Web/images/maps/KF-Airship.jpg	Tripwire Interactive
 kf2/kf-ashwoodasylum.webp	game	KFGame/Web/images/maps/KF-AshwoodAsylum.jpg	Tripwire Interactive
 kf2/kf-barmwichtown.webp	game	KFGame/Web/images/maps/KF-BarmwichTown.jpg	Tripwire Interactive
@@ -112,6 +157,28 @@ kf2/kf-thedescent.webp	game	KFGame/Web/images/maps/KF-TheDescent.jpg	Tripwire In
 kf2/kf-tragickingdom.webp	game	KFGame/Web/images/maps/KF-TragicKingdom.jpg	Tripwire Interactive
 kf2/kf-voltermanor.webp	game	KFGame/Web/images/maps/KF-VolterManor.jpg	Tripwire Interactive
 kf2/kf-zedlanding.webp	game	KFGame/Web/images/maps/KF-ZedLanding.jpg	Tripwire Interactive
+l4d/tutorial_standards.webp	rendered	left4dead/maps/tutorial_standards.bsp	Valve Corporation
+l4d2/c5m1_waterfront_sndscape.webp	rendered	left4dead2/maps/c5m1_waterfront_sndscape.bsp	Valve Corporation
+l4d2/curling_stadium.webp	rendered	left4dead2/maps/curling_stadium.bsp	Valve Corporation
+l4d2/motionprimingtest.webp	rendered	left4dead2/maps/motionprimingtest.bsp	Valve Corporation
+l4d2/motionprimingtest_rev.webp	rendered	left4dead2/maps/motionprimingtest_rev.bsp	Valve Corporation
+l4d2/navigationtest_a.webp	rendered	left4dead2/maps/navigationtest_a.bsp	Valve Corporation
+l4d2/styleguide_semiurban_01.webp	rendered	left4dead2/maps/styleguide_semiurban_01.bsp	Valve Corporation
+l4d2/styleguide_swamp01.webp	rendered	left4dead2/maps/styleguide_swamp01.bsp	Valve Corporation
+l4d2/styleguide_swamp_cheapwater01.webp	rendered	left4dead2/maps/styleguide_swamp_cheapwater01.bsp	Valve Corporation
+l4d2/styleguide_urban_01.webp	rendered	left4dead2/maps/styleguide_urban_01.bsp	Valve Corporation
+l4d2/test_box2.webp	rendered	left4dead2/maps/test_box2.bsp	Valve Corporation
+l4d2/test_macguffin.webp	rendered	left4dead2/maps/test_macguffin.bsp	Valve Corporation
+l4d2/test_mall.webp	rendered	left4dead2/maps/test_mall.bsp	Valve Corporation
+l4d2/test_scavenge.webp	rendered	left4dead2/maps/test_scavenge.bsp	Valve Corporation
+l4d2/tutorial_standards.webp	rendered	left4dead2/maps/tutorial_standards.bsp	Valve Corporation
+l4d2/tutorial_standards_vs.webp	rendered	left4dead2/maps/tutorial_standards_vs.bsp	Valve Corporation
+l4d2/zoo_carnivalgames.webp	rendered	left4dead2/maps/zoo_carnivalgames.bsp	Valve Corporation
+l4d2/zoo_infected2.webp	rendered	left4dead2/maps/zoo_infected2.bsp	Valve Corporation
+l4d2/zoo_jukebox.webp	rendered	left4dead2/maps/zoo_jukebox.bsp	Valve Corporation
+l4d2/zoo_swamp_foliage_01.webp	rendered	left4dead2/maps/zoo_swamp_foliage_01.bsp	Valve Corporation
+l4d2/zoo_trafficsigns.webp	rendered	left4dead2/maps/zoo_trafficsigns.bsp	Valve Corporation
+l4d2/zoo_urban_foliage_01.webp	rendered	left4dead2/maps/zoo_urban_foliage_01.bsp	Valve Corporation
 mcv/mcv_bridge.webp	game	vietnam/pak01_dir.vpk: materials/panorama/images/map_icons/screenshots/mcv_bridge.png	Military Conflict: Vietnam developers
 mcv/mcv_camp.webp	game	vietnam/pak01_dir.vpk: materials/panorama/images/map_icons/screenshots/mcv_camp.png	Military Conflict: Vietnam developers
 mcv/mcv_church.webp	game	vietnam/pak01_dir.vpk: materials/panorama/images/map_icons/screenshots/mcv_church.png	Military Conflict: Vietnam developers
@@ -142,8 +209,10 @@ nmrih/nmo_lakeside.webp	game	nmrih/nmrih_dir.vpk: materials/vgui/loading/nmo_lak
 nmrih/nmo_quarantine.webp	game	nmrih/nmrih_dir.vpk: materials/vgui/loading/nmo_quarantine.vtf	No More Room in Hell team
 nmrih/nmo_rockpit.webp	game	nmrih/nmrih_dir.vpk: materials/vgui/loading/nmo_rockpit.vtf	No More Room in Hell team
 nmrih/nmo_shelter.webp	game	nmrih/nmrih_dir.vpk: materials/vgui/loading/nmo_shelter.vtf	No More Room in Hell team
+nmrih/nmo_shoreline.webp	rendered	nmrih/maps/nmo_shoreline.bsp	No More Room in Hell team
 nmrih/nmo_suzhou.webp	game	nmrih/nmrih_dir.vpk: materials/vgui/loading/nmo_suzhou.vtf	No More Room in Hell team
 nmrih/nmo_toxteth.webp	game	nmrih/nmrih_dir.vpk: materials/vgui/loading/nmo_toxteth.vtf	No More Room in Hell team
+nmrih/nmo_toxtethdark.webp	rendered	nmrih/maps/nmo_toxtethdark.bsp	No More Room in Hell team
 nmrih/nmo_underground.webp	game	nmrih/nmrih_dir.vpk: materials/vgui/loading/nmo_underground.vtf	No More Room in Hell team
 nmrih/nmo_zephyr.webp	game	nmrih/nmrih_dir.vpk: materials/vgui/loading/nmo_zephyr.vtf	No More Room in Hell team
 nmrih/nms_arpley.webp	game	nmrih/nmrih_dir.vpk: materials/vgui/loading/nms_arpley.vtf	No More Room in Hell team
@@ -256,6 +325,7 @@ q3a/pro-q3dm13.webp	game	baseq3/pak6.pk3: levelshots/pro-q3dm13.jpg	id Software
 q3a/pro-q3dm6.webp	game	baseq3/pak6.pk3: levelshots/pro-q3dm6.jpg	id Software
 q3a/pro-q3tourney2.webp	game	baseq3/pak6.pk3: levelshots/pro-q3tourney2.jpg	id Software
 q3a/pro-q3tourney4.webp	game	baseq3/pak6.pk3: levelshots/pro-q3tourney4.jpg	id Software
+q3a/test_bigbox.webp	rendered	baseq3/pak0.pk3: maps/test_bigbox.bsp	id Software
 quakelive/deadandgone.webp	game	baseq3/pak00.pk3: levelshots/deadandgone.jpg	id Software
 quakelive/deathorglory.webp	game	baseq3/pak00.pk3: levelshots/deathorglory.jpg	id Software
 quakelive/divineintermission.webp	game	baseq3/pak00.pk3: levelshots/divineintermission.jpg	id Software
@@ -579,6 +649,12 @@ rtcw/chateau.webp	game	main/pak0.pk3: levelshots/chateau.jpg	id Software, Gray M
 rtcw/church.webp	game	main/pak0.pk3: levelshots/church.jpg	id Software, Gray Matter Interactive
 rtcw/crypt1.webp	game	main/pak0.pk3: levelshots/crypt1.jpg	id Software, Gray Matter Interactive
 rtcw/crypt2.webp	game	main/pak0.pk3: levelshots/crypt2.jpg	id Software, Gray Matter Interactive
+rtcw/cutscene1.webp	rendered	main/pak0.pk3: maps/cutscene1.bsp	id Software, Gray Matter Interactive
+rtcw/cutscene11.webp	rendered	main/pak0.pk3: maps/cutscene11.bsp	id Software, Gray Matter Interactive
+rtcw/cutscene14.webp	rendered	main/pak0.pk3: maps/cutscene14.bsp	id Software, Gray Matter Interactive
+rtcw/cutscene19.webp	rendered	main/pak0.pk3: maps/cutscene19.bsp	id Software, Gray Matter Interactive
+rtcw/cutscene6.webp	rendered	main/pak0.pk3: maps/cutscene6.bsp	id Software, Gray Matter Interactive
+rtcw/cutscene9.webp	rendered	main/pak0.pk3: maps/cutscene9.bsp	id Software, Gray Matter Interactive
 rtcw/dam.webp	game	main/pak0.pk3: levelshots/dam.jpg	id Software, Gray Matter Interactive
 rtcw/dark.webp	game	main/pak0.pk3: levelshots/dark.jpg	id Software, Gray Matter Interactive
 rtcw/dig.webp	game	main/pak0.pk3: levelshots/dig.jpg	id Software, Gray Matter Interactive
@@ -611,6 +687,11 @@ rtcw/tram.webp	game	main/pak0.pk3: levelshots/tram.jpg	id Software, Gray Matter 
 rtcw/village1.webp	game	main/pak0.pk3: levelshots/village1.jpg	id Software, Gray Matter Interactive
 rtcw/village2.webp	game	main/pak0.pk3: levelshots/village2.jpg	id Software, Gray Matter Interactive
 rtcw/xlabs.webp	game	main/pak0.pk3: levelshots/xlabs.jpg	id Software, Gray Matter Interactive
+sfclassic/sf_conduit.webp	rendered	sfclassic/maps/sf_conduit.bsp	SourceForts Classic team
+sfclassic/sf_depth.webp	rendered	sfclassic/maps/sf_depth.bsp	SourceForts Classic team
+sfclassic/sf_grassy.webp	rendered	sfclassic/maps/sf_grassy.bsp	SourceForts Classic team
+sfclassic/sf_overloaded.webp	rendered	sfclassic/maps/sf_overloaded.bsp	SourceForts Classic team
+sfclassic/sf_sandbox.webp	rendered	sfclassic/maps/sf_sandbox.bsp	SourceForts Classic team
 soldat/aero.webp	rendered	maps/Aero.pms	Michal Marcinkowski, Transhuman Design and the map's author
 soldat/airpirates.webp	rendered	maps/Airpirates.pms	Michal Marcinkowski, Transhuman Design and the map's author
 soldat/arena.webp	rendered	maps/Arena.pms	Michal Marcinkowski, Transhuman Design and the map's author
@@ -741,6 +822,7 @@ tf2/cppl_gavle.webp	web	https://wiki.teamfortress.com/wiki/File:Cppl_gavle.png	V
 tf2/ctf_pressure.webp	web	https://wiki.teamfortress.com/wiki/File:Ctf_pressure.png	Valve Corporation and the map's author
 tf2/ctf_sidewinder.webp	web	https://wiki.teamfortress.com/wiki/File:Ctf_sidewinder.png	Valve Corporation and the map's author
 tf2/htf_marshlands.webp	web	https://wiki.teamfortress.com/wiki/File:Sd_Marshlands.png	Valve Corporation and the map's author
+tf2/itemtest.webp	rendered	tf/maps/itemtest.bsp	Valve Corporation
 tf2/koth_boardwalk.webp	web	https://wiki.teamfortress.com/wiki/File:Koth_boardwalk.png	Valve Corporation and the map's author
 tf2/koth_databank_snowy.webp	web	https://wiki.teamfortress.com/wiki/File:Koth_databank_snowy.png	Valve Corporation and the map's author
 tf2/koth_demolition.webp	web	https://wiki.teamfortress.com/wiki/File:Koth_demolition.png	Valve Corporation and the map's author
@@ -933,6 +1015,11 @@ xonotic/trident.webp	game	data/xonotic-20230620-maps.pk3: maps/trident.jpg	Team 
 xonotic/vorix.webp	game	data/xonotic-20230620-maps.pk3: maps/vorix.jpg	Team Xonotic and the map's author
 xonotic/warfare.webp	game	data/xonotic-20230620-maps.pk3: maps/warfare.jpg	Team Xonotic and the map's author
 xonotic/xoylent.webp	game	data/xonotic-20230620-maps.pk3: maps/xoylent.jpg	Team Xonotic and the map's author
+zmr/zmr_debunked_b5.webp	rendered	zombie_master_reborn/maps/zmr_debunked_b5.bsp	Zombie Master: Reborn team and the map's author
+zmr/zmr_example.webp	rendered	zombie_master_reborn/maps/zmr_example.bsp	Zombie Master: Reborn team and the map's author
+zmr/zmr_forestforthewicked_rc6.webp	rendered	zombie_master_reborn/maps/zmr_forestforthewicked_rc6.bsp	Zombie Master: Reborn team and the map's author
+zmr/zmr_testmap.webp	rendered	zombie_master_reborn/maps/zmr_testmap.bsp	Zombie Master: Reborn team and the map's author
+zmr/zmr_tutorial.webp	rendered	zombie_master_reborn/maps/zmr_tutorial.bsp	Zombie Master: Reborn team and the map's author
 zps/zph_pithole.webp	game	vpks/zps_content_dir.vpk: materials/vgui/loading/maps/zph_pithole.vtf	Zombie Panic! Source team
 zps/zpo_aquatica.webp	game	vpks/zps_content_dir.vpk: materials/vgui/loading/maps/zpo_aquatica.vtf	Zombie Panic! Source team
 zps/zpo_biotec.webp	game	vpks/zps_content_dir.vpk: materials/vgui/loading/maps/zpo_biotec.vtf	Zombie Panic! Source team

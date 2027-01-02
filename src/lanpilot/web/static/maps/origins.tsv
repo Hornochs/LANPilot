@@ -4,6 +4,35 @@ cs2/rush_001.webp	game	panorama/images/map_icons/screenshots/1080p/rush_001	Valv
 csgo/de_boyard.webp	game	csgo/maps/de_boyard.jpg	Valve Corporation and the map's author
 csgo/de_chalice.webp	game	csgo/maps/de_chalice.jpg	Valve Corporation and the map's author
 csgo/dz_ember.webp	game	csgo/maps/dz_ember.jpg	Valve Corporation and the map's author
+csgo/training1.webp	game	csgo/maps/training1.jpg	Valve Corporation
+doi/bastogne.webp	game	doi/doi_materials_dir.vpk: materials/vgui/loading_screens/bastogne_loading.vtf	New World Interactive
+doi/breville.webp	game	doi/doi_materials_dir.vpk: materials/vgui/loading_screens/breville_loading.vtf	New World Interactive
+doi/brittany.webp	game	doi/doi_materials_dir.vpk: materials/vgui/loading_screens/brittany_loading.vtf	New World Interactive
+doi/comacchio.webp	game	doi/doi_materials_dir.vpk: materials/vgui/loading_screens/comacchio_loading.vtf	New World Interactive
+doi/crete.webp	game	doi/doi_materials_dir.vpk: materials/vgui/loading_screens/crete_loading.vtf	New World Interactive
+doi/dog_red.webp	game	doi/doi_materials_dir.vpk: materials/vgui/loading_screens/dog_red_loading.vtf	New World Interactive
+doi/dunkirk.webp	game	doi/doi_materials_dir.vpk: materials/vgui/loading_screens/dunkirk_loading.vtf	New World Interactive
+doi/flakturm.webp	game	doi/doi_materials_dir.vpk: materials/vgui/loading_screens/flakturm_loading.vtf	New World Interactive
+doi/foy.webp	game	doi/doi_materials_dir.vpk: materials/vgui/loading_screens/foy_loading.vtf	New World Interactive
+doi/ortona.webp	game	doi/doi_materials_dir.vpk: materials/vgui/loading_screens/ortona_loading.vtf	New World Interactive
+doi/reichswald.webp	game	doi/doi_materials_dir.vpk: materials/vgui/loading_screens/reichswald_loading.vtf	New World Interactive
+doi/rhineland.webp	game	doi/doi_materials_dir.vpk: materials/vgui/loading_screens/rhineland_loading.vtf	New World Interactive
+doi/saint_lo.webp	game	doi/doi_materials_dir.vpk: materials/vgui/loading_screens/saint_lo_loading.vtf	New World Interactive
+doi/salerno.webp	game	doi/doi_materials_dir.vpk: materials/vgui/loading_screens/salerno_loading.vtf	New World Interactive
+doi/shooting_range.webp	game	doi/doi_materials_dir.vpk: materials/vgui/loading_screens/shooting_range_loading.vtf	New World Interactive
+doi/sicily.webp	game	doi/doi_materials_dir.vpk: materials/vgui/loading_screens/sicily_loading.vtf	New World Interactive
+dystopia/dys_assemble.webp	game	dystopia/materials/loading/dys_assemble.vtf	Dystopia team
+dystopia/dys_broadcast.webp	game	dystopia/materials/loading/dys_broadcast.vtf	Dystopia team
+dystopia/dys_detonate.webp	game	dystopia/materials/loading/dys_detonate.vtf	Dystopia team
+dystopia/dys_fortress.webp	game	dystopia/materials/loading/dys_fortress.vtf	Dystopia team
+dystopia/dys_injection.webp	game	dystopia/materials/loading/dys_injection.vtf	Dystopia team
+dystopia/dys_silo.webp	game	dystopia/materials/loading/dys_silo.vtf	Dystopia team
+dystopia/dys_undermine.webp	game	dystopia/materials/loading/dys_undermine.vtf	Dystopia team
+dystopia/dys_vaccine.webp	game	dystopia/materials/loading/dys_vaccine.vtf	Dystopia team
+dystopia/pb_dojo.webp	game	dystopia/materials/loading/pb_dojo.vtf	Dystopia team
+dystopia/pb_rooftop.webp	game	dystopia/materials/loading/pb_rooftop.vtf	Dystopia team
+dystopia/pb_round.webp	game	dystopia/materials/loading/pb_round.vtf	Dystopia team
+dystopia/pb_urbandome.webp	game	dystopia/materials/loading/pb_urbandome.vtf	Dystopia team
 eldewrito/bunkerworld.webp	game	ui/assets/maps/large/bunkerworld.jpg	Microsoft Corporation
 eldewrito/chill.webp	game	ui/assets/maps/large/chill.jpg	Microsoft Corporation
 eldewrito/cyberdyne.webp	game	ui/assets/maps/large/cyberdyne.jpg	Microsoft Corporation
@@ -57,6 +86,61 @@ kf2/kf-thedescent.webp	game	KFGame/Web/images/maps/KF-TheDescent.jpg	Tripwire In
 kf2/kf-tragickingdom.webp	game	KFGame/Web/images/maps/KF-TragicKingdom.jpg	Tripwire Interactive
 kf2/kf-voltermanor.webp	game	KFGame/Web/images/maps/KF-VolterManor.jpg	Tripwire Interactive
 kf2/kf-zedlanding.webp	game	KFGame/Web/images/maps/KF-ZedLanding.jpg	Tripwire Interactive
+mcv/mcv_bridge.webp	game	vietnam/pak01_dir.vpk: materials/panorama/images/map_icons/screenshots/mcv_bridge.png	Military Conflict: Vietnam developers
+mcv/mcv_camp.webp	game	vietnam/pak01_dir.vpk: materials/panorama/images/map_icons/screenshots/mcv_camp.png	Military Conflict: Vietnam developers
+mcv/mcv_church.webp	game	vietnam/pak01_dir.vpk: materials/panorama/images/map_icons/screenshots/mcv_church.png	Military Conflict: Vietnam developers
+mcv/mcv_depot.webp	game	vietnam/pak01_dir.vpk: materials/panorama/images/map_icons/screenshots/mcv_depot.png	Military Conflict: Vietnam developers
+mcv/mcv_embassy.webp	game	vietnam/pak01_dir.vpk: materials/panorama/images/map_icons/screenshots/mcv_embassy.png	Military Conflict: Vietnam developers
+mcv/mcv_hospital.webp	game	vietnam/pak01_dir.vpk: materials/panorama/images/map_icons/screenshots/mcv_hospital.png	Military Conflict: Vietnam developers
+mcv/mcv_mansion.webp	game	vietnam/pak01_dir.vpk: materials/panorama/images/map_icons/screenshots/mcv_mansion.png	Military Conflict: Vietnam developers
+mcv/mcv_notre_dam.webp	game	vietnam/pak01_dir.vpk: materials/panorama/images/map_icons/screenshots/mcv_notre_dam.png	Military Conflict: Vietnam developers
+mcv/mcv_outpost.webp	game	vietnam/pak01_dir.vpk: materials/panorama/images/map_icons/screenshots/mcv_outpost.png	Military Conflict: Vietnam developers
+mcv/mcv_post.webp	game	vietnam/pak01_dir.vpk: materials/panorama/images/map_icons/screenshots/mcv_post.png	Military Conflict: Vietnam developers
+mcv/mcv_ruins.webp	game	vietnam/pak01_dir.vpk: materials/panorama/images/map_icons/screenshots/mcv_ruins.png	Military Conflict: Vietnam developers
+mcv/mcv_saigon.webp	game	vietnam/pak01_dir.vpk: materials/panorama/images/map_icons/screenshots/mcv_saigon.png	Military Conflict: Vietnam developers
+mcv/mcv_siege.webp	game	vietnam/pak01_dir.vpk: materials/panorama/images/map_icons/screenshots/mcv_siege.png	Military Conflict: Vietnam developers
+mcv/mcv_slums.webp	game	vietnam/pak01_dir.vpk: materials/panorama/images/map_icons/screenshots/mcv_slums.png	Military Conflict: Vietnam developers
+mcv/mcv_tower.webp	game	vietnam/pak01_dir.vpk: materials/panorama/images/map_icons/screenshots/mcv_tower.png	Military Conflict: Vietnam developers
+mcv/mcv_usns_card.webp	game	vietnam/pak01_dir.vpk: materials/panorama/images/map_icons/screenshots/mcv_usns_card.png	Military Conflict: Vietnam developers
+nmrih/nmo_asylum.webp	game	nmrih/nmrih_dir.vpk: materials/vgui/loading/nmo_asylum.vtf	No More Room in Hell team
+nmrih/nmo_boardwalk.webp	game	nmrih/nmrih_dir.vpk: materials/vgui/loading/nmo_boardwalk.vtf	No More Room in Hell team
+nmrih/nmo_broadway.webp	game	nmrih/nmrih_dir.vpk: materials/vgui/loading/nmo_broadway.vtf	No More Room in Hell team
+nmrih/nmo_broadway2.webp	game	nmrih/nmrih_dir.vpk: materials/vgui/loading/nmo_broadway2.vtf	No More Room in Hell team
+nmrih/nmo_brooklyn.webp	game	nmrih/nmrih_dir.vpk: materials/vgui/loading/nmo_brooklyn.vtf	No More Room in Hell team
+nmrih/nmo_cabin.webp	game	nmrih/nmrih_dir.vpk: materials/vgui/loading/nmo_cabin.vtf	No More Room in Hell team
+nmrih/nmo_chinatown.webp	game	nmrih/nmrih_dir.vpk: materials/vgui/loading/nmo_chinatown.vtf	No More Room in Hell team
+nmrih/nmo_cleopas.webp	game	nmrih/nmrih_dir.vpk: materials/vgui/loading/nmo_cleopas.vtf	No More Room in Hell team
+nmrih/nmo_fema.webp	game	nmrih/nmrih_dir.vpk: materials/vgui/loading/nmo_fema.vtf	No More Room in Hell team
+nmrih/nmo_junction.webp	game	nmrih/nmrih_dir.vpk: materials/vgui/loading/nmo_junction.vtf	No More Room in Hell team
+nmrih/nmo_lakeside.webp	game	nmrih/nmrih_dir.vpk: materials/vgui/loading/nmo_lakeside.vtf	No More Room in Hell team
+nmrih/nmo_quarantine.webp	game	nmrih/nmrih_dir.vpk: materials/vgui/loading/nmo_quarantine.vtf	No More Room in Hell team
+nmrih/nmo_rockpit.webp	game	nmrih/nmrih_dir.vpk: materials/vgui/loading/nmo_rockpit.vtf	No More Room in Hell team
+nmrih/nmo_shelter.webp	game	nmrih/nmrih_dir.vpk: materials/vgui/loading/nmo_shelter.vtf	No More Room in Hell team
+nmrih/nmo_suzhou.webp	game	nmrih/nmrih_dir.vpk: materials/vgui/loading/nmo_suzhou.vtf	No More Room in Hell team
+nmrih/nmo_toxteth.webp	game	nmrih/nmrih_dir.vpk: materials/vgui/loading/nmo_toxteth.vtf	No More Room in Hell team
+nmrih/nmo_underground.webp	game	nmrih/nmrih_dir.vpk: materials/vgui/loading/nmo_underground.vtf	No More Room in Hell team
+nmrih/nmo_zephyr.webp	game	nmrih/nmrih_dir.vpk: materials/vgui/loading/nmo_zephyr.vtf	No More Room in Hell team
+nmrih/nms_arpley.webp	game	nmrih/nmrih_dir.vpk: materials/vgui/loading/nms_arpley.vtf	No More Room in Hell team
+nmrih/nms_campblood.webp	game	nmrih/nmrih_dir.vpk: materials/vgui/loading/nms_campblood.vtf	No More Room in Hell team
+nmrih/nms_drugstore.webp	game	nmrih/nmrih_dir.vpk: materials/vgui/loading/nms_drugstore.vtf	No More Room in Hell team
+nmrih/nms_favela.webp	game	nmrih/nmrih_dir.vpk: materials/vgui/loading/nms_favela.vtf	No More Room in Hell team
+nmrih/nms_flooded.webp	game	nmrih/nmrih_dir.vpk: materials/vgui/loading/nms_flooded.vtf	No More Room in Hell team
+nmrih/nms_isolated.webp	game	nmrih/nmrih_dir.vpk: materials/vgui/loading/nms_isolated.vtf	No More Room in Hell team
+nmrih/nms_laundry.webp	game	nmrih/nmrih_dir.vpk: materials/vgui/loading/nms_laundry.vtf	No More Room in Hell team
+nmrih/nms_midwest.webp	game	nmrih/nmrih_dir.vpk: materials/vgui/loading/nms_midwest.vtf	No More Room in Hell team
+nmrih/nms_northway.webp	game	nmrih/nmrih_dir.vpk: materials/vgui/loading/nms_northway.vtf	No More Room in Hell team
+nmrih/nms_notld.webp	game	nmrih/nmrih_dir.vpk: materials/vgui/loading/nms_notld.vtf	No More Room in Hell team
+nmrih/nms_ransack.webp	game	nmrih/nmrih_dir.vpk: materials/vgui/loading/nms_ransack.vtf	No More Room in Hell team
+nmrih/nms_silence.webp	game	nmrih/nmrih_dir.vpk: materials/vgui/loading/nms_silence.vtf	No More Room in Hell team
+ns2/ns2_biodome.webp	game	ns2/ui/menu/mapicons/ns2_biodome.dds	Unknown Worlds Entertainment
+ns2/ns2_descent.webp	game	ns2/ui/menu/mapicons/ns2_descent.dds	Unknown Worlds Entertainment
+ns2/ns2_docking.webp	game	ns2/ui/menu/mapicons/ns2_docking.dds	Unknown Worlds Entertainment
+ns2/ns2_eclipse.webp	game	ns2/ui/menu/mapicons/ns2_eclipse.dds	Unknown Worlds Entertainment
+ns2/ns2_mineshaft.webp	game	ns2/ui/menu/mapicons/ns2_mineshaft.dds	Unknown Worlds Entertainment
+ns2/ns2_refinery.webp	game	ns2/ui/menu/mapicons/ns2_refinery.dds	Unknown Worlds Entertainment
+ns2/ns2_summit.webp	game	ns2/ui/menu/mapicons/ns2_summit.dds	Unknown Worlds Entertainment
+ns2/ns2_tram.webp	game	ns2/ui/menu/mapicons/ns2_tram.dds	Unknown Worlds Entertainment
+ns2/ns2_veil.webp	game	ns2/ui/menu/mapicons/ns2_veil.dds	Unknown Worlds Entertainment
 opfor/op4_gasworks.webp	rendered	gearbox/maps/op4_gasworks.bsp	Valve Corporation, Gearbox Software
 opfor/op4_xendance.webp	rendered	gearbox/maps/op4_xendance.bsp	Valve Corporation, Gearbox Software
 opfor/op4ctf_chasm.webp	rendered	gearbox/maps/op4ctf_chasm.bsp	Valve Corporation, Gearbox Software
@@ -145,6 +229,9 @@ rtcw/tram.webp	game	main/pak0.pk3: levelshots/tram.jpg	id Software, Gray Matter 
 rtcw/village1.webp	game	main/pak0.pk3: levelshots/village1.jpg	id Software, Gray Matter Interactive
 rtcw/village2.webp	game	main/pak0.pk3: levelshots/village2.jpg	id Software, Gray Matter Interactive
 rtcw/xlabs.webp	game	main/pak0.pk3: levelshots/xlabs.jpg	id Software, Gray Matter Interactive
+svencoop/-sp_campaign_portal.webp	game	svencoop/manual/images/maps/-sp_campaign_portal.jpg	Sven Co-op team and the map's author
+svencoop/ctf_warforts.webp	game	svencoop/manual/images/maps/ctf_warforts.jpg	Sven Co-op team and the map's author
+svencoop/mustard.webp	game	svencoop/manual/images/maps/mustard.jpg	Sven Co-op team and the map's author
 tf2/2koth_abbey.webp	web	https://wiki.teamfortress.com/wiki/File:2koth_abbey.png	Valve Corporation and the map's author
 tf2/arena_afterlife.webp	web	https://wiki.teamfortress.com/wiki/File:Arena_Afterlife.png	Valve Corporation and the map's author
 tf2/arena_lumberyard_event.webp	web	https://wiki.teamfortress.com/wiki/File:Arena_lumberyard_event.png	Valve Corporation and the map's author
@@ -177,6 +264,30 @@ tf2/plr_matterhorn.webp	web	https://wiki.teamfortress.com/wiki/File:Plr_matterho
 tf2/tow_dynamite.webp	web	https://wiki.teamfortress.com/wiki/File:Tow_dynamite.png	Valve Corporation and the map's author
 tf2/vsh_outburst.webp	web	https://wiki.teamfortress.com/wiki/File:Vsh_outburst.png	Valve Corporation and the map's author
 tf2/zi_blazehattan.webp	web	https://wiki.teamfortress.com/wiki/File:Zi_blazehattan.png	Valve Corporation and the map's author
+tf2c/4arena_flask.webp	game	tf2classified/vpks/tf2c_assets_dir.vpk: materials/vgui/maps/menu_photos_4arena_flask.vtf	TF2 Classified team, Valve Corporation and the map's author
+tf2c/4arena_floodgate.webp	game	tf2classified/vpks/tf2c_assets_dir.vpk: materials/vgui/maps/menu_photos_4arena_floodgate.vtf	TF2 Classified team, Valve Corporation and the map's author
+tf2c/4dom_hydro.webp	game	tf2classified/vpks/tf2c_assets_dir.vpk: materials/vgui/maps/menu_photos_4dom_hydro.vtf	TF2 Classified team, Valve Corporation and the map's author
+tf2c/4dom_krepost.webp	game	tf2classified/vpks/tf2c_assets_dir.vpk: materials/vgui/maps/menu_photos_4dom_krepost.vtf	TF2 Classified team, Valve Corporation and the map's author
+tf2c/4koth_frigid.webp	game	tf2classified/vpks/tf2c_assets_dir.vpk: materials/vgui/maps/menu_photos_4koth_frigid.vtf	TF2 Classified team, Valve Corporation and the map's author
+tf2c/4plr_sisyphus.webp	game	tf2classified/vpks/tf2c_assets_dir.vpk: materials/vgui/maps/menu_photos_4plr_sisyphus.vtf	TF2 Classified team, Valve Corporation and the map's author
+tf2c/cp_amaranth.webp	game	tf2classified/vpks/tf2c_assets_dir.vpk: materials/vgui/maps/menu_photos_cp_amaranth.vtf	TF2 Classified team, Valve Corporation and the map's author
+tf2c/cp_gullywash.webp	game	tf2classified/vpks/tf2c_assets_dir.vpk: materials/vgui/maps/menu_photos_cp_gullywash.vtf	TF2 Classified team, Valve Corporation and the map's author
+tf2c/dom_oilcanyon.webp	game	tf2classified/vpks/tf2c_assets_dir.vpk: materials/vgui/maps/menu_photos_dom_oilcanyon.vtf	TF2 Classified team, Valve Corporation and the map's author
+tf2c/dom_railway.webp	game	tf2classified/vpks/tf2c_assets_dir.vpk: materials/vgui/maps/menu_photos_dom_railway.vtf	TF2 Classified team, Valve Corporation and the map's author
+tf2c/dom_sawtooth.webp	game	tf2classified/vpks/tf2c_assets_dir.vpk: materials/vgui/maps/menu_photos_dom_sawtooth.vtf	TF2 Classified team, Valve Corporation and the map's author
+tf2c/pl_jinn.webp	game	tf2classified/vpks/tf2c_assets_dir.vpk: materials/vgui/maps/menu_photos_pl_jinn.vtf	TF2 Classified team, Valve Corporation and the map's author
+tf2c/td_caper.webp	game	tf2classified/vpks/tf2c_assets_dir.vpk: materials/vgui/maps/menu_photos_td_caper.vtf	TF2 Classified team, Valve Corporation and the map's author
+tf2c/td_sunnyside.webp	game	tf2classified/vpks/tf2c_assets_dir.vpk: materials/vgui/maps/menu_photos_td_sunnyside.vtf	TF2 Classified team, Valve Corporation and the map's author
+tf2c/td_sunnyside_event.webp	game	tf2classified/vpks/tf2c_assets_dir.vpk: materials/vgui/maps/menu_photos_td_sunnyside_event.vtf	TF2 Classified team, Valve Corporation and the map's author
+tf2c/vip_avanti.webp	game	tf2classified/vpks/tf2c_assets_dir.vpk: materials/vgui/maps/menu_photos_vip_avanti.vtf	TF2 Classified team, Valve Corporation and the map's author
+tf2c/vip_badwater.webp	game	tf2classified/vpks/tf2c_assets_dir.vpk: materials/vgui/maps/menu_photos_vip_badwater.vtf	TF2 Classified team, Valve Corporation and the map's author
+tf2c/vip_harbor.webp	game	tf2classified/vpks/tf2c_assets_dir.vpk: materials/vgui/maps/menu_photos_vip_harbor.vtf	TF2 Classified team, Valve Corporation and the map's author
+tf2c/vip_mineside.webp	game	tf2classified/vpks/tf2c_assets_dir.vpk: materials/vgui/maps/menu_photos_vip_mineside.vtf	TF2 Classified team, Valve Corporation and the map's author
+tf2c/vip_trainyard.webp	game	tf2classified/vpks/tf2c_assets_dir.vpk: materials/vgui/maps/menu_photos_vip_trainyard.vtf	TF2 Classified team, Valve Corporation and the map's author
+tf2c/vipr_2bridge.webp	game	tf2classified/vpks/tf2c_assets_dir.vpk: materials/vgui/maps/menu_photos_vipr_2bridge.vtf	TF2 Classified team, Valve Corporation and the map's author
+tf2c/vipr_chopper.webp	game	tf2classified/vpks/tf2c_assets_dir.vpk: materials/vgui/maps/menu_photos_vipr_chopper.vtf	TF2 Classified team, Valve Corporation and the map's author
+tf2c/vipr_drizzle.webp	game	tf2classified/vpks/tf2c_assets_dir.vpk: materials/vgui/maps/menu_photos_vipr_drizzle.vtf	TF2 Classified team, Valve Corporation and the map's author
+tf2c/vipr_drizzle_event.webp	game	tf2classified/vpks/tf2c_assets_dir.vpk: materials/vgui/maps/menu_photos_vipr_drizzle_event.vtf	TF2 Classified team, Valve Corporation and the map's author
 tmforever/campaigns_nations_red_d13-race.challenge.gbx.webp	game	Campaigns/Nations/Red/D13-Race.Challenge.Gbx: thumbnail	Nadeo / Ubisoft
 toxikk/ad-castello.webp	web	https://toxikk.com/wp-content/gallery/map_castello/CSL_01.jpg	REAKKTOR
 toxikk/bl-artifact.webp	web	https://toxikk.com/wp-content/gallery/map_artifact/ART_09.jpg	REAKKTOR
@@ -327,3 +438,31 @@ xonotic/trident.webp	game	data/xonotic-20230620-maps.pk3: maps/trident.jpg	Team 
 xonotic/vorix.webp	game	data/xonotic-20230620-maps.pk3: maps/vorix.jpg	Team Xonotic and the map's author
 xonotic/warfare.webp	game	data/xonotic-20230620-maps.pk3: maps/warfare.jpg	Team Xonotic and the map's author
 xonotic/xoylent.webp	game	data/xonotic-20230620-maps.pk3: maps/xoylent.jpg	Team Xonotic and the map's author
+zps/zph_pithole.webp	game	vpks/zps_content_dir.vpk: materials/vgui/loading/maps/zph_pithole.vtf	Zombie Panic! Source team
+zps/zpo_aquatica.webp	game	vpks/zps_content_dir.vpk: materials/vgui/loading/maps/zpo_aquatica.vtf	Zombie Panic! Source team
+zps/zpo_biotec.webp	game	vpks/zps_content_dir.vpk: materials/vgui/loading/maps/zpo_biotec.vtf	Zombie Panic! Source team
+zps/zpo_corpsington.webp	game	vpks/zps_content_dir.vpk: materials/vgui/loading/maps/zpo_corpsington.vtf	Zombie Panic! Source team
+zps/zpo_frozenheart.webp	game	vpks/zps_content_dir.vpk: materials/vgui/loading/maps/zpo_frozenheart.vtf	Zombie Panic! Source team
+zps/zpo_harvest.webp	game	vpks/zps_content_dir.vpk: materials/vgui/loading/maps/zpo_harvest.vtf	Zombie Panic! Source team
+zps/zpo_keretti.webp	game	vpks/zps_content_dir.vpk: materials/vgui/loading/maps/zpo_keretti.vtf	Zombie Panic! Source team
+zps/zpo_murksville.webp	game	vpks/zps_content_dir.vpk: materials/vgui/loading/maps/zpo_murksville.vtf	Zombie Panic! Source team
+zps/zpo_shreddingfield.webp	game	vpks/zps_content_dir.vpk: materials/vgui/loading/maps/zpo_shreddingfield.vtf	Zombie Panic! Source team
+zps/zpo_subway.webp	game	vpks/zps_content_dir.vpk: materials/vgui/loading/maps/zpo_subway.vtf	Zombie Panic! Source team
+zps/zpo_tanker.webp	game	vpks/zps_content_dir.vpk: materials/vgui/loading/maps/zpo_tanker.vtf	Zombie Panic! Source team
+zps/zpo_zomboeing.webp	game	vpks/zps_content_dir.vpk: materials/vgui/loading/maps/zpo_zomboeing.vtf	Zombie Panic! Source team
+zps/zps_asylum.webp	game	vpks/zps_content_dir.vpk: materials/vgui/loading/maps/zps_asylum.vtf	Zombie Panic! Source team
+zps/zps_blackout.webp	game	vpks/zps_content_dir.vpk: materials/vgui/loading/maps/zps_blackout.vtf	Zombie Panic! Source team
+zps/zps_cinema.webp	game	vpks/zps_content_dir.vpk: materials/vgui/loading/maps/zps_cinema.vtf	Zombie Panic! Source team
+zps/zps_clubzombo.webp	game	vpks/zps_content_dir.vpk: materials/vgui/loading/maps/zps_clubzombo.vtf	Zombie Panic! Source team
+zps/zps_corpsington.webp	game	vpks/zps_content_dir.vpk: materials/vgui/loading/maps/zps_corpsington.vtf	Zombie Panic! Source team
+zps/zps_deadend.webp	game	vpks/zps_content_dir.vpk: materials/vgui/loading/maps/zps_deadend.vtf	Zombie Panic! Source team
+zps/zps_haunted.webp	game	vpks/zps_content_dir.vpk: materials/vgui/loading/maps/zps_haunted.vtf	Zombie Panic! Source team
+zps/zps_keretti.webp	game	vpks/zps_content_dir.vpk: materials/vgui/loading/maps/zps_keretti.vtf	Zombie Panic! Source team
+zps/zps_nightmare.webp	game	vpks/zps_content_dir.vpk: materials/vgui/loading/maps/zps_nightmare.vtf	Zombie Panic! Source team
+zps/zps_policestation.webp	game	vpks/zps_content_dir.vpk: materials/vgui/loading/maps/zps_policestation.vtf	Zombie Panic! Source team
+zps/zps_ruralpanic.webp	game	vpks/zps_content_dir.vpk: materials/vgui/loading/maps/zps_ruralpanic.vtf	Zombie Panic! Source team
+zps/zps_sapidcerebrum.webp	game	vpks/zps_content_dir.vpk: materials/vgui/loading/maps/zps_sapidcerebrum.vtf	Zombie Panic! Source team
+zps/zps_silence.webp	game	vpks/zps_content_dir.vpk: materials/vgui/loading/maps/zps_silence.vtf	Zombie Panic! Source team
+zps/zps_thrillvile.webp	game	vpks/zps_content_dir.vpk: materials/vgui/loading/maps/zps_thrillvile.vtf	Zombie Panic! Source team
+zps/zps_town.webp	game	vpks/zps_content_dir.vpk: materials/vgui/loading/maps/zps_town.vtf	Zombie Panic! Source team
+zps/zps_underground.webp	game	vpks/zps_content_dir.vpk: materials/vgui/loading/maps/zps_underground.vtf	Zombie Panic! Source team

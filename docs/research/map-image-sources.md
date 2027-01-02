@@ -146,6 +146,11 @@ Checked on 2026-12-27:
     512×256). Screenshots of Unreal Archive's map packs are not in the order of the maps: with two
     uploads of the same pack only 1 of 19 pictures belonged to the same map.
   - Sunrise's "Crazy" tracks have no thumbnail in the file and are not on TrackMania Exchange.
+- 2027-01-02: the map files of 110 test servers were compared by SHA-1. Ricochet, DMC, TFC, Day of Defeat, Natural
+  Selection, The Specialists, Vampire Slayer and the WON Half-Life server have Half-Life's maps as the same file, CS 1.5
+  most of CS 1.6's, United Offensive all multiplayer maps of Call of Duty, ET: Legacy those of Enemy Territory. Team Fortress 2
+  Classified has its own versions of 54 TF2 maps, Half-Life Deathmatch: Source its own of Half-Life's. The result is in
+  `catalog/same_files.toml`. [verified]
 - GameTracker slugs `cod`, `cod2`, `cod4`, `q3`, `bf2` work; `cod5` and `jk3` do not. [verified]
 - No open-licensed multi-game image dataset was found.
 

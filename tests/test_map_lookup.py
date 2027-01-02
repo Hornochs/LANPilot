@@ -984,6 +984,23 @@ async def test_every_game_has_its_own_images(lookups: Any) -> None:
     assert index.filename("cs2", "de_dust2") != index.filename("cs16", "de_dust2")
 
 
+async def test_the_same_map_file_is_looked_up_for_one_game_only(lookups: Any) -> None:
+    factory, _, index = lookups
+    source = FixedSource("a", "https://example.org/x.png")
+    lookup = factory({"a": source})
+    fetcher = FakeFetcher({"https://example.org/x.png": png()})
+
+    assert lookup.want("cs15", MapRef("de_dust2"))  # neither game has a picture yet
+    assert await lookup.lookup(fetcher, wanted("de_dust2")) is Outcome.FOUND
+    asked = list(source.asked)
+    for reach in Reach:
+        same = wanted("DE_Dust2", reach, adapter_id="cs15")
+        assert await lookup.lookup(fetcher, same) is Outcome.SKIPPED
+        assert not lookup.want("cs15", MapRef("DE_Dust2"), reach)
+    assert source.asked == asked
+    assert index.filename("cs15", "de_dust2") is None
+
+
 def test_sweep_deletes_only_old_orphans(tmp_path: Path) -> None:
     index = MapImageIndex()
     index._set("cs16", "de_dust2", "k" * 24 + ".webp")

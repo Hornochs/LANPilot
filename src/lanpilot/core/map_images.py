@@ -7,6 +7,9 @@ random names chosen by LANPilot; no path is ever built from external text.
 
 For maps whose picture no online source has, LANPilot brings one along (``bundled_image``). It
 is shown for maps that have no stored image.
+
+A map that has neither borrows the picture of another game if both games have the very same
+map file (``picture_of``), as the mods of Half-Life have its maps.
 """
 
 from __future__ import annotations
@@ -25,6 +28,7 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from lanpilot.core import catalog
 from lanpilot.db.models import MapImage
 from lanpilot.i18n import M
 
@@ -41,10 +45,12 @@ FILENAME_PATTERN = re.compile(r"[A-Za-z0-9_-]{20,40}\.webp")
 PROVIDER_UPLOAD = "upload"
 DIRECTORY_NAME = "map-images"
 # Pictures that are part of LANPilot: <adapter id>/<lower-case map key>.webp, with "_" for every
-# character that is not safe in a file name and a URL ("DM-Deck16][" is dm-deck16__.webp). Their
-# origin is listed in NOTICE.md. They are served with the other static files.
+# character that is not safe in a file name and a URL ("DM-Deck16][" is dm-deck16__.webp). The
+# origin of each is in ORIGINS. They are served with the other static files.
 BUNDLED_DIRECTORY = Path(__file__).parent.parent / "web" / "static" / "maps"
 BUNDLED_URL = "/static/maps"
+ORIGINS = BUNDLED_DIRECTORY / "origins.tsv"
+STORED_URL = "/map-images"
 UNSAFE_IN_FILENAME = re.compile(r"[^a-z0-9_.-]")
 
 
@@ -236,3 +242,20 @@ class MapImageIndex:
         self._set(game, key, None)
         (directory / filename).unlink(missing_ok=True)
         return True
+
+
+@dataclass(frozen=True)
+class Picture:
+    path: str  # URL path, without the root path
+    game: str  # the adapter id it belongs to: the map's own game, or one with the same file
+
+
+def picture_of(index: MapImageIndex, game: str, map_key: str) -> Picture | None:
+    """The picture to show for a map: the game's own (a stored one before the one LANPilot
+    brings along), else that of a game with the same map file."""
+    for owner in (game, *catalog.games_with_same_map(game, map_key)):
+        if filename := index.filename(owner, map_key):
+            return Picture(f"{STORED_URL}/{filename}", owner)
+        if path := bundled_image(owner, map_key):
+            return Picture(path, owner)
+    return None

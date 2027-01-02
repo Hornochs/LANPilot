@@ -45,6 +45,7 @@
       {%- if not playable(map.key) %} · {{ _("not offered for a map change") }}{% endif %}
       {%- if map.source == manual_source %} · {{ _("added by hand") }}{% endif %}
       {%- if image and providers.get(lower) %} · {{ _("image from %(provider)s", provider=providers[lower]) }}
+      {%- elif lower in borrowed %} · {{ _("image of the same map in %(game)s", game=borrowed[lower]) }}
       {%- elif image and lower not in providers %} · {{ _("image supplied with LANPilot") }}
       {%- elif not image and misses.get(lower) %} · {{ _("image removed") if misses[lower].reason == "removed" else _("nothing found online") }}
       {%- endif %}</p>

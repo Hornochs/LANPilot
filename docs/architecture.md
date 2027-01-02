@@ -1513,6 +1513,13 @@ shows it. Games of one family do not share images, because their maps look diffe
 (`de_dust2` in CS 1.6 and in CS2); this changed in migration 0007, which kept the images it
 could attribute to a game and dropped the others.
 
+The exception are maps that several games have as the very same file, such as Half-Life's maps in
+its mods: `catalog/same_files.toml` lists them in groups (compared by checksum; the same name is
+not enough), `catalog.games_with_same_map()` reads it. `map_images.picture_of()` decides what a
+map shows: the game's own stored image, its bundled one, then the same two of each other game in
+the group. Nothing is copied: the picture stays with its game, the admin page names it, and another
+upload replaces it for this game only. A map that borrows a picture is not looked up online.
+
 - **Processing** (`process()`): only JPEG, PNG and WebP are accepted, at most 10 MB and 40
   megapixels (checked before decoding, so a small file cannot expand into a huge image). The
   image is decoded, rotated according to EXIF, converted to RGB, scaled into 1280×720 and
@@ -1523,7 +1530,7 @@ could attribute to a game and dropped the others.
   an upload's file name. Replacing an image writes a new file and deletes the old one.
 - **Lookup**: `MapImageIndex` (`app.state.map_images`) keeps (game, key) → file name in
   memory, loaded at start and updated on every change, so rendering cards needs no query.
-  Templates call `map_image_url(adapter_id, key)`.
+  Templates call `map_image_url(adapter_id, key)`, which asks `picture_of()`.
 - **Delivery**: `GET /map-images/<file>` for signed-in users. Only names that match the
   generated pattern and are in the index are served. Because the name changes with the
   image, responses are cached for a year (`private, immutable`).
@@ -1600,9 +1607,10 @@ to a map (their order was compared with the maps: it does not match). The index 
 
 **Bundled pictures.** `web/static/maps/<adapter id>/<lower-case map key>.webp` (`_` for characters
 that are not safe in a file name) holds pictures that are part of LANPilot: the stock maps of
-TOXIKK and maps of other games none of the online sources has a picture of (origin and rights:
-`NOTICE.md`). `map_images.bundled_image()` finds them in a list read once from that directory,
-so a map key never becomes part of a path. `map_image_url()` falls back to them when a map has
+TOXIKK and maps of other games none of the online sources has a picture of. `origins.tsv` beside
+them names kind, source and owner of the rights of every file (a test compares it with the
+directory; explained in `NOTICE.md`). `map_images.bundled_image()` finds them in a list read once from that directory,
+so a map key never becomes part of a path. `picture_of()` falls back to them when a map has
 no stored image; they need neither the database nor `images.online`, and as static files no
 session. The lookup skips maps that have one. An uploaded image takes precedence, and removing
 it brings the bundled picture back.
